@@ -14,10 +14,11 @@
 
 ilag as it is now is fairly generic: units, people, teams, roles, mandates,
 principles, tools and concepts are things most public organisations have. We
-want to add larger features on top of that core as **modules**, such as OKR
-(3.11, OK-01 to OK-08) and hearings and their responses (høringer og
-høringssvar), without building a monolith where everything is connected in
-the database.
+want to add larger features on top of that core as **modules**, such as OKR,
+where teams and units set objectives and key results for each tertial and
+follow how confident they are of reaching them (OK-01 to OK-08), and
+hearings and their responses (høringer og høringssvar), without building a
+monolith where everything is connected in the database.
 
 What we want from modules, in order:
 
@@ -33,10 +34,12 @@ Some things shape the choice:
 - Each organisation runs an installation of its own. One installation never
   serves several organisations, so nothing in ilag needs access by
   organisation.
-- People log in in more than one way. Entra ID is the main one (NF-02),
-  Ansattporten is to be added (NF-13, ADR-0001, point 3), and a password on
-  the Payload user is the fallback when Entra ID doesn't work (NF-12,
-  ADR-0002). Every way ends in the same Payload session (ADR-0001, point 1).
+- People log in in more than one way. Entra ID, the login the organisation
+  already has for its employees, is the main one (NF-02). Ansattporten is to
+  be added as an alternative to Entra ID (NF-13, ADR-0001, point 3). Payload's
+  own login, with a password on the Payload user, is the fallback for when
+  Entra ID doesn't work (NF-12, ADR-0002). Every way ends in the same Payload
+  session (ADR-0001, point 1).
 - The CMS is Payload, with one PostgreSQL database through Payload's Postgres
   adapter, and schema push in development (see «Database schema» in
   `CLAUDE.md`). Payload's plugins (`(options) => (config) => config`) add
@@ -53,11 +56,17 @@ Some things shape the choice:
   6) through Payload's SDK (ADR-0004). Its middleware recognises the visitor
   by asking the CMS's `/api/brukere/me` (ADR-0001, point 5).
 - A module has to show up where the core is: in the menu, on the front page,
-  in the search (ADR-0010) and on the pages of teams, units and people. OK-02
-  shows a team's OKRs on its page, and OK-05 adds them up through a unit's
-  subunits and teams, so a module also needs the core's structure.
-- A module that reads people must keep the same safeguards as the core
-  (AL-04, NF-09).
+  in the search across people, teams, units and content (FS-01, ADR-0010),
+  and on the pages of teams, units and people. A team's and a unit's OKRs are
+  to be shown on their pages (OK-02), and how confident teams are of reaching
+  their key results is to be added up for a unit, with its subunits and the
+  teams linked to it (OK-05), so a module also needs the core's structure.
+- A module that reads data about people must keep the same safeguards as the
+  core. A person's allocation, how their time is split between teams, may
+  only be seen by the person, their team lead, their team owner and their
+  line manager (AL-04). Personal data about colleagues is not passed on
+  outside ilag: analytics, for example, may not record whom a user looked up
+  (NF-09).
 - Modules differ. OKR belongs closely to teams and units, is built by the team
   that builds the core, and is edited by the same people who edit teams
   (ADR-0005). Hearings may come with duties of their own, such as archiving
@@ -186,10 +195,13 @@ frontend is the same for both.
    never changed or reused.
 3. **Modules read the core through the core's contract**, a versioned API for
    modules: units and their structure, people, teams, memberships and roles,
-   and who the visitor is and what they may do. It holds only what the
-   specification lets a module see, so it is never a way around AL-04 or
-   NF-09. The contract is versioned with SemVer, and each module states the
-   version it needs.
+   and who the visitor is and what they may do. It gives a module only what
+   the visitor may see in the core, and never more about a person than that
+   person's own page shows. A person's allocation, for example, only reaches
+   the person, their team lead, their team owner and their line manager
+   (AL-04). A module passes no personal data about colleagues on outside
+   ilag, such as to analytics (NF-09). The contract is versioned with SemVer,
+   and each module states the version it needs.
 4. **The core tells modules about changes.** When a team is renamed or ends,
    or a person leaves, the core sends an event to the modules that want it,
    through the jobs queue the imports use. A module may keep copies of what it
@@ -269,7 +281,8 @@ frontend is the same for both.
     Designsystemet's setup move into a package, `@ilag/ui`, which module
     pages use too.
 18. **Modules add no middleware.** The core's middleware decides who is logged
-    in (NF-11). A module that needs to act on every request gets a narrow
+    in, and makes sure no page or content can be reached without logging in
+    (NF-11). A module that needs to act on every request gets a narrow
     hook from the core instead.
 19. **The search asks each module.** The header search (ADR-0010) still
     searches the core's index, and also asks each module's search, as the
@@ -296,8 +309,10 @@ frontend is the same for both.
 ### The first modules
 
 22. **OKR is the first module, and is integrated.** It is built by the core's
-    team, belongs closely to teams and units (OK-02, OK-05), and is edited by
-    the people who edit teams, in the admin panel they already use (ADR-0005).
+    team, belongs closely to teams and units, whose pages show their OKRs and
+    whose confidence is added up through units and teams (OK-02, OK-05), and
+    is edited by the people who edit teams, in the admin panel they already
+    use (ADR-0005).
     None of the reasons in point 9 apply. Hearings look like a standalone
     module, and the first standalone module shows what logging in, access and
     a second admin panel cost in practice.
@@ -354,9 +369,12 @@ frontend is the same for both.
   means upgrading the modules in the distribution at the same time.
 - Server islands encrypt their props with a key from the build, so rolling
   deployments of the frontend need a fixed `ASTRO_KEY`.
-- OKR is in the specification (3.11), so it is built as a module here, but its
-  requirements do not change. OK-02, OK-05 and OK-07 decide what the contract
-  must give about units and teams, and where OKR's panels go.
+- OKR is already required in the specification, so building it as a module
+  doesn't change what it must do. Three of its requirements decide what the
+  contract must give about units and teams, and where OKR's panels go: a
+  team's and a unit's OKRs are shown on their pages (OK-02), confidence is
+  added up for a unit with its subunits and linked teams (OK-05), and the
+  total OKR status is shown on the front page and in the org chart (OK-07).
 - Still open:
   - **How the frontend gets a token for each standalone module**, such as
     Entra ID's on-behalf-of flow, and how long tokens last. The record on
