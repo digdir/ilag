@@ -12,6 +12,9 @@ export const FEEDBACK_CATEGORIES = [
   { value: 'utdatert', label: 'Utdatert' },
   { value: 'uklart', label: 'Uklart' },
   { value: 'mangler', label: 'Mangler' },
+  // Only from the icon by the visitor's own name on a team's page (TB-06),
+  // not offered in the general form, so these are easy to find.
+  { value: 'medlemskap', label: 'Medlemskap' },
   { value: 'annet', label: 'Annet' },
 ] as const
 

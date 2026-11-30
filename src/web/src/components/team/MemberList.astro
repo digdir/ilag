@@ -2,12 +2,17 @@
 import type { Member } from '../../types/team'
 import Avatar from '../Avatar.astro'
 import PersonLink from '../PersonLink.astro'
+import NotAMember from './NotAMember.astro'
 
 interface Props {
   members: Member[]
+  team: { id: number; name: string }
+  /** The visitor's person, to let them say they aren't in the team (TB-06). */
+  visitorPersonId?: number | null
 }
 
-const { members } = Astro.props
+const { members, team, visitorPersonId } = Astro.props
+const isVisitor = (member: Member) => visitorPersonId != null && member.personId === visitorPersonId
 ---
 
 {
@@ -16,9 +21,15 @@ const { members } = Astro.props
       {members.map((member) => (
         <li>
           <Avatar name={member.name} />
-          <span class="ds-paragraph name">
-            {member.personId ? <PersonLink id={member.personId} name={member.name} /> : member.name}
-          </span>
+          <div class="who">
+            {/* The icon sits on the name's corner, so the name is its anchor. */}
+            <div class="anchor">
+              <span class="ds-paragraph name">
+                {member.personId ? <PersonLink id={member.personId} name={member.name} /> : member.name}
+              </span>
+              {isVisitor(member) && <NotAMember member={member} team={team} />}
+            </div>
+          </div>
           <span class="ds-paragraph roles" data-size="sm">
             {member.roles.join(', ')}
           </span>
@@ -45,8 +56,16 @@ const { members } = Astro.props
     border-top: var(--ds-border-width-default) solid var(--ds-color-border-subtle);
   }
 
-  .name {
+  .who {
     flex: 1;
+  }
+
+  .anchor {
+    position: relative;
+    display: inline-block;
+  }
+
+  .name {
     margin: 0;
   }
 

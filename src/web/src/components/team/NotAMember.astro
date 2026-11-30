@@ -1,0 +1,91 @@
+---
+import { MEMBERSHIP_CATEGORY } from '../../lib/feedback'
+import { icons } from '../../lib/icons'
+import type { Member } from '../../types/team'
+
+interface Props {
+  /** The visitor's own membership. */
+  member: Member
+  team: { id: number; name: string }
+}
+
+const { member, team } = Astro.props
+// Sent through /meld-fra like the footer's form (TB-01), in a category of its
+// own (TB-06), about the team's page, so it goes to the teameier and
+// teamleder (TB-02). With the reporter, since the text says who it is anyway
+// (TB-05, TB-06).
+const page = `/organisering/team/${team.id}`
+const action = `/meld-fra?${new URLSearchParams({ side: page, tittel: team.name })}`
+const roles = member.roles.length ? ` (${member.roles.join(', ')})` : ''
+const text = `${member.name} står oppført som medlem av ${team.name}${roles}, men er ikke med i teamet.`
+const { PersonCross } = icons
+---
+
+<!-- Quiet by the name, red on hover and focus; the tooltip says what it's for. -->
+<button
+  class="ds-button not-a-member"
+  data-icon="true"
+  data-variant="tertiary"
+  data-color="neutral"
+  data-size="sm"
+  type="button"
+  aria-label="Ikke med i teamet?"
+  data-tooltip="Ikke med i teamet? Si fra"
+  data-placement="top"
+  command="show-modal"
+  commandfor="ikke-med-i-teamet">
+  <PersonCross aria-hidden="true" />
+</button>
+<dialog class="ds-dialog" id="ikke-med-i-teamet" data-modal="true" closedby="any" aria-labelledby="ikke-med-i-teamet-tittel">
+  <button
+    class="ds-button"
+    data-icon="true"
+    data-variant="tertiary"
+    data-color="neutral"
+    type="button"
+    aria-label="Lukk dialogvindu"
+    command="close"
+    commandfor="ikke-med-i-teamet"
+  />
+  <h2 class="ds-heading" data-size="sm" id="ikke-med-i-teamet-tittel">Er du ikke med i {team.name}?</h2>
+  <p class="ds-paragraph">
+    Si fra, så blir det rettet. Navnet ditt sendes med.
+  </p>
+  <form method="post" action={action}>
+    <input type="hidden" name="category" value={MEMBERSHIP_CATEGORY} />
+    <input type="hidden" name="contactMe" value="on" />
+    <input type="hidden" name="text" value={text} />
+    <button class="ds-button" type="submit">Send</button>
+    <button class="ds-button" data-variant="secondary" type="button" command="close" commandfor="ikke-med-i-teamet">
+      Avbryt
+    </button>
+  </form>
+</dialog>
+
+<style>
+  /* Small, on the top right corner of the name, like a badge. */
+  .not-a-member {
+    --dsc-button-size: var(--ds-size-5);
+    position: absolute;
+    inset-block-start: -0.55em;
+    inset-inline-start: calc(100% - 0.2em);
+  }
+
+  /* The SVG comes from another component, so it has no scoped attribute. */
+  .not-a-member :global(svg) {
+    width: 0.9em;
+    height: 0.9em;
+  }
+
+  .not-a-member:is(:hover, :focus-visible) {
+    color: var(--ds-color-danger-text-subtle);
+    background: var(--ds-color-danger-surface-tinted);
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-3);
+    margin-block-start: var(--ds-size-6);
+  }
+</style>

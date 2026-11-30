@@ -874,6 +874,14 @@ export const feedback = [
     text: 'Teamet bruker ikke lenger Figma, men Penpot.',
   },
   {
+    // As the icon by the name on a team's page sends it (TB-06).
+    team: 'Team Skjemabygger',
+    reporter: 'ihaugen@example.com',
+    category: 'medlemskap',
+    status: 'ny',
+    text: 'Ida Haugen står oppført som medlem av Team Skjemabygger (Teammedlem), men er ikke med i teamet.',
+  },
+  {
     unit: '10008675', // Digital strategi og samordning
     category: 'utdatert',
     status: 'under-arbeid',
