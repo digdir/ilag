@@ -2,8 +2,13 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Team from '../src/pages/organisering/team/[id].astro'
+import { concepts, teammandat } from './concepts'
 import { cookie, json, nettverk, skjemabygger } from './teams'
 import { backLink, trail } from './breadcrumbs'
+import { approvedMandate, joined } from './mandates'
+
+// The mandate section, from its heading to the end of the section.
+const mandateSection = (html: string) => html.match(/id="mandat"[\s\S]*?<\/section>/)?.[0] ?? ''
 
 const render = async (id: string) => {
   const container = await AstroContainer.create()
@@ -30,7 +35,8 @@ describe('team page', () => {
     expect(url.searchParams.get('depth')).toBe('3')
     expect(res.status).toBe(200)
     expect(html).toContain('Team Skjemabygger')
-    expect(html).toContain('Produktteam')
+    // The team type links to its page.
+    expect(html).toMatch(/<a class="ds-tag"[^>]*href="\/organisering\/team\/typer\/1"[^>]*>\s*Produktteam/)
     expect(html).toContain('Teamleder, Produkteier')
     expect(trail(html)).toEqual([
       ['Team', '/organisering/team'],
@@ -125,6 +131,126 @@ describe('team page', () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
 
     expect(await (await render('8')).text()).toContain('Ingen medlemmer registrert ennå.')
+  })
+
+  it('TO-07: lists the tools the team uses by name, linking to the toolbox', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+
+    const html = await (await render('7')).text()
+    const [, tools] = html.split('Verktøy teamet bruker</h2>')
+
+    expect(tools).toMatch(/href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
+    expect(tools).toMatch(/href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
+    expect(tools.indexOf('Figma')).toBeLessThan(tools.indexOf('OKR'))
+  })
+
+  it('TO-07: says so when the team has registered no tools', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+
+    expect(await (await render('8')).text()).toContain('Ingen verktøy registrert ennå.')
+  })
+
+  it('TO-04, TO-16: shows the approved mandate first, with its status and approval date', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(approvedMandate()) })))
+
+    const html = await (await render('7')).text()
+    const mandate = mandateSection(html)
+
+    expect(html.indexOf('id="mandat"')).toBeLessThan(html.indexOf('Teameier</h2>'))
+    expect(mandate).toMatch(/<span class="ds-tag" data-color="success"[^>]*>\s*Gjeldende/)
+    expect(mandate).toContain('Godkjent 15. september 2026')
+    for (const label of ['Hva skal vi løse?', 'Hva skal vi oppnå?', 'Hva forventes av oss?', 'Hvordan samarbeider vi med andre?']) {
+      expect(mandate).toMatch(new RegExp(`<h3[^>]*>\\s*${label.replace('?', '\\?')}`))
+    }
+    // TO-09: the fields are markdown.
+    expect(mandate).toContain('<strong>gode</strong>')
+    expect(mandate).toContain('<a href="https://example.com/innsikt" class="ds-link">innsikten</a>')
+    expect(mandate).toContain('<li>Et nytt skjema på under en dag.</li>')
+    expect(mandate).not.toContain('ikke komplett')
+  })
+
+  it('TO-10: says the mandate is incomplete, and which fields are missing', async () => {
+    const incomplete = approvedMandate({ status: 'draft', _status: 'draft', approvedAt: null, outcomes: null, collaboration: '  ' })
+    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(incomplete) })))
+
+    const mandate = mandateSection(await (await render('7')).text())
+
+    expect(mandate).toMatch(/<div class="ds-alert" data-color="warning"[^>]*>[\s\S]*Mandatet er ikke komplett\. Teamet fyller ut resten selv/)
+    expect(mandate).toMatch(/<li[^>]*>Hva skal vi oppnå\?<\/li>\s*<li[^>]*>Hvordan samarbeider vi med andre\?<\/li>/)
+    expect(mandate.match(/Ikke registrert ennå/g)).toHaveLength(2)
+    // TO-16: a mandate that has never been approved is a draft, which only its editors get.
+    expect(mandate).toMatch(/data-color="warning"[^>]*>\s*Utkast/)
+    expect(mandate).toContain('Ikke godkjent ennå')
+  })
+
+  it('says so when the team has no mandate the visitor may see', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined() })))
+    expect(mandateSection(await (await render('7')).text())).toContain('Mandat ikke registrert.')
+
+    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+    expect(mandateSection(await (await render('8')).text())).toContain('Mandat ikke registrert.')
+  })
+
+  it('BG-06: explains a concept in the description in a popover, read once as the visitor', async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+      new URL(url).pathname === '/api/begreper'
+        ? json({ docs: concepts })
+        : json({ ...skjemabygger, description: 'Teamet bruker OKR og <b>OKR</b> igjen.' }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const html = await (await render('7')).text()
+
+    const reads = fetchMock.mock.calls.filter(([url]) => new URL(url).pathname === '/api/begreper')
+    expect(reads).toHaveLength(1)
+    expect(new Headers(reads[0]![1]?.headers).get('Authorization')).toBe('JWT visitor-token')
+    // The first use only, as a button opening the concept's popover.
+    const buttons = [...html.matchAll(/<button type="button" data-popover="inline" popovertarget="([^"]+)"[^>]*>([^<]+)<\/button>/g)]
+    expect(buttons.map((m) => m[2])).toEqual(['OKR'])
+    const id = buttons[0]![1]
+    expect(html).toMatch(new RegExp(`<div class="ds-popover[^"]*" id="${id}" popover[^>]*>[\\s\\S]*?Objectives and key results`))
+    // «Teamet» is a concept that isn't explained automatically, and the text is escaped.
+    expect(html).not.toMatch(/<button[^>]*>Teamet<\/button>/)
+    expect(html).toContain('&lt;b&gt;OKR&lt;/b&gt;')
+  })
+
+  it('BG-06: explains both concepts when they share a word, in one popover', async () => {
+    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver hvorfor enheten finnes.', variants: ['mandatet'], autoLink: true }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        new URL(url).pathname === '/api/begreper'
+          ? json({ docs: [{ ...teammandat, variants: ['mandatet'] }, enhetsmandat] })
+          : json({ ...skjemabygger, description: 'Mandatet er godkjent.' }),
+      ),
+    )
+
+    const html = await (await render('7')).text()
+
+    const ids = [...html.matchAll(/class="ds-popover[^"]*" id="([^"]+)"/g)].map((m) => m[1])
+    expect(ids).toHaveLength(1)
+    expect(html).toContain(`popovertarget="${ids[0]}"`)
+    const popover = html.slice(html.indexOf(`id="${ids[0]}"`))
+    expect(popover).toMatch(/Enhetsmandat[\s\S]*Beskriver hvorfor enheten finnes[\s\S]*Teammandat[\s\S]*Beskriver hvorfor teamet finnes/)
+  })
+
+  it('BG-06: shows the description unmarked when the concepts can’t be read', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        new URL(url).pathname === '/api/begreper'
+          ? json({ errors: [{ message: 'Feil' }] }, 500)
+          : json({ ...skjemabygger, description: 'Teamet bruker OKR.' }),
+      ),
+    )
+
+    const res = await render('7')
+    const html = await res.text()
+
+    expect(res.status).toBe(200)
+    expect(html).toContain('Teamet bruker OKR.')
+    expect(html).not.toContain('popovertarget')
   })
 
   it('answers 404 when the CMS has no such team', async () => {

@@ -1,8 +1,9 @@
 import { readFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { isDeepStrictEqual } from 'util'
 
-import { getPayload, type Payload, type RequiredDataFromCollectionSlug, type Where } from 'payload'
+import { getPayload, type CollectionSlug, type GlobalSlug, type Payload, type RequiredDataFromCollectionSlug, type Where } from 'payload'
 import config from '@payload-config'
 
 import type { ImportError } from '../src/imports/csv'
@@ -20,17 +21,6 @@ import * as data from './seed-data'
 // again, and `pnpm db:seed:clear` only deletes it. They pass `reset` and
 // `clear` without dashes, since `payload run` only hands the script arguments
 // that aren't flags.
-
-type Slug =
-  | 'brukere'
-  | 'lokasjoner'
-  | 'enheter'
-  | 'personer'
-  | 'roller'
-  | 'teamtyper'
-  | 'teamtype-veiviser'
-  | 'team'
-  | 'teammedlemskap'
 
 // An administrator to log in to the admin panel with.
 const ADMIN = { email: 'admin@example.com', password: 'ilag' }
@@ -51,7 +41,7 @@ const readFiles = () => ({
   people: valid('personer.csv', readPeopleFile(file('personer.csv'))),
 })
 
-const findId = async (payload: Payload, collection: Slug, where: Where) => {
+const findId = async (payload: Payload, collection: CollectionSlug, where: Where) => {
   const { docs } = await payload.find({ collection, where, limit: 1, depth: 0 })
   return docs[0]?.id
 }
@@ -73,8 +63,8 @@ const importFile = async (payload: Payload, kind: 'units' | 'people', text: stri
 
 const seed = async (payload: Payload) => {
   const files = readFiles()
-  const created: Partial<Record<Slug, number>> = {}
-  const count = (collection: Slug) => (created[collection] = (created[collection] ?? 0) + 1)
+  const created: Partial<Record<CollectionSlug, number>> = {}
+  const count = (collection: CollectionSlug) => (created[collection] = (created[collection] ?? 0) + 1)
 
   let adminId = await findId(payload, 'brukere', { email: { equals: ADMIN.email } })
   if (!adminId) {
@@ -191,7 +181,40 @@ const seed = async (payload: Payload) => {
     roleIds.set(role.name, id)
   }
 
-  for (const { members, teamType, ...team } of data.teams) {
+  const toolIds = new Map<string, number>()
+  for (const { teamTypes, ...tool } of data.tools) {
+    let id = await findId(payload, 'verktoy', { name: { equals: tool.name } })
+    if (!id) {
+      id = (
+        await payload.create({
+          collection: 'verktoy',
+          data: {
+            ...tool,
+            resources: tool.resources.map((resource) => ({ ...resource })),
+            teamTypes: teamTypes.map((name) => teamTypeIds.get(name)!),
+          },
+        })
+      ).id
+      count('verktoy')
+    }
+    toolIds.set(tool.name, id)
+  }
+
+  for (const principle of data.principles) {
+    if (!(await findId(payload, 'prinsipper', { title: { equals: principle.title } }))) {
+      await payload.create({ collection: 'prinsipper', data: { ...principle } })
+      count('prinsipper')
+    }
+  }
+
+  for (const concept of data.concepts) {
+    if (!(await findId(payload, 'begreper', { name: { equals: concept.name } }))) {
+      await payload.create({ collection: 'begreper', data: { ...concept, variants: [...concept.variants] } })
+      count('begreper')
+    }
+  }
+
+  for (const { members, teamType, tools, ...team } of data.teams) {
     let teamId = await findId(payload, 'team', { name: { equals: team.name } })
     if (!teamId) {
       teamId = (
@@ -200,6 +223,7 @@ const seed = async (payload: Payload) => {
           data: {
             ...team,
             teamType: teamTypeIds.get(teamType)!,
+            tools: tools.map((name) => toolIds.get(name)!),
           } as RequiredDataFromCollectionSlug<'team'>,
         })
       ).id
@@ -221,19 +245,143 @@ const seed = async (payload: Payload) => {
     }
   }
 
-  // Users for some of the people, to try the admin panel as a team editor or
-  // as someone who may not edit, linked the way an Entra ID login links them.
-  for (const { person, email } of data.users) {
+  // Mandates, made through drafts and approval like in the admin panel. A
+  // team or unit that already has a mandate keeps it.
+  for (const { team, unit, approvedAt, draft, ...fields } of data.mandates) {
+    const ownerId = team
+      ? await findId(payload, 'team', { name: { equals: team } })
+      : await findId(payload, 'enheter', { externalUnitId: { equals: unit } })
+    if (!ownerId) continue
+    const owner = team ? { team: ownerId } : { unit: ownerId }
+    if (await findId(payload, 'mandater', team ? { team: { equals: ownerId } } : { unit: { equals: ownerId } })) continue
+    const mandate = await payload.create({
+      collection: 'mandater',
+      data: { ...owner, ...fields } as RequiredDataFromCollectionSlug<'mandater'>,
+      draft: true,
+    })
+    if (approvedAt) {
+      await payload.update({
+        collection: 'mandater',
+        id: mandate.id,
+        data: { _status: 'published', approvedAt: new Date(approvedAt).toISOString() },
+      })
+    }
+    if (draft) {
+      await payload.update({ collection: 'mandater', id: mandate.id, data: draft, draft: true })
+    }
+    count('mandater')
+  }
+
+  // Users for some of the people, to try the admin panel as a team editor, a
+  // redaktør or someone who may not edit, linked the way an Entra ID login
+  // links them.
+  for (const user of data.users) {
+    const { person, email } = user
     if (!(await findId(payload, 'brukere', { email: { equals: email } }))) {
       await payload.create({
         collection: 'brukere',
-        data: { email, password: ADMIN.password, person: personIds.get(person) },
+        data: {
+          email,
+          password: ADMIN.password,
+          person: personIds.get(person),
+          roles: 'roles' in user ? [...user.roles] : undefined,
+        },
       })
       count('brukere')
     }
   }
 
+  // Sent as the reporter, so the collection's hook stores them as it does for
+  // anyone who may be contacted.
+  for (const item of data.feedback) {
+    if (await findId(payload, 'tilbakemeldinger', { text: { equals: item.text } })) continue
+    const team = 'team' in item ? await findId(payload, 'team', { name: { equals: item.team } }) : undefined
+    const unit =
+      'unit' in item ? await findId(payload, 'enheter', { externalUnitId: { equals: item.unit } }) : undefined
+    const page = team ? `/organisering/team/${team}` : unit ? `/organisering/linjeorganisasjon/${unit}` : 'page' in item ? item.page : undefined
+    const reporter =
+      'reporter' in item
+        ? (await payload.find({ collection: 'brukere', where: { email: { equals: item.reporter } } })).docs[0]
+        : undefined
+    const { id } = await payload.create({
+      collection: 'tilbakemeldinger',
+      data: { category: item.category, text: item.text, status: 'ny', page: page!, team, unit, contactMe: Boolean(reporter) },
+      user: reporter ? { ...reporter, collection: 'brukere' } : undefined,
+    })
+    if (item.status !== 'ny') await payload.update({ collection: 'tilbakemeldinger', id, data: { status: item.status } })
+    count('tilbakemeldinger')
+  }
+
+  // A global can't be created or deleted, only filled in, and only while
+  // nothing is there, not even a draft.
+  for (const global of SEEDED_GLOBALS) {
+    const state = await globalState(payload, global)
+    if (state === 'empty') {
+      await publishGlobal(payload, global.slug, global.data)
+      console.log(`Filled in ${global.slug}`)
+    } else if (state === 'edited') console.log(`Left ${global.slug} as it is: it has been edited`)
+  }
+
   return created
+}
+
+// Leaves out what Payload adds and what is empty, so that the global can be
+// compared with the seed: the ids of array rows, and nulls, empty strings,
+// empty arrays and empty groups.
+const normalize = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    const items = value.map(normalize).filter((item) => item !== undefined)
+    return items.length ? items : undefined
+  }
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value)
+      .filter(([key]) => key !== 'id')
+      .map(([key, item]) => [key, normalize(item)] as const)
+      .filter(([, item]) => item !== undefined)
+    return entries.length ? Object.fromEntries(entries) : undefined
+  }
+  return value === null || value === '' ? undefined : value
+}
+
+// The globals the seed fills in, with what it fills in. `content` picks out
+// what counts when comparing a global with the seed; by default, the fields
+// the seed fills in.
+interface SeededGlobal {
+  slug: GlobalSlug
+  data: Record<string, unknown>
+  content?: (key: string, value: unknown) => unknown
+}
+
+const SEEDED_GLOBALS: SeededGlobal[] = [
+  {
+    slug: 'styringsfundament',
+    data: data.governanceFoundation,
+    // Payload fills in the plan's default title even when nothing is saved,
+    // and the seed uses the same title, so it doesn't count.
+    content: (key, value) => {
+      if (key !== 'plan' || !value || typeof value !== 'object') return value
+      const { title: _title, ...plan } = value as Record<string, unknown>
+      return plan
+    },
+  },
+  { slug: 'forside', data: data.frontPage },
+]
+
+// Publishes new content for a global. Its data type depends on which global
+// it is, which TypeScript can't follow through the list above.
+const publishGlobal = (payload: Payload, slug: GlobalSlug, content: Record<string, unknown>) =>
+  payload.updateGlobal({ slug, data: { ...content, _status: 'published' } as never })
+
+// Whether a global's latest version, a draft included, is empty, still the
+// seed's, or edited since. Only the fields the seed fills in count.
+const globalState = async (payload: Payload, global: SeededGlobal): Promise<'empty' | 'seed' | 'edited'> => {
+  const stored = { ...(await payload.findGlobal({ slug: global.slug, draft: true, depth: 0 })) } as Record<string, unknown>
+  const pick = global.content ?? ((_key: string, value: unknown) => value)
+  const content = (source: Record<string, unknown>) =>
+    normalize(Object.fromEntries(Object.keys(global.data).map((key) => [key, pick(key, source[key])])))
+  const current = content(stored)
+  if (current === undefined) return 'empty'
+  return isDeepStrictEqual(current, content(global.data)) ? 'seed' : 'edited'
 }
 
 // Deletes what the seed creates, matched on the same keys: the memberships
@@ -243,17 +391,22 @@ const removeSeed = async (payload: Payload) => {
   const files = readFiles()
   const employeeNumbers = files.people.people.map((p) => p.employeeNumber)
   const unitIds = files.units.units.map((u) => u.externalUnitId)
-  const deletes: [Slug | 'importkjoringer', Where][] = [
-    // Deleting a team deletes its memberships.
+  const deletes: [CollectionSlug, Where][] = [
+    ['tilbakemeldinger', { text: { in: data.feedback.map((f) => f.text) } }],
+    // Deleting a team deletes its memberships and its mandate.
     ['team', { name: { in: data.teams.map((t) => t.name) } }],
+    ['mandater', { 'unit.externalUnitId': { in: unitIds } }],
     ['teammedlemskap', { 'person.employeeNumber': { in: employeeNumbers } }],
+    ['verktoy', { name: { in: data.tools.map((t) => t.name) } }],
+    ['prinsipper', { title: { in: data.principles.map((p) => p.title) } }],
+    ['begreper', { name: { in: data.concepts.map((c) => c.name) } }],
     ['roller', { code: { in: data.roles.map((r) => r.code) } }],
     ['teamtype-veiviser', { title: { in: data.wizardQuestions.map((q) => q.title) } }],
     ['teamtyper', { name: { in: data.teamTypes.map((t) => t.name) } }],
     ['personer', { employeeNumber: { in: employeeNumbers } }],
     // Children before parents, so no unit is left pointing at a deleted one.
     ...(['section', 'department', 'support', 'authority', 'division', 'directorate'] as const).map(
-      (level): [Slug, Where] => ['enheter', { externalUnitId: { in: unitIds }, level: { equals: level } }],
+      (level): [CollectionSlug, Where] => ['enheter', { externalUnitId: { in: unitIds }, level: { equals: level } }],
     ),
     ['lokasjoner', { code: { in: data.locations.map((l) => l.code) } }],
     ['importkjoringer', { 'sender.email': { equals: ADMIN.email } }],
@@ -263,6 +416,21 @@ const removeSeed = async (payload: Payload) => {
     const { docs, errors } = await payload.delete({ collection, where })
     if (docs.length) console.log(`Deleted ${docs.length} from ${collection}`)
     for (const { message } of errors) console.error(`  ${collection}: ${message}`)
+  }
+  // Empties every field of a global while its content is still the seed's,
+  // keeping the versions. Content an administrator has written is left as it is.
+  for (const global of SEEDED_GLOBALS) {
+    const state = await globalState(payload, global)
+    if (state === 'edited') console.log(`Left ${global.slug} as it is: it has been edited`)
+    if (state !== 'seed') continue
+    const empty = Object.fromEntries(
+      Object.entries(global.data).map(([key, value]) => [
+        key,
+        Array.isArray(value) ? [] : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).map((k) => [k, null])) : null,
+      ]),
+    )
+    await publishGlobal(payload, global.slug, empty)
+    console.log(`Emptied ${global.slug}`)
   }
 }
 

@@ -1,4 +1,6 @@
 ---
+import Mandate from '../../../components/Mandate.astro'
+import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
 import SubUnits from '../../../components/linjeorganisasjon/SubUnits.astro'
 import UnitEmployees from '../../../components/linjeorganisasjon/UnitEmployees.astro'
@@ -6,7 +8,8 @@ import UnitLeader from '../../../components/linjeorganisasjon/UnitLeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getUnit, levelLabels } from '../../../lib/cms/units'
 
-const unit = await getUnit(Astro.params.id!, Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const unit = await getUnit(Astro.params.id!, cookie)
 if (!unit) Astro.response.status = 404
 
 // The units above it, between Linjeorganisasjon and the unit in the breadcrumbs.
@@ -19,8 +22,8 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
 ---
 
 <!--
-  The unit page (LO-02): the leader with contact information, the people who
-  work in the unit and the units under it. Mandate and OKR come later.
+  The unit page (LO-02): the mandate, the leader with contact information, the
+  people who work in the unit and the units under it. OKR comes later.
 -->
 <Layout
   title={unit ? `${unit.name} — ilag` : 'Fant ikke enheten — ilag'}
@@ -39,13 +42,17 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
             <h1 class="ds-heading" data-size="lg">
               {unit.name}
             </h1>
-            {unit.description.map((paragraph) => (
-              <p class="ds-paragraph description">{paragraph}</p>
-            ))}
+            <Prose text={unit.description} />
             {unit.advisesAllOfDigdir && (
               <Tag>Bistår og rådgir hele Digdir</Tag>
             )}
           </header>
+          <section aria-labelledby="mandat" data-color="neutral">
+            <h2 class="ds-heading" data-size="sm" id="mandat">
+              Mandat
+            </h2>
+            <Mandate mandate={unit.mandate} owner="unit" />
+          </section>
           <section aria-labelledby="leder" data-color="neutral">
             <h2 class="ds-heading" data-size="sm" id="leder">
               Leder
@@ -111,10 +118,6 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
     align-items: baseline;
     justify-content: space-between;
     gap: var(--ds-size-4);
-  }
-
-  .description {
-    margin: 0;
   }
 
   .meta {

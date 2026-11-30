@@ -1,11 +1,16 @@
 import { defineMiddleware } from 'astro:middleware'
 import { currentUser } from '@ilag/shared'
 
+import { conceptsFor } from './lib/cms/concepts'
+
 // Every page needs a logged-in user (NF-11), except the login page itself.
 // Payload owns the session: this only asks it who the cookie belongs to.
 // Content is still protected in Payload, whose access control decides what
 // each user may read.
 const PUBLIC_PATHS = ['/logg-inn', '/logg-inn/']
+
+// Endpoints that answer with data, not a page, and need no concepts to explain.
+const DATA_PATHS = ['/sok.json']
 
 export const onRequest = defineMiddleware(async (context, next) => {
   if (PUBLIC_PATHS.includes(context.url.pathname)) return next()
@@ -27,5 +32,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   context.locals.user = user
+  if (DATA_PATHS.includes(context.url.pathname)) return next()
+  // Start reading the concepts Prose explains (BG-06) now, alongside the
+  // page's own reads, instead of after them. The read never fails.
+  void conceptsFor(context.locals, context.request.headers.get('cookie'))
   return next()
 })

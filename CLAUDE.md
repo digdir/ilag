@@ -80,6 +80,7 @@ Follow the specification here, not the prototype, unless the specification is ch
 | Innsatsområde | Status page about an ongoing decision | Overview of focus areas, owner and linked teams (`IO-01`–`IO-06`) |
 | Team data | Imported from Baksia | Baksia is not a data source; the data in the prototype is test data |
 | Employees and units | Built from team members; units mostly missing | Fetched automatically from the HR system or Entra ID (`NF-07`, open question 6) |
+| Tilbakemeldinger | Sent to an overview visible to everyone, with the sender's name | Visible only to the content owner, administrators and the reporter (`TB-02`); no overview (`TB-04` removed); anonymous unless the reporter may be contacted (`TB-05`) |
 | Porteføljestyring | Explanatory page | Placeholder without requirements (open question 5); do not build yet |
 | Name | Saman | ilag, always lowercase, also at the start of a sentence |
 
@@ -116,10 +117,12 @@ CMS `:3000`, frontend `:4321`, PostgreSQL `:5432` (Docker).
 | --- | --- |
 | `pnpm setup` | Creates `.env` files. Safe to re-run. |
 | `pnpm db:up` | Starts PostgreSQL. `db:reset` destroys the volume and all data. |
-| `pnpm db:seed` | Test data: units and people from `src/cms/scripts/seed-files/*.csv` through the import, the rest from `seed-data.ts`, and the administrator `admin@example.com` with the password `ilag`. `db:seed:reset` recreates it, `db:seed:clear` deletes it. Refuses when `NODE_ENV` is production. |
+| `pnpm db:seed` | Test data: units and people from `src/cms/scripts/seed-files/*.csv` through the import, the rest from `seed-data.ts`, and the administrator `admin@example.com` with the password `ilag` (the other users in `seed-data.ts`, such as the redaktør `redaktor@example.com`, have the same password). `db:seed:reset` recreates it, `db:seed:clear` deletes it. Refuses when `NODE_ENV` is production. |
 | `pnpm dev` | Both apps. `pnpm dev:stop` stops leftovers. |
+| `pnpm dev:wt [worktree]` | Moves both dev servers to the worktree you are in (or `[worktree]`) in the background, on :3000 and :4321. A worktree on `ilag_dev` first gets its own empty database, `ilag_<worktree>`, and a worktree database with no users is seeded. `pnpm dev:status`, `pnpm dev:logs`, `pnpm dev:stop`. |
 | `pnpm lint` | ESLint for the CMS. |
 | `pnpm check:web` | Type-checks the frontend (`astro check`). Dev and build don't. |
+| `pnpm check:cms` | Type-checks the CMS with its tests and scripts (`tsc`). Dev doesn't, and ESLint isn't type-aware. |
 | `pnpm test` | CMS integration + frontend tests. Needs the database up. |
 | `pnpm test:e2e` | Playwright. Needs `pnpm --filter cms exec playwright install chromium` once. |
 | `pnpm generate:types` | Run after every change to a collection — regenerates types and copies them into `src/shared`. Then update the seed data. |
@@ -167,7 +170,9 @@ change the files, not the collections, and keep them in step with the contracts.
   of answering from memory: the frontend is on Astro 7, and its APIs change between
   majors.
 - The e2e tests write to whatever `DATABASE_URL` points at — they seed and delete
-  a user and a media document. Local databases only.
+  a user and a media document. Local databases only. They find elements by
+  role, label or text before `data-testid`, like the frontend's render tests
+  (see «Finding elements in tests» in `src/web/CLAUDE.md`).
 
 ## Branches
 

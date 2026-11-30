@@ -34,22 +34,37 @@ the front page then verifies that the frontend can reach the CMS.
 | --- | --- |
 | `pnpm dev` | Run CMS and frontend together |
 | `pnpm dev:cms` / `pnpm dev:web` | Run one of them |
-| `pnpm dev:stop` | Stop both dev servers (Astro runs as a detached daemon, so Ctrl+C alone leaves it running) |
+| `pnpm dev:wt [worktree]` | Move both dev servers to the worktree you are in, or to `[worktree]`, in the background; see [Switching worktrees](#switching-worktrees) |
+| `pnpm dev:status` / `pnpm dev:logs` | Which checkout serves :3000 and :4321 / follow their output |
+| `pnpm dev:stop` | Stop both dev servers, in whichever checkout they run (Astro can run as a detached daemon, so Ctrl+C alone may leave it running) |
 | `pnpm build` | Production build of both |
 | `pnpm setup` | Create missing `.env` files from the examples (safe to re-run) |
 | `pnpm db:up` / `pnpm db:down` | Start/stop PostgreSQL |
 | `pnpm db:reset` | Drop the volume and start a fresh database |
-| `pnpm db:seed` | Fill the database with test data: an administrator (`admin@example.com`, password `ilag`), locations, roles and teams, and units and people imported from the files in `src/cms/scripts/seed-files/`. The imports mark other units and people inactive |
+| `pnpm db:seed` | Fill the database with test data: an administrator (`admin@example.com`, password `ilag`), users for a teamleder, a teameier, an enhetsleder and a redaktør (see `users` in `src/cms/scripts/seed-data.ts`, same password), locations, roles and teams, and units and people imported from the files in `src/cms/scripts/seed-files/`. The imports mark other units and people inactive |
 | `pnpm db:seed:reset` | Delete the test data and create it again |
 | `pnpm db:seed:clear` | Delete the test data, and leave everything else |
 | `pnpm generate:types` | Regenerate Payload types into `src/shared` |
 | `pnpm make-admin <email>` | Make an existing user an administrator |
 | `pnpm lint` | ESLint for the CMS |
 | `pnpm check:web` | Type-check the frontend (`astro check`); `astro dev` and `astro build` don't |
+| `pnpm check:cms` | Type-check the CMS, its tests and scripts (`tsc`); `next dev` doesn't, and ESLint isn't type-aware |
 | `pnpm test` | All non-browser tests (CMS + frontend) |
 | `pnpm test:int` | CMS integration tests (vitest, Payload Local API) |
 | `pnpm test:web` | Frontend render tests (vitest, Astro container API) |
 | `pnpm test:e2e` | End-to-end tests (Playwright, needs browsers installed) |
+
+## Switching worktrees
+
+`pnpm dev:wt` moves the dev servers to the
+[Git worktree](https://git-scm.com/docs/git-worktree) you run it in (or the one
+you name, as in `pnpm dev:wt begreper`): it stops them wherever they run and
+starts them there in the background, still on :3000 and :4321. The first time, a
+worktree still on `ilag_dev` gets a database of its own, `ilag_<worktree>`, so
+branches don't drop each other's tables. It starts empty, not as a copy of
+`ilag_dev`, which may hold another branch's tables. A worktree database with no
+users gets the test data from `pnpm db:seed` once the CMS has loaded, so you can
+log in as `admin@example.com`.
 
 ## Ports
 
@@ -83,7 +98,7 @@ The e2e tests seed and then delete a `dev@payloadcms.com` user in whatever
 database `DATABASE_URL` points at, so don't run them against anything but a
 local database.
 
-CI (`.github/workflows/ci.yml`) runs `pnpm lint`, `pnpm check:web`, `pnpm test` and `pnpm test:e2e`
+CI (`.github/workflows/ci.yml`) runs `pnpm lint`, `pnpm check:web`, `pnpm check:cms`, `pnpm test` and `pnpm test:e2e`
 on every pull request to `main`, each against its own throwaway PostgreSQL.
 
 ## Login

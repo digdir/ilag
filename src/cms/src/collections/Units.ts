@@ -1,9 +1,12 @@
-import type { CollectionConfig, FieldAccess } from 'payload'
+import type { CollectionConfig } from 'payload'
 
+import { importOnly } from '../access/fields'
 import { isAdmin } from '../access/isAdmin'
-import { hiddenFromEditors } from '../access/teamEditor'
+import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isSignedIn } from '../access/isSignedIn'
 import { importEndpoints } from '../imports/endpoints'
+import type { SearchSubtitle } from '../search/subtitle'
+import { collectionGroups } from './groups'
 
 // The directorate, its divisions, departments and sections, imported from
 // their own file from Digdir's authoritative source (NF-07). The import writes
@@ -11,13 +14,21 @@ import { importEndpoints } from '../imports/endpoints'
 // delete units through the admin panel or the REST/GraphQL API, or change what
 // the import sets. Administrators set the leader and the description, which
 // the file doesn't have.
-// What a unit leader maintains in ilag (LO-03) will live elsewhere.
+// What a unit leader maintains in ilag (LO-03) lives elsewhere, such as the
+// unit's mandate in Mandates.
 //
 // The import matches units on externalUnitId, and sets `parent` from the
 // codes in the file. The field mapping is in docs/integrations/unit-import.md.
 
-// For the fields the import sets.
-const importOnly: FieldAccess = () => false
+// The levels of the organisation chart (LO-01), from the top.
+const LEVEL_OPTIONS = [
+  { label: 'Direktorat', value: 'directorate' },
+  { label: 'Divisjon', value: 'division' },
+  { label: 'Stab', value: 'support' },
+  { label: 'Tilsyn', value: 'authority' },
+  { label: 'Avdeling', value: 'department' },
+  { label: 'Seksjon', value: 'section' },
+] as const
 
 export const Units: CollectionConfig = {
   slug: 'enheter',
@@ -30,10 +41,14 @@ export const Units: CollectionConfig = {
     interface: 'Unit',
   },
   admin: {
-    // Team editors only see their teams in the admin panel.
-    hidden: hiddenFromEditors,
+    group: collectionGroups.organisation,
+    // Only administrators see it in the admin panel's menu.
+    hidden: hiddenUnlessAdmin,
     useAsTitle: 'name',
     defaultColumns: ['name', 'level', 'parent', 'leader', 'active'],
+  },
+  custom: {
+    searchSubtitle: ((doc) => LEVEL_OPTIONS.find((l) => l.value === doc.level)?.label) satisfies SearchSubtitle,
   },
   endpoints: importEndpoints('units'),
   access: {
@@ -73,20 +88,13 @@ export const Units: CollectionConfig = {
       name: 'level',
       type: 'select',
       required: true,
-      options: [
-        { label: 'Direktorat', value: 'directorate' },
-        { label: 'Divisjon', value: 'division' },
-        { label: 'Stab', value: 'support' },
-        { label: 'Tilsyn', value: 'authority' },
-        { label: 'Avdeling', value: 'department' },
-        { label: 'Seksjon', value: 'section' },
-      ],
+      options: [...LEVEL_OPTIONS],
       access: { update: importOnly },
     },
     {
       // What the unit does, in a few sentences, shown under the unit's name on
       // its page (LO-02). Set by an administrator; the import never changes
-      // it. The mandate (LO-02, LO-03) is separate and comes later.
+      // it. The mandate (LO-02, LO-03) is in Mandates.
       name: 'description',
       type: 'textarea',
       label: 'Beskrivelse',
@@ -143,6 +151,15 @@ export const Units: CollectionConfig = {
       type: 'join',
       collection: 'personer',
       on: 'units',
+    },
+    {
+      // The unit's mandate (LO-02), at most one. Read access on mandates
+      // applies: drafts only reach those who may edit them (ADR-0007).
+      name: 'mandate',
+      type: 'join',
+      collection: 'mandater',
+      on: 'unit',
+      defaultLimit: 1,
     },
   ],
 }

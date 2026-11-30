@@ -148,9 +148,13 @@ ilag inngår i og må sees i sammenheng med følgende:
 
 - **Prosjektleder** — kan redigere innhold knyttet til sitt eget prosjekt.
 
+- **Teameier** — kan redigere mandatet til sine team, og er den eneste som kan godkjenne det (jf. TO-09, TO-16).
+
 - **Teamleder/produkteier** — kan redigere innhold knyttet til sitt eget team.
 
 - **Teammedlem/prosjektdeltaker** — kan redigere innhold knyttet til teamet eller prosjektet vedkommende er medlem av, jf. 2.1.
+
+Teamets mandat er et unntak: det kan bare redigeres av teameier og teamleder, og bare godkjennes av teameier (jf. TO-09, TO-16).
 
 - **Administrator** — kan opprette og vedlikeholde felles innhold som gjelder på tvers av Digdir (f.eks. teamtyper, verktøytyper, roller, begreper og prinsippområder). Rollen innehas av Organisasjonslæring (VSU).
 
@@ -192,13 +196,15 @@ Teamoversikt skal gi en oversikt over alle team i Digdir, deres leveranser og gr
 | TO-06 | Systemet skal la brukeren filtrere team etter medlemmenes lokasjon.                                                                                                        | Kan       |
 | TO-07 | Systemet skal vise hvilke verktøy et team bruker, der dette er registrert.                                                                                                 | Kan       |
 | TO-08 | Systemet skal la ledere opprette og endre team.                                                                                                                            | Må        |
-| TO-09 | Systemet skal la teamet registrere mandatet i faste felter etter Digdirs mandatmal (jf. Vedlegg 3).                                                                        | Må        |
+| TO-09 | Systemet skal la teameier og teamleder registrere mandatet i de fire faste feltene fra Digdirs mandatmal (jf. Vedlegg 3), formatert med markdown.                         | Må        |
 | TO-10 | Systemet skal vise om mandatet er komplett, og hvilke felter som mangler.                                                                                                  | Bør       |
 | TO-11 | Systemet skal la teamet registrere teamkontrakten i faste felter etter strukturen i Vedlegg 4.                                                                             | Bør       |
 | TO-12 | Systemet skal vise om teamkontrakten er komplett, og hvilke felter som mangler.                                                                                            | Kan       |
 | TO-13 | Systemet skal vise feltet «Personlig bruksanvisning» i teamkontrakten bare for teamets medlemmer.                                                                          | Må        |
 | TO-14 | Systemet skal la teamet registrere hvilke brukergrupper det leverer til, valgt fra brukergruppene i styringsfundamentet, eller markere at teamet leverer internt i Digdir. | Bør       |
 | TO-15 | Systemet skal la brukeren filtrere teamoversikten etter brukergruppe.                                                                                                      | Kan       |
+| TO-16 | Systemet skal vise mandatets status (utkast, gjeldende eller utgått) og datoen det ble godkjent. Bare teameier kan godkjenne mandatet og gjøre det gjeldende.               | Må        |
+| TO-17 | Systemet skal ta vare på alle versjoner av et mandat, både utkast og godkjente versjoner.                                                                                  | Må        |
 
 ### 3.2 Roller og ansvar (RAMO)
 RAMO (Rolle, Ansvar, Myndighet og Oppgaver) er en strukturmodell som gir en tydelig beskrivelse av hva en rolle innebærer. Modellen bidrar til å avklare forventninger, redusere uklarheter og skape et bedre grunnlag for samarbeid og oppgaveløsning. Forkortelsene står for Rolle, Ansvar, Myndighet og Oppgaver.
@@ -256,7 +262,7 @@ Verktøykasse skal gi et samlet og filtrerbart bibliotek over anbefalte metoder,
 | VK-02 | Systemet skal for hvert verktøy vise hvilken verktøytype det tilhører.                                            | Må        |
 | VK-03 | Systemet skal for hvert verktøy vise en kort beskrivelse og formål.                                               | Må        |
 | VK-04 | Systemet skal la brukeren søke og filtrere verktøy etter verktøytype.                                             | Bør       |
-| VK-05 | Systemet skal la brukeren filtrere verktøy etter teamtype.                                                        | Kan       |
+| VK-05 | Systemet skal vise hvilke verktøy som passer for en teamtype på teamtypens side.                                  | Kan       |
 | VK-06 | Systemet skal la en teamleder registrere hvilke verktøy teamet bruker.                                            | Må        |
 | VK-07 | Systemet skal lenke til eksterne ressurser for verktøyet for mer detaljerte beskrivelser og anbefalinger om bruk. | Bør       |
 | VK-08 | Systemet skal lenke til faktiske verktøy der Digdir har lisens.                                                   | Må        |
@@ -280,7 +286,7 @@ Begreper skal gi et samlet og søkbart begrepsapparat for team- og leveransearbe
 | BG-03 | Systemet skal la brukeren søke i begrepslisten.                                                                                      | Bør       |
 | BG-04 | Systemet skal vise kobling til begrepet i en ekstern begrepskatalog (f.eks. data.norge.no), der dette finnes.                        | Bør       |
 | BG-05 | Systemet skal vise ytterligere metadata for begrepet utover beskrivelsen, der dette er registrert.                                   | Kan       |
-| BG-06 | Systemet skal, der alle begreper brukes, gi brukeren en «inline» forklaring uten at brukeren må forlate siden/konteksten man står i. | Må        |
+| BG-06 | Systemet skal, der begreper brukes i tekst, gi brukeren en «inline» forklaring uten at brukeren må forlate siden/konteksten man står i. Begrepene finnes automatisk ut fra navnet og registrerte bøyningsformer. Administrator bestemmer hvilke begreper som forklares slik. Forklaringen gis første gang begrepet brukes i hver tekst, på sider for ett team, én enhet, én rolle, én teamtype eller ett verktøy, ikke i lister. | Må        |
 
 ### 3.6 Prinsipper
 Prinsipper beskriver de grunnleggende føringene for hvordan vi organiserer team, følger dem opp og hvilke rammer teamet skal forholde seg til. De gir teamene et felles utgangspunkt for prioriteringer, beslutninger og samarbeid.
@@ -300,7 +306,7 @@ Prinsipper skal gi et samlet sted for prinsipper som skal bidra til å forme kul
 |-------|--------------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | PR-01 | Systemet skal vise en liste over registrerte prinsipper.                                                                                   | Må        |
 | PR-02 | Systemet skal for hvert prinsipp vise hvilket område prinsippet tilhører.                                                                  | Må        |
-| PR-03 | Systemet skal la brukeren søke og filtrere prinsipper etter område.                                                                        | Bør       |
+| PR-03 | Systemet skal la brukeren filtrere prinsipper etter område.                                                                                | Bør       |
 | PR-04 | Systemet skal la et team, en enhet eller et prosjekt knytte egne prinsipper til seg selv.                                                  | Kan       |
 | PR-05 | Systemet skal vise prinsipper knyttet til et gitt team, enhet eller prosjekt sammen med dets øvrige informasjon (f.eks. i Teamoversikten). | Bør       |
 | PR-06 | Systemet skal la brukeren definere hvilke områder prinsipper skal kunne knyttes til (eks. lederprinsipper, arkitekturprinsipper)           | Må        |
@@ -397,7 +403,7 @@ Linjeorganisasjon skal gi alle ansatte en oppdatert oversikt over Digdirs enhete
 | LO-01 | Systemet skal vise et organisasjonskart over Digdirs linjeorganisasjon med divisjoner, avdelinger og seksjoner.              | Må        |
 | LO-02 | Systemet skal ha en side per enhet som viser mandat, leder med kontaktinformasjon, ansatte og underenheter.                  | Må        |
 | LO-03 | Systemet skal la enhetsleder redigere mandat og øvrig innhold for egen enhet.                                                | Må        |
-| LO-04 | Systemet skal vise status for enhetens mandat, for eksempel førsteutkast eller ikke komplett.                                | Bør       |
+| LO-04 | Systemet skal vise status for enhetens mandat (utkast, gjeldende eller utgått), og om det er komplett (jf. TO-10).           | Bør       |
 | LO-05 | Systemet skal la brukeren navigere fra organisasjonskartet til enhetssider og videre til teamene som er knyttet til enheten. | Bør       |
 | LO-06 | Systemet skal markere enheter som bistår og rådgir hele Digdir, ikke bare egen divisjon.                                     | Kan       |
 | LO-07 | Systemet skal ha en egen side for direktøren med presentasjon, direktørens ansvar og lenker til aktuelle opptak og nyheter.  | Bør       |
@@ -454,9 +460,10 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 | ID    | Beskrivelse                                                                                                                                                                       | Prioritet |
 |-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | TB-01 | Systemet skal la brukeren melde inn feil og mangler fra hver side, med kategori (faktafeil, utdatert, uklart, mangler, annet).                                                    | Bør       |
-| TB-02 | Systemet skal sende tilbakemeldingen til den som eier innholdet: teamleder for teamets innhold, enhetsleder for enhetens innhold og Organisasjonslæring (VSU) for felles innhold. | Bør       |
-| TB-03 | Systemet skal la eieren av innholdet sette status på tilbakemeldingen (ny, under arbeid, rettet, avvist).                                                                         | Kan       |
-| TB-04 | Systemet skal vise en oversikt over innmeldte tilbakemeldinger og status, åpen for alle ansatte.                                                                                  | Kan       |
+| TB-02 | Systemet skal gi tilbakemeldingen til den som eier innholdet: teameier og teamleder for teamets innhold, enhetsleder for enhetens innhold og administratorene for felles innhold. Bare eieren, administratorene og innmelderen kan lese tilbakemeldingen. | Bør |
+| TB-03 | Systemet skal la eieren av innholdet og administratorene sette status på tilbakemeldingen (ny, under arbeid, rettet, avvist). | Kan |
+| TB-04 | *Fjernet.* Tilbakemeldingene vises ikke i en oversikt for alle ansatte; se TB-02. | – |
+| TB-05 | Systemet skal lagre hvem som meldte inn tilbakemeldingen bare når innmelderen sier ja til å bli kontaktet. Ellers er tilbakemeldingen anonym. | Bør |
 
 ## 4. Informasjonsmodell
 ### 4.1 Entiteter
@@ -484,13 +491,17 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Prinsipp** – kan knyttes til et område (generell kategori, f.eks. arkitektur eller ledelse) og/eller til en spesifikk enhet, et prosjekt eller et team
 
-- **Begrep** – definert begrep fra begrepsapparatet, med mulig kobling mot ekstern begrepskatalog (data.norge.no) og egne metadata utover beskrivelsen
+- **Begrep** – definert begrep fra begrepsapparatet, med navn, definisjon, andre former (som bøyningsformer) og om begrepet skal forklares automatisk der det brukes (BG-06), med mulig kobling mot ekstern begrepskatalog (data.norge.no) og egne metadata utover beskrivelsen
 
-- **Innhold** – tekstinnhold av en definert type knyttet til team eller prosjekt, f.eks. mandat
+- **Mandat** – hvorfor et team eller en enhet finnes, hva det skal oppnå og hva som forventes, i de fire faste feltene fra mandatmalen (jf. Vedlegg 3), skrevet i markdown. Et mandat hører til ett team eller én enhet, og et team eller en enhet har høyst ett mandat. Enheter deler ikke mandat; enheter som har et felles mandat, får hvert sitt. Mandatet har status utkast, gjeldende eller utgått, og datoen det ble godkjent. En godkjent versjon er gjeldende til en ny versjon godkjennes; da er den utgått, fra datoen den ble erstattet. Alle versjoner tas vare på, også utkast (jf. TO-16, TO-17).
+
+- **Innhold** – tekstinnhold av en definert type knyttet til team eller prosjekt, f.eks. strategi
 
 - **Lokasjon** – kontor i en by som en person hører til, med kode og navn. Lokasjonene registreres manuelt i ilag av en administrator. Personens lokasjon hentes som en kode fra Digdirs autoritative kilde (jf. NF-07)
 
-- **Innholdstype** – definert type innhold f eks mandat og strategi
+- **Innholdstype** – definert type innhold f eks strategi
+
+- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Gjelder et team, en enhet eller felles innhold, og det avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05).
 
 ### 4.2 Logisk datamodell
 Den logiske datamodell viser entitetene og relasjonene imellom dem, samt hva relasjonen er.
@@ -516,6 +527,8 @@ erDiagram
     Enhet ||--o{ Prosjekt : "eier"
     Enhet ||--o{ Team : "eier"
     Prosjekt ||--|{ Team : ""
+    Team |o--o| Mandat : "har"
+    Enhet |o--o| Mandat : "har"
     Enhet ||--o{ Innhold : "skaper"
     Team ||--o{ Innhold : "skaper"
     Innhold }o--o{ Begrep : "bruker"
@@ -524,6 +537,9 @@ erDiagram
     Team }|--|{ Leveranse : "skaper"
     Enhet }o--o{ Verktoy : "bruker"
     Team }o--o{ Verktoy : "bruker"
+    Verktoy }o--o{ Teamtype : "passer for"
+    Team ||--o{ Tilbakemelding : "får"
+    Enhet ||--o{ Tilbakemelding : "får"
 ```
 
 ## 5. Ikke funksjonelle krav
@@ -738,7 +754,7 @@ Et tydelig formål gjør det enklere å skape relevant aktivitet og verdi for de
 ## Vedlegg 3: Verktøy - Teammandat
 Et teammandat sier hvorfor teamet finnes, hva det skal oppnå og hvilke rammer det har. ilag bruker mandatmalen fra arbeidspakken «Helhetlig prioritering og styringspraksis», slik at team, prosjekter og enheter beskriver oppdraget sitt på samme måte.
 
-Malen består av følgende felter:
+Malen består av følgende felter. I ilag registreres de fire første, frem til «Andre rammer». De øvrige er veiledning for arbeidet med mandatet, og registreres ikke som egne felter.
 
 **Hva skal vi løse?**
 

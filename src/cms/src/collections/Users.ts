@@ -1,11 +1,19 @@
-import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeLoginHook, type CollectionConfig } from 'payload'
+import {
+  APIError,
+  type CollectionBeforeChangeHook,
+  type CollectionBeforeLoginHook,
+  type CollectionConfig,
+  type FieldHook,
+} from 'payload'
 
+import { mayUseAdminPanel } from '../access/adminPanel'
 import { isAdmin } from '../access/isAdmin'
-import { hiddenFromEditors, isTeamEditor } from '../access/teamEditor'
+import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isIntegration } from '../access/isIntegration'
 import { isSignedIn } from '../access/isSignedIn'
 import { oidcEndpoints, providersEndpoint } from '../auth/oidc'
 import { providers } from '../auth/providers'
+import { collectionGroups } from './groups'
 
 // The first user, created on /admin of an empty database, has to be able to
 // use the admin panel and make others administrators. Not someone who just
@@ -26,6 +34,16 @@ const refuseIntegrationLogin: CollectionBeforeLoginHook = ({ user }) => {
   return user
 }
 
+// Whether the user may use the admin panel, on their own user only, so the
+// frontend can show the way there with the user it already reads on every
+// page (/brukere/me). Worked out on every read, never stored, so it follows
+// when someone becomes or stops being teamleder. Not access control: the
+// admin panel still asks mayUseAdminPanel.
+const canAccessAdminOfSelf: FieldHook = async ({ data, req }) => {
+  if (!req.user || req.user.collection !== 'brukere' || data?.id !== req.user.id) return undefined
+  return mayUseAdminPanel({ req })
+}
+
 // Everyone who can log in. People log in with Entra ID (NF-02), which creates
 // their user the first time, or with an email and password set in Payload
 // (NF-12), the fallback for when Entra ID doesn't work.
@@ -40,8 +58,9 @@ export const Users: CollectionConfig = {
     interface: 'User',
   },
   admin: {
-    // Team editors only see their teams in the admin panel.
-    hidden: hiddenFromEditors,
+    group: collectionGroups.system,
+    // Only administrators see it in the admin panel's menu.
+    hidden: hiddenUnlessAdmin,
     useAsTitle: 'email',
     defaultColumns: ['email', 'firstName', 'lastName', 'roles'],
   },
@@ -54,9 +73,7 @@ export const Users: CollectionConfig = {
     useAPIKey: true,
   },
   access: {
-    // Administrators, and the teameiere and teamledere who edit their teams
-    // (TO-08, RO-06).
-    admin: async ({ req }) => isAdmin(req.user) || (await isTeamEditor(req)),
+    admin: mayUseAdminPanel,
     read: ({ req }) => isAdmin(req.user) || (isSignedIn(req.user) ? { id: { equals: req.user!.id } } : false),
     create: ({ req }) => isAdmin(req.user),
     update: ({ req }) => isAdmin(req.user),
@@ -84,6 +101,8 @@ export const Users: CollectionConfig = {
       hasMany: true,
       options: [
         { label: 'Administrator', value: 'admin' },
+        // Maintains shared content, such as tools, principles and concepts.
+        { label: 'Redaktør', value: 'editor' },
         // May call the import endpoints and nothing else (ADR-0003).
         { label: 'Integrasjon', value: 'integration' },
       ],
@@ -107,6 +126,22 @@ export const Users: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: 'Settes ved innlogging fra personen med samme e-post.',
+      },
+    },
+    {
+      // Set by canAccessAdminOfSelf; see there.
+      name: 'canAccessAdmin',
+      type: 'checkbox',
+      virtual: true,
+      access: {
+        create: () => false,
+        update: () => false,
+      },
+      admin: {
+        hidden: true,
+      },
+      hooks: {
+        afterRead: [canAccessAdminOfSelf],
       },
     },
     {

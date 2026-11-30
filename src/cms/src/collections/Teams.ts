@@ -3,15 +3,36 @@ import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownTeams } from '../access/teamEditor'
+import type { SearchSubtitle } from '../search/subtitle'
+import { collectionGroups } from './groups'
 
-// A team's memberships mean nothing without the team, and point at it with a
-// required relationship, so they go first.
-const deleteMemberships: CollectionBeforeDeleteHook = async ({ id, req }) => {
+// A team's memberships and mandate mean nothing without the team, and point
+// at it, so they go first. Deleting the mandate deletes its history too;
+// teams are normally closed (`active`) rather than deleted.
+const deleteMembershipsAndMandate: CollectionBeforeDeleteHook = async ({ id, req }) => {
   await req.payload.delete({
     collection: 'teammedlemskap',
     where: { team: { equals: id } },
     req,
   })
+  await req.payload.delete({
+    collection: 'mandater',
+    where: { team: { equals: id } },
+    req,
+  })
+}
+
+// The team type's name, for the search. The team comes unpopulated.
+const teamTypeName: SearchSubtitle = async ({ teamType }, req) => {
+  if (teamType == null) return null
+  if (typeof teamType === 'object') return teamType.name
+  try {
+    const type = await req.payload.findByID({ collection: 'teamtyper', id: teamType, depth: 0, req, select: { name: true } })
+    return type.name
+  } catch {
+    // The team type is gone.
+    return null
+  }
 }
 
 // Teams in Digdir (TO-01). Administrators create and delete them. A team's
@@ -28,6 +49,7 @@ export const Teams: CollectionConfig = {
     interface: 'Team',
   },
   admin: {
+    group: collectionGroups.team,
     useAsTitle: 'name',
     defaultColumns: ['name', 'teamType', 'active'],
     // Only the list in the admin panel. Not access control: read is open to
@@ -44,7 +66,10 @@ export const Teams: CollectionConfig = {
     delete: ({ req }) => isAdmin(req.user),
   },
   hooks: {
-    beforeDelete: [deleteMemberships],
+    beforeDelete: [deleteMembershipsAndMandate],
+  },
+  custom: {
+    searchSubtitle: teamTypeName,
   },
   defaultSort: 'name',
   fields: [
@@ -74,6 +99,15 @@ export const Teams: CollectionConfig = {
       defaultValue: true,
     },
     {
+      // VK-06, shown on the team's page (TO-07). The teameier and teamleder
+      // may change it, like the rest of the team.
+      name: 'tools',
+      label: 'Verktøy teamet bruker',
+      type: 'relationship',
+      relationTo: 'verktoy',
+      hasMany: true,
+    },
+    {
       // The members and their roles (TO-03).
       name: 'members',
       type: 'join',
@@ -88,6 +122,15 @@ export const Teams: CollectionConfig = {
       // person's location and units, when the request's depth asks for it; a
       // join stops at the membership by default.
       maxDepth: 3,
+    },
+    {
+      // The team's mandate (TO-04), at most one. Read access on mandates
+      // applies: drafts only reach those who may edit them (ADR-0007).
+      name: 'mandate',
+      type: 'join',
+      collection: 'mandater',
+      on: 'team',
+      defaultLimit: 1,
     },
   ],
 }

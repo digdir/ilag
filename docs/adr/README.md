@@ -43,6 +43,10 @@ exploit a weakness that hasn't been fixed yet.
 | [0004](0004-payload-sdk-for-cms-reads.md) | Payload's SDK for reading the CMS | Proposed |
 | [0005](0005-team-editors-use-the-admin-panel.md) | People who edit a team's content use the admin panel | Proposed |
 | [0006](0006-team-type-wizard-in-the-cms.md) | The team type wizard's questions live in the CMS | Proposed |
+| [0007](0007-mandates-with-versions-and-approval.md) | Mandates as a versioned collection with approval | Proposed |
+| [0008](0008-unit-memberships-with-roles.md) | Unit memberships with roles | Proposed |
+| [0009](0009-automatic-concept-marking.md) | Concepts are explained automatically where they are used | Accepted |
+| [0010](0010-search-with-payloads-search-plugin.md) | Search with Payload's search plugin | Proposed |
 
 ## Template
 

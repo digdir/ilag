@@ -390,13 +390,207 @@ export const wizardQuestions = [
     },
 ] as const
 
-// Team types by name, and members by employeeNumber with their roles by name,
-// following the roles recommended for each team type (RO-03).
+// Every team type by name, for the tools that suit all of them.
+const allTeamTypes = teamTypes.map((type) => type.name)
+
+// The principles in Vedlegg 6 of the specification. 1–7 apply to everyone,
+// 8 and 9 are leadership principles and 10 is an architecture principle.
+export const principles = [
+  {
+    number: 1,
+    title: 'Vi løser reelle brukerbehov',
+    area: 'felles',
+    description:
+      'Vi starter med å forstå hvem vi gjør det for og blir kjent med brukeren vår – innbygger, næringsliv, offentlig sektor eller egne kolleger - gjennom brukerorientering. Vi kartlegger behov, tester løsninger og prioriterer det som skaper mest verdi for flest, med hensyn prinsipper for digital inkludering.',
+  },
+  {
+    number: 2,
+    title: 'Vi jobber helhetlig og tverrfaglig',
+    area: 'felles',
+    description:
+      'Vi etterstreber å levere med et tverrfaglig perspektiv der det er hensiktsmessig. Vi ser hvordan våre leveranser henger sammen med andre team, produkter, tjenester og brukerreiser. Vi koordinerer avhengigheter aktivt og jobber for at brukeren opplever en sømløs tjeneste – uavhengig av hvor mange team eller miljøer som er involvert.',
+  },
+  {
+    number: 3,
+    title: 'Vi bygger stabile team med riktig kapasitet og god forankring',
+    area: 'felles',
+    description:
+      'Vi etablerer team med faste medlemmer og tilstrekkelig kapasitet til å levere. Vi unngår å «tynne ut» team med for mange parallelle oppgaver eller hyppige bytter av medlemmer. Stabilitet gir bedre flyt, mindre kontekstbytte og høyere kvalitet. Alle team har egen teameier og teamleder samt definert handlingsrom gjennom eget mandat og teamkontrakt. Team som er definert som produktteam bør ha en produkteier (kombinert med teamlederrollen eller i tillegg) og følger prinsipper for produktorganisering.',
+  },
+  {
+    number: 4,
+    title: 'Vi måler effekt, ikke bare aktivitet gjennom tydelige mål og frihet under ansvar',
+    area: 'felles',
+    description:
+      'Team og medarbeidere får klare mål knyttet til effekt og samfunnsnytte gjennom nyttestyring, ikke detaljerte oppgavelister. Innenfor disse målene har teamet og medarbeiderne myndighet til å velge hvordan de jobber – så lenge de holder seg innenfor avtalte rammer og søker avklaring når det trengs, i tråd med Tight-loose-tight ledelse. Vi følger opp team på resultater og samfunnseffekt, ikke på hvor mange oppgaver som er utført. I Digdir bruker vi OKR-er som målingssystem for å holde fokus på det som virkelig betyr noe for brukerne og samfunnet.',
+  },
+  {
+    number: 5,
+    title: 'Vi leverer i korte, læringsdrevne sykluser',
+    area: 'felles',
+    description:
+      'Vi jobber iterativt, tester tidlig og ofte, og tilpasser oss basert på tilbakemeldinger og data i tråd med smidige arbeidsmetoder. Korte sykluser i form av sprinter og MVPer gir oss mulighet til å lære underveis, redusere risiko og øke farten på det som virker.',
+  },
+  {
+    number: 6,
+    title: 'Vi deler åpent og lærer sammen',
+    area: 'felles',
+    description:
+      'Kode, dokumentasjon, metoder og lærdommer deles åpent internt. Vi feirer både suksesser og feil – så lenge vi lærer av dem. Vi har en kultur hvor det er trygt å stille spørsmål, si ifra og utfordre hverandre respektfullt. Alle team gjennomfører retrospektive øvelser og/eller helsesjekk med jevne mellomrom og bidrar i demoer eller erfaringsutveksling for å systematisere læring.',
+  },
+  {
+    number: 7,
+    title: 'Vi utvikler medarbeiderskap sammen',
+    area: 'felles',
+    description:
+      'Medarbeiderskap handler om hvordan vi forholder oss til oppgavene våre, til Digdir og til hverandre. Det er et forpliktende samspill der vi som medarbeidere og ledere sammen tar ansvar for samarbeid, utvikling og resultater. Når vi eier egne oppgaver, bidrar på tvers og handler i tråd med Digdirs verdier, skaper vi en kultur preget av tillit, engasjement og gode resultater.',
+  },
+  {
+    number: 8,
+    title: 'Vi leder gjennom tydelig retning og handlingsrom',
+    area: 'ledelse',
+    description:
+      'Ledere setter tydelige mål og rammer – og gir team og medarbeidere frihet til å finne løsninger innenfor dem. Vi leder etter tight-loose-tight-prinsippet: stramme nok rammer til å sikre retning og samspill, løse nok til å gi autonomi og eierskap, og tett nok oppfølging til å lære underveis og justere kursen når det trengs. Ledere tar initiativ som styrker samarbeid, involvering og leveranser.',
+  },
+  {
+    number: 9,
+    title: 'Vi prioriterer i fellesskap',
+    area: 'ledelse',
+    description:
+      'Porteføljestyret samordner tiltak som går på tvers av divisjonene, og delegerer det divisjonene kan eie selv. Prioritering skjer i dialog, ikke gjennom parallelle køer.',
+  },
+  {
+    number: 10,
+    title: 'Vi gjenbruker før vi bygger nytt',
+    area: 'arkitektur',
+    description:
+      'Vi ser etter nasjonale fellesløsninger, felles komponenter og eksisterende data før vi lager noe eget. Nye løsninger skal passe inn i nasjonal arkitektur og følge etablerte standarder.',
+  },
+] as const
+
+// The toolbox in the prototype (TOOLS), with team types by name from its «For
+// hvem». A tool every team can use is linked to every team type, as the roles
+// are. Links only where the prototype names a real site.
+export const tools = [
+  {
+    name: 'Teammandat',
+    toolType: 'mal',
+    teamTypes: ['Produktteam', 'Leveranseteam', 'Støtteteam', 'Fagnettverk'],
+    description:
+      'Sier hvorfor teamet finnes, hva det har ansvar for, hvilket handlingsrom det har og hvordan det skal skape verdi over tid.',
+    resources: [],
+  },
+  {
+    name: 'Prosjektmandat',
+    toolType: 'mal',
+    teamTypes: ['Prosjektteam'],
+    description: 'Beskriver formål, mål, rammer og myndighet for et prosjekt med definert start og slutt.',
+    resources: [],
+  },
+  {
+    name: 'Teamkontrakt',
+    toolType: 'mal',
+    teamTypes: allTeamTypes,
+    description:
+      'Avklarer hvordan medlemmene skal samarbeide, kommunisere, ta beslutninger og håndtere uenighet.',
+    resources: [],
+  },
+  {
+    name: 'OKR',
+    toolType: 'metode',
+    teamTypes: allTeamTypes,
+    description:
+      'Målstyring som holder fokus på hva teamet vil oppnå og hvordan suksess måles. Fungerer best når strategisk retning ovenfra møter operativt eierskap i teamene.',
+    resources: [],
+  },
+  {
+    name: 'Prosjektveiviseren',
+    toolType: 'veileder',
+    teamTypes: ['Prosjektteam'],
+    description:
+      'Digdirs støtte for planlegging, organisering og gjennomføring av større eller mer komplekse prosjekter.',
+    // The address the specification links to.
+    resources: [{ label: 'Prosjektveiviseren', url: 'https://prosjektveiviseren.digdir.no/' }],
+  },
+  {
+    name: 'Produktorganisering i offentlig sektor',
+    toolType: 'veileder',
+    teamTypes: ['Produktteam'],
+    description:
+      'Anbefaling som gir veiledning om produktorganisering, og som bør brukes ved etablering og videreutvikling av produktteam.',
+    resources: [],
+  },
+  {
+    name: 'Retrospektiv',
+    toolType: 'metode',
+    teamTypes: allTeamTypes,
+    description: 'Fast øvelse der teamet ser tilbake på perioden og blir enige om hva som skal endres.',
+    resources: [],
+  },
+  {
+    name: 'DevOps',
+    toolType: 'metode',
+    teamTypes: ['Produktteam'],
+    description:
+      'Arbeidsmåte der utvikling og drift er samlet i samme team, med små og hyppige endringer, automatisert testing og utrulling, og tett oppfølging av løsningen i bruk.',
+    resources: [],
+  },
+  {
+    name: 'Helsesjekk for team',
+    toolType: 'metode',
+    teamTypes: allTeamTypes,
+    description: 'Jevnlig pulsmåling av samarbeid, mestring og retning i teamet.',
+    resources: [],
+  },
+  {
+    name: 'Produktstrategi',
+    toolType: 'mal',
+    teamTypes: ['Produktteam'],
+    description: 'Beskriver produktets retning, hvem brukerne er og hvilket problem produktet løser for dem.',
+    resources: [],
+  },
+  {
+    name: 'Team Restart',
+    toolType: 'metode',
+    teamTypes: allTeamTypes,
+    description:
+      'Opplegg for å starte et etablert team på nytt, for eksempel etter endringer i mandat, sammensetning eller retning.',
+    resources: [],
+  },
+  {
+    name: 'KI Skills Bibliotek',
+    toolType: 'verktoy',
+    teamTypes: allTeamTypes,
+    description: 'Samling av ferdige KI-ferdigheter som team kan ta i bruk og dele med hverandre.',
+    resources: [],
+  },
+  {
+    name: 'Begrepskatalogen',
+    toolType: 'verktoy',
+    teamTypes: allTeamTypes,
+    description: 'Nasjonal katalog for begrepsdefinisjoner. Begreper i ilag kan kobles til definisjoner her.',
+    toolUrl: 'https://data.norge.no/concepts',
+    resources: [],
+  },
+  {
+    name: 'Figma',
+    toolType: 'verktoy',
+    teamTypes: allTeamTypes,
+    description: 'Digdir har lisens. Brukes til design, skisser og samarbeid om grensesnitt.',
+    toolUrl: 'https://www.figma.com',
+    resources: [],
+  },
+] as const
+
+// Team types by name, members by employeeNumber with their roles by name,
+// following the roles recommended for each team type (RO-03), and the tools
+// the team uses by name (VK-06).
 export const teams = [
   {
     name: 'Team Skjemabygger',
     teamType: 'Produktteam',
     description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
+    tools: ['Teammandat', 'OKR', 'DevOps', 'Figma'],
     members: [
       { person: '1005', roles: ['Teameier'] },
       { person: '1008', roles: ['Teamleder', 'Produkteier'] },
@@ -409,6 +603,7 @@ export const teams = [
     name: 'Team Innlogging',
     teamType: 'Leveranseteam',
     description: 'Leverer innloggingsløsningen til offentlige tjenester.',
+    tools: ['Teammandat', 'Teamkontrakt', 'Retrospektiv'],
     members: [
       { person: '1004', roles: ['Teameier'] },
       { person: '1007', roles: ['Teamleder'] },
@@ -422,6 +617,7 @@ export const teams = [
     name: 'Prosjekt Nytt intranett',
     teamType: 'Prosjektteam',
     description: 'Erstatter dagens intranett innen utgangen av 2027.',
+    tools: ['Prosjektmandat', 'Prosjektveiviseren'],
     members: [
       { person: '1003', roles: ['Prosjekteier'] },
       { person: '1006', roles: ['Prosjektleder'] },
@@ -434,6 +630,7 @@ export const teams = [
     name: 'Støtteteam Arbeidsflate',
     teamType: 'Støtteteam',
     description: 'Gir de andre teamene felles verktøy og arbeidsflater.',
+    tools: [],
     members: [
       { person: '1002', roles: ['Teameier'] },
       { person: '1016', roles: ['Teamleder'] },
@@ -444,6 +641,7 @@ export const teams = [
     name: 'Fagnettverk for universell utforming',
     teamType: 'Fagnettverk',
     description: 'Deler kunnskap om universell utforming på tvers av divisjonene.',
+    tools: [],
     members: [
       { person: '1006', roles: ['Teameier'] },
       { person: '1012', roles: ['Fagkoordinator'] },
@@ -453,9 +651,461 @@ export const teams = [
   },
 ] as const
 
+// Mandates (TO-09, LO-02), made up. Each in a different state: approved,
+// approved with a new draft on top, never approved and incomplete, and a
+// unit's. `approvedAt` publishes the mandate; `draft` is saved after it.
+type MandateText = Partial<Record<'problem' | 'outcomes' | 'expectations' | 'collaboration', string>>
+
+export const mandates: (MandateText & {
+  team?: string
+  unit?: string
+  approvedAt?: string
+  draft?: MandateText
+})[] = [
+  {
+    team: 'Team Skjemabygger',
+    approvedAt: '2026-09-15',
+    problem:
+      'Offentlige virksomheter bruker mye tid på å lage og vedlikeholde skjema, og mange skjema er vanskelige å fylle ut. Se [innsikten fra brukerintervjuene](https://example.com/innsikt).',
+    outcomes:
+      '- Virksomhetene lager et nytt skjema på under en dag.\n- Flere enn 90 % av skjemaene består testene for universell utforming.',
+    expectations:
+      'Teamet eier skjemaverktøyet og svarer for drift og videreutvikling. Teamet rapporterer til teameier, og prioriterer innenfor rammene i porteføljeforum.',
+    collaboration:
+      'Samarbeider tett med **Team Innlogging** om innlogging i skjema, og med Brukeropplevelse og design om komponentene.',
+  },
+  {
+    team: 'Team Innlogging',
+    approvedAt: '2026-10-01',
+    problem: 'Innbyggere og virksomheter trenger en sikker og enkel innlogging til offentlige tjenester.',
+    outcomes: 'Innloggingen er tilgjengelig 99,9 % av tiden, og færre brukere trenger hjelp til å logge inn.',
+    expectations: 'Teamet eier innloggingsløsningen og svarer for drift, sikkerhet og videreutvikling.',
+    collaboration: 'Samarbeider med tjenesteeierne som bruker løsningen, og med Team Skjemabygger.',
+    draft: {
+      outcomes:
+        'Innloggingen er tilgjengelig 99,95 % av tiden, færre brukere trenger hjelp, og alle tjenester har tatt i bruk den nye påloggingsflyten.',
+    },
+  },
+  {
+    team: 'Støtteteam Arbeidsflate',
+    problem: 'Teamene i Digdir bruker ulike verktøy for det samme, og bruker tid på å sette dem opp.',
+  },
+  {
+    unit: '10003276', // FEL - Utvikling
+    approvedAt: '2026-08-20',
+    problem: 'Fellesløsningene må utvikles i takt med behovene til virksomhetene som bruker dem.',
+    outcomes: 'Fellesløsningene leveres med jevn kvalitet, og nye behov kommer raskere i produksjon.',
+    expectations: 'Avdelingen svarer for utvikling og drift av fellesløsningene, og for kompetansen som trengs.',
+    collaboration: 'Samarbeider med Strategi og forretningsutvikling om prioriteringer, og med teamene om leveransene.',
+  },
+]
+
+// Concepts from the prototype (TERMS), with the inflected forms to match
+// (BG-06). Explained automatically where the prototype did (TERM_TIPS); common
+// words like «team» are not.
+export const concepts = [
+  {
+    name: 'Rammeverk',
+    definition:
+      'En overordnet struktur, et sett med regler, retningslinjer eller standarder som brukes som grunnlag for å bygge eller organisere noe annet. ilag beskriver hvordan vi i Digdir ønsker å jobbe for best mulig å levere på formålet vårt.',
+    variants: ['rammeverket'],
+    autoLink: true,
+  },
+  {
+    name: 'Team',
+    definition:
+      'En gruppe Digdir-medarbeidere, og eventuelt eksterne, som arbeider sammen om leveranser.',
+    variants: ['teamet', 'teamene'],
+    autoLink: false,
+  },
+  {
+    name: 'Enhet',
+    definition:
+      'En gruppe Digdir-medarbeidere i linjeorganisasjonen: divisjon, avdeling eller seksjon.',
+    variants: ['enheten', 'enheter', 'enhetene'],
+    autoLink: false,
+  },
+  {
+    name: 'Leveranse',
+    definition:
+      'Alt som skapes av eller kommer ut av et team eller prosjekt. Kan være et digitalt produkt, en rapport, et arrangement, en prosess eller daglig drift.',
+    variants: ['leveransen', 'leveranser', 'leveransene'],
+    autoLink: false,
+  },
+  {
+    name: 'Teammandat',
+    definition:
+      'Beskriver hvorfor teamet finnes, teamets ansvar, handlingsrom og hvordan det skal skape verdi over tid.',
+    variants: ['teammandatet', 'teammandater'],
+    autoLink: true,
+  },
+  {
+    name: 'Teamkontrakt',
+    definition:
+      'Beskriver samarbeidet innad i teamet: hvordan medlemmene skal jobbe sammen for å lykkes med mandatet.',
+    variants: ['teamkontrakten', 'teamkontrakter'],
+    autoLink: true,
+  },
+  {
+    name: 'RAMO',
+    definition:
+      'Rolle, ansvar, myndighet og oppgaver. Strukturmodell som gir en tydelig beskrivelse av hva en rolle innebærer.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'OKR',
+    definition:
+      'Objectives and key results. Målstyringsverktøy som hjelper team å fokusere på hva de ønsker å oppnå og hvordan suksess måles.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'Innsatsområde',
+    definition:
+      'Prioritert strategisk område opprettet av porteføljestyret, med egen områdeansvarlig som koordinerer relevante tverrgående team mot felles mål.',
+    variants: ['innsatsområdet', 'innsatsområder', 'innsatsområdene'],
+    autoLink: true,
+  },
+  {
+    name: 'Tverrgående team',
+    definition:
+      'Team satt sammen av ressurser fra flere divisjoner, for eksempel et produktteam med medlemmer fra PRT og TDU.',
+    variants: ['tverrgående teamet', 'tverrgående teamene'],
+    autoLink: true,
+  },
+  {
+    name: 'Porteføljestyret',
+    definition:
+      'Toppledergruppen i rollen der de beslutter strategisk retning og prioriteringer, og oppretter, følger opp og legger ned innsatsområder og programmer.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'Tight-loose-tight',
+    definition:
+      'Ledelsesform der mål og rammer er tydelige, mens teamet selv velger hvordan arbeidet gjøres, og resultatet følges opp.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'Produkteier',
+    definition:
+      'En produkteier har ansvar for å sikre at produktteamet jobber med de riktige behovene og prioriteringene innenfor produktets mål, mandat og rammer. Produkteieren har vanligvis ansvar for å forvalte og prioritere produktkøen, avklare behov og forventninger med interessenter, og sørge for at teamets arbeid henger sammen med produktstrategien og virksomhetens mål.',
+    variants: ['produkteieren', 'produkteiere'],
+    autoLink: true,
+  },
+  {
+    name: 'Retrospektiv',
+    definition:
+      'Retrospektiv er en metode der teamet ser tilbake på arbeidet og arbeidsmetode for å lære og forbedre seg. Teamet vurderer hva som fungerte godt, hva som bør forbedres, og hvilke tiltak som kan gjøre neste arbeidsrunde bedre.',
+    variants: ['retrospektivet', 'retrospektiver'],
+    autoLink: true,
+  },
+  {
+    name: 'Produkttrio',
+    definition:
+      'Et produktteam bør normalt dekke minst tre perspektiver: fag/forvaltning, brukeropplevelse/design og teknologi/data. I offentlig tjenesteutvikling er det ofte også behov for juridisk kompetanse, og når dette perspektivet legges til omtales det noen ganger som en produktkvartett.',
+    variants: ['produkttrioen'],
+    autoLink: true,
+  },
+  {
+    name: 'Teknisk gjeld',
+    definition:
+      'Vedlikeholdsetterslep som oppstår over tid dersom man ikke setter av nok tid og ressurser til å forbedre og rydde opp i den tekniske løsningen fortløpende. Teknisk gjeld gjør det gradvis vanskeligere og dyrere å endre eller videreutvikle produktet.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'Smidig styring',
+    definition:
+      'En måte å lede og prioritere utviklingsarbeid på der en styrer etter mål og effekt, fremfor detaljerte planer og milepæler. Målet er å få bedre flyt, raskere forbedringer og mer kontroll gjennom hyppig oppfølging og brukerinnsikt.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'Produktorganisering',
+    definition:
+      'Tverrfaglig organisering av utvikling og forvaltning rundt et produkt, eller tjeneste, istedenfor funksjonelle avdelinger eller midlertidige strukturer som prosjekter. Produktorganisering skifter fokus fra funksjonelle siloer og midlertidige prosjekter til varige, autonome produktteam som trinnvis forbedrer helhetlige produkter basert på brukernes tilbakemeldinger.',
+    variants: [],
+    autoLink: true,
+  },
+  {
+    name: 'Helsesjekk',
+    definition:
+      'En regelmessig evaluering av teamets trivsel, samarbeid og arbeidsforhold. Teamet vurderer ulike områder som motivasjon, kommunikasjon, kvalitet og flyt, for å avdekke utfordringer tidlig og iverksette forbedringstiltak.',
+    variants: ['helsesjekken', 'helsesjekker'],
+    autoLink: true,
+  },
+  {
+    name: 'Kanban',
+    definition:
+      'Kanban er en smidig metode som brukes for å visualisere arbeid, begrense pågående arbeid og skape bedre flyt. Arbeidet vises ofte på en tavle der oppgaver flyttes mellom ulike steg.',
+    variants: [],
+    autoLink: false,
+  },
+  {
+    name: 'Sprint',
+    definition:
+      'En sprint er en fast tidsboks i Scrum. I løpet av sprinten prioriterer, planlegger og leverer teamet et inkrement eller en del av en større løsning. En sprint varer ofte to, tre eller fire uker.',
+    variants: ['sprinten', 'sprinter'],
+    autoLink: false,
+  },
+] as const
+
 // Users to log in as with a password, linked to people in the teams above.
 export const users = [
   { person: '1008', email: 'teamleder@example.com', description: 'teamleder for Team Skjemabygger' },
   { person: '1004', email: 'teameier@example.com', description: 'teameier for Team Innlogging' },
   { person: '1012', email: 'ihaugen@example.com', description: 'teammedlem and fagkoordinator, edits no team' },
+  { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
+  { person: '1015', email: 'redaktor@example.com', description: 'redaktør for shared content, edits no team', roles: ['editor'] },
 ] as const
+
+// Reported errors (TB-01) on a team, a unit and a page for all of Digdir, so
+// each owner has something to read (TB-02). `reporter` is a user above, or
+// none for anonymous feedback (TB-05).
+export const feedback = [
+  {
+    team: 'Team Skjemabygger',
+    reporter: 'ihaugen@example.com',
+    category: 'faktafeil',
+    status: 'ny',
+    text: 'Teamet bruker ikke lenger Figma, men Penpot.',
+  },
+  {
+    unit: '10008675', // Digital strategi og samordning
+    category: 'utdatert',
+    status: 'under-arbeid',
+    text: 'Beskrivelsen nevner en seksjon som ble lagt ned i fjor.',
+  },
+  {
+    page: '/verktoy/verktoykasse',
+    reporter: 'teamleder@example.com',
+    category: 'mangler',
+    status: 'ny',
+    text: 'Verktøykassen mangler en mal for retrospektiv.',
+  },
+] as const
+
+// The styringsfundament (SF-01), with the prototype's texts. The prototype's
+// PDFs are linked in the markdown where GitHub Pages publishes the prototype,
+// so the seed needs no uploads.
+const prototypeDoc = (name: string) => `https://digdir.github.io/ilag/assets/docs/${name}.pdf`
+const link = (label: string, href: string) => `[${label}](${href})`
+const bullets = (...items: string[]) => items.map((item) => `- ${item}`).join('\n')
+const paragraphs = (...items: string[]) => items.join('\n\n')
+
+export const governanceFoundation = {
+  intro:
+    'Digdirs visjon, samfunnsoppdrag, målbilde, verdier, brukergrupper og institusjonelle roller, samlet på én side.',
+  footnote:
+    'Styringsfundamentet er inspirert av kompasset til Mattilsynet og strategy house-modellen, og samler Digdirs strategiske og kulturmessige ambisjonar på éin stad.',
+  vision: 'ilag for ein enklare digital kvardag',
+  mission: 'Vi bidrar til ein effektiv, brukerretta og samordna digitalisering av offentleg sektor',
+  documents: [
+    {
+      title: 'Regelverk',
+      tag: 'Varig',
+      summary:
+        'Bevilgningsreglementet, økonomireglementet og bestemmelsene om økonomistyring i staten gir føringene for virksomhetsstyringen',
+      details: paragraphs(
+        bullets(
+          'Digdir er et ordinært forvaltningsorgan og en bruttobudsjettert virksomhet.',
+          'Regelverket gjelder for hele staten og er grunnlaget for budsjett, regnskap og fullmakter.',
+        ),
+        link(
+          'Bevilgningsreglementet',
+          'https://www.regjeringen.no/no/tema/okonomi-og-budsjett/statlig-okonomistyring/bevilgningsreglementet/id439274/',
+        ),
+        link(
+          'Reglement og bestemmelser om økonomistyring i staten',
+          'https://www.regjeringen.no/no/tema/okonomi-og-budsjett/statlig-okonomistyring/reglement-for-okonomistyring-i-staten/id438887/',
+        ),
+      ),
+    },
+    {
+      title: 'Hovedinstruksen',
+      tag: 'Varig',
+      summary:
+        'Hovedinstruksen fastsettes av Digdirs eierdepartementet, Digitaliserings- og forvaltningsdepartementet (DFD)',
+      details: paragraphs(
+        bullets(
+          'Beskriver Digdirs samfunnsoppdrag, myndighet og ansvar.',
+          'Fastsetter krav til styringsdialog og rapportering (kap. 3.3).',
+          'Gjeldende instruks er fra 8. januar 2025.',
+        ),
+        link('Hovudinstruks for Digdir 2025 (PDF)', prototypeDoc('hovudinstruks-2025')),
+      ),
+    },
+    {
+      title: 'Tildelingsbrevet',
+      tag: 'Årlig',
+      summary:
+        'Gjennom tildelingsbrevet gir DFD resultatmål, prioriteringer, oppdrag, rapporteringskrav og økonomiske rammer for det enkelte budsjettår',
+      details: paragraphs(
+        'Gjennom året kommer supplerende tildelingsbrev og egne oppdragsbrev.',
+        link('Tildelingsbrev 2026 (PDF)', prototypeDoc('tildelingsbrev-2026')),
+        link(
+          'Supplerende tildelingsbrev nr. 1 (PDF)',
+          prototypeDoc('tildelingsbrev-2026-supplerende-1'),
+        ),
+        link(
+          'Supplerende tildelingsbrev nr. 2 (PDF)',
+          prototypeDoc('tildelingsbrev-2026-supplerende-2'),
+        ),
+        link(
+          'Utredningsoppdrag om tungregning for KI (PDF)',
+          prototypeDoc('utredningsoppdrag-tungregning-ki'),
+        ),
+      ),
+    },
+  ],
+  goals: [
+    {
+      title: 'Vi fremmer samordning og prioritering for en mer effektiv offentleg sektor',
+      details: paragraphs(
+        bullets(
+          'Er den føretrekte kunnskapskjelda for tverrgåande digitaliseringsbehov.',
+          'Utarbeider og forvaltar eit nasjonalt vegkart for digitaliseringsstrategien.',
+          'Gir tydelege råd om korleis digitalisering kan gi størst samfunnsnytte.',
+          'Utviklar nye modellar for finansiering, styring og samarbeid om felles digitalisering.',
+          'Leverer sikre, effektive og nyttige fellesløysingar',
+        ),
+        link(
+          'Les meir om målet',
+          'https://www.digdir.no/digdir/vi-fremmer-samordning-og-prioritering-en-mer-effektiv-offentlig-sektor/7213',
+        ),
+      ),
+    },
+    {
+      title: 'Vi leder an i ansvarleg og innovativ bruk av data og kunstig intelligens',
+      details: paragraphs(
+        bullets(
+          'Vidareutviklar felles infrastruktur og arkitektur for sikker og effektiv deling og bruk av data på tvers av offentleg og privat sektor.',
+          'Gir rettleiing, byggjer kompetanse og deler erfaringar som gjer det enklare å ta i bruk data og KI.',
+          'Bruker KI-Noreg til å styrkje innsatsen på området og gi rettleiing for trygg og ansvarleg bruk av KI.',
+          'Vidareutviklar, saman med andre, nasjonale standardar, referansearkitektur og felleskomponentar for ansvarleg og innovativ bruk av KI i offentleg sektor.',
+        ),
+        link(
+          'Les meir om målet',
+          'https://www.digdir.no/digdir/vi-leder-i-ansvarlig-og-innovativ-bruk-av-data-og-kunstig-intelligens/7313',
+        ),
+      ),
+    },
+    {
+      title: 'Vi sikrar trygg tilgang til digitale tenester for alle',
+      details: paragraphs(
+        bullets(
+          'Sikrar tilgang til digitale tenester for alle gjennom innføring av digital identitets-lommebok og fullmaktsløsninger for de som ikkje kan eller vil bruke eID.',
+          'Legger til rette for at offentleg og privat sektor innoverer og hentar ut gevinstar av nye moglegheiter for datadeling i økosystemet for digitale lommebøker.',
+          'Samordnar arbeidet med digital identitet gjennom implementering av eIDAS 2.0 og ivaretakast av norske interesser opp mot EU.',
+        ),
+        link(
+          'Les meir om målet',
+          'https://www.digdir.no/digdir/vi-sikrer-trygg-tilgang-til-digitale-tjenester-alle/7314',
+        ),
+      ),
+    },
+    {
+      title: 'Vi løyser komplekse utfordringar saman og tilpassar oss en verden i rask endring',
+      details: paragraphs(
+        bullets(
+          'Samarbeider tett med næringsliv, frivillig sektor og andre sentrale aktørar.',
+          'Tek utgangspunkt i brukarane sine behov og løyser komplekse oppgåver som eitt samla direktorat.',
+          'Arbeider datadrive og smidig for å vere meir tilpassingsdyktige og betre rusta til å møte nye utfordringar.',
+          'Legg vekt på tidleg utprøving og læring for å utvikle gode løysingar.',
+          'Er ein attraktiv arbeidsplass der tilsette trivst, utviklar seg og byggjer kompetanse.',
+        ),
+        link(
+          'Les meir om målet',
+          'https://www.digdir.no/digdir/vi-loser-komplekse-utfordringer-sammen-og-tilpasser-oss-en-verden-i-rask-endring/7315',
+        ),
+      ),
+    },
+  ],
+  plan: {
+    title: 'Virksomhetsplanen',
+    text: paragraphs(
+      'Virksomhetsplanen, inkl. budsjettfordeling beskriver overordnede mål og rammer for virksomheten, hovedprioriteringer og føringer, intern budsjettfordeling, samt drifts- og utviklingsoppgaver. OKR på avdelingsnivå inkluderes i virksomhetsplan.',
+      link('Virksomhetsplan 2026 (PDF)', prototypeDoc('virksomhetsplan-2026')),
+    ),
+  },
+  values: [
+    {
+      name: 'Påliteleg',
+      text: 'Vi er til å stole på, tek ansvar for heilheta og leverer kvalitet. Vi fremmer samarbeid, sikrar gjenbruk og tenkjer langsiktig.',
+    },
+    {
+      name: 'Inkluderande',
+      text: 'Vi jobbar brukerretta, tek utgangspunkt i behova til brukargruppene våre og tek hensyn til ulike perspektiv. Alle skal kunne finne, forstå og løyse brukaroppgåvene sine.',
+    },
+    {
+      name: 'Uredd',
+      text: 'Vi er framtidsretta, vågar å utfordre, og har leiarar som stolar på dei som er nærast arbeidet. Vi utforskar og utviklar oss løpande gjennom innsikt, innovasjon og ærleg, open deling.',
+    },
+  ],
+  audiences: paragraphs(
+    bullets('Offentleg sektor', 'Innbyggarar', 'Næringslivet', 'Frivillig sektor', 'Interne'),
+    'Vi jobbar brukerretta, tek utgangspunkt i behova til brukargruppene våre og tek hensyn til ulike perspektiv.',
+  ),
+  roles: bullets(
+    'Ledestjerne for digitalisering i offentleg sektor',
+    'Pådrivar for digital samhandling og innovasjon',
+    'Forvaltar av Norges digitale grunnmur',
+    'Forkjempar for digital inkludering',
+  ),
+}
+
+// The front page (3.15), with the prototype's texts. The prototype's third
+// entrance is about OKR, which ilag doesn't have yet, and its changes are
+// about pages that aren't built, so these are changes ilag has had.
+const day = (date: string) => `${date}T00:00:00.000Z`
+
+export const frontPage = {
+  eyebrow: 'Rammeverk for team og leveranser',
+  title: 'Slik jobber vi sammen i Digdir',
+  intro:
+    'ilag er vår felles måte å jobbe sammen på – der vi bygger tillit, deler ansvar og drar i samme retning som ett lag.',
+  entries: [
+    {
+      title: 'Ny i Digdir?',
+      text: 'Start med organisasjonen og begrepene. Da blir resten av rammeverket lettere å lese.',
+      links: [
+        { label: 'Se organisasjonen', href: '/organisering/linjeorganisasjon' },
+        { label: 'Begreper', href: '/verktoy/begreper' },
+      ],
+    },
+    {
+      title: 'Skal du etablere et team?',
+      text: 'Veiviseren tar deg gjennom noen spørsmål og foreslår arbeidsform, mandatkrav og roller.',
+      links: [{ label: 'Start veiviseren', href: '/verktoy/veiviser' }],
+    },
+  ],
+  changes: [
+    {
+      date: day('2026-11-24'),
+      text: 'Prinsippene kan filtreres etter område.',
+      href: '/styring/prinsipper',
+    },
+    {
+      date: day('2026-11-20'),
+      text: 'Verktøyene som passer for en teamtype, vises på teamtypens side.',
+      href: '/verktoy/verktoykasse',
+    },
+    {
+      date: day('2026-11-18'),
+      text: 'Veiviseren hjelper deg å finne riktig teamtype.',
+      href: '/verktoy/veiviser',
+    },
+    {
+      date: day('2026-11-16'),
+      text: 'Team og enheter har fått mandat, som teameier godkjenner.',
+      href: '/organisering/team',
+    },
+    {
+      date: day('2026-11-06'),
+      text: 'Saman har byttet navn til ilag.',
+    },
+  ],
+}

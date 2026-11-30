@@ -67,17 +67,23 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    brukere: User;
-    medier: Media;
-    personer: Person;
-    lokasjoner: Location;
-    enheter: Unit;
-    roller: Role;
-    teamtyper: TeamType;
-    'teamtype-veiviser': TeamTypeWizardQuestion;
+    prinsipper: Principle;
+    mandater: Mandate;
     team: Team;
     teammedlemskap: TeamMembership;
+    teamtyper: TeamType;
+    verktoy: Tool;
+    begreper: Concept;
+    'teamtype-veiviser': TeamTypeWizardQuestion;
+    personer: Person;
+    enheter: Unit;
+    lokasjoner: Location;
+    roller: Role;
+    brukere: User;
+    tilbakemeldinger: Feedback;
     importkjoringer: ImportRun;
+    medier: Media;
+    sok: SearchResult;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -85,35 +91,46 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
-    personer: {
-      teams: 'teammedlemskap';
-    };
-    lokasjoner: {
-      people: 'personer';
-    };
-    enheter: {
-      children: 'enheter';
-      people: 'personer';
+    team: {
+      members: 'teammedlemskap';
+      mandate: 'mandater';
     };
     teamtyper: {
       roles: 'roller';
     };
-    team: {
-      members: 'teammedlemskap';
+    verktoy: {
+      teams: 'team';
+    };
+    personer: {
+      teams: 'teammedlemskap';
+    };
+    enheter: {
+      children: 'enheter';
+      people: 'personer';
+      mandate: 'mandater';
+    };
+    lokasjoner: {
+      people: 'personer';
     };
   };
   collectionsSelect: {
-    brukere: BrukereSelect<false> | BrukereSelect<true>;
-    medier: MedierSelect<false> | MedierSelect<true>;
-    personer: PersonerSelect<false> | PersonerSelect<true>;
-    lokasjoner: LokasjonerSelect<false> | LokasjonerSelect<true>;
-    enheter: EnheterSelect<false> | EnheterSelect<true>;
-    roller: RollerSelect<false> | RollerSelect<true>;
-    teamtyper: TeamtyperSelect<false> | TeamtyperSelect<true>;
-    'teamtype-veiviser': TeamtypeVeiviserSelect<false> | TeamtypeVeiviserSelect<true>;
+    prinsipper: PrinsipperSelect<false> | PrinsipperSelect<true>;
+    mandater: MandaterSelect<false> | MandaterSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
     teammedlemskap: TeammedlemskapSelect<false> | TeammedlemskapSelect<true>;
+    teamtyper: TeamtyperSelect<false> | TeamtyperSelect<true>;
+    verktoy: VerktoySelect<false> | VerktoySelect<true>;
+    begreper: BegreperSelect<false> | BegreperSelect<true>;
+    'teamtype-veiviser': TeamtypeVeiviserSelect<false> | TeamtypeVeiviserSelect<true>;
+    personer: PersonerSelect<false> | PersonerSelect<true>;
+    enheter: EnheterSelect<false> | EnheterSelect<true>;
+    lokasjoner: LokasjonerSelect<false> | LokasjonerSelect<true>;
+    roller: RollerSelect<false> | RollerSelect<true>;
+    brukere: BrukereSelect<false> | BrukereSelect<true>;
+    tilbakemeldinger: TilbakemeldingerSelect<false> | TilbakemeldingerSelect<true>;
     importkjoringer: ImportkjoringerSelect<false> | ImportkjoringerSelect<true>;
+    medier: MedierSelect<false> | MedierSelect<true>;
+    sok: SokSelect<false> | SokSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -125,9 +142,13 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    styringsfundament: GovernanceFoundation;
+    forside: FrontPage;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    styringsfundament: StyringsfundamentSelect<false> | StyringsfundamentSelect<true>;
+    forside: ForsideSelect<false> | ForsideSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -169,47 +190,172 @@ export interface BrukereAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "brukere".
+ * via the `definition` "prinsipper".
  */
-export interface User {
+export interface Principle {
   id: number;
-  firstName?: string | null;
-  lastName?: string | null;
-  roles?: ('admin' | 'integration')[] | null;
   /**
-   * Settes ved innlogging fra personen med samme e-post.
+   * Prinsippene vises i rekkefølge etter nummeret.
    */
-  person?: (number | null) | Person;
-  identities?:
+  number: number;
+  title: string;
+  area: 'felles' | 'ledelse' | 'arkitektur';
+  /**
+   * Hva prinsippet innebærer. Avsnitt skilles med en tom linje.
+   */
+  description: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mandater".
+ */
+export interface Mandate {
+  id: number;
+  title?: string | null;
+  /**
+   * Teamet mandatet hører til. Kan ikke endres etterpå.
+   */
+  team?: (number | null) | Team;
+  /**
+   * Enheten mandatet hører til. Kan ikke endres etterpå.
+   */
+  unit?: (number | null) | Unit;
+  /**
+   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   */
+  problem: string;
+  outcomes: string;
+  expectations: string;
+  collaboration: string;
+  /**
+   * Dagens dato hvis tomt når mandatet godkjennes. Kan ikke være frem i tid.
+   */
+  approvedAt?: string | null;
+  approvedBy?: (number | null) | Person;
+  status?: ('draft' | 'current') | null;
+  complete?: boolean | null;
+  missingFields?: ('problem' | 'outcomes' | 'expectations' | 'collaboration')[] | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team".
+ */
+export interface Team {
+  id: number;
+  name: string;
+  description?: string | null;
+  teamType: number | TeamType;
+  active: boolean;
+  tools?: (number | Tool)[] | null;
+  members?: {
+    docs?: (number | TeamMembership)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  mandate?: {
+    docs?: (number | Mandate)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teamtyper".
+ */
+export interface TeamType {
+  id: number;
+  name: string;
+  description?: string | null;
+  /**
+   * Vist som en punktliste. Ett punkt per linje.
+   */
+  requirements?: string | null;
+  roles?: {
+    docs?: (number | Role)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roller".
+ */
+export interface Role {
+  id: number;
+  name: string;
+  /**
+   * Fast kode som ilag kjenner rollen igjen på. Lages fra navnet hvis du lar den stå tom, og kan ikke endres etter at rollen er lagret.
+   */
+  code?: string | null;
+  role?: string | null;
+  responsibility?: string | null;
+  authority?: string | null;
+  tasks?: string | null;
+  teamTypes?: (number | TeamType)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verktoy".
+ */
+export interface Tool {
+  id: number;
+  name: string;
+  toolType: 'mal' | 'metode' | 'veileder' | 'verktoy';
+  /**
+   * Hva verktøyet er og hva det brukes til, i noen få setninger.
+   */
+  description: string;
+  /**
+   * Teamtypene verktøyet passer for. Velg alle hvis det passer for alle team.
+   */
+  teamTypes?: (number | TeamType)[] | null;
+  /**
+   * Bare for verktøy Digdir har lisens på, som Figma.
+   */
+  toolUrl?: string | null;
+  /**
+   * Lenker til veiledning, maler og anbefalinger om bruk.
+   */
+  resources?:
     | {
-        provider: 'entra';
-        subject: string;
+        label: string;
+        url: string;
         id?: string | null;
       }[]
     | null;
+  teams?: {
+    docs?: (number | Team)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  hasAPIKey?: boolean | null;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'brukere';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teammedlemskap".
+ */
+export interface TeamMembership {
+  id: number;
+  team: number | Team;
+  person: number | Person;
+  personName?: string | null;
+  roles: (number | Role)[];
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -289,6 +435,11 @@ export interface Unit {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  mandate?: {
+    docs?: (number | Mandate)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -313,71 +464,23 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teammedlemskap".
+ * via the `definition` "begreper".
  */
-export interface TeamMembership {
-  id: number;
-  team: number | Team;
-  person: number | Person;
-  personName?: string | null;
-  roles: (number | Role)[];
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "team".
- */
-export interface Team {
-  id: number;
-  name: string;
-  description?: string | null;
-  teamType: number | TeamType;
-  active: boolean;
-  members?: {
-    docs?: (number | TeamMembership)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teamtyper".
- */
-export interface TeamType {
-  id: number;
-  name: string;
-  description?: string | null;
-  /**
-   * Vist som en punktliste. Ett punkt per linje.
-   */
-  requirements?: string | null;
-  roles?: {
-    docs?: (number | Role)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roller".
- */
-export interface Role {
+export interface Concept {
   id: number;
   name: string;
   /**
-   * Fast kode som ilag kjenner rollen igjen på. Lages fra navnet hvis du lar den stå tom, og kan ikke endres etter at rollen er lagret.
+   * Kort og tydelig, i noen få setninger. Vises også når begrepet forklares i teksten.
    */
-  code?: string | null;
-  role?: string | null;
-  responsibility?: string | null;
-  authority?: string | null;
-  tasks?: string | null;
-  teamTypes?: (number | TeamType)[] | null;
+  definition: string;
+  /**
+   * Bøyningsformer og andre skrivemåter som skal forklares som dette begrepet, som «teamet» og «teamene». Navnet er alltid med.
+   */
+  variants?: string[] | null;
+  /**
+   * Slå av for vanlige ord, som «team», som ellers blir markert i nesten hver tekst.
+   */
+  autoLink: boolean;
   updatedAt: string;
   createdAt: string;
 }
@@ -419,6 +522,68 @@ export interface TeamTypeWizardQuestion {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brukere".
+ */
+export interface User {
+  id: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  roles?: ('admin' | 'editor' | 'integration')[] | null;
+  /**
+   * Settes ved innlogging fra personen med samme e-post.
+   */
+  person?: (number | null) | Person;
+  canAccessAdmin?: boolean | null;
+  identities?:
+    | {
+        provider: 'entra';
+        subject: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'brukere';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tilbakemeldinger".
+ */
+export interface Feedback {
+  id: number;
+  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'annet';
+  text: string;
+  status: 'ny' | 'under-arbeid' | 'rettet' | 'avvist';
+  page: string;
+  team?: (number | null) | Team;
+  unit?: (number | null) | Unit;
+  contactMe?: boolean | null;
+  reporter?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "importkjoringer".
  */
 export interface ImportRun {
@@ -444,6 +609,46 @@ export interface ImportRun {
   finishedAt?: string | null;
   file?: string | null;
   fileRemovedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Lages og oppdateres automatisk fra team, teamtyper, enheter, personer, roller og verktøy. Brukes av søket i ilag.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sok".
+ */
+export interface SearchResult {
+  id: number;
+  title?: string | null;
+  priority?: number | null;
+  doc:
+    | {
+        relationTo: 'team';
+        value: number | Team;
+      }
+    | {
+        relationTo: 'teamtyper';
+        value: number | TeamType;
+      }
+    | {
+        relationTo: 'enheter';
+        value: number | Unit;
+      }
+    | {
+        relationTo: 'personer';
+        value: number | Person;
+      }
+    | {
+        relationTo: 'roller';
+        value: number | Role;
+      }
+    | {
+        relationTo: 'verktoy';
+        value: number | Tool;
+      };
+  subtitle?: string | null;
+  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -577,36 +782,12 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'brukere';
-        value: number | User;
+        relationTo: 'prinsipper';
+        value: number | Principle;
       } | null)
     | ({
-        relationTo: 'medier';
-        value: number | Media;
-      } | null)
-    | ({
-        relationTo: 'personer';
-        value: number | Person;
-      } | null)
-    | ({
-        relationTo: 'lokasjoner';
-        value: number | Location;
-      } | null)
-    | ({
-        relationTo: 'enheter';
-        value: number | Unit;
-      } | null)
-    | ({
-        relationTo: 'roller';
-        value: number | Role;
-      } | null)
-    | ({
-        relationTo: 'teamtyper';
-        value: number | TeamType;
-      } | null)
-    | ({
-        relationTo: 'teamtype-veiviser';
-        value: number | TeamTypeWizardQuestion;
+        relationTo: 'mandater';
+        value: number | Mandate;
       } | null)
     | ({
         relationTo: 'team';
@@ -617,8 +798,56 @@ export interface PayloadLockedDocument {
         value: number | TeamMembership;
       } | null)
     | ({
+        relationTo: 'teamtyper';
+        value: number | TeamType;
+      } | null)
+    | ({
+        relationTo: 'verktoy';
+        value: number | Tool;
+      } | null)
+    | ({
+        relationTo: 'begreper';
+        value: number | Concept;
+      } | null)
+    | ({
+        relationTo: 'teamtype-veiviser';
+        value: number | TeamTypeWizardQuestion;
+      } | null)
+    | ({
+        relationTo: 'personer';
+        value: number | Person;
+      } | null)
+    | ({
+        relationTo: 'enheter';
+        value: number | Unit;
+      } | null)
+    | ({
+        relationTo: 'lokasjoner';
+        value: number | Location;
+      } | null)
+    | ({
+        relationTo: 'roller';
+        value: number | Role;
+      } | null)
+    | ({
+        relationTo: 'brukere';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'tilbakemeldinger';
+        value: number | Feedback;
+      } | null)
+    | ({
         relationTo: 'importkjoringer';
         value: number | ImportRun;
+      } | null)
+    | ({
+        relationTo: 'medier';
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'sok';
+        value: number | SearchResult;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -664,6 +893,203 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prinsipper_select".
+ */
+export interface PrinsipperSelect<T extends boolean = true> {
+  number?: T;
+  title?: T;
+  area?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mandater_select".
+ */
+export interface MandaterSelect<T extends boolean = true> {
+  title?: T;
+  team?: T;
+  unit?: T;
+  problem?: T;
+  outcomes?: T;
+  expectations?: T;
+  collaboration?: T;
+  approvedAt?: T;
+  approvedBy?: T;
+  status?: T;
+  complete?: T;
+  missingFields?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team_select".
+ */
+export interface TeamSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  teamType?: T;
+  active?: T;
+  tools?: T;
+  members?: T;
+  mandate?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teammedlemskap_select".
+ */
+export interface TeammedlemskapSelect<T extends boolean = true> {
+  team?: T;
+  person?: T;
+  personName?: T;
+  roles?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teamtyper_select".
+ */
+export interface TeamtyperSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  requirements?: T;
+  roles?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verktoy_select".
+ */
+export interface VerktoySelect<T extends boolean = true> {
+  name?: T;
+  toolType?: T;
+  description?: T;
+  teamTypes?: T;
+  toolUrl?: T;
+  resources?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  teams?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "begreper_select".
+ */
+export interface BegreperSelect<T extends boolean = true> {
+  name?: T;
+  definition?: T;
+  variants?: T;
+  autoLink?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teamtype-veiviser_select".
+ */
+export interface TeamtypeVeiviserSelect<T extends boolean = true> {
+  title?: T;
+  isStart?: T;
+  intro?: T;
+  considerations?: T;
+  answers?:
+    | T
+    | {
+        label?: T;
+        hint?: T;
+        leadsTo?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personer_select".
+ */
+export interface PersonerSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  fullName?: T;
+  email?: T;
+  title?: T;
+  employeeNumber?: T;
+  externalId?: T;
+  managerEmployeeNumber?: T;
+  manager?: T;
+  locationCode?: T;
+  location?: T;
+  externalUnitIds?: T;
+  units?: T;
+  isEmployee?: T;
+  active?: T;
+  mobile?: T;
+  photo?: T;
+  teams?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enheter_select".
+ */
+export interface EnheterSelect<T extends boolean = true> {
+  externalUnitId?: T;
+  name?: T;
+  code?: T;
+  level?: T;
+  description?: T;
+  parent?: T;
+  leader?: T;
+  advisesAllOfDigdir?: T;
+  active?: T;
+  children?: T;
+  people?: T;
+  mandate?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lokasjoner_select".
+ */
+export interface LokasjonerSelect<T extends boolean = true> {
+  code?: T;
+  name?: T;
+  people?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roller_select".
+ */
+export interface RollerSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  role?: T;
+  responsibility?: T;
+  authority?: T;
+  tasks?: T;
+  teamTypes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brukere_select".
  */
 export interface BrukereSelect<T extends boolean = true> {
@@ -671,6 +1097,7 @@ export interface BrukereSelect<T extends boolean = true> {
   lastName?: T;
   roles?: T;
   person?: T;
+  canAccessAdmin?: T;
   identities?:
     | T
     | {
@@ -702,147 +1129,17 @@ export interface BrukereSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "medier_select".
+ * via the `definition` "tilbakemeldinger_select".
  */
-export interface MedierSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "personer_select".
- */
-export interface PersonerSelect<T extends boolean = true> {
-  firstName?: T;
-  lastName?: T;
-  fullName?: T;
-  email?: T;
-  title?: T;
-  employeeNumber?: T;
-  externalId?: T;
-  managerEmployeeNumber?: T;
-  manager?: T;
-  locationCode?: T;
-  location?: T;
-  externalUnitIds?: T;
-  units?: T;
-  isEmployee?: T;
-  active?: T;
-  mobile?: T;
-  photo?: T;
-  teams?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lokasjoner_select".
- */
-export interface LokasjonerSelect<T extends boolean = true> {
-  code?: T;
-  name?: T;
-  people?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "enheter_select".
- */
-export interface EnheterSelect<T extends boolean = true> {
-  externalUnitId?: T;
-  name?: T;
-  code?: T;
-  level?: T;
-  description?: T;
-  parent?: T;
-  leader?: T;
-  advisesAllOfDigdir?: T;
-  active?: T;
-  children?: T;
-  people?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roller_select".
- */
-export interface RollerSelect<T extends boolean = true> {
-  name?: T;
-  code?: T;
-  role?: T;
-  responsibility?: T;
-  authority?: T;
-  tasks?: T;
-  teamTypes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teamtyper_select".
- */
-export interface TeamtyperSelect<T extends boolean = true> {
-  name?: T;
-  description?: T;
-  requirements?: T;
-  roles?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teamtype-veiviser_select".
- */
-export interface TeamtypeVeiviserSelect<T extends boolean = true> {
-  title?: T;
-  isStart?: T;
-  intro?: T;
-  considerations?: T;
-  answers?:
-    | T
-    | {
-        label?: T;
-        hint?: T;
-        leadsTo?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "team_select".
- */
-export interface TeamSelect<T extends boolean = true> {
-  name?: T;
-  description?: T;
-  teamType?: T;
-  active?: T;
-  members?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teammedlemskap_select".
- */
-export interface TeammedlemskapSelect<T extends boolean = true> {
+export interface TilbakemeldingerSelect<T extends boolean = true> {
+  category?: T;
+  text?: T;
+  status?: T;
+  page?: T;
   team?: T;
-  person?: T;
-  personName?: T;
-  roles?: T;
+  unit?: T;
+  contactMe?: T;
+  reporter?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -864,6 +1161,37 @@ export interface ImportkjoringerSelect<T extends boolean = true> {
   finishedAt?: T;
   file?: T;
   fileRemovedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "medier_select".
+ */
+export interface MedierSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sok_select".
+ */
+export interface SokSelect<T extends boolean = true> {
+  title?: T;
+  priority?: T;
+  doc?: T;
+  subtitle?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -942,6 +1270,138 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "styringsfundament".
+ */
+export interface GovernanceFoundation {
+  id: number;
+  intro?: string | null;
+  vision?: string | null;
+  mission?: string | null;
+  /**
+   * Vises under samfunnsoppdraget, bak «Vis eksterne styrende dokumenter».
+   */
+  documents?:
+    | {
+        title: string;
+        /**
+         * For eksempel «Varig» eller «Årlig».
+         */
+        tag?: string | null;
+        summary?: string | null;
+        /**
+         * Vises bak «Les mer». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         */
+        details?: string | null;
+        /**
+         * Lenkes til med filens alternative tekst, som «Tildelingsbrev 2026 (PDF)».
+         */
+        files?: (number | Media)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  goals?:
+    | {
+        title: string;
+        /**
+         * Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         */
+        details?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  plan?: {
+    title?: string | null;
+    /**
+     * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+     */
+    text?: string | null;
+    /**
+     * Lenkes til med filens alternative tekst, som «Tildelingsbrev 2026 (PDF)».
+     */
+    files?: (number | Media)[] | null;
+  };
+  values?:
+    | {
+        name: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * For eksempel én brukargruppe per punkt, og en tekst under. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   */
+  audiences?: string | null;
+  /**
+   * For eksempel én rolle per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   */
+  roles?: string | null;
+  /**
+   * Vises nederst på siden.
+   */
+  footnote?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forside".
+ */
+export interface FrontPage {
+  id: number;
+  /**
+   * Vises med små bokstaver over overskriften.
+   */
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  /**
+   * Vises ved siden av overskriften. Uten et bilde vises ilags egen illustrasjon.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Vises nederst på forsiden, side om side, for eksempel for nyansatte og for dem som skal etablere et team.
+   */
+  entries?:
+    | {
+        title: string;
+        text?: string | null;
+        /**
+         * Vises som knapper. Den første er hovedknappen.
+         */
+        links?:
+          | {
+              label: string;
+              /**
+               * En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Forsiden viser de fem nyeste etter dato, uansett rekkefølge her.
+   */
+  changes?:
+    | {
+        date: string;
+        text: string;
+        /**
+         * Valgfri. En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.
+         */
+        href?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -957,6 +1417,89 @@ export interface PayloadJobsStat {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "styringsfundament_select".
+ */
+export interface StyringsfundamentSelect<T extends boolean = true> {
+  intro?: T;
+  vision?: T;
+  mission?: T;
+  documents?:
+    | T
+    | {
+        title?: T;
+        tag?: T;
+        summary?: T;
+        details?: T;
+        files?: T;
+        id?: T;
+      };
+  goals?:
+    | T
+    | {
+        title?: T;
+        details?: T;
+        id?: T;
+      };
+  plan?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        files?: T;
+      };
+  values?:
+    | T
+    | {
+        name?: T;
+        text?: T;
+        id?: T;
+      };
+  audiences?: T;
+  roles?: T;
+  footnote?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forside_select".
+ */
+export interface ForsideSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  image?: T;
+  entries?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  changes?:
+    | T
+    | {
+        date?: T;
+        text?: T;
+        href?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

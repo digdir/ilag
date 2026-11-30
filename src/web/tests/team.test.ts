@@ -32,6 +32,8 @@ describe('team overview', () => {
     const { pathname, searchParams } = new URL(url)
     expect(pathname).toBe('/api/team')
     expect(searchParams.get('where[active][equals]')).toBe('true')
+    // The overview shows no mandates, so it doesn't fetch them.
+    expect(searchParams.get('joins[mandate]')).toBe('false')
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
   })
 
@@ -66,9 +68,9 @@ describe('team overview', () => {
     expect(html).toContain('data-list="team"')
     expect(html).toContain('data-count-suffix="av typen"')
     expect(html).toContain('Teamtype</legend>')
-    expect(html).toMatch(/name="team-chip" value="5"[^>]*>\s*Fagnettverk/)
-    expect(html).toMatch(/name="team-chip" value="1"[^>]*>\s*Produktteam/)
-    expect(html).toContain('data-search="team skjemabygger" data-filter="1"')
+    expect(html).toMatch(/name="team-type" value="5"[^>]*>\s*Fagnettverk/)
+    expect(html).toMatch(/name="team-type" value="1"[^>]*>\s*Produktteam/)
+    expect(html).toContain('data-search="team skjemabygger" data-filter-type="1"')
     expect(html).toMatch(/data-filter-count[^>]*>\s*2 team\s*</)
     expect(html).toMatch(/id="team-tom" hidden[^>]*>\s*Ingen team passer søket\./)
   })
