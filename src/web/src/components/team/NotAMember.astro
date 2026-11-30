@@ -1,4 +1,5 @@
 ---
+import { MEMBERSHIP_CATEGORY } from '../../lib/feedback'
 import { icons } from '../../lib/icons'
 import type { Member } from '../../types/team'
 
@@ -9,9 +10,10 @@ interface Props {
 }
 
 const { member, team } = Astro.props
-// Sent through /meld-fra like the footer's form (TB-01), as a faktafeil about
-// the team's page, so it goes to the teameier and teamleder (TB-02). With the
-// reporter, since the text says who it is anyway (TB-05, TB-06).
+// Sent through /meld-fra like the footer's form (TB-01), in a category of its
+// own (TB-06), about the team's page, so it goes to the teameier and
+// teamleder (TB-02). With the reporter, since the text says who it is anyway
+// (TB-05, TB-06).
 const page = `/organisering/team/${team.id}`
 const action = `/meld-fra?${new URLSearchParams({ side: page, tittel: team.name })}`
 const roles = member.roles.length ? ` (${member.roles.join(', ')})` : ''
@@ -50,7 +52,7 @@ const { PersonCross } = icons
     Si fra, så blir det rettet. Navnet ditt sendes med.
   </p>
   <form method="post" action={action}>
-    <input type="hidden" name="category" value="faktafeil" />
+    <input type="hidden" name="category" value={MEMBERSHIP_CATEGORY} />
     <input type="hidden" name="contactMe" value="on" />
     <input type="hidden" name="text" value={text} />
     <button class="ds-button" type="submit">Send</button>

@@ -60,6 +60,28 @@ describe('report an error page', () => {
     expect(html).toContain('Team Skjemabygger')
     expect(html).toContain('teameier og teamleder for teamet')
     for (const label of ['Faktafeil', 'Utdatert', 'Uklart', 'Mangler', 'Annet']) expect(html).toContain(label)
+    // Only sent from the icon by the visitor's name on a team page (TB-06).
+    expect(html).not.toContain('Medlemskap')
+  })
+
+  it('TB-06: accepts a report on membership, which the form does not offer', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Ikke med', contactMe: 'on' })
+
+    expect(res.status).toBe(303)
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({ category: 'medlemskap', team: 7 })
+  })
+
+  it('refuses a category that does not exist without asking the CMS', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await post('/organisering/team/7', { category: 'tull', text: 'Hei' })
+
+    expect(res.status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('TB-01, TB-02: sends the feedback as the visitor, with the team the page is about', async () => {

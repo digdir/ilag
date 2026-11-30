@@ -4,7 +4,7 @@ import { PayloadSDKError } from '@ilag/shared'
 import FeedbackForm from '../components/feedback/FeedbackForm.astro'
 import Layout from '../layouts/Layout.astro'
 import { sendFeedback } from '../lib/cms/feedback'
-import { FEEDBACK_CATEGORIES, FEEDBACK_SENT, feedbackOwner } from '../lib/feedback'
+import { FEEDBACK_CATEGORIES, FEEDBACK_SENT, feedbackOwner, isFeedbackCategory } from '../lib/feedback'
 import { sameSiteURL } from '../lib/paths'
 
 // Receives the form in the footer's dialog (TB-01). The CMS decides who may
@@ -20,7 +20,8 @@ let text = ''
 let contactMe = false
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData()
-  const chosen = FEEDBACK_CATEGORIES.find((c) => c.value === form.get('category'))?.value
+  const value = form.get('category')
+  const chosen = isFeedbackCategory(value) ? value : undefined
   text = String(form.get('text') ?? '').trim()
   contactMe = form.get('contactMe') === 'on'
   if (chosen) category = chosen

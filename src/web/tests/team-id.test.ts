@@ -306,7 +306,7 @@ describe('team page', () => {
       }
     })
 
-    it('sends a faktafeil about the team with the visitor as reporter, after confirming', async () => {
+    it('sends a medlemskap about the team with the visitor as reporter, after confirming', async () => {
       const { getByText } = await page(visitor(102))
 
       // A closed dialog has no accessible name, so it's found by its heading.
@@ -317,7 +317,7 @@ describe('team page', () => {
       expect(action.searchParams.get('side')).toBe('/organisering/team/7')
       expect(action.searchParams.get('tittel')).toBe('Team Skjemabygger')
       const field = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!.value
-      expect(field('category')).toBe('faktafeil')
+      expect(field('category')).toBe('medlemskap')
       expect(field('contactMe')).toBe('on')
       expect(field('text')).toBe(
         'Emma Kristiansen står oppført som medlem av Team Skjemabygger (Teamleder, Produkteier), men er ikke med i teamet.',

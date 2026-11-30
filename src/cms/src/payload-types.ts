@@ -571,7 +571,7 @@ export interface User {
  */
 export interface Feedback {
   id: number;
-  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'annet';
+  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'medlemskap' | 'annet';
   text: string;
   status: 'ny' | 'under-arbeid' | 'rettet' | 'avvist';
   page: string;

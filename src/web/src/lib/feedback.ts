@@ -1,6 +1,7 @@
 import type { Feedback } from '@ilag/shared'
 
-// Mirrors FEEDBACK_CATEGORIES in the CMS's Feedback collection (TB-01).
+// The categories the form offers, as in FEEDBACK_CATEGORIES in the CMS's
+// Feedback collection (TB-01), apart from MEMBERSHIP_CATEGORY.
 export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string }[] = [
   { value: 'faktafeil', label: 'Faktafeil' },
   { value: 'utdatert', label: 'Utdatert' },
@@ -8,6 +9,13 @@ export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string }
   { value: 'mangler', label: 'Mangler' },
   { value: 'annet', label: 'Annet' },
 ]
+
+/** Someone listed in a team they aren't in (TB-06). Sent only from the icon by their name, so not in the form. */
+export const MEMBERSHIP_CATEGORY: Feedback['category'] = 'medlemskap'
+
+/** The categories /meld-fra accepts: the form's, and MEMBERSHIP_CATEGORY. */
+export const isFeedbackCategory = (value: unknown): value is Feedback['category'] =>
+  value === MEMBERSHIP_CATEGORY || FEEDBACK_CATEGORIES.some((c) => c.value === value)
 
 /**
  * What a page is about decides who gets feedback on it (TB-02): the team on a
