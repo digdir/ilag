@@ -31,6 +31,11 @@ spec:
   instructions:
     - source: instructions.md
     - source: improving.md
+  # Installed for every harness. For Claude Code the folder is also a plugin, which gives every session the Astro
+  # documentation MCP server, whatever directory it starts in: the repository's .mcp.json reaches only sessions that
+  # start in the checkout, and only once approved.
+  skills:
+    - source: skills/astro-docs
   harnesses:
     # Mediated: the Claude login stays on the host, and the Sandbox sees only a placeholder. `login: any` uses
     # whichever login is stored with `agentctl claude login [NAME]`, however it is named.
