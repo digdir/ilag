@@ -16,6 +16,11 @@ if (!team) Astro.response.status = 404
 
 // The owner has a box of their own; everyone else is in «Hvem er vi?».
 const isOwner = (m: { roleCodes: string[] }) => m.roleCodes.includes(ROLE_CODES.teamOwner)
+
+// The visitor's own person, so the member list can let them say they aren't
+// in the team (TB-06). Payload gives the ID, or the person when populated.
+const person = Astro.locals.user?.person
+const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (person ?? null)
 ---
 
 <Layout title={team ? `${team.name} — ilag` : 'Fant ikke teamet — ilag'} wide current={team?.name}>
@@ -39,7 +44,11 @@ const isOwner = (m: { roleCodes: string[] }) => m.roleCodes.includes(ROLE_CODES.
             </section>
             <section class="ds-card" data-color="neutral">
               <h2 class="ds-heading" data-size="sm">Hvem er vi?</h2>
-              <MemberList members={team.members.filter((m) => !isOwner(m))} />
+              <MemberList
+                members={team.members.filter((m) => !isOwner(m))}
+                team={{ id: team.id, name: team.name }}
+                visitorPersonId={visitorPersonId}
+              />
             </section>
             <section class="ds-card" data-color="neutral">
               <h2 class="ds-heading" data-size="sm">Verktøy teamet bruker</h2>

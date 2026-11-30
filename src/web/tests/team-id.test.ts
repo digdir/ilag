@@ -6,14 +6,16 @@ import { concepts, teammandat } from './concepts'
 import { cookie, json, nettverk, skjemabygger } from './teams'
 import { backLink, trail } from './breadcrumbs'
 import { approvedMandate, joined } from './mandates'
+import { parse } from './dom'
 
 // The mandate section, from its heading to the end of the section.
 const mandateSection = (html: string) => html.match(/id="mandat"[\s\S]*?<\/section>/)?.[0] ?? ''
 
-const render = async (id: string) => {
+const render = async (id: string, locals: App.Locals = {}) => {
   const container = await AstroContainer.create()
   return container.renderToResponse(Team, {
     params: { id },
+    locals,
     request: new Request(`http://localhost/organisering/team/${id}`, { headers: { cookie } }),
   })
 }
@@ -270,5 +272,56 @@ describe('team page', () => {
 
     expect((await render('abc')).status).toBe(404)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  describe('TB-06: «Ikke med i teamet?»', () => {
+    // The visitor's user, linked to a person in the team fixture (teams.ts
+    // gives membership n the person 100 + n).
+    const visitor = (person: number | { id: number } | null) =>
+      ({ user: { id: 1, email: 'v@example.com', person, collection: 'brukere' } }) as unknown as App.Locals
+
+    const page = async (locals: App.Locals) => {
+      vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+      return parse(await (await render('7', locals)).text())
+    }
+
+    it('shows the button by the visitor\'s own name only', async () => {
+      const { getAllByRole, getByRole } = await page(visitor(102))
+
+      expect(getAllByRole('button', { name: 'Ikke med i teamet?' })).toHaveLength(1)
+      const row = getByRole('button', { name: 'Ikke med i teamet?' }).closest('li')!
+      expect(row.textContent).toContain('Emma Kristiansen')
+    })
+
+    it('finds the visitor also when their person is populated', async () => {
+      const { getAllByRole } = await page(visitor({ id: 102 }))
+
+      expect(getAllByRole('button', { name: 'Ikke med i teamet?' })).toHaveLength(1)
+    })
+
+    it('shows no button to a visitor who is not listed, is the owner, or has no person', async () => {
+      for (const person of [999, 101, null]) {
+        const { queryByRole } = await page(visitor(person))
+        expect(queryByRole('button', { name: 'Ikke med i teamet?' })).toBeNull()
+      }
+    })
+
+    it('sends a faktafeil about the team with the visitor as reporter, after confirming', async () => {
+      const { getByText } = await page(visitor(102))
+
+      // A closed dialog has no accessible name, so it's found by its heading.
+      const form = getByText('Er du ikke med i Team Skjemabygger?').closest('dialog')!.querySelector('form')!
+      const action = new URL(form.getAttribute('action')!, 'http://localhost')
+      expect(form.getAttribute('method')).toBe('post')
+      expect(action.pathname).toBe('/meld-fra')
+      expect(action.searchParams.get('side')).toBe('/organisering/team/7')
+      expect(action.searchParams.get('tittel')).toBe('Team Skjemabygger')
+      const field = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!.value
+      expect(field('category')).toBe('faktafeil')
+      expect(field('contactMe')).toBe('on')
+      expect(field('text')).toBe(
+        'Emma Kristiansen står oppført som medlem av Team Skjemabygger (Teamleder, Produkteier), men er ikke med i teamet.',
+      )
+    })
   })
 })
