@@ -464,7 +464,7 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 | TB-03 | Systemet skal la eieren av innholdet og administratorene sette status på tilbakemeldingen (ny, under arbeid, rettet, avvist). | Kan |
 | TB-04 | *Fjernet.* Tilbakemeldingene vises ikke i en oversikt for alle ansatte; se TB-02. | – |
 | TB-05 | Systemet skal lagre hvem som meldte inn tilbakemeldingen bare når innmelderen sier ja til å bli kontaktet. Ellers er tilbakemeldingen anonym. | Bør |
-| TB-06 | Systemet skal la en som står oppført som medlem av et team, melde fra på teamets side om at de ikke er med i teamet. Tilbakemeldingen går til teameier og teamleder (TB-02), og innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
+| TB-06 | Systemet skal la en som står oppført som medlem av et team, melde fra på teamets side om at de ikke er med i teamet. Tilbakemeldingen får en egen kategori (medlemskap), som ikke tilbys i det vanlige skjemaet, og går til teameier og teamleder (TB-02), og innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
 
 ## 4. Informasjonsmodell
 ### 4.1 Entiteter
