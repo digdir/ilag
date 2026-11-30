@@ -1,8 +1,10 @@
 # ADR-0012: Modules on top of the core
 
 - **Status:** Proposed
-- **Requirements:** OK-01 to OK-08, FS-01, AL-04, NF-09, NF-11
+- **Requirements:** OK-01 to OK-08, FS-01, AL-04, NF-02, NF-09, NF-11, NF-12,
+  NF-13
 - **Related:** [ADR-0001](0001-login-and-sessions.md),
+  [ADR-0002](0002-password-login-only-for-break-glass-accounts.md),
   [ADR-0003](0003-imports-from-the-authoritative-source.md),
   [ADR-0004](0004-payload-sdk-for-cms-reads.md),
   [ADR-0005](0005-team-editors-use-the-admin-panel.md),
@@ -28,6 +30,13 @@ What we want from modules, in order:
 
 Some things shape the choice:
 
+- Each organisation runs an installation of its own. One installation never
+  serves several organisations, so nothing in ilag needs access by
+  organisation.
+- People log in in more than one way. Entra ID is the main one (NF-02),
+  Ansattporten is to be added (NF-13, ADR-0001, point 3), and a password on
+  the Payload user is the fallback when Entra ID doesn't work (NF-12,
+  ADR-0002). Every way ends in the same Payload session (ADR-0001, point 1).
 - The CMS is Payload, with one PostgreSQL database through Payload's Postgres
   adapter, and schema push in development (see «Database schema» in
   `CLAUDE.md`). Payload's plugins (`(options) => (config) => config`) add
@@ -81,6 +90,25 @@ Some things shape the choice:
   costs more: an app to run for each module, an admin panel of its own, and
   the module has to recognise the core's users.
 
+### How a module's backend recognises the visitor
+
+- **Ask the core.** The module sends the visitor's session to the core's
+  `/api/brukere/me`, as the frontend's middleware does. It works for every
+  way of logging in today, since they all end in the same Payload session,
+  and needs nothing new in the core. But every module depends on the core
+  for every request, and gets a session it could use against the core.
+- **One token from the core for every login.** The core issues a short-lived
+  token for each module, whatever way the visitor logged in, and publishes
+  the keys to check it with. Modules trust one issuer. But the core becomes a
+  token service of its own, and Entra ID's tokens are not used where they
+  could be.
+- **Tokens from Entra ID, and from the other ways of logging in, checked by
+  the module (chosen for the long run).** A module checks the token itself,
+  against the keys its issuer publishes, without asking the core. Entra ID is
+  the main issuer. Ansattporten issues tokens of its own, and a password
+  login, which has no outside issuer, gets a token from the core. A module
+  trusts a short list of issuers instead of one.
+
 ### How a module reaches the user
 
 - **One Astro app that modules plug into at build time (chosen).** Each module
@@ -128,30 +156,42 @@ core publishes.
    the PostgreSQL server the core uses, its own database role, and its own
    migrations. A module is written as a Payload plugin against the core's
    contract, so how it runs is not built into its code.
-6. **Module backends recognise the visitor as the frontend does.** The
-   frontend sends the visitor's session to the module, which asks the core's
-   `/api/brukere/me` who it belongs to and keeps the answer for a short time.
-   No module reads as a service account on a visitor's behalf, so each
-   module's own access functions decide what the visitor may see.
+6. **To start with, module backends recognise the visitor as the frontend
+   does.** The frontend sends the visitor's session to the module, which asks
+   the core's `/api/brukere/me` who it belongs to and keeps the answer for a
+   short time. That works for every way of logging in. No module reads as a
+   service account on a visitor's behalf, so each module's own access
+   functions decide what the visitor may see.
+7. **In the long run, modules check tokens themselves.** A visitor who logged
+   in with Entra ID reaches a module with an Entra ID token issued for that
+   module. A visitor who logged in with Ansattporten comes with a token from
+   Ansattporten, and one who logged in with a password on the Payload user
+   with a token signed by the core, which publishes its keys as the others
+   do. A module checks the token against its issuer's keys, and finds the
+   user in the core by the issuer and subject, which are the `identities`
+   users already have (ADR-0001, point 3). The list of issuers and the
+   checking live in one shared package, so a new way of logging in is added
+   in the core and that package, not in each module. The move to tokens
+   changes ADR-0001 and gets a record of its own.
 
 ### The frontend
 
-7. **One Astro app.** Each module has an Astro integration, which adds its
+8. **One Astro app.** Each module has an Astro integration, which adds its
    pages with `injectRoute`. The modules in the distribution are listed in
    one file in the frontend.
-8. **The core builds its menu and pages from the manifests.** A module's
+9. **The core builds its menu and pages from the manifests.** A module's
    manifest gives its menu group, its panels on the front page and on the
    pages of teams, units and people, and its search.
-9. **Panels are server islands** (`server:defer`) with a fallback, so a page
-   renders without waiting for a module, and a module that is slow or down
-   only leaves its own panel empty.
-10. **Shared layout.** The layout, header, cards, concept marking and
+10. **Panels are server islands** (`server:defer`) with a fallback, so a page
+    renders without waiting for a module, and a module that is slow or down
+    only leaves its own panel empty.
+11. **Shared layout.** The layout, header, cards, concept marking and
     Designsystemet's setup move into a package, `@ilag/ui`, which module
     pages use too.
-11. **Modules add no middleware.** The core's middleware decides who is logged
+12. **Modules add no middleware.** The core's middleware decides who is logged
     in (NF-11). A module that needs to act on every request gets a narrow
     hook from the core instead.
-12. **The search asks each module.** The header search (ADR-0010) still
+13. **The search asks each module.** The header search (ADR-0010) still
     searches the core's index, and also asks each module's search, as the
     visitor, in parallel and with a short time limit. Its hits are shown
     grouped by type, as the core's are. Modules do not write to the core's
@@ -160,18 +200,20 @@ core publishes.
 
 ### Turning modules on
 
-13. **One build has every module; each installation turns on its own.** The
+14. **One build has every module; each installation turns on its own.** The
     frontend's image holds every module in the distribution, and
     `ILAG_MODULES` says which are on. A module that is off is left out of the
     menu, the pages and the search, and its pages answer 404. Its backend is
-    simply not deployed, and its database not created.
-14. **Modules are reviewed into the distribution**, by the team that keeps the
+    simply not deployed, and its database not created. Each organisation has
+    its own installation, so a module is never on for one organisation and
+    off for another in the same installation.
+15. **Modules are reviewed into the distribution**, by the team that keeps the
     core, like contributions to an open-source project. Modules from outside
     that review are not supported yet.
 
 ### The first module
 
-15. **OKR is built as the first module**, as a separate Payload app from the
+16. **OKR is built as the first module**, as a separate Payload app from the
     start, to try the contract and find out what logging in, access and a
     second admin panel cost in practice. If that turns out to cost more than
     it gives, a new record changes how modules run, and the contract stays.
@@ -190,18 +232,24 @@ core publishes.
   that modules move to, so what goes into it needs care.
 - Each module is another app to deploy, monitor and upgrade. They share one
   PostgreSQL server, but not one Node process.
+- Each organisation runs the core, its modules and a PostgreSQL server of its
+  own, and upgrades when it chooses. The distribution must be easy to install
+  and upgrade, with the modules' versions known to work together.
 - Each module has an admin panel of its own, so people who edit both teams and
   OKRs switch between two. A module's admin panel must recognise the core's
   users: either it is served on the same site as the core, so it gets the
-  core's cookie, or it runs the login flow itself (ADR-0001). The first module
-  decides which.
-- Every request to a module also asks the core who the visitor is. Keeping the
-  answer for a short time keeps that cheap, but a user whose access is taken
-  away keeps it in modules for that time.
-- A module gets the visitor's session, so it could also use it against the
-  core, with the visitor's rights. That is acceptable for modules reviewed
-  into the distribution, and one more reason modules from outside the review
-  would need tokens limited to the contract.
+  core's cookie, or it runs the login flow itself, with the same ways of
+  logging in as the core. The first module decides which.
+- Until modules check tokens, every request to a module also asks the core
+  who the visitor is. Keeping the answer for a short time keeps that cheap,
+  but a user whose access is taken away keeps it in modules for that time.
+- Until then, a module also gets the visitor's session, so it could use it
+  against the core, with the visitor's rights. That is acceptable for modules
+  reviewed into the distribution. A token issued for one module can't be used
+  against the core.
+- With tokens, modules no longer depend on the core for each request. A token
+  is valid until it expires, so tokens are short-lived. For password logins
+  the core becomes an issuer, with a signing key to keep safe and rotate.
 - Copies a module keeps of the core's data can fall behind if an event is
   lost. Modules must be able to fetch again from the contract.
 - Data from modules cannot be joined with the core's in SQL. A report across
@@ -217,13 +265,9 @@ core publishes.
   requirements do not change. OK-02, OK-05 and OK-07 decide what the contract
   must give about units and teams, and where OKR's panels go.
 - Still open:
-  - **How organisations run ilag.** If each runs its own installation, a
-    module is turned on per installation as above. If one installation serves
-    several organisations, it is turned on per organisation, and every
-    collection needs access by organisation. That is a decision of its own.
-  - **Login across apps in the long run.** Asking the core about every
-    session is the simplest start. Tokens from Entra ID that modules check
-    themselves would remove that dependency, but change ADR-0001.
+  - **How the frontend gets a token for each module**, such as Entra ID's
+    on-behalf-of flow, and how long tokens last. The record on tokens
+    decides this.
   - **Modules from outside the review**, such as a supplier's product with a
     frontend of its own. They would get the contract over the network and no
     place in the frontend's build.
