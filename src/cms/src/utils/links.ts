@@ -1,6 +1,6 @@
 // Links typed into the admin panel: to pages outside ilag, such as a tool's
 // link (VK-08) and its resources (VK-07), and to pages in ilag or out of it,
-// such as the front page's links (FS-02, FS-03, FS-06).
+// such as the front page's links (FS-02, FS-03).
 
 import type { TextFieldSingleValidation } from 'payload'
 

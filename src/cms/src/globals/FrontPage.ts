@@ -7,10 +7,11 @@ import { validSiteLink } from '../utils/links'
 
 const LINK_HELP = 'En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.'
 
-// The front page (3.15): the texts at the top, the entrances for new
-// employees (FS-02) and for those who are to set up a team (FS-03), and the
-// changes in ilag (FS-06), in fixed fields; the page decides the layout and
-// adds the newest tools from the toolbox (FS-05) itself. Administrators
+// The front page (3.15): the texts at the top and the entrances for new
+// employees (FS-02) and for those who are to set up a team (FS-03), in fixed
+// fields; the page decides the layout and adds the newest tools from the
+// toolbox (FS-05) itself. The changes in ilag (FS-06) are markdown files in
+// the frontend, written with each feature (ADR-0011). Administrators
 // maintain it, and every change is kept as a version, as for the
 // styringsfundament. Readers see only the published one.
 export const FrontPage: GlobalConfig = {
@@ -89,37 +90,6 @@ export const FrontPage: GlobalConfig = {
                       admin: { description: LINK_HELP },
                     },
                   ],
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: 'Endringer',
-          fields: [
-            {
-              name: 'changes',
-              label: 'Endringer i ilag',
-              type: 'array',
-              labels: { singular: 'Endring', plural: 'Endringer' },
-              admin: {
-                description: 'Forsiden viser de fem nyeste etter dato, uansett rekkefølge her.',
-              },
-              fields: [
-                {
-                  name: 'date',
-                  label: 'Dato',
-                  type: 'date',
-                  required: true,
-                  admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd. MMMM yyyy' } },
-                },
-                { name: 'text', label: 'Hva er endret', type: 'textarea', required: true },
-                {
-                  name: 'href',
-                  label: 'Lenke',
-                  type: 'text',
-                  validate: validSiteLink,
-                  admin: { description: `Valgfri. ${LINK_HELP}` },
                 },
               ],
             },
