@@ -1,7 +1,7 @@
 ---
 import type { Feedback } from '@ilag/shared'
 
-import { FEEDBACK_CATEGORIES, feedbackOwner } from '../../lib/feedback'
+import { FEEDBACK_CATEGORIES, feedbackCategories, feedbackOwner } from '../../lib/feedback'
 
 interface Props {
   /** The page the feedback is about, a path on this site. */
@@ -38,7 +38,7 @@ const id = dialogId ?? 'meld-fra'
     <legend class="ds-label">Hva gjelder det?</legend>
     <div class="chips">
       {
-        FEEDBACK_CATEGORIES.map(({ value, label }) => (
+        feedbackCategories(page).map(({ value, label }) => (
           <label class="ds-chip">
             <input class="ds-input" type="radio" name="category" value={value} checked={value === category} required />
             {label}

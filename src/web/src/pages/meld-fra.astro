@@ -21,7 +21,7 @@ let contactMe = false
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData()
   const value = form.get('category')
-  const chosen = isFeedbackCategory(value) ? value : undefined
+  const chosen = isFeedbackCategory(value, page) ? value : undefined
   text = String(form.get('text') ?? '').trim()
   contactMe = form.get('contactMe') === 'on'
   if (chosen) category = chosen
