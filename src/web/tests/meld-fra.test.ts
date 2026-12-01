@@ -60,18 +60,51 @@ describe('report an error page', () => {
     expect(html).toContain('Team Skjemabygger')
     expect(html).toContain('teameier og teamleder for teamet')
     for (const label of ['Faktafeil', 'Utdatert', 'Uklart', 'Mangler', 'Annet']) expect(html).toContain(label)
-    // Only sent from the icon by the visitor's name on a team page (TB-06).
-    expect(html).not.toContain('Medlemskap')
   })
 
-  it('TB-06: accepts a report on membership, which the form does not offer', async () => {
+  it('TB-06: offers membership in the form on a team page, and nowhere else', async () => {
+    const team = await footer('/organisering/team/7')
+    expect(team).toMatch(/<input[^>]*value="medlemskap"[^>]*>\s*Medlemskap/)
+    // Unchecked, and before «Annet».
+    expect(team).not.toMatch(/value="medlemskap"[^>]*checked/)
+    expect(team.indexOf('Medlemskap')).toBeLessThan(team.indexOf('Annet'))
+
+    for (const page of ['/organisering/linjeorganisasjon/3', '/organisering/team', '/']) {
+      expect(await footer(page)).not.toContain('medlemskap')
+    }
+  })
+
+  it('TB-06: sends a report on membership from the form to the team, anonymous unless the visitor may be contacted', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
     vi.stubGlobal('fetch', fetchMock)
 
-    const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Ikke med', contactMe: 'on' })
+    const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Kari mangler i teamet' })
 
     expect(res.status).toBe(303)
-    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({ category: 'medlemskap', team: 7 })
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({
+      category: 'medlemskap',
+      team: 7,
+      contactMe: false,
+    })
+  })
+
+  it('TB-06: refuses a report on membership about a page that is not a team, without asking the CMS', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await post('/organisering/linjeorganisasjon/3', { category: 'medlemskap', text: 'Ikke med' })
+
+    expect(res.status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('TB-06: keeps the membership category checked when the CMS refuses it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)))
+
+    const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Ola mangler' })
+
+    expect(res.status).toBe(400)
+    expect(await res.text()).toMatch(/value="medlemskap"[^>]*checked/)
   })
 
   it('refuses a category that does not exist without asking the CMS', async () => {
