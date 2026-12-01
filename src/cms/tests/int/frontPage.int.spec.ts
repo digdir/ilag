@@ -7,7 +7,7 @@ import type { FrontPage, User } from '@/payload-types'
 
 // The front page's content (3.15): administrators edit it, every change is
 // kept as a version, signed-in readers see only what is published, and its
-// links go to a page in ilag or to an http(s) address (FS-02, FS-03, FS-06).
+// links go to a page in ilag or to an http(s) address (FS-02, FS-03).
 
 let payload: Payload
 let admin: User
@@ -19,9 +19,6 @@ const as = (u: User) => ({ user: { ...u, collection: 'brukere' as const }, overr
 const titleOf = (doc: FrontPage) => doc.title
 const withLink = (href: string) => ({
   entries: [{ title: 'Skal du etablere et team?', links: [{ label: 'Start veiviseren', href }] }],
-})
-const withChangeLink = (href: string) => ({
-  changes: [{ date: '2026-11-24T00:00:00.000Z', text: 'Noe er endret.', href }],
 })
 
 describe('Forside', () => {
@@ -43,8 +40,8 @@ describe('Forside', () => {
 
   afterAll(async () => {
     // Puts back what was there, such as the seed's content, as a new version.
-    const { eyebrow, title, intro, image, entries, changes } = original
-    await payload.updateGlobal({ slug, data: { eyebrow, title, intro, image, entries, changes, _status: 'published' } })
+    const { eyebrow, title, intro, image, entries } = original
+    await payload.updateGlobal({ slug, data: { eyebrow, title, intro, image, entries, _status: 'published' } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix } } })
   })
 
@@ -71,18 +68,16 @@ describe('Forside', () => {
     expect(titleOf(docs[0].version)).toBe('Ny tittel')
   })
 
-  it.each(['/verktoy/veiviser', 'https://www.digdir.no/'])('FS-02, FS-03, FS-06: accepts the link %s', async (href) => {
-    const saved = await payload.updateGlobal({ slug, data: { ...withLink(href), ...withChangeLink(href) }, ...as(admin) })
+  it.each(['/verktoy/veiviser', 'https://www.digdir.no/'])('FS-02, FS-03: accepts the link %s', async (href) => {
+    const saved = await payload.updateGlobal({ slug, data: withLink(href), ...as(admin) })
 
     expect(saved.entries?.[0].links?.[0].href).toBe(href)
-    expect(saved.changes?.[0].href).toBe(href)
   })
 
   it.each(['javascript:alert(1)', '//evil.example.com', 'www.digdir.no', 'verktoy/veiviser'])(
-    'FS-02, FS-03, FS-06: refuses the link %s',
+    'FS-02, FS-03: refuses the link %s',
     async (href) => {
       await expect(payload.updateGlobal({ slug, data: withLink(href), ...as(admin) })).rejects.toThrow()
-      await expect(payload.updateGlobal({ slug, data: withChangeLink(href), ...as(admin) })).rejects.toThrow()
     },
   )
 })

@@ -9,8 +9,8 @@ interface Props {
 }
 
 // The changes in ilag (FS-06): the day in short in a narrow column, as in
-// the prototype, and the change beside it, as a link to where it happened
-// when it has one.
+// the prototype, and the change beside it. Every row greys out under the
+// pointer; a change that has a link is a link across the whole row.
 const { changes } = Astro.props
 ---
 
@@ -21,7 +21,7 @@ const { changes } = Astro.props
         <time class="date" datetime={change.date.slice(0, 10)} title={formatDate(change.date)}>
           {formatShortDate(change.date)}
         </time>
-        {change.href ? <a class="ds-link" data-color="neutral" href={change.href}>{change.text}</a> : <span>{change.text}</span>}
+        {change.href ? <a class="ds-link" data-color="neutral" href={change.href}>{change.title}</a> : <span>{change.title}</span>}
       </li>
     ))
   }
@@ -39,5 +39,31 @@ const { changes } = Astro.props
     padding-block-start: 2px;
     font-size: var(--ds-body-xs-font-size);
     color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* Every row greys out under the pointer, instead of the text being
+     underlined. A link covers its whole row. */
+  li {
+    position: relative;
+    cursor: pointer;
+  }
+
+  li:hover {
+    background: var(--ds-color-neutral-surface-hover);
+  }
+
+  li:has(a):active {
+    background: var(--ds-color-neutral-surface-active);
+  }
+
+  li a.ds-link,
+  li a.ds-link:hover {
+    text-decoration-line: none;
+  }
+
+  li a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 </style>

@@ -1382,20 +1382,6 @@ export interface FrontPage {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Forsiden viser de fem nyeste etter dato, uansett rekkefølge her.
-   */
-  changes?:
-    | {
-        date: string;
-        text: string;
-        /**
-         * Valgfri. En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.
-         */
-        href?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1486,14 +1472,6 @@ export interface ForsideSelect<T extends boolean = true> {
               href?: T;
               id?: T;
             };
-        id?: T;
-      };
-  changes?:
-    | T
-    | {
-        date?: T;
-        text?: T;
-        href?: T;
         id?: T;
       };
   _status?: T;

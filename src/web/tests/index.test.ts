@@ -1,8 +1,15 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { within } from '@testing-library/dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getChanges } from '../src/lib/changes'
 import Index from '../src/pages/index.astro'
+import type { Change } from '../src/types/frontPage'
+import { parse } from './dom'
 import { cookie, json } from './teams'
+
+// The changes are markdown files (ADR-0011); the tests give the page their own.
+vi.mock('../src/lib/changes', () => ({ getChanges: vi.fn() }))
 
 const render = async (locals: App.Locals = {}) => {
   const container = await AstroContainer.create()
@@ -12,7 +19,7 @@ const render = async (locals: App.Locals = {}) => {
   })
 }
 
-// Every field filled in, with the changes out of order and more than are shown.
+// Every field filled in.
 const frontPage = {
   id: 1,
   eyebrow: 'Rammeverk for team og leveranser',
@@ -36,15 +43,17 @@ const frontPage = {
       links: [{ id: 'b1', label: 'Start veiviseren', href: '/verktoy/veiviser' }],
     },
   ],
-  changes: [
-    { id: 'c1', date: '2026-10-01T00:00:00.000Z', text: 'Den eldste endringen.' },
-    { id: 'c2', date: '2026-11-24T00:00:00.000Z', text: 'Prinsippene kan filtreres.', href: '/styring/prinsipper' },
-    { id: 'c3', date: '2026-11-06T00:00:00.000Z', text: 'Saman har byttet navn til ilag.' },
-    { id: 'c4', date: '2026-11-18T00:00:00.000Z', text: 'Veiviseren er på plass.', href: '/verktoy/veiviser' },
-    { id: 'c5', date: '2026-11-16T00:00:00.000Z', text: 'Team har fått mandat.' },
-    { id: 'c6', date: '2026-11-20T00:00:00.000Z', text: 'Verktøy på teamtypens side.' },
-  ],
 }
+
+// Out of order, and more than are shown.
+const changes: Change[] = [
+  { id: '2026-10-01-eldst', date: '2026-10-01T00:00:00.000Z', title: 'Den eldste endringen.' },
+  { id: '2026-11-24-prinsipper', date: '2026-11-24T00:00:00.000Z', title: 'Prinsippene kan filtreres.', href: '/styring/prinsipper' },
+  { id: '2026-11-06-ilag', date: '2026-11-06T00:00:00.000Z', title: 'Saman har byttet navn til ilag.' },
+  { id: '2026-11-18-veiviser', date: '2026-11-18T00:00:00.000Z', title: 'Veiviseren er på plass.', href: '/verktoy/veiviser' },
+  { id: '2026-11-16-mandat', date: '2026-11-16T00:00:00.000Z', title: 'Team har fått mandat.' },
+  { id: '2026-11-20-verktoy', date: '2026-11-20T00:00:00.000Z', title: 'Verktøy på teamtypens side.' },
+]
 
 const tools = [
   {
@@ -62,6 +71,10 @@ const cms = (global: unknown, docs: unknown[] = tools) =>
   vi.fn(async (url: string, _init?: RequestInit) => json(url.includes('/api/globals/') ? global : { docs }))
 
 describe('front page', () => {
+  beforeEach(() => {
+    vi.mocked(getChanges).mockResolvedValue(changes)
+  })
+
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -122,18 +135,27 @@ describe('front page', () => {
   it('FS-06: shows the five newest changes, newest first, linking those that have a link', async () => {
     vi.stubGlobal('fetch', cms(frontPage))
 
-    const html = await render()
+    const { getByRole, queryByText } = parse(await render())
 
-    expect(html).toMatch(
-      /Endringer i ilag[\s\S]*title="24. november 2026"[^>]*>\s*24. nov.[\s\S]*Prinsippene kan filtreres[\s\S]*20. nov.[\s\S]*18. nov.[\s\S]*16. nov.[\s\S]*6. nov.[\s\S]*Saman har byttet navn/,
-    )
-    expect(html).not.toContain('Den eldste endringen')
-    expect(html).toMatch(/<a class="ds-link" data-color="neutral" href="\/styring\/prinsipper"[^>]*>Prinsippene kan filtreres/)
-    expect(html).toMatch(/<span[^>]*>Saman har byttet navn til ilag.<\/span>/)
+    const card = within(getByRole('region', { name: 'Endringer i ilag' }))
+    const items = card.getAllByRole('listitem')
+    // Each row: the day in short, with the full date as its title, and the change.
+    expect(items.map((item) => [item.querySelector('time')?.getAttribute('title'), item.lastElementChild?.textContent])).toEqual([
+      ['24. november 2026', 'Prinsippene kan filtreres.'],
+      ['20. november 2026', 'Verktøy på teamtypens side.'],
+      ['18. november 2026', 'Veiviseren er på plass.'],
+      ['16. november 2026', 'Team har fått mandat.'],
+      ['6. november 2026', 'Saman har byttet navn til ilag.'],
+    ])
+    expect(card.getByText('24. nov.')).toBeTruthy()
+    expect(queryByText('Den eldste endringen.')).toBeNull()
+    expect(getByRole('link', { name: 'Prinsippene kan filtreres.' }).getAttribute('href')).toBe('/styring/prinsipper')
+    expect(card.queryByRole('link', { name: 'Saman har byttet navn til ilag.' })).toBeNull()
   })
 
   it('leaves out what has no content, and says so when nothing is filled in', async () => {
-    vi.stubGlobal('fetch', cms({ id: 1, entries: [], changes: [] }, []))
+    vi.mocked(getChanges).mockResolvedValue([])
+    vi.stubGlobal('fetch', cms({ id: 1, entries: [] }, []))
 
     const html = await render()
 

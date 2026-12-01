@@ -98,6 +98,36 @@ Remove a row when the prototype has been updated.
   picks one of several reasonable options, and propose it in its own pull
   request before the implementation.
 
+## Endringer i ilag
+
+The front page lists what is new to use in ilag (FS-06). Each change is a
+markdown file in `src/web/src/content/endringer/`, written in the pull request
+that makes it (ADR-0011).
+
+- **When.** Add a file when the pull request adds or changes something readers
+  see or use on the site: a new page, a new feature on a page, a clearly
+  different way of doing something. Not for the admin panel, the backend,
+  imports, refactors, dependencies, tests, CI, documentation or small fixes.
+  When in doubt, ask whether a reader would notice and care.
+- **The file.** `YYYY-MM-DD-short-name.md`, with today's date and a short
+  English name in kebab-case. The frontmatter has `date`, `title` and, if the
+  change has a page, `href`: a path in ilag, such as `/verktoy/veiviser`, or an
+  `https://` address. A body below the frontmatter is optional, for a few
+  sentences more; nothing shows it yet.
+- **The text.** One short sentence in plain bokmål, from the reader's side:
+  what they can now do or find. No requirement IDs, technical terms or names of
+  components. Write «ilag» in lowercase.
+- **In the pull request.** Mention the entry in the description, so the
+  reviewer reads its wording. If the pull request waits, move the date to the
+  day it is merged.
+
+```markdown
+---
+date: 2026-11-27
+title: Nå kan du søke i hele ilag fra toppen av hver side.
+---
+```
+
 ## Before running anything
 
 On a developer machine, run `nvm use` first. The repo needs Node 24 (`.nvmrc`); the

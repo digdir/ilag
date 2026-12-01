@@ -4,6 +4,7 @@ import Entries from '../components/forside/Entries.astro'
 import Hero from '../components/forside/Hero.astro'
 import NewTools from '../components/forside/NewTools.astro'
 import Layout from '../layouts/Layout.astro'
+import { getChanges } from '../lib/changes'
 import { getFrontPage } from '../lib/cms/frontPage'
 import { getNewestTools } from '../lib/cms/tools'
 import { readableFiles } from '../lib/files'
@@ -12,13 +13,15 @@ import { newestChanges } from '../lib/frontPage'
 // The front page (3.15), in the prototype's layout: the texts at the top,
 // the newest tools in the toolbox (FS-05), the changes in ilag (FS-06), and
 // the entrances for new employees (FS-02) and for those who are to set up a
-// team (FS-03). Administrators write the content in the global «Forside»;
-// a section with nothing in it is left out. The search across ilag (FS-01)
-// is in the header, on this page as on every other.
+// team (FS-03). Administrators write the texts and entrances in the global
+// «Forside»; the changes are markdown files in src/content/endringer/,
+// written with each feature (ADR-0011). A section with nothing in it is left
+// out. The search across ilag (FS-01) is in the header, on this page as on
+// every other.
 const cookie = Astro.request.headers.get('cookie')
-const [page, tools] = await Promise.all([getFrontPage(cookie), getNewestTools(cookie)])
+const [page, tools, allChanges] = await Promise.all([getFrontPage(cookie), getNewestTools(cookie), getChanges()])
 const { eyebrow, title, intro, entries } = page
-const changes = newestChanges(page.changes)
+const changes = newestChanges(allChanges)
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)

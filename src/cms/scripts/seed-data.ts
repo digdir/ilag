@@ -1066,10 +1066,8 @@ export const governanceFoundation = {
 }
 
 // The front page (3.15), with the prototype's texts. The prototype's third
-// entrance is about OKR, which ilag doesn't have yet, and its changes are
-// about pages that aren't built, so these are changes ilag has had.
-const day = (date: string) => `${date}T00:00:00.000Z`
-
+// entrance is about OKR, which ilag doesn't have yet. The changes in ilag
+// (FS-06) are markdown files in the frontend (ADR-0011), not seed data.
 export const frontPage = {
   eyebrow: 'Rammeverk for team og leveranser',
   title: 'Slik jobber vi sammen i Digdir',
@@ -1088,32 +1086,6 @@ export const frontPage = {
       title: 'Skal du etablere et team?',
       text: 'Veiviseren tar deg gjennom noen spørsmål og foreslår arbeidsform, mandatkrav og roller.',
       links: [{ label: 'Start veiviseren', href: '/verktoy/veiviser' }],
-    },
-  ],
-  changes: [
-    {
-      date: day('2026-11-24'),
-      text: 'Prinsippene kan filtreres etter område.',
-      href: '/styring/prinsipper',
-    },
-    {
-      date: day('2026-11-20'),
-      text: 'Verktøyene som passer for en teamtype, vises på teamtypens side.',
-      href: '/verktoy/verktoykasse',
-    },
-    {
-      date: day('2026-11-18'),
-      text: 'Veiviseren hjelper deg å finne riktig teamtype.',
-      href: '/verktoy/veiviser',
-    },
-    {
-      date: day('2026-11-16'),
-      text: 'Team og enheter har fått mandat, som teameier godkjenner.',
-      href: '/organisering/team',
-    },
-    {
-      date: day('2026-11-06'),
-      text: 'Saman har byttet navn til ilag.',
     },
   ],
 }

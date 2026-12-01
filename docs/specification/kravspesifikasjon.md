@@ -446,7 +446,7 @@ Forsiden skal gi en enkel inngang til ilag, med samlet søk og snarveier til det
 | FS-03 | Systemet skal ha en inngang til veiviseren for dem som skal etablere et team.                                    | Bør       |
 | FS-04 | Systemet skal vise et nytt begrep fra begrepslisten hver dag.                                                    | Kan       |
 | FS-05 | Systemet skal vise verktøy som nylig er lagt til i verktøykassen.                                                | Kan       |
-| FS-06 | Systemet skal vise en oversikt over de siste endringene i innholdet i ilag.                                      | Kan       |
+| FS-06 | Systemet skal vise en oversikt over de siste endringene i funksjonaliteten i ilag.                               | Kan       |
 | FS-07 | Systemet skal minne team og enheter om å oppdatere confidence og sette nye OKR når tertialet nærmer seg slutten. | Kan       |
 
 ### 3.16 Tilbakemeldinger
