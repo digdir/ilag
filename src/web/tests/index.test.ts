@@ -66,9 +66,29 @@ const tools = [
   { id: 13, name: 'DevOps', toolType: 'veileder', description: 'Slik jobber vi med drift.', createdAt: '2026-11-20T09:00:00.000Z' },
 ]
 
-// The page asks for the global and the newest tools.
-const cms = (global: unknown, docs: unknown[] = tools) =>
-  vi.fn(async (url: string, _init?: RequestInit) => json(url.includes('/api/globals/') ? global : { docs }))
+// The visitor's memberships (FS-08), with the team and its type populated,
+// out of order and with one inactive team.
+const memberships = [
+  { id: 1, team: { id: 7, name: 'Team Skjemabygger', active: true, teamType: { id: 2, name: 'Produktteam' } } },
+  { id: 2, team: { id: 9, name: 'Gammelt team', active: false, teamType: { id: 2, name: 'Produktteam' } } },
+  { id: 3, team: { id: 4, name: 'Arkitekturrådet', active: true, teamType: null } },
+]
+
+// The page asks for the global, the visitor's memberships and the newest tools.
+const cms = (global: unknown, docs: unknown[] = tools, mine: unknown[] = memberships) =>
+  vi.fn(async (url: string, _init?: RequestInit) =>
+    json(
+      url.includes('/api/globals/')
+        ? global
+        : url.includes('/api/teammedlemskap')
+          ? { docs: mine }
+          : { docs },
+    ),
+  )
+
+// The visitor's user, linked to a person (or not).
+const visitor = (person: number | { id: number } | null) =>
+  ({ user: { id: 1, email: 'v@example.com', person, collection: 'brukere' } }) as unknown as App.Locals
 
 describe('front page', () => {
   beforeEach(() => {
@@ -151,6 +171,45 @@ describe('front page', () => {
     expect(queryByText('Den eldste endringen.')).toBeNull()
     expect(getByRole('link', { name: 'Prinsippene kan filtreres.' }).getAttribute('href')).toBe('/styring/prinsipper')
     expect(card.queryByRole('link', { name: 'Saman har byttet navn til ilag.' })).toBeNull()
+  })
+
+  it('FS-08: shows the visitor\'s active teams with team type, linked to the team page', async () => {
+    const fetchMock = cms(frontPage)
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { getByRole } = parse(await render(visitor({ id: 102 })))
+
+    const [url, init] = fetchMock.mock.calls.find(([url]) => url.includes('/api/teammedlemskap'))!
+    expect(new URL(url).searchParams.get('where[person][equals]')).toBe('102')
+    expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
+    const card = within(getByRole('region', { name: 'Mine team' }))
+    // Each team is a card that links to its page, with its type if it has one.
+    expect(card.getAllByRole('listitem').map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Arkitekturrådet',
+      'Team Skjemabygger Produktteam',
+    ])
+    expect(card.getByRole('link', { name: 'Team Skjemabygger Produktteam' }).getAttribute('href')).toBe('/organisering/team/7')
+    expect(card.getByRole('link', { name: 'Alle team' }).getAttribute('href')).toBe('/organisering/team')
+    // The first card.
+    expect(getByRole('region', { name: 'Mine team' }).previousElementSibling).toBeNull()
+  })
+
+  it('FS-08: leaves out inactive teams', async () => {
+    vi.stubGlobal('fetch', cms(frontPage))
+
+    const { getByRole } = parse(await render(visitor(102)))
+
+    expect(within(getByRole('region', { name: 'Mine team' })).queryByText('Gammelt team')).toBeNull()
+  })
+
+  it('FS-08: leaves out the card when the visitor has no person or no teams', async () => {
+    const fetchMock = cms(frontPage)
+    vi.stubGlobal('fetch', fetchMock)
+    expect(parse(await render(visitor(null))).queryByRole('region', { name: 'Mine team' })).toBeNull()
+    expect(fetchMock.mock.calls.some(([url]) => url.includes('/api/teammedlemskap'))).toBe(false)
+
+    vi.stubGlobal('fetch', cms(frontPage, tools, [memberships[1]]))
+    expect(parse(await render(visitor(102))).queryByRole('region', { name: 'Mine team' })).toBeNull()
   })
 
   it('leaves out what has no content, and says so when nothing is filled in', async () => {

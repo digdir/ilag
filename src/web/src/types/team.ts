@@ -30,3 +30,11 @@ export type TeamWithMembers = Omit<Team, 'members' | 'teamType' | 'tools' | 'man
   /** The tools the team uses (TO-07), by name. */
   tools: ToolSummary[]
 }
+
+/** A team the visitor is a member of, for the front page (FS-08). */
+export type MyTeam = {
+  id: number
+  name: string
+  /** The team type's name, or null if the team has none. */
+  teamType: string | null
+}
