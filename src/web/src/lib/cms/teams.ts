@@ -6,7 +6,7 @@ import {
   type TeamMembership,
 } from '@ilag/shared'
 
-import type { Member, TeamWithMembers } from '../../types/team'
+import type { Member, MyTeam, TeamWithMembers } from '../../types/team'
 import { mandateFrom } from './mandates'
 
 // The team queries the pages use. Reads as the visitor, so Payload's access
@@ -66,6 +66,35 @@ export async function getTeam(id: string, cookie: string | null): Promise<TeamWi
     if (err instanceof PayloadSDKError && err.status === 404) return null
     throw err
   }
+}
+
+/**
+ * The active teams the visitor's person is a member of, by name, for the
+ * front page (FS-08). Empty when the visitor has no person.
+ */
+export async function getMyTeams(personId: number | null, cookie: string | null): Promise<MyTeam[]> {
+  if (personId === null) return []
+  // Depth 2 reaches the team type (membership → team → team type); `populate`
+  // keeps only what the card shows.
+  const { docs } = await sdk.find(
+    {
+      collection: 'teammedlemskap',
+      where: { person: { equals: personId } },
+      select: { team: true },
+      populate: { team: { name: true, active: true, teamType: true }, teamtyper: { name: true } },
+      depth: 2,
+      limit: 0,
+    },
+    { headers: authHeaders(cookie) },
+  )
+  return docs
+    .flatMap((m) => (typeof m.team === 'object' && m.team.active ? [m.team] : []))
+    .map(({ id, name, teamType }) => ({
+      id,
+      name,
+      teamType: typeof teamType === 'object' ? (teamType?.name ?? null) : null,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'nb'))
 }
 
 /** The names of the members with a role, by its code (ROLE_CODES). */

@@ -2,16 +2,19 @@
 import Changes from '../components/forside/Changes.astro'
 import Entries from '../components/forside/Entries.astro'
 import Hero from '../components/forside/Hero.astro'
+import MyTeams from '../components/forside/MyTeams.astro'
 import NewTools from '../components/forside/NewTools.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
 import { getFrontPage } from '../lib/cms/frontPage'
+import { getMyTeams } from '../lib/cms/teams'
 import { getNewestTools } from '../lib/cms/tools'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
-// the newest tools in the toolbox (FS-05), the changes in ilag (FS-06), and
+// the visitor's own teams (FS-08, not in the prototype), the newest tools in
+// the toolbox (FS-05), the changes in ilag (FS-06), and
 // the entrances for new employees (FS-02) and for those who are to set up a
 // team (FS-03). Administrators write the texts and entrances in the global
 // «Forside»; the changes are markdown files in src/content/endringer/,
@@ -19,13 +22,22 @@ import { newestChanges } from '../lib/frontPage'
 // out. The search across ilag (FS-01) is in the header, on this page as on
 // every other.
 const cookie = Astro.request.headers.get('cookie')
-const [page, tools, allChanges] = await Promise.all([getFrontPage(cookie), getNewestTools(cookie), getChanges()])
+// The visitor's own person, for their teams. Payload gives the ID, or the
+// person when populated.
+const person = Astro.locals.user?.person
+const personId = typeof person === 'object' ? (person?.id ?? null) : (person ?? null)
+const [page, myTeams, tools, allChanges] = await Promise.all([
+  getFrontPage(cookie),
+  getMyTeams(personId, cookie),
+  getNewestTools(cookie),
+  getChanges(),
+])
 const { eyebrow, title, intro, entries } = page
 const changes = newestChanges(allChanges)
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)
-const empty = !hasHero && !tools.length && !changes.length && !entries?.length
+const empty = !hasHero && !myTeams.length && !tools.length && !changes.length && !entries?.length
 ---
 
 <Layout title="ilag" wide>
@@ -33,8 +45,9 @@ const empty = !hasHero && !tools.length && !changes.length && !entries?.length
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {
-      (tools.length > 0 || changes.length > 0) && (
+      (myTeams.length > 0 || tools.length > 0 || changes.length > 0) && (
         <div class="cards">
+          {myTeams.length > 0 && <MyTeams teams={myTeams} />}
           {tools.length > 0 && <NewTools tools={tools} />}
           {changes.length > 0 && <Changes changes={changes} />}
         </div>
