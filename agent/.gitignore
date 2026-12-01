@@ -1,3 +1,4 @@
 # Variants of your own, such as agent.mine.yaml, and environment files stay out of Git.
 agent.*.yaml
+!agent.large.yaml
 .env
