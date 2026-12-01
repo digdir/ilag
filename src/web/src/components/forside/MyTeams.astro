@@ -1,46 +1,78 @@
 ---
 import type { MyTeam } from '../../types/team'
-import FrontCard from './FrontCard.astro'
 
 interface Props {
   teams: MyTeam[]
 }
 
-// The visitor's own active teams (FS-08), each linked to its page, with its
-// team type.
+// The visitor's own active teams (FS-08): a white card like the others on
+// the front page, with each team as a small linked card of its own showing
+// its name and team type.
 const { teams } = Astro.props
 ---
 
-<FrontCard id="mine-team" heading="Mine team" more={{ label: 'Alle team', href: '/organisering/team' }}>
-  {
-    teams.map((team) => (
-      <li>
-        <a class="ds-link" data-color="neutral" href={`/organisering/team/${team.id}`}>
-          {team.name}
-        </a>
-        {team.teamType && <span class="meta">{team.teamType}</span>}
-      </li>
-    ))
-  }
-</FrontCard>
+<section class="ds-card my-teams" data-color="neutral" aria-labelledby="mine-team">
+  <div class="header">
+    <h2 class="ds-heading" data-size="xs" id="mine-team">Mine team</h2>
+    <a class="ds-link" data-color="neutral" href="/organisering/team">Alle team</a>
+  </div>
+  <ul>
+    {
+      teams.map((team) => (
+        <li>
+          <a class="ds-card" data-color="accent" href={`/organisering/team/${team.id}`}>
+            <span class="ds-heading" data-size="2xs">
+              {team.name}
+            </span>
+            {team.teamType && <span class="meta">{team.teamType}</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
 
 <style>
-  /* The team type beside the name, or below it when there isn't room. */
-  li {
+  .my-teams {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 var(--ds-size-3);
+    flex-direction: column;
+    gap: var(--ds-size-3);
   }
 
-  .ds-link {
-    font-weight: 600;
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ds-size-3);
+  }
+
+  /* Still a list for screen readers, but laid out as tiles. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: var(--ds-size-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+  }
+
+  li > .ds-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--ds-size-2);
+    flex: 1;
+    padding: var(--ds-size-4);
+    text-decoration: none;
   }
 
   .meta {
     font-size: var(--ds-body-xs-font-size);
     color: var(--ds-color-neutral-text-subtle);
-    white-space: nowrap;
   }
 </style>
