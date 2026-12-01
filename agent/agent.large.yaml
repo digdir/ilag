@@ -1,0 +1,12 @@
+# The ilag Agent with 16Gi of memory instead of 8Gi, for hosts that have it to spare. Apply it from this directory
+# with `agentctl apply --variant large`. The size changes in place, so an existing Agent can move to it, or back to
+# agent.yaml, with another apply.
+apiVersion: agents.platform/v1alpha1
+kind: AgentVariant
+extends: agent.yaml
+metadata:
+  name: ilag
+spec:
+  sandbox:
+    resources:
+      memory: "16Gi"

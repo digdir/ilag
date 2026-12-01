@@ -7,6 +7,7 @@ GitHub token and the Claude and Codex logins stay on the host; the Sandbox sees 
 | File | Purpose |
 | --- | --- |
 | [`agent.yaml`](agent.yaml) | The manifest: image, resources, instructions, harnesses, GitHub account, SSH and VNC access and network |
+| [`agent.large.yaml`](agent.large.yaml) | A variant of the manifest with 16Gi of memory instead of 8Gi |
 | [`Dockerfile`](Dockerfile) | The image: the [agentctl base image](https://github.com/digdir/digdir-agents/tree/main/images/agentctl-base) plus Podman, `docker` and Docker Compose from its `containers` feature, a VNC desktop with Chromium from its `desktop` and `browser` features, and pnpm |
 | [`instructions.md`](instructions.md) | What Claude Code is told about this Sandbox, installed as `~/.claude/CLAUDE.md` |
 | [`workspace.list`](workspace.list) | The repository cloned into `/home/agent/code` at boot |
@@ -34,6 +35,15 @@ cd agent
 agentctl apply --wait            # build the image and start the Agent
 agentctl attach session/s1       # Claude Code in a Session; detach with Ctrl-b d
 ```
+
+The Sandbox gets 4 CPUs and 8Gi of memory. On a host with memory to spare, apply the `large` variant instead for
+16Gi:
+
+```sh
+agentctl apply --variant large --wait
+```
+
+The size changes in place, so an existing Agent moves between the two with another `apply`, keeping its disk.
 
 `agentctl codex login` adds Codex as a second harness, which the Agent picks up at its next reconcile.
 
