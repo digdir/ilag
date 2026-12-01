@@ -183,14 +183,12 @@ describe('front page', () => {
     expect(new URL(url).searchParams.get('where[person][equals]')).toBe('102')
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
     const card = within(getByRole('region', { name: 'Mine team' }))
-    // Each row: the team's name as a link, and its type if it has one.
-    expect(
-      card.getAllByRole('listitem').map((item) => [item.querySelector('a')?.textContent?.trim(), item.querySelector('.meta')?.textContent ?? null]),
-    ).toEqual([
-      ['Arkitekturrådet', null],
-      ['Team Skjemabygger', 'Produktteam'],
+    // Each team is a card that links to its page, with its type if it has one.
+    expect(card.getAllByRole('listitem').map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Arkitekturrådet',
+      'Team Skjemabygger Produktteam',
     ])
-    expect(card.getByRole('link', { name: 'Team Skjemabygger' }).getAttribute('href')).toBe('/organisering/team/7')
+    expect(card.getByRole('link', { name: 'Team Skjemabygger Produktteam' }).getAttribute('href')).toBe('/organisering/team/7')
     expect(card.getByRole('link', { name: 'Alle team' }).getAttribute('href')).toBe('/organisering/team')
     // The first card.
     expect(getByRole('region', { name: 'Mine team' }).previousElementSibling).toBeNull()

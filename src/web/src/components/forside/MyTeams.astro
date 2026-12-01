@@ -24,6 +24,8 @@ const { teams } = Astro.props
             <span class="ds-heading" data-size="2xs">
               {team.name}
             </span>
+            {/* The space keeps the name and type apart in the link's accessible name. */}
+            {team.teamType && ' '}
             {team.teamType && <span class="meta">{team.teamType}</span>}
           </a>
         </li>
