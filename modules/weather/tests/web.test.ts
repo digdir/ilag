@@ -61,7 +61,7 @@ describe('The weather panel', () => {
     vi.useRealTimers()
 
     // One office at a time, in a carousel.
-    expect(getByRole('group', { name: 'Været på kontorene' }).getAttribute('aria-roledescription')).toBe('karusell')
+    expect(getByRole('group', { name: 'Været i digdir' }).getAttribute('aria-roledescription')).toBe('karusell')
     const slides = getAllByRole('group', { name: /\d av \d/ })
     expect(slides.map((s) => s.getAttribute('aria-label'))).toEqual(['Leikanger, 1 av 2', 'Oslo, 2 av 2'])
     expect(slides[0].hasAttribute('data-active')).toBe(true)
@@ -109,7 +109,7 @@ describe('Turning the weather module on and off', () => {
 
     expect(frontPanels().map((p) => p.id)).toEqual(['weather'])
     const { getByRole } = parse(await render(ModulePanel, { module: 'weather' }))
-    expect(getByRole('heading', { name: 'Været på kontorene' })).toBeTruthy()
+    expect(getByRole('heading', { name: 'Været i digdir' })).toBeTruthy()
     expect(getByRole('link', { name: 'De neste dagene' }).getAttribute('href')).toBe('/vaer')
     expect(isOffModulePath('/vaer')).toBe(false)
     vi.unstubAllGlobals()
