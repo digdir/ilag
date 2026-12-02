@@ -4,6 +4,7 @@ import '../styles/global.css'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import { colorSchemeFrom } from '../lib/colorScheme'
 import { breadcrumbs, type Crumb } from '../lib/navigation'
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
 
 const { title, wide = false, current, trail } = Astro.props
 const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
+// Dark or light mode chosen with the switch in development; `auto` follows the device.
+const colorScheme = colorSchemeFrom(Astro.cookies)
 ---
 
 <html lang="no">
@@ -38,9 +41,9 @@ const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
       crossorigin="anonymous"
     />
   </head>
-  <body data-color-scheme="auto" data-size="md">
+  <body data-color-scheme={colorScheme} data-size="md">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
-    <SiteHeader user={Astro.locals.user} pathname={Astro.url.pathname} />
+    <SiteHeader user={Astro.locals.user} pathname={Astro.url.pathname} colorScheme={colorScheme} />
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
       {crumbs && <Breadcrumbs items={crumbs} />}
       <slot />
