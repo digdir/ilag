@@ -84,6 +84,7 @@ export interface Config {
     importkjoringer: ImportRun;
     medier: Media;
     sok: SearchResult;
+    'vaer-lokasjoner': WeatherLocation;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -131,6 +132,7 @@ export interface Config {
     importkjoringer: ImportkjoringerSelect<false> | ImportkjoringerSelect<true>;
     medier: MedierSelect<false> | MedierSelect<true>;
     sok: SokSelect<false> | SokSelect<true>;
+    'vaer-lokasjoner': VaerLokasjonerSelect<false> | VaerLokasjonerSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -653,6 +655,23 @@ export interface SearchResult {
   createdAt: string;
 }
 /**
+ * Hvor kontorene ligger, for været på forsiden. Kontoret angis med lokasjonskoden.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vaer-lokasjoner".
+ */
+export interface WeatherLocation {
+  id: number;
+  /**
+   * Koden til kontoret i ilag, for eksempel OSLO.
+   */
+  locationCode: string;
+  latitude: number;
+  longitude: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -848,6 +867,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'sok';
         value: number | SearchResult;
+      } | null)
+    | ({
+        relationTo: 'vaer-lokasjoner';
+        value: number | WeatherLocation;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1192,6 +1215,17 @@ export interface SokSelect<T extends boolean = true> {
   doc?: T;
   subtitle?: T;
   active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vaer-lokasjoner_select".
+ */
+export interface VaerLokasjonerSelect<T extends boolean = true> {
+  locationCode?: T;
+  latitude?: T;
+  longitude?: T;
   updatedAt?: T;
   createdAt?: T;
 }

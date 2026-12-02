@@ -1,0 +1,72 @@
+// The core's contract with modules (ADR-0012, points 3 and 6): what a module
+// may read from the core, and nothing else. A module imports this package,
+// never the core's code. The core implements it twice, through the Local API
+// for integrated modules (src/cms/src/contract/local.ts) and over REST
+// (./rest.ts), and both give the same answers, as the visitor.
+//
+// EXPERIMENT: a first, tiny version to try ADR-0012 out with the weather
+// module. It only has what that module needs.
+
+/**
+ * The contract's major version. A module states the version it was written
+ * for in its manifest, and the core refuses to start with a module that needs
+ * another one.
+ */
+export const CONTRACT_VERSION = 1
+
+/** Who the visitor is, as far as a module needs to know. */
+export interface Visitor {
+  /** Logged in to read ilag. */
+  signedIn: boolean
+  /** An administrator, who maintains content across the organisation. */
+  admin: boolean
+}
+
+/**
+ * An office. `code` is what modules refer to it by (ADR-0012, point 2).
+ * Nothing about the people at the office is in the contract.
+ */
+export interface Location {
+  code: string
+  name: string
+}
+
+export interface CoreContract {
+  version: number
+  visitor(): Promise<Visitor>
+  /** The offices the visitor may see, by name. None for a visitor who isn't signed in. */
+  locations(): Promise<Location[]>
+  /** One office by its code, or null if there is none the visitor may see. */
+  location(code: string): Promise<Location | null>
+}
+
+/** Where a module shows up in the core's pages (ADR-0012, point 15). */
+export interface ModuleManifest {
+  /** The module's ID, as in ILAG_MODULES. */
+  id: string
+  /** The module's name, for people. */
+  name: string
+  /** The contract version the module is written for. */
+  contract: number
+  /** The paths of the pages the module adds, which answer 404 while it is off. */
+  routes: string[]
+  /** Panels the module puts on the core's pages. The core draws the card; the module fills it. */
+  panels?: {
+    front?: { heading: string; more?: { label: string; href: string } }
+  }
+}
+
+/** What the core gives an integrated module's Payload plugin. */
+export interface ModuleBackendOptions<Req> {
+  /** Off: the module's collections are hidden and closed, and its tables stay (ADR-0012, point 20). */
+  enabled: boolean
+  /** The contract as the visitor of a request. */
+  contract: (req: Req) => CoreContract
+}
+
+/** Parses ILAG_MODULES, a comma-separated list of module IDs. */
+export const parseModuleList = (value: string | undefined): string[] =>
+  (value ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)

@@ -1,0 +1,24 @@
+---
+import { frontPanel } from '../../modules'
+import FrontCard from './FrontCard.astro'
+
+interface Props {
+  /** The module's ID. Only a string, since a server island's props go in its URL. */
+  module: string
+}
+
+// A module's panel on the front page (ADR-0012, points 15 and 16), rendered
+// as a server island, so the page never waits for a module. The core draws
+// the card with the heading from the module's manifest; the module's
+// component gives the rows. Nothing is drawn while the module is off.
+const panel = frontPanel(Astro.props.module)
+const Rows = panel?.Component
+---
+
+{
+  panel && Rows && (
+    <FrontCard id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
+      <Rows />
+    </FrontCard>
+  )
+}

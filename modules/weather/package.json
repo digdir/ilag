@@ -1,0 +1,28 @@
+{
+  "name": "@ilag-module/weather",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EXPERIMENT: a weather module to try ADR-0012 (modules on top of the core) out.",
+  "exports": {
+    "./manifest": "./manifest.ts",
+    "./backend": "./backend/index.ts",
+    "./web": "./web/index.ts",
+    "./integration": "./web/integration.mjs",
+    "./pages/vaer.astro": "./web/pages/vaer.astro"
+  },
+  "dependencies": {
+    "@ilag/contract": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.2",
+    "payload": "3.94.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "astro": "^7.4.2",
+    "happy-dom": "^21.0.4",
+    "payload": "3.94.1",
+    "vitest": "^5.0.5"
+  }
+}

@@ -3,6 +3,7 @@ import Entries from '../components/forside/Entries.astro'
 import FrontCard from '../components/forside/FrontCard.astro'
 import FrontCardRow from '../components/forside/FrontCardRow.astro'
 import Hero from '../components/forside/Hero.astro'
+import ModulePanel from '../components/forside/ModulePanel.astro'
 import MyTeams from '../components/forside/MyTeams.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
@@ -12,6 +13,7 @@ import { getNewestTools } from '../lib/cms/tools'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
 import { toolHref } from '../lib/tools'
+import { frontPanels } from '../modules'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
 // the visitor's own teams (FS-08, not in the prototype), the newest tools in
@@ -36,10 +38,12 @@ const [page, myTeams, tools, allChanges] = await Promise.all([
 ])
 const { eyebrow, title, intro, entries } = page
 const changes = newestChanges(allChanges)
+// The panels of the modules that are on (ADR-0012). EXPERIMENT.
+const panels = frontPanels()
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)
-const empty = !hasHero && !myTeams.length && !tools.length && !changes.length && !entries?.length
+const empty = !hasHero && !myTeams.length && !tools.length && !changes.length && !panels.length && !entries?.length
 ---
 
 <Layout title="ilag" wide>
@@ -47,7 +51,7 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {
-      (myTeams.length > 0 || tools.length > 0 || changes.length > 0) && (
+      (myTeams.length > 0 || tools.length > 0 || changes.length > 0 || panels.length > 0) && (
         <div class="cards">
           {myTeams.length > 0 && <MyTeams teams={myTeams} />}
           {tools.length > 0 && (
@@ -64,6 +68,13 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
               ))}
             </FrontCard>
           )}
+          {panels.map((panel) => (
+            <ModulePanel server:defer module={panel.id}>
+              <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
+                <li class="loading">Henter …</li>
+              </FrontCard>
+            </ModulePanel>
+          ))}
         </div>
       )
     }
@@ -76,6 +87,10 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-4);
+  }
+
+  .loading {
+    color: var(--ds-color-neutral-text-subtle);
   }
 
   .cards {

@@ -1,0 +1,51 @@
+---
+import { describeSymbol } from '../lib/met'
+import { officeWeather, type OfficeWeather } from '../lib/offices'
+
+// The weather now at each office, for the core's card on the front page
+// (ADR-0012, point 15). The core draws the card and its heading from the
+// manifest; this only gives the rows, as <li>. It never fails the page: if
+// the weather can't be read, it says so in one row.
+const cookie = Astro.request.headers.get('cookie')
+let offices: OfficeWeather[] | null
+try {
+  offices = await officeWeather(cookie)
+} catch {
+  offices = null
+}
+const temperature = (t: number | null | undefined) => (t == null ? '–' : `${Math.round(t)} °C`)
+---
+
+{offices === null && <li class="note">Været er ikke tilgjengelig akkurat nå.</li>}
+{offices?.length === 0 && <li class="note">Ingen kontorer har fått plassering ennå.</li>}
+{
+  offices?.map((office) => (
+    <li>
+      <span class="name">{office.name}</span>{' '}
+      {office.forecast ? (
+        <span class="now">
+          {describeSymbol(office.forecast.symbol)}, <strong>{temperature(office.forecast.temperature)}</strong>
+        </span>
+      ) : (
+        <span class="note">Ikke tilgjengelig</span>
+      )}
+    </li>
+  ))
+}
+
+<style>
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--ds-size-3);
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .note {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

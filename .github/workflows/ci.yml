@@ -75,6 +75,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
         if: ${{ needs.changes.outputs.cms != 'false' }}
+      # Modules keep to the boundaries in ADR-0012. EXPERIMENT.
+      - run: pnpm check:modules
       - run: pnpm check:web
         if: ${{ needs.changes.outputs.web != 'false' }}
       - run: pnpm check:cms
