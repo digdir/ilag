@@ -1,3 +1,4 @@
+import { within } from '@testing-library/dom'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -50,15 +51,34 @@ describe('The weather panel', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows the weather now at each office the core has, by its name, as the visitor', async () => {
+    // The time the test forecast is made for.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-02T09:30:00Z'))
     const fetchMock = fetchWith(() => json(metResponse))
     vi.stubGlobal('fetch', fetchMock)
 
-    const { getAllByRole } = parse(await render(FrontPanel))
+    const { getByRole, getAllByRole } = parse(await render(FrontPanel))
+    vi.useRealTimers()
 
-    expect(getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'Leikanger Skyet, -2 °C',
-      'Oslo Skyet, -2 °C',
+    // One office at a time, in a carousel.
+    expect(getByRole('group', { name: 'Været på kontorene' }).getAttribute('aria-roledescription')).toBe('karusell')
+    const slides = getAllByRole('group', { name: /\d av \d/ })
+    expect(slides.map((s) => s.getAttribute('aria-label'))).toEqual(['Leikanger, 1 av 2', 'Oslo, 2 av 2'])
+    expect(slides[0].hasAttribute('data-active')).toBe(true)
+    expect(slides[1].hasAttribute('data-active')).toBe(false)
+    const text = (selector: string, root: Element = slides[0]) => root.querySelector(selector)?.textContent?.trim()
+    expect(text('.name')).toBe('Leikanger')
+    expect(text('.temperature')).toBe('-2°')
+    expect(text('.description')).toBe('Skyet')
+    // The next three days, with the weather in words beside each icon.
+    const days = within(slides[0]).getAllByRole('listitem')
+    expect(days.map((d) => [text('.day', d), text('.visually-hidden', d), text('.range', d)?.replace(/\s+/g, ' ')])).toEqual([
+      ['tor', 'Lettskyet,', '-3° til -6°'],
+      ['fre', 'Regnbyger og torden,', '1° til 1°'],
+      ['lør', 'Regn,', '2° til 2°'],
     ])
+    for (const icon of slides[0].querySelectorAll('svg')) expect(icon.getAttribute('aria-hidden')).toBe('true')
+    expect(getByRole('button', { name: 'Vis Oslo', hidden: true })).toBeTruthy()
     for (const [url, init] of fetchMock.mock.calls as unknown as [string, RequestInit][])
       if (url.includes('/api/')) expect(new Headers(init.headers).get('Authorization')).toBe('JWT visitor-token')
   })
