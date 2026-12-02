@@ -1,5 +1,6 @@
 ---
 import type { MyTeam } from '../../types/team'
+import TeamTiles from '../team/TeamTiles.astro'
 
 interface Props {
   teams: MyTeam[]
@@ -16,22 +17,7 @@ const { teams } = Astro.props
     <h2 class="ds-heading" data-size="xs" id="mine-team">Mine team</h2>
     <a class="ds-link" data-color="neutral" href="/organisering/team">Alle team</a>
   </div>
-  <ul>
-    {
-      teams.map((team) => (
-        <li>
-          <a class="ds-card" data-color="neutral" href={`/organisering/team/${team.id}`}>
-            <span class="ds-heading" data-size="2xs">
-              {team.name}
-            </span>
-            {/* The space keeps the name and type apart in the link's accessible name. */}
-            {team.teamType && ' '}
-            {team.teamType && <span class="meta">{team.teamType}</span>}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <TeamTiles teams={teams.map(({ id, name, teamType }) => ({ id, name, meta: teamType }))} />
 </section>
 
 <style>
@@ -47,33 +33,5 @@ const { teams } = Astro.props
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--ds-size-3);
-  }
-
-  /* Still a list for screen readers, but laid out as tiles. */
-  ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-    gap: var(--ds-size-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-  }
-
-  li > .ds-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--ds-size-2);
-    flex: 1;
-    padding: var(--ds-size-4);
-  }
-
-  .meta {
-    font-size: var(--ds-body-xs-font-size);
-    color: var(--ds-color-neutral-text-subtle);
   }
 </style>

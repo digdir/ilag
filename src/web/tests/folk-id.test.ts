@@ -1,9 +1,11 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { within } from '@testing-library/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Person from '../src/pages/folk/[id].astro'
 import { cookie, json } from './teams'
 import { backLink, trail } from './breadcrumbs'
+import { parse } from './dom'
 
 const render = async (id: string) => {
   const container = await AstroContainer.create()
@@ -100,16 +102,22 @@ describe('person page', () => {
     expect(html).not.toContain('Nedlagt enhet')
   })
 
-  it('FO-02: lists the active teams by name with the roles there', async () => {
+  it('FO-02: shows the active teams as linked cards with the roles there', async () => {
     vi.stubGlobal('fetch', cms(ase))
 
-    const html = await (await render('1')).text()
+    const { getByRole } = parse(await (await render('1')).text())
 
-    expect(html).toMatch(/href="\/organisering\/team\/9"[^>]*>\s*Team Skjemabygger/)
-    expect(html).toContain('Teamleder, Utvikler')
-    expect(html).toMatch(/href="\/organisering\/team\/11"[^>]*>\s*Team Altinn/)
-    expect(html.indexOf('Team Altinn')).toBeLessThan(html.indexOf('Team Skjemabygger'))
-    expect(html).not.toContain('Team Nedlagt')
+    const section = within(getByRole('region', { name: 'Team' }))
+    // Each team is a card that links to its page, with the person's roles there.
+    expect(section.getAllByRole('listitem').map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Team Altinn Utvikler',
+      'Team Skjemabygger Teamleder, Utvikler',
+    ])
+    expect(section.getByRole('link', { name: 'Team Altinn Utvikler' }).getAttribute('href')).toBe('/organisering/team/11')
+    expect(section.getByRole('link', { name: 'Team Skjemabygger Teamleder, Utvikler' }).getAttribute('href')).toBe(
+      '/organisering/team/9',
+    )
+    expect(section.queryByText('Team Nedlagt')).toBeNull()
   })
 
   it('AL-04: shows no allocation', async () => {
