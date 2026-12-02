@@ -86,8 +86,13 @@ const { pathname } = Astro.props
     height: 1.25em;
   }
 
+  /* Greys under the pointer, like a row link (src/styles/interaction.css). */
   ul :global(.item:hover) {
     background: var(--ds-color-neutral-surface-hover);
+  }
+
+  ul :global(.item:active) {
+    background: var(--ds-color-neutral-surface-active);
   }
 
   ul :global(.item:focus-visible) {

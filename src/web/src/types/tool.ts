@@ -15,4 +15,4 @@ export type ToolWithTypes = Omit<Tool, 'teamTypes' | 'teams'> & {
 export type ToolSummary = Pick<Tool, 'id' | 'name' | 'toolType'>
 
 /** A tool as the front page lists it among the newest (FS-05). */
-export type NewTool = Pick<Tool, 'id' | 'name' | 'toolType' | 'description' | 'createdAt'>
+export type NewTool = Pick<Tool, 'id' | 'name' | 'description' | 'createdAt'>

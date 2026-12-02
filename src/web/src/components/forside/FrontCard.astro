@@ -8,10 +8,11 @@ interface Props {
 }
 
 // A card on the front page with a heading and a list of rows separated by
-// thin lines, as in the prototype. The rows go in the slot, as <li>. Links in a
+// thin lines, as in the prototype. The rows go in the slot, as FrontCardRow. Links in a
 // card are black: they set `data-color="neutral"` themselves, since a link
-// that inherits the card's colour is grey. The links in the rows have no
-// underline until the pointer is over them; the link at the top keeps it.
+// that inherits the card's colour is grey. A row with a link is a row link
+// (class="row-link", see src/styles/interaction.css): the whole row is the
+// link and greys under the pointer. The link at the top keeps its underline.
 const { id, heading, more } = Astro.props
 ---
 
@@ -40,10 +41,6 @@ const { id, heading, more } = Astro.props
     gap: var(--ds-size-3);
   }
 
-  ul :global(.ds-link:not(:hover)) {
-    text-decoration-line: none;
-  }
-
   ul {
     display: flex;
     flex-direction: column;
@@ -52,8 +49,27 @@ const { id, heading, more } = Astro.props
     list-style: none;
   }
 
+  /* The row reaches a little past the text on both sides, so a highlighted
+     row has room around its text while the text stays in line with the
+     heading. */
   ul > :global(li) {
-    padding: var(--ds-size-3) var(--ds-size-1);
+    position: relative;
+    margin-inline: calc(-1 * var(--ds-size-2));
+    padding: var(--ds-size-3);
+  }
+
+  /* The line above each row, as wide as the text. Drawn on its own, so it
+     stays straight instead of following the row's rounded corners. */
+  ul > :global(li)::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--ds-size-2) auto;
     border-block-start: 1px solid var(--ds-color-neutral-border-subtle);
+  }
+
+  /* The lines above and below a highlighted row give way. */
+  ul > :global(li.row-link:has(a):hover)::before,
+  ul > :global(li.row-link:has(a):hover + li)::before {
+    opacity: 0;
   }
 </style>

@@ -20,7 +20,7 @@ const { teams } = Astro.props
     {
       teams.map((team) => (
         <li>
-          <a class="ds-card" data-color="accent" href={`/organisering/team/${team.id}`}>
+          <a class="ds-card" data-color="neutral" href={`/organisering/team/${team.id}`}>
             <span class="ds-heading" data-size="2xs">
               {team.name}
             </span>
@@ -70,7 +70,6 @@ const { teams } = Astro.props
     gap: var(--ds-size-2);
     flex: 1;
     padding: var(--ds-size-4);
-    text-decoration: none;
   }
 
   .meta {

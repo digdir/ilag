@@ -1,0 +1,68 @@
+---
+import { formatDate, formatShortDate } from '../../lib/dates'
+
+interface Props {
+  title: string
+  /** Where the row leads. Without it the row is text only. */
+  href?: string | null
+  /** The row's day, as an ISO date or timestamp. */
+  date: string
+  /** A line or two below the title. */
+  description?: string | null
+}
+
+// A row in a FrontCard: the title, with the day in short on the right, and a
+// description under them. A long title wraps beside the day, so the days
+// line up down the card. A row with a link is a row link
+// (src/styles/interaction.css): the whole row leads there.
+const { title, href, date, description } = Astro.props
+---
+
+<li class="row-link">
+  <span class="head">
+    {
+      href ? (
+        <a class="ds-link title" data-color="neutral" href={href}>
+          {title}
+        </a>
+      ) : (
+        <span class="title">{title}</span>
+      )
+    }
+    <time class="date" datetime={date.slice(0, 10)} title={formatDate(date)}>
+      {formatShortDate(date)}
+    </time>
+  </span>
+  {description && <span class="description">{description}</span>}
+</li>
+
+<style>
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-1);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--ds-size-3);
+  }
+
+  /* Medium rather than bold, as a title may be a whole sentence. */
+  .title {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .date {
+    font-size: var(--ds-body-xs-font-size);
+    color: var(--ds-color-neutral-text-subtle);
+    white-space: nowrap;
+  }
+
+  .description {
+    font-size: var(--ds-body-sm-font-size);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

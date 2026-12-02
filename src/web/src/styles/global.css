@@ -1,6 +1,8 @@
 /* Designsystemet: components first, so its layer order (@layer ds) is set before the theme. */
 @import '@digdir/designsystemet-css/index.css';
 @import '@digdir/designsystemet-css/theme.css';
+/* ilag's own link highlighting, which builds on Designsystemet. */
+@import './interaction.css';
 
 /* Room for the scrollbar on every page, so short pages, such as a step in the
    veiviser, line up with long ones instead of sitting a little to the right. */
