@@ -1,6 +1,8 @@
 ---
 import type { User } from '@ilag/shared'
 
+import type { ColorScheme } from '../lib/colorScheme'
+import { icons } from '../lib/icons'
 import Avatar from './Avatar.astro'
 import SiteMenu from './SiteMenu.astro'
 import SiteSearch from './SiteSearch.astro'
@@ -9,9 +11,11 @@ interface Props {
   /** Who is logged in. Without one (the login page) only the logo shows. */
   user?: User
   pathname: string
+  /** Dark or light mode chosen with the switch in development; `auto` follows the device. */
+  colorScheme?: ColorScheme
 }
 
-const { user, pathname } = Astro.props
+const { user, pathname, colorScheme = 'auto' } = Astro.props
 const userName = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || ''
 const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
 ---
@@ -31,6 +35,21 @@ const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
               <Avatar name={userName} />
               <span>{userName}</span>
             </span>
+            {/* For checking pages in dark and light mode while developing, not
+                in production. A toggle button: `aria-pressed` says whether it is on. */}
+            {import.meta.env.DEV && (
+              <button
+                class="ds-button"
+                data-variant="tertiary"
+                data-size="sm"
+                type="button"
+                aria-pressed={colorScheme === 'dark' ? 'true' : 'false'}
+                data-color-scheme-toggle={colorScheme}
+              >
+                <icons.Moon aria-hidden="true" />
+                Mørk modus
+              </button>
+            )}
             {/* Only for those the CMS lets into the admin panel (`canAccessAdmin`
                 on their user); the CMS still decides who gets in. */}
             {user.canAccessAdmin && (
@@ -50,6 +69,32 @@ const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
     {user && <SiteMenu pathname={pathname} />}
   </div>
 </header>
+
+<script>
+  import { colorSchemeCookie } from '../lib/colorScheme'
+
+  // The dark mode switch in development. The page is already rendered in the choice;
+  // this keeps the toggle in step and remembers a new choice in a cookie.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-color-scheme-toggle]')
+  if (toggle) {
+    const deviceIsDark = matchMedia('(prefers-color-scheme: dark)')
+    const show = (dark: boolean) => toggle.setAttribute('aria-pressed', String(dark))
+    // Without a choice the page follows the device, so the toggle shows what it is.
+    const following = () => document.body.dataset.colorScheme === 'auto'
+    if (following()) show(deviceIsDark.matches)
+    deviceIsDark.addEventListener('change', () => {
+      if (following()) show(deviceIsDark.matches)
+    })
+
+    toggle.addEventListener('click', () => {
+      const dark = toggle.getAttribute('aria-pressed') !== 'true'
+      const scheme = dark ? 'dark' : 'light'
+      show(dark)
+      document.body.dataset.colorScheme = scheme
+      document.cookie = colorSchemeCookie(scheme)
+    })
+  }
+</script>
 
 <style>
   header {
@@ -106,6 +151,7 @@ const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
     color: var(--ds-color-neutral-text-subtle);
     font-size: 0.875rem;
   }
+
 
   form {
     margin: 0;

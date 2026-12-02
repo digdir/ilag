@@ -45,6 +45,19 @@ test.describe('Full stack', () => {
     // The site header shows who is logged in, by name or else email.
     await expect(page.getByRole('banner')).toContainText(testUser.email)
 
+    // The dark mode switch, which the dev server shows: the device decides until
+    // the visitor chooses, and the choice holds on the next page.
+    await expect(page.locator('body')).toHaveAttribute('data-color-scheme', 'auto')
+    const darkMode = page.getByRole('button', { name: 'Mørk modus' })
+    await expect(darkMode).toHaveAttribute('aria-pressed', 'false')
+    await darkMode.click()
+    await expect(darkMode).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('body')).toHaveAttribute('data-color-scheme', 'dark')
+    await page.reload()
+    await expect(page.locator('body')).toHaveAttribute('data-color-scheme', 'dark')
+    await page.getByRole('button', { name: 'Mørk modus' }).click()
+    await expect(page.locator('body')).toHaveAttribute('data-color-scheme', 'light')
+
     await page.getByRole('button', { name: 'Logg ut' }).click()
 
     await expect(page).toHaveURL('http://localhost:4321/logg-inn')
