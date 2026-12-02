@@ -31,10 +31,6 @@ const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
       {
         user && (
           <div class="actions">
-            <span class="user">
-              <Avatar name={userName} />
-              <span>{userName}</span>
-            </span>
             {/* For checking pages in dark and light mode while developing, not
                 in production. A toggle button: `aria-pressed` says whether it is on. */}
             {import.meta.env.DEV && (
@@ -62,6 +58,11 @@ const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
                 Logg ut
               </button>
             </form>
+            {/* Far right, where people look for who is logged in. */}
+            <span class="user">
+              <Avatar name={userName} />
+              <span>{userName}</span>
+            </span>
           </div>
         )
       }
