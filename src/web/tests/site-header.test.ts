@@ -10,7 +10,7 @@ const kari = {
   lastName: 'Nordmann',
 } as App.Locals['user']
 
-const render = async (props: { user?: App.Locals['user']; pathname: string; colorScheme?: 'auto' | 'light' | 'dark' }) => {
+const render = async (props: { user?: App.Locals['user']; pathname: string }) => {
   const container = await AstroContainer.create()
   return parse(await container.renderToString(SiteHeader, { props }))
 }
@@ -104,26 +104,6 @@ describe('site header', () => {
     expect(search.querySelector('u-datalist')!.hasAttribute('data-nofilter')).toBe(true)
   })
 
-  it('has a button in the header to turn dark mode on and off', async () => {
-    const page = await render({ user: kari, pathname: '/' })
-
-    const toggle = page.getByRole('button', { name: 'Mørk modus' })
-    expect(toggle.closest('header')).toBeTruthy()
-    expect(toggle.hasAttribute('aria-pressed')).toBe(true)
-  })
-
-  it('shows dark mode as on when the visitor chose it', async () => {
-    const page = await render({ user: kari, pathname: '/', colorScheme: 'dark' })
-
-    expect(page.getByRole('button', { name: 'Mørk modus', pressed: true })).toBeTruthy()
-  })
-
-  it('shows dark mode as off when the visitor chose light', async () => {
-    const page = await render({ user: kari, pathname: '/', colorScheme: 'light' })
-
-    expect(page.getByRole('button', { name: 'Mørk modus', pressed: false })).toBeTruthy()
-  })
-
   it('shows only the logo when nobody is logged in', async () => {
     const page = await render({ pathname: '/logg-inn' })
 
@@ -132,6 +112,5 @@ describe('site header', () => {
     expect(page.queryByRole('navigation')).toBeNull()
     expect(page.queryByRole('button', { name: 'Logg ut' })).toBeNull()
     expect(page.queryByRole('link', { name: 'CMS' })).toBeNull()
-    expect(page.queryByRole('button', { name: 'Mørk modus' })).toBeNull()
   })
 })
