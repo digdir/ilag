@@ -53,16 +53,16 @@ const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
                 CMS
               </a>
             )}
+            {/* Who is logged in, with the way out last, at the far right. */}
+            <span class="user">
+              <Avatar name={userName} />
+              <span>{userName}</span>
+            </span>
             <form method="post" action="/logg-ut">
               <button class="ds-button" data-variant="secondary" data-size="sm" type="submit">
                 Logg ut
               </button>
             </form>
-            {/* Far right, where people look for who is logged in. */}
-            <span class="user">
-              <Avatar name={userName} />
-              <span>{userName}</span>
-            </span>
           </div>
         )
       }
