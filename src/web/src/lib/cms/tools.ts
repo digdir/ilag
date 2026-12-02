@@ -67,7 +67,7 @@ export async function getNewestTools(cookie: string | null, limit = 3): Promise<
       sort: '-createdAt',
       limit,
       depth: 0,
-      select: { name: true, toolType: true, description: true, createdAt: true },
+      select: { name: true, description: true, createdAt: true },
     },
     { headers: authHeaders(cookie) },
   )

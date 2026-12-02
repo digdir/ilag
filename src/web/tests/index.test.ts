@@ -137,19 +137,29 @@ describe('front page', () => {
     expect(html).toMatch(/<a class="ds-button" data-variant="primary"[^>]*href="\/verktoy\/veiviser"[^>]*>\s*Start veiviseren/)
   })
 
-  it('FS-05: asks for the three newest tools and shows them with their type and the day they were added', async () => {
+  it('FS-05: asks for the three newest tools and shows them with the day they were added', async () => {
     const fetchMock = cms(frontPage)
     vi.stubGlobal('fetch', fetchMock)
 
-    const html = await render()
+    const { getByRole } = parse(await render())
 
     const [url] = fetchMock.mock.calls.find(([url]) => url.includes('/api/verktoy'))!
     const params = new URL(url).searchParams
     expect(params.get('sort')).toBe('-createdAt')
     expect(params.get('limit')).toBe('3')
-    expect(html).toMatch(/Nytt i verktøykassen[\s\S]*href="\/verktoy\/verktoykasse"[^>]*>Hele verktøykassen/)
-    expect(html).toMatch(/href="\/verktoy\/verktoykasse\/14"[^>]*>\s*Team Restart[\s\S]*Metode ·\s*<time datetime="2026-11-25" title="25. november 2026"[^>]*>\s*25. nov.\s*<\/time>[\s\S]*En workshop/)
-    expect(html.indexOf('Team Restart')).toBeLessThan(html.indexOf('DevOps'))
+    const card = within(getByRole('region', { name: 'Nytt i verktøykassen' }))
+    expect(card.getByRole('link', { name: 'Hele verktøykassen' }).getAttribute('href')).toBe('/verktoy/verktoykasse')
+    // Newest first. Each row: the name as a link, the day in short with the
+    // full date as its title, and the description; not the type, as they are
+    // all tools.
+    const [first, second] = card.getAllByRole('listitem')
+    const row = within(first)
+    expect(row.getByRole('link', { name: 'Team Restart' }).getAttribute('href')).toBe('/verktoy/verktoykasse/14')
+    const time = row.getByText('25. nov.')
+    expect([time.getAttribute('datetime'), time.getAttribute('title')]).toEqual(['2026-11-25', '25. november 2026'])
+    expect(row.getByText('En workshop for team som trenger en ny start.')).toBeTruthy()
+    expect(row.queryByText(/Metode/)).toBeNull()
+    expect(within(second).getByRole('link', { name: 'DevOps' })).toBeTruthy()
   })
 
   it('FS-06: shows the five newest changes, newest first, linking those that have a link', async () => {
@@ -159,14 +169,20 @@ describe('front page', () => {
 
     const card = within(getByRole('region', { name: 'Endringer i ilag' }))
     const items = card.getAllByRole('listitem')
-    // Each row: the day in short, with the full date as its title, and the change.
-    expect(items.map((item) => [item.querySelector('time')?.getAttribute('title'), item.lastElementChild?.textContent])).toEqual([
-      ['24. november 2026', 'Prinsippene kan filtreres.'],
-      ['20. november 2026', 'Verktøy på teamtypens side.'],
-      ['18. november 2026', 'Veiviseren er på plass.'],
-      ['16. november 2026', 'Team har fått mandat.'],
-      ['6. november 2026', 'Saman har byttet navn til ilag.'],
-    ])
+    // Each row: the change, and the day in short with the full date as its title.
+    const rows = [
+      ['Prinsippene kan filtreres.', '24. november 2026'],
+      ['Verktøy på teamtypens side.', '20. november 2026'],
+      ['Veiviseren er på plass.', '18. november 2026'],
+      ['Team har fått mandat.', '16. november 2026'],
+      ['Saman har byttet navn til ilag.', '6. november 2026'],
+    ]
+    expect(items).toHaveLength(rows.length)
+    rows.forEach(([title, date], i) => {
+      const row = within(items[i])
+      expect(row.getByText(title)).toBeTruthy()
+      expect(row.getByRole('time').getAttribute('title')).toBe(date)
+    })
     expect(card.getByText('24. nov.')).toBeTruthy()
     expect(queryByText('Den eldste endringen.')).toBeNull()
     expect(getByRole('link', { name: 'Prinsippene kan filtreres.' }).getAttribute('href')).toBe('/styring/prinsipper')

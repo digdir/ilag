@@ -1,0 +1,64 @@
+/* How links show they are links, the same everywhere (see «Highlighting
+   links» in src/web/CLAUDE.md). Inline links and buttons keep Designsystemet's
+   own ds-link and ds-button; these are the two kinds ilag adds to. */
+
+/* Row link: a row in a list that leads to one place. The whole row is the
+   link and greys under the pointer, with no underline. Put the class on the
+   row (an li) and one link in it. A row without a link stays as it is, so
+   grey always means the row leads somewhere. */
+/* Rounded, so the highlight is soft. */
+.row-link {
+  border-radius: var(--ds-border-radius-lg);
+}
+
+.row-link:has(a) {
+  position: relative;
+  cursor: pointer;
+}
+
+.row-link:has(a):hover {
+  background: var(--ds-color-neutral-surface-hover);
+}
+
+.row-link:has(a):active {
+  background: var(--ds-color-neutral-surface-active);
+}
+
+.row-link:has(a:focus-visible) {
+  outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
+  outline-offset: calc(-1 * var(--ds-border-width-focus));
+}
+
+.row-link a,
+.row-link a:hover {
+  text-decoration-line: none;
+}
+
+/* The ring goes round the row instead. */
+.row-link a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* The link covers the whole row. */
+.row-link a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Card link: a ds-card that is a link. It greys under the pointer like a row
+   link, whatever its data-color, where Designsystemet would tint it in its
+   own colour (blue for accent). ilag also leaves out the underline
+   Designsystemet puts on the heading. */
+a.ds-card:hover {
+  background: var(--ds-color-neutral-surface-hover);
+}
+
+a.ds-card:active {
+  background: var(--ds-color-neutral-surface-active);
+}
+
+a.ds-card :is(h1, h2, h3, h4, h5, h6) {
+  text-decoration-line: none;
+}

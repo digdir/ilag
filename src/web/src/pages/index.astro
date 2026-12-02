@@ -1,9 +1,9 @@
 ---
-import Changes from '../components/forside/Changes.astro'
 import Entries from '../components/forside/Entries.astro'
+import FrontCard from '../components/forside/FrontCard.astro'
+import FrontCardRow from '../components/forside/FrontCardRow.astro'
 import Hero from '../components/forside/Hero.astro'
 import MyTeams from '../components/forside/MyTeams.astro'
-import NewTools from '../components/forside/NewTools.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
 import { getFrontPage } from '../lib/cms/frontPage'
@@ -11,10 +11,12 @@ import { getMyTeams } from '../lib/cms/teams'
 import { getNewestTools } from '../lib/cms/tools'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
+import { toolHref } from '../lib/tools'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
 // the visitor's own teams (FS-08, not in the prototype), the newest tools in
-// the toolbox (FS-05), the changes in ilag (FS-06), and
+// the toolbox (FS-05) and the changes in ilag (FS-06) in rows of the same
+// kind, and
 // the entrances for new employees (FS-02) and for those who are to set up a
 // team (FS-03). Administrators write the texts and entrances in the global
 // «Forside»; the changes are markdown files in src/content/endringer/,
@@ -48,8 +50,20 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
       (myTeams.length > 0 || tools.length > 0 || changes.length > 0) && (
         <div class="cards">
           {myTeams.length > 0 && <MyTeams teams={myTeams} />}
-          {tools.length > 0 && <NewTools tools={tools} />}
-          {changes.length > 0 && <Changes changes={changes} />}
+          {tools.length > 0 && (
+            <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
+              {tools.map((tool) => (
+                <FrontCardRow title={tool.name} href={toolHref(tool.id)} date={tool.createdAt} description={tool.description} />
+              ))}
+            </FrontCard>
+          )}
+          {changes.length > 0 && (
+            <FrontCard id="endringer" heading="Endringer i ilag">
+              {changes.map((change) => (
+                <FrontCardRow title={change.title} href={change.href} date={change.date} />
+              ))}
+            </FrontCard>
+          )}
         </div>
       )
     }
