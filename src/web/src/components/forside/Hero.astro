@@ -9,7 +9,9 @@ interface Props {
 
 // The top of the front page, as in the prototype: the texts on the left and
 // the illustration on the right, bottom-aligned. On a narrow screen the
-// illustration wraps below the texts. The illustration is decoration, so it
+// illustration wraps below the texts. It sits on a band of Digdir's yellow,
+// the full width of the window and right below the header, to set the top
+// apart from the grey cards below it. The illustration is decoration, so it
 // has no alternative text. The intro is not a single item's text, so its
 // concepts aren't marked (BG-06).
 const { eyebrow, title, intro, image } = Astro.props
@@ -26,6 +28,16 @@ const { eyebrow, title, intro, image } = Astro.props
 
 <style>
   .hero {
+    /* Digdir's yellow, brand3 in ilag's theme, light in light mode and a
+       dark ochre in dark mode. */
+    --hero-background: var(--ds-color-brand3-surface-tinted);
+    background: var(--hero-background);
+    /* The band reaches the edges of the window without widening the page: a
+       shadow as wide as the screen, clipped to the band's height. */
+    box-shadow: 0 0 0 100vmax var(--hero-background);
+    clip-path: inset(0 -100vmax);
+    /* Up against the header, past main's top padding. */
+    margin-block: calc(-1 * var(--ds-size-8)) var(--ds-size-6);
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -40,6 +52,19 @@ const { eyebrow, title, intro, image } = Astro.props
     max-width: 340px;
     height: auto;
     margin-block-end: var(--ds-size-6);
+  }
+
+  /* The illustration has a white background; in light mode it takes the
+     band's yellow instead. In dark mode the figures would disappear, so it
+     keeps its white. */
+  :global([data-color-scheme='light']) img {
+    mix-blend-mode: multiply;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global([data-color-scheme='auto']) img {
+      mix-blend-mode: multiply;
+    }
   }
 
   section {
