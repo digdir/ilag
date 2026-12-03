@@ -6,10 +6,11 @@
 // Find icons at https://aksel.nav.no/ikoner, by their English name.
 import Buildings3 from '@navikt/aksel-icons/svg/Buildings3.svg'
 import Compass from '@navikt/aksel-icons/svg/Compass.svg'
+import Moon from '@navikt/aksel-icons/svg/Moon.svg'
 import PersonCross from '@navikt/aksel-icons/svg/PersonCross.svg'
 import PersonGroup from '@navikt/aksel-icons/svg/PersonGroup.svg'
 import Wrench from '@navikt/aksel-icons/svg/Wrench.svg'
 
-export const icons = { Buildings3, Compass, PersonCross, PersonGroup, Wrench }
+export const icons = { Buildings3, Compass, Moon, PersonCross, PersonGroup, Wrench }
 
 export type IconName = keyof typeof icons

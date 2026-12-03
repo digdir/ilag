@@ -26,6 +26,13 @@ const { eyebrow, title, intro, image } = Astro.props
 
 <style>
   .hero {
+    --hero-background: var(--ds-color-brand3-surface-tinted);
+    background: var(--hero-background);
+    /* Full window width without horizontal scroll. */
+    box-shadow: 0 0 0 100vmax var(--hero-background);
+    clip-path: inset(0 -100vmax);
+    /* Up against the header. */
+    margin-block: calc(-1 * var(--ds-size-8)) var(--ds-size-6);
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -40,6 +47,17 @@ const { eyebrow, title, intro, image } = Astro.props
     max-width: 340px;
     height: auto;
     margin-block-end: var(--ds-size-6);
+  }
+
+  /* Hides the illustration's white background in light mode. */
+  :global([data-color-scheme='light']) img {
+    mix-blend-mode: multiply;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global([data-color-scheme='auto']) img {
+      mix-blend-mode: multiply;
+    }
   }
 
   section {

@@ -13,7 +13,8 @@ const tints = ['accent', 'warning', 'danger', 'neutral']
 
 // A goal: a tinted tile while closed, and its sub-goals and «Les meir om
 // målet» when GoalCards' button opens them all. The sub-goals keep the
-// page's own colours, not the goal's tint.
+// page's own colours, not the goal's tint, in a smaller size, so the open
+// cards stay short.
 const { goal, index } = Astro.props
 ---
 
@@ -21,7 +22,7 @@ const { goal, index } = Astro.props
   <h3 class="ds-heading" data-size="xs">{goal.title}</h3>
   {
     goal.details && (
-      <div class="more" data-color="accent">
+      <div class="more" data-color="accent" data-size="sm">
         <div>
           <Markdown text={goal.details} />
         </div>

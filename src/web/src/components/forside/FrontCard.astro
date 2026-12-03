@@ -1,4 +1,6 @@
 ---
+import FrontHeader from './FrontHeader.astro'
+
 interface Props {
   /** The id of the heading, which names the card. */
   id: string
@@ -12,15 +14,12 @@ interface Props {
 // card are black: they set `data-color="neutral"` themselves, since a link
 // that inherits the card's colour is grey. A row with a link is a row link
 // (class="row-link", see src/styles/interaction.css): the whole row is the
-// link and greys under the pointer. The link at the top keeps its underline.
+// link and greys under the pointer.
 const { id, heading, more } = Astro.props
 ---
 
 <section class="ds-card" data-color="neutral" aria-labelledby={id}>
-  <div class="header">
-    <h2 class="ds-heading" data-size="xs" id={id}>{heading}</h2>
-    {more && <a class="ds-link" data-color="neutral" href={more.href}>{more.label}</a>}
-  </div>
+  <FrontHeader id={id} heading={heading} more={more} />
   <ul>
     <slot />
   </ul>
@@ -30,14 +29,6 @@ const { id, heading, more } = Astro.props
   .ds-card {
     display: flex;
     flex-direction: column;
-    gap: var(--ds-size-3);
-  }
-
-  .header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: var(--ds-size-3);
   }
 

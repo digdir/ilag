@@ -16,11 +16,10 @@ import { toolHref } from '../lib/tools'
 import { frontPanels } from '../modules'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
-// the visitor's own teams (FS-08, not in the prototype), the newest tools in
-// the toolbox (FS-05) and the changes in ilag (FS-06) in rows of the same
-// kind, and
-// the entrances for new employees (FS-02) and for those who are to set up a
-// team (FS-03). Administrators write the texts and entrances in the global
+// the visitor's own teams below them (FS-08, not in the prototype), the
+// newest tools in the toolbox (FS-05) and the changes in ilag (FS-06) as
+// cards side by side, and the entrances for new employees (FS-02) and for
+// those who are to set up a team (FS-03). Administrators write the texts and entrances in the global
 // «Forside»; the changes are markdown files in src/content/endringer/,
 // written with each feature (ADR-0011). A section with nothing in it is left
 // out. The search across ilag (FS-01) is in the header, on this page as on
@@ -50,10 +49,10 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
   <div class="page">
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
+    {myTeams.length > 0 && <MyTeams teams={myTeams} />}
     {
-      (myTeams.length > 0 || tools.length > 0 || changes.length > 0 || panels.length > 0) && (
+      (tools.length > 0 || changes.length > 0 || panels.length > 0) && (
         <div class="cards">
-          {myTeams.length > 0 && <MyTeams teams={myTeams} />}
           {tools.length > 0 && (
             <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
               {tools.map((tool) => (

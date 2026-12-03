@@ -205,9 +205,12 @@ describe('front page', () => {
       'Team Skjemabygger Produktteam',
     ])
     expect(card.getByRole('link', { name: 'Team Skjemabygger Produktteam' }).getAttribute('href')).toBe('/organisering/team/7')
-    expect(card.getByRole('link', { name: 'Alle team' }).getAttribute('href')).toBe('/organisering/team')
-    // The first card.
-    expect(getByRole('region', { name: 'Mine team' }).previousElementSibling).toBeNull()
+    // No link to all teams: the visitor's own are all the section is for.
+    expect(card.queryByRole('link', { name: 'Alle team' })).toBeNull()
+    // Above the cards, not one of them.
+    const myTeams = getByRole('region', { name: 'Mine team' })
+    expect(myTeams.classList.contains('ds-card')).toBe(false)
+    expect(myTeams.compareDocumentPosition(getByRole('region', { name: 'Nytt i verktøykassen' })) & myTeams.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('FS-08: leaves out inactive teams', async () => {
@@ -218,7 +221,7 @@ describe('front page', () => {
     expect(within(getByRole('region', { name: 'Mine team' })).queryByText('Gammelt team')).toBeNull()
   })
 
-  it('FS-08: leaves out the card when the visitor has no person or no teams', async () => {
+  it('FS-08: leaves out the teams when the visitor has no person or no teams', async () => {
     const fetchMock = cms(frontPage)
     vi.stubGlobal('fetch', fetchMock)
     expect(parse(await render(visitor(null))).queryByRole('region', { name: 'Mine team' })).toBeNull()
