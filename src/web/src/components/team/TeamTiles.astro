@@ -6,7 +6,8 @@ interface Props {
 
 // Teams as small linked cards in a grid, used for the visitor's own teams on
 // the front page (FS-08) and a person's teams on their page (FO-02). Still a
-// list for screen readers, but laid out as tiles.
+// list for screen readers, but laid out as tiles. A tile is at least
+// `--team-tile-min-width` wide, 11rem unless the parent sets it.
 const { teams } = Astro.props
 ---
 
@@ -30,7 +31,7 @@ const { teams } = Astro.props
 <style>
   .team-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--team-tile-min-width, 11rem)), 1fr));
     gap: var(--ds-size-3);
     margin: 0;
     padding: 0;

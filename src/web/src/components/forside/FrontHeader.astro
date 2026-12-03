@@ -1,0 +1,29 @@
+---
+interface Props {
+  /** The id of the heading, which names the section. */
+  id: string
+  heading: string
+  /** A link to everything the section shows a part of, at the top right. */
+  more?: { label: string; href: string }
+}
+
+// The heading of a section on the front page, with an optional link to all
+// of it on the right, used by the cards (FrontCard) and «Mine team». The link
+// is black (`data-color="neutral"`) and keeps its underline.
+const { id, heading, more } = Astro.props
+---
+
+<div class="header">
+  <h2 class="ds-heading" data-size="xs" id={id}>{heading}</h2>
+  {more && <a class="ds-link" data-color="neutral" href={more.href}>{more.label}</a>}
+</div>
+
+<style>
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ds-size-3);
+  }
+</style>
