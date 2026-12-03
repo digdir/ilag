@@ -1,6 +1,8 @@
 /* Designsystemet: components first, so its layer order (@layer ds) is set before the theme. */
 @import '@digdir/designsystemet-css/index.css';
-@import '@digdir/designsystemet-css/theme.css';
+/* ilag's theme: Designsystemet's default colours plus Digdir's yellow as brand3,
+   generated from designsystemet.config.json with `pnpm generate:theme`. Never edit it by hand. */
+@import './theme/theme.css';
 /* ilag's own link highlighting, which builds on Designsystemet. */
 @import './interaction.css';
 

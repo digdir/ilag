@@ -156,6 +156,7 @@ CMS `:3000`, frontend `:4321`, PostgreSQL `:5432` (Docker).
 | `pnpm test` | CMS integration + frontend tests. Needs the database up. |
 | `pnpm test:e2e` | Playwright. Needs `pnpm --filter cms exec playwright install chromium` once. |
 | `pnpm generate:types` | Run after every change to a collection — regenerates types and copies them into `src/shared`. Then update the seed data. |
+| `pnpm generate:theme` | Regenerates Designsystemet's theme, `src/web/src/styles/theme/theme.css`, from `src/web/designsystemet.config.json`. Run after changing the config or upgrading `@digdir/designsystemet`; never edit the CSS by hand. |
 | `pnpm make-admin <email>` | Makes an existing user an administrator. |
 
 ## Database schema
