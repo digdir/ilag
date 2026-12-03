@@ -8,6 +8,6 @@
     "./payload-types": "./src/payload-types.ts"
   },
   "dependencies": {
-    "@payloadcms/sdk": "3.94.1"
+    "@payloadcms/sdk": "3.94.2"
   }
 }
