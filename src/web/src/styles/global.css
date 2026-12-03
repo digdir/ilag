@@ -1,6 +1,7 @@
 /* Designsystemet: components first, so its layer order (@layer ds) is set before the theme. */
 @import '@digdir/designsystemet-css/index.css';
-@import '@digdir/designsystemet-css/theme.css';
+/* Generated with `pnpm generate:theme`. */
+@import './theme/theme.css';
 /* ilag's own link highlighting, which builds on Designsystemet. */
 @import './interaction.css';
 

@@ -29,6 +29,7 @@
     "test:web": "pnpm --filter web test",
     "test:e2e": "pnpm --filter cms test:e2e",
     "generate:types": "pnpm --filter cms generate:types",
+    "generate:theme": "pnpm --filter web generate:theme",
     "make-admin": "pnpm --filter cms payload run scripts/make-admin.ts"
   }
 }
