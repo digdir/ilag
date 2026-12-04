@@ -50,11 +50,27 @@ export interface ModuleManifest {
   contract: number
   /** The paths of the pages the module adds, which answer 404 while it is off. */
   routes: string[]
-  /** Panels the module puts on the core's pages. The core draws the card; the module fills it. */
-  panels?: {
-    front?: { heading: string; more?: { label: string; href: string } }
-  }
+  /** Panels the module puts on the core's pages, by placement. */
+  panels?: ModulePanels
 }
+
+/**
+ * The places on the core's pages a module can put a panel (ADR-0012, point
+ * 15). The core decides where each placement is on the page and what frame it
+ * gets; the module only picks one and fills it.
+ */
+export interface ModulePanels {
+  /** A card among the cards on the front page. The core draws the card and its heading; the module gives the rows. */
+  front?: { heading: string; more?: { label: string; href: string } }
+  /**
+   * A small panel beside «Mine team» at the top of the front page, with no
+   * card around it. The module draws all of it; the label names it for
+   * screen readers.
+   */
+  frontCompact?: { label: string }
+}
+
+export type PanelPlacement = keyof ModulePanels
 
 /** What the core gives an integrated module's Payload plugin. */
 export interface ModuleBackendOptions<Req> {

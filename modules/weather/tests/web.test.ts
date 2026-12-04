@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // The core's test setup: its module registry, front page panel and
 // middleware, with the weather module in it.
 import ModulePanel from '../../../src/web/src/components/forside/ModulePanel.astro'
-import { frontPanels, isOffModulePath } from '../../../src/web/src/modules'
+import { isOffModulePath, panelsIn } from '../../../src/web/src/modules'
 import { parse } from '../../../src/web/tests/dom'
 import { clearCache } from '../lib/met'
-import FrontPanel from '../web/FrontPanel.astro'
+import CompactPanel from '../web/CompactPanel.astro'
 import { metResponse } from './met.test'
 
 // The weather module in the frontend (ADR-0012, points 14 to 16 and 20).
@@ -50,14 +50,14 @@ describe('The weather panel', () => {
   beforeEach(() => clearCache())
   afterEach(() => vi.unstubAllGlobals())
 
-  it('shows the weather now at each office the core has, by its name, as the visitor', async () => {
+  it('shows the weather now at each office the core has, one at a time, as the visitor', async () => {
     // The time the test forecast is made for.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-02T09:30:00Z'))
     const fetchMock = fetchWith(() => json(metResponse))
     vi.stubGlobal('fetch', fetchMock)
 
-    const { getByRole, getAllByRole } = parse(await render(FrontPanel))
+    const { getByRole, getAllByRole } = parse(await render(CompactPanel))
     vi.useRealTimers()
 
     // One office at a time, in a carousel.
@@ -83,18 +83,19 @@ describe('The weather panel', () => {
       if (url.includes('/api/')) expect(new Headers(init.headers).get('Authorization')).toBe('JWT visitor-token')
   })
 
-  it('says so in one row, without failing, when the core can not be read', async () => {
+  it('says so in one line, without failing, when the core can not be read', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({}, 500)))
 
-    const { getAllByRole } = parse(await render(FrontPanel))
+    const { queryByRole, getByText } = parse(await render(CompactPanel))
 
-    expect(getAllByRole('listitem').map((li) => li.textContent?.trim())).toEqual(['Været er ikke tilgjengelig akkurat nå.'])
+    expect(getByText('Været er ikke tilgjengelig akkurat nå.')).toBeTruthy()
+    expect(queryByRole('group')).toBeNull()
   })
 
   it('says an office has no weather when MET does not answer', async () => {
     vi.stubGlobal('fetch', fetchWith(() => json({}, 503)))
 
-    const html = await render(FrontPanel)
+    const html = await render(CompactPanel)
 
     expect(html.match(/Ikke tilgjengelig/g)).toHaveLength(2)
   })
@@ -103,14 +104,17 @@ describe('The weather panel', () => {
 describe('Turning the weather module on and off', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('puts its panel on the front page, in a card the core draws from the manifest, while on', async () => {
+  it('puts its panel beside «Mine team», with no card, named from the manifest, while on', async () => {
     vi.stubEnv('ILAG_MODULES', 'weather')
     vi.stubGlobal('fetch', fetchWith(() => json(metResponse)))
 
-    expect(frontPanels().map((p) => p.id)).toEqual(['weather'])
-    const { getByRole } = parse(await render(ModulePanel, { module: 'weather' }))
-    expect(getByRole('heading', { name: 'Været i digdir' })).toBeTruthy()
-    expect(getByRole('link', { name: 'De neste dagene' }).getAttribute('href')).toBe('/vaer')
+    expect(panelsIn('frontCompact').map((p) => p.id)).toEqual(['weather'])
+    expect(panelsIn('front')).toEqual([])
+    const { getByRole, queryByRole } = parse(await render(ModulePanel, { module: 'weather', placement: 'frontCompact' }))
+    expect(getByRole('region', { name: 'Været i digdir' })).toBeTruthy()
+    expect(queryByRole('heading')).toBeNull()
+    // The panel is in one placement only.
+    expect((await render(ModulePanel, { module: 'weather', placement: 'front' })).trim()).toBe('')
     expect(isOffModulePath('/vaer')).toBe(false)
     vi.unstubAllGlobals()
   })
@@ -118,8 +122,8 @@ describe('Turning the weather module on and off', () => {
   it('leaves out its panel and answers 404 on its pages while off', async () => {
     vi.stubEnv('ILAG_MODULES', '')
 
-    expect(frontPanels()).toEqual([])
-    expect((await render(ModulePanel, { module: 'weather' })).trim()).toBe('')
+    expect(panelsIn('frontCompact')).toEqual([])
+    expect((await render(ModulePanel, { module: 'weather', placement: 'frontCompact' })).trim()).toBe('')
     expect(isOffModulePath('/vaer')).toBe(true)
     expect(isOffModulePath('/vaer/')).toBe(true)
     expect(isOffModulePath('/vaerhaner')).toBe(false)
