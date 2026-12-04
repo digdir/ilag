@@ -1,7 +1,7 @@
 ---
 import { moodOf } from "../lib/icons";
 import { describeSymbol } from "../lib/met";
-import { officeWeather, type OfficeWeather } from "../lib/offices";
+import { officeWeather, ownOfficeCode, type OfficeWeather } from "../lib/offices";
 import WeatherIcon from "./WeatherIcon.astro";
 
 // The weather at the offices, small, for the core's compact placement beside
@@ -12,11 +12,21 @@ import WeatherIcon from "./WeatherIcon.astro";
 // in one line.
 const cookie = Astro.request.headers.get("cookie");
 let offices: OfficeWeather[] | null;
+let ownCode: string | null = null;
 try {
-    offices = await officeWeather(cookie);
+    [offices, ownCode] = await Promise.all([
+        officeWeather(cookie),
+        // Without the visitor's office, the carousel starts at the first.
+        ownOfficeCode(cookie).catch(() => null),
+    ]);
 } catch {
     offices = null;
 }
+// The carousel starts at the visitor's own office, or the first one.
+const start = Math.max(
+    0,
+    offices?.findIndex((office) => office.code === ownCode) ?? 0,
+);
 
 const temperature = (t: number | null | undefined) =>
     t == null ? "–" : `${Math.round(t)}°`;
@@ -52,7 +62,7 @@ const count = offices?.length ?? 0;
                         aria-roledescription="lysbilde"
                         aria-label={`${office.name}, ${i + 1} av ${count}`}
                         data-mood={moodOf(office.forecast?.symbol ?? null)}
-                        data-active={i === 0 ? "" : undefined}
+                        data-active={i === start ? "" : undefined}
                     >
                         {office.forecast ? (
                             <>
@@ -165,7 +175,7 @@ const count = offices?.length ?? 0;
                                 class="dot"
                                 data-index={i}
                                 aria-label={`Vis ${office.name}`}
-                                aria-current={i === 0 ? "true" : undefined}
+                                aria-current={i === start ? "true" : undefined}
                             />
                         ))}
                     </div>
@@ -234,6 +244,11 @@ const count = offices?.length ?? 0;
 
         connectedCallback() {
             const slides = this.slides;
+            // Starts where the page put the active office.
+            this.#index = Math.max(
+                0,
+                slides.findIndex((slide) => slide.hasAttribute("data-active")),
+            );
             const controls = this.querySelector<HTMLElement>(".controls");
             if (slides.length < 2 || !controls) return;
             this.dataset.ready = "";

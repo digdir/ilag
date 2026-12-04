@@ -20,6 +20,8 @@ export interface Visitor {
   signedIn: boolean
   /** An administrator, who maintains content across the organisation. */
   admin: boolean
+  /** The code of the office the visitor's own person belongs to, or null. Only the visitor's own. */
+  locationCode: string | null
 }
 
 /**

@@ -26,8 +26,9 @@ const locations = [
   { code: 'TRD', name: 'Trondheim', latitude: null, longitude: null },
 ]
 
-const fetchWith = (met: () => Response) =>
+const fetchWith = (met: () => Response, locationCode: string | null = null) =>
   vi.fn(async (url: string) => {
+    if (url.includes('/api/contract/v1/visitor')) return json({ signedIn: true, admin: false, locationCode })
     if (url.includes('/api/contract/v1/locations')) return json({ docs: locations })
     if (url.startsWith('https://api.met.no/')) return met()
     return json({ error: 'unexpected' }, 500)
@@ -37,6 +38,11 @@ const render = async (Component: Parameters<AstroContainer['renderToString']>[0]
   const container = await AstroContainer.create()
   return container.renderToString(Component, { props, request: new Request('http://localhost/', { headers: { cookie } }) })
 }
+
+const getActive = ({ getAllByRole }: ReturnType<typeof parse>) =>
+  getAllByRole('group', { name: /\d av \d/ })
+    .find((s) => s.hasAttribute('data-active'))
+    ?.getAttribute('aria-label')
 
 describe('The weather panel', () => {
   beforeEach(() => clearCache())
@@ -73,6 +79,26 @@ describe('The weather panel', () => {
     expect(getByRole('button', { name: 'Vis Oslo', hidden: true })).toBeTruthy()
     for (const [url, init] of fetchMock.mock.calls as unknown as [string, RequestInit][])
       if (url.includes('/api/')) expect(new Headers(init.headers).get('Authorization')).toBe('JWT visitor-token')
+  })
+
+  it("starts at the visitor's own office", async () => {
+    vi.stubGlobal('fetch', fetchWith(() => json(metResponse), 'OSLO'))
+
+    const { getAllByRole, getByRole } = parse(await render(CompactPanel))
+
+    const slides = getAllByRole('group', { name: /\d av \d/ })
+    expect(slides.map((s) => s.hasAttribute('data-active'))).toEqual([false, true])
+    expect(getByRole('button', { name: 'Vis Oslo', hidden: true }).getAttribute('aria-current')).toBe('true')
+    expect(getByRole('button', { name: 'Vis Leikanger', hidden: true }).hasAttribute('aria-current')).toBe(false)
+  })
+
+  it('starts at the first office when the visitor has none, or it can not be read', async () => {
+    vi.stubGlobal('fetch', fetchWith(() => json(metResponse), 'TRD'))
+    const withoutWeather = getActive(parse(await render(CompactPanel)))
+    vi.stubGlobal('fetch', fetchWith(() => json(metResponse), null))
+    const withoutOffice = getActive(parse(await render(CompactPanel)))
+
+    expect([withoutWeather, withoutOffice]).toEqual(['Leikanger, 1 av 2', 'Leikanger, 1 av 2'])
   })
 
   it('says so in one line, without failing, when the core can not be read', async () => {
