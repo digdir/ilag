@@ -51,7 +51,21 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {myTeams.length > 0 && <MyTeams teams={myTeams} />}
     {
-      (tools.length > 0 || changes.length > 0 || panels.length > 0) && (
+      // The modules' cards in a row of their own, above what is new in ilag (ADR-0012). EXPERIMENT.
+      panels.length > 0 && (
+        <div class="cards">
+          {panels.map((panel) => (
+            <ModulePanel server:defer module={panel.id}>
+              <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
+                <li class="loading">Henter …</li>
+              </FrontCard>
+            </ModulePanel>
+          ))}
+        </div>
+      )
+    }
+    {
+      (tools.length > 0 || changes.length > 0) && (
         <div class="cards">
           {tools.length > 0 && (
             <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
@@ -67,13 +81,6 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
               ))}
             </FrontCard>
           )}
-          {panels.map((panel) => (
-            <ModulePanel server:defer module={panel.id}>
-              <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
-                <li class="loading">Henter …</li>
-              </FrontCard>
-            </ModulePanel>
-          ))}
         </div>
       )
     }
