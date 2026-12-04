@@ -499,7 +499,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Innhold** – tekstinnhold av en definert type knyttet til team eller prosjekt, f.eks. strategi
 
-- **Lokasjon** – kontor i en by som en person hører til, med kode og navn. Lokasjonene registreres manuelt i ilag av en administrator. Personens lokasjon hentes som en kode fra Digdirs autoritative kilde (jf. NF-07)
+- **Lokasjon** – kontor i en by som en person hører til, med kode, navn og eventuelt hvor kontoret ligger, som breddegrad og lengdegrad. Lokasjonene registreres manuelt i ilag av en administrator. Personens lokasjon hentes som en kode fra Digdirs autoritative kilde (jf. NF-07)
 
 - **Innholdstype** – definert type innhold f eks strategi
 

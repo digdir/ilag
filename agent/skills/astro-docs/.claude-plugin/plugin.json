@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "astro-docs",
+  "version": "0.1.0",
+  "description": "Astro's documentation over MCP, for the Astro 7 frontend in src/web, in any directory a session starts in",
+  "author": {
+    "name": "digdir/ilag"
+  },
+  "skills": [
+    "./"
+  ]
+}

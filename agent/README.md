@@ -13,6 +13,7 @@ GitHub token and the Claude and Codex logins stay on the host; the Sandbox sees 
 | [`workspace.list`](workspace.list) | The repository cloned into `/home/agent/code` at boot |
 | [`home/`](home) | Files copied into `/home/agent` on every reconciliation; empty here |
 | [`improving.md`](improving.md) | Tells Claude Code where its own definition is, so it can propose changes to it |
+| [`skills/astro-docs/`](skills/astro-docs) | A skill to look Astro up in its documentation, and for Claude Code a plugin with the Astro docs MCP server, in every session whatever directory it starts in |
 | [`QUICK-REFERENCE.md`](QUICK-REFERENCE.md) | The `agentctl` commands for day-to-day work, on one page |
 
 ## Getting started
