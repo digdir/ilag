@@ -57,7 +57,9 @@ describe('The contract with modules', () => {
         data: { email: `${prefix.toLowerCase()}-${who}@example.com`, password: 'test-password', roles: [...roles] },
       })
     }
-    for (const code of codes) await payload.create({ collection: 'lokasjoner', data: { code, name: `Kontor ${code}` } })
+    // A has coordinates, B has none.
+    await payload.create({ collection: 'lokasjoner', data: { code: codes[0], name: `Kontor ${codes[0]}`, latitude: 60.5, longitude: 10.25 } })
+    await payload.create({ collection: 'lokasjoner', data: { code: codes[1], name: `Kontor ${codes[1]}` } })
   })
 
   afterEach(() => {
@@ -81,21 +83,21 @@ describe('The contract with modules', () => {
       expect(await (await contractAs('integration')).visitor()).toEqual({ signedIn: false, admin: false })
     })
 
-    it('gives the offices by code and name, and nothing about the people at them', async () => {
+    it('gives the offices by code, name and where they are, and nothing about the people at them', async () => {
       const locations = await (await contractAs('user')).locations()
 
       const ours = locations.filter((l) => codes.includes(l.code))
       expect(ours).toEqual([
-        { code: `${prefix}-A`, name: `Kontor ${prefix}-A` },
-        { code: `${prefix}-B`, name: `Kontor ${prefix}-B` },
+        { code: `${prefix}-A`, name: `Kontor ${prefix}-A`, latitude: 60.5, longitude: 10.25 },
+        { code: `${prefix}-B`, name: `Kontor ${prefix}-B`, latitude: null, longitude: null },
       ])
-      for (const location of locations) expect(Object.keys(location).sort()).toEqual(['code', 'name'])
+      for (const location of locations) expect(Object.keys(location).sort()).toEqual(['code', 'latitude', 'longitude', 'name'])
     })
 
     it('finds one office by its code, and null for a code there is none with', async () => {
       const contract = await contractAs('user')
 
-      expect(await contract.location(`${prefix}-B`)).toEqual({ code: `${prefix}-B`, name: `Kontor ${prefix}-B` })
+      expect(await contract.location(`${prefix}-A`)).toEqual({ code: `${prefix}-A`, name: `Kontor ${prefix}-A`, latitude: 60.5, longitude: 10.25 })
       expect(await contract.location(`${prefix}-NONE`)).toBeNull()
     })
 

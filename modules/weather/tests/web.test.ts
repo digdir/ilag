@@ -19,24 +19,16 @@ const cookie = 'payload-token=visitor-token'
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, statusText: status === 200 ? 'OK' : 'Error', headers: { Expires: new Date(Date.now() + 60_000).toUTCString() } })
 
-const core = {
-  locations: [
-    { code: 'LEIK', name: 'Leikanger' },
-    { code: 'OSLO', name: 'Oslo' },
-    { code: 'TRD', name: 'Trondheim' },
-  ],
-  // TRD has no place, and GONE is no longer an office in the core.
-  places: [
-    { locationCode: 'OSLO', latitude: 59.9127, longitude: 10.7461 },
-    { locationCode: 'LEIK', latitude: 61.1833, longitude: 6.85 },
-    { locationCode: 'GONE', latitude: 63, longitude: 10 },
-  ],
-}
+// The offices in the core, where they are. TRD has no coordinates, so it has no weather.
+const locations = [
+  { code: 'LEIK', name: 'Leikanger', latitude: 61.1833, longitude: 6.85 },
+  { code: 'OSLO', name: 'Oslo', latitude: 59.9127, longitude: 10.7461 },
+  { code: 'TRD', name: 'Trondheim', latitude: null, longitude: null },
+]
 
 const fetchWith = (met: () => Response) =>
   vi.fn(async (url: string) => {
-    if (url.includes('/api/contract/v1/locations')) return json({ docs: core.locations })
-    if (url.includes('/api/vaer-lokasjoner')) return json({ docs: core.places })
+    if (url.includes('/api/contract/v1/locations')) return json({ docs: locations })
     if (url.startsWith('https://api.met.no/')) return met()
     return json({ error: 'unexpected' }, 500)
   })
