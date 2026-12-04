@@ -31,6 +31,9 @@ export interface Visitor {
 export interface Location {
   code: string
   name: string
+  /** Where the office is. Both are null when it hasn't been registered. */
+  latitude: number | null
+  longitude: number | null
 }
 
 /** The kinds of named things in the core that a module may refer to. */

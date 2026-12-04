@@ -84,7 +84,6 @@ export interface Config {
     importkjoringer: ImportRun;
     medier: Media;
     sok: SearchResult;
-    'vaer-lokasjoner': WeatherLocation;
     'dagens-ord': DailyWord;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -133,7 +132,6 @@ export interface Config {
     importkjoringer: ImportkjoringerSelect<false> | ImportkjoringerSelect<true>;
     medier: MedierSelect<false> | MedierSelect<true>;
     sok: SokSelect<false> | SokSelect<true>;
-    'vaer-lokasjoner': VaerLokasjonerSelect<false> | VaerLokasjonerSelect<true>;
     'dagens-ord': DagensOrdSelect<false> | DagensOrdSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -400,6 +398,14 @@ export interface Location {
   id: number;
   code: string;
   name: string;
+  /**
+   * For eksempel 59.9127 for Oslo.
+   */
+  latitude?: number | null;
+  /**
+   * For eksempel 10.7461 for Oslo.
+   */
+  longitude?: number | null;
   people?: {
     docs?: (number | Person)[];
     hasNextPage?: boolean;
@@ -657,23 +663,6 @@ export interface SearchResult {
   createdAt: string;
 }
 /**
- * Hvor kontorene ligger, for været på forsiden. Kontoret angis med lokasjonskoden.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "vaer-lokasjoner".
- */
-export interface WeatherLocation {
-  id: number;
-  /**
-   * Koden til kontoret i ilag, for eksempel OSLO.
-   */
-  locationCode: string;
-  latitude: number;
-  longitude: number;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Ordene i «Dagens ord» på forsiden. Hvert ord er en del av navnet på noe i ilag, som vises når spillet er over.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -899,10 +888,6 @@ export interface PayloadLockedDocument {
         value: number | SearchResult;
       } | null)
     | ({
-        relationTo: 'vaer-lokasjoner';
-        value: number | WeatherLocation;
-      } | null)
-    | ({
         relationTo: 'dagens-ord';
         value: number | DailyWord;
       } | null);
@@ -1126,6 +1111,8 @@ export interface EnheterSelect<T extends boolean = true> {
 export interface LokasjonerSelect<T extends boolean = true> {
   code?: T;
   name?: T;
+  latitude?: T;
+  longitude?: T;
   people?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1249,17 +1236,6 @@ export interface SokSelect<T extends boolean = true> {
   doc?: T;
   subtitle?: T;
   active?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "vaer-lokasjoner_select".
- */
-export interface VaerLokasjonerSelect<T extends boolean = true> {
-  locationCode?: T;
-  latitude?: T;
-  longitude?: T;
   updatedAt?: T;
   createdAt?: T;
 }

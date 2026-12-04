@@ -29,7 +29,14 @@ const toCatalogItem = (kind: CatalogKind, { id, name }: { id: number | string; n
   href: catalogSources[kind].href(String(id)),
 })
 
-const toLocation = ({ code, name }: { code: string; name: string }): Location => ({ code, name })
+type LocationDoc = { code: string; name: string; latitude?: number | null; longitude?: number | null }
+
+const toLocation = ({ code, name, latitude, longitude }: LocationDoc): Location => ({
+  code,
+  name,
+  latitude: latitude ?? null,
+  longitude: longitude ?? null,
+})
 
 export const localContract = (req: PayloadRequest): CoreContract => {
   const asVisitor = { req, user: req.user, overrideAccess: false } as const
@@ -48,7 +55,7 @@ export const localContract = (req: PayloadRequest): CoreContract => {
         pagination: false,
         depth: 0,
         // Only the office, never the people at it.
-        select: { code: true, name: true },
+        select: { code: true, name: true, latitude: true, longitude: true },
         ...asVisitor,
       })
       return docs.map(toLocation)
@@ -60,7 +67,7 @@ export const localContract = (req: PayloadRequest): CoreContract => {
         where: { code: { equals: code } },
         limit: 1,
         depth: 0,
-        select: { code: true, name: true },
+        select: { code: true, name: true, latitude: true, longitude: true },
         ...asVisitor,
       })
       return docs[0] ? toLocation(docs[0]) : null
