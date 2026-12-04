@@ -22,6 +22,8 @@ export interface Visitor {
   admin: boolean
   /** A redaktør or an administrator, who maintains shared content such as tools and concepts. */
   editor: boolean
+  /** The code of the office the visitor's own person belongs to, or null. Only the visitor's own. */
+  locationCode: string | null
 }
 
 /**

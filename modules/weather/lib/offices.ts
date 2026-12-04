@@ -13,6 +13,11 @@ export interface OfficeWeather {
   forecast: Forecast | null
 }
 
+/** The code of the visitor's own office, if their person has one. */
+export async function ownOfficeCode(cookie: string | null): Promise<string | null> {
+  return (await restContract(cookie).visitor()).locationCode
+}
+
 export async function officeWeather(cookie: string | null): Promise<OfficeWeather[]> {
   const locations = await restContract(cookie).locations()
   return Promise.all(

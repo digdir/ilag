@@ -18,7 +18,7 @@ const prefix = `int-contract-${Date.now()}`.toUpperCase()
 const codes = [`${prefix}-A`, `${prefix}-B`]
 let conceptId: string
 
-type Who = 'anonymous' | 'user' | 'editor' | 'admin' | 'integration'
+type Who = 'anonymous' | 'user' | 'member' | 'editor' | 'admin' | 'integration'
 const userOf = (who: Who) => (who === 'anonymous' ? null : { ...users[who], collection: 'brukere' as const })
 
 const viaLocalAPI = async (who: Who): Promise<CoreContract> =>
@@ -60,11 +60,33 @@ describe('The contract with modules', () => {
       })
     }
     // A has coordinates, B has none.
-    await payload.create({ collection: 'lokasjoner', data: { code: codes[0], name: `Kontor ${codes[0]}`, latitude: 60.5, longitude: 10.25 } })
+    const officeA = await payload.create({
+      collection: 'lokasjoner',
+      data: { code: codes[0], name: `Kontor ${codes[0]}`, latitude: 60.5, longitude: 10.25 },
+    })
     await payload.create({ collection: 'lokasjoner', data: { code: codes[1], name: `Kontor ${codes[1]}` } })
     conceptId = String(
       (await payload.create({ collection: 'begreper', data: { name: `${prefix} begrep`, definition: 'Til testen.', autoLink: false } })).id,
     )
+    // A user whose own person belongs to office A.
+    const person = await payload.create({
+      collection: 'personer',
+      data: {
+        firstName: 'Kari',
+        lastName: 'Kontrakt',
+        email: `${prefix.toLowerCase()}-member@example.com`,
+        externalId: `${prefix}-member`,
+        employeeNumber: `${prefix}-member`,
+        locationCode: codes[0],
+        location: officeA.id,
+        isEmployee: true,
+        active: true,
+      },
+    })
+    users.member = await payload.create({
+      collection: 'brukere',
+      data: { email: `${prefix.toLowerCase()}-member@example.com`, password: 'test-password', roles: [], person: person.id },
+    })
   })
 
   afterEach(() => {
@@ -72,6 +94,7 @@ describe('The contract with modules', () => {
   })
 
   afterAll(async () => {
+    await payload.delete({ collection: 'personer', where: { externalId: { equals: `${prefix}-member` } } })
     await payload.delete({ collection: 'lokasjoner', where: { code: { in: codes } } })
     await payload.delete({ collection: 'begreper', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix.toLowerCase() } } })
@@ -82,12 +105,16 @@ describe('The contract with modules', () => {
     ['REST', viaREST],
   ])('through %s', (_name, contractAs) => {
     it('says who the visitor is', async () => {
-      expect(await (await contractAs('anonymous')).visitor()).toEqual({ signedIn: false, admin: false, editor: false })
-      expect(await (await contractAs('user')).visitor()).toEqual({ signedIn: true, admin: false, editor: false })
-      expect(await (await contractAs('editor')).visitor()).toEqual({ signedIn: true, admin: false, editor: true })
-      expect(await (await contractAs('admin')).visitor()).toEqual({ signedIn: true, admin: true, editor: true })
+      expect(await (await contractAs('anonymous')).visitor()).toEqual({ signedIn: false, admin: false, editor: false, locationCode: null })
+      expect(await (await contractAs('user')).visitor()).toEqual({ signedIn: true, admin: false, editor: false, locationCode: null })
+      expect(await (await contractAs('editor')).visitor()).toEqual({ signedIn: true, admin: false, editor: true, locationCode: null })
+      expect(await (await contractAs('admin')).visitor()).toEqual({ signedIn: true, admin: true, editor: true, locationCode: null })
       // The integration user may only call the import endpoints (ADR-0003).
-      expect(await (await contractAs('integration')).visitor()).toEqual({ signedIn: false, admin: false, editor: false })
+      expect(await (await contractAs('integration')).visitor()).toEqual({ signedIn: false, admin: false, editor: false, locationCode: null })
+    })
+
+    it("gives the code of the visitor's own office, and nothing else about their person", async () => {
+      expect(await (await contractAs('member')).visitor()).toEqual({ signedIn: true, admin: false, editor: false, locationCode: codes[0] })
     })
 
     it('gives the offices by code, name and where they are, and nothing about the people at them', async () => {
