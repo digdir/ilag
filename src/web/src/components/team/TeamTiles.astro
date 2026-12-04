@@ -31,7 +31,7 @@ const { teams } = Astro.props
 <style>
   .team-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--team-tile-min-width, 11rem)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--team-tile-min-width, 11rem)), var(--team-tile-max-width, 1fr)));
     gap: var(--ds-size-3);
     margin: 0;
     padding: 0;

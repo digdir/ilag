@@ -1,0 +1,36 @@
+---
+import type { PanelPlacement } from '@ilag/contract'
+import { modulePanel } from '../../modules'
+import FrontCard from './FrontCard.astro'
+
+interface Props {
+  /** The module's ID. Only strings, since a server island's props go in its URL. */
+  module: string
+  placement: PanelPlacement
+}
+
+// A module's panel on the front page (ADR-0012, points 15 and 16), rendered
+// as a server island, so the page never waits for a module. The core gives
+// each placement its frame: `front` a card with the heading from the
+// module's manifest, around the module's rows; `frontCompact` no card, only
+// a section named by the manifest's label, which the module fills. Nothing
+// is drawn while the module is off.
+const { module, placement } = Astro.props
+const front = placement === 'front' ? modulePanel(module, 'front') : null
+const compact = placement === 'frontCompact' ? modulePanel(module, 'frontCompact') : null
+---
+
+{
+  front && (
+    <FrontCard id={`modul-${front.id}`} heading={front.heading} more={front.more}>
+      <front.Component />
+    </FrontCard>
+  )
+}
+{
+  compact && (
+    <section class="compact" id={`modul-${compact.id}`} aria-label={compact.label}>
+      <compact.Component />
+    </section>
+  )
+}

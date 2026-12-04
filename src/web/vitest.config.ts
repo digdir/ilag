@@ -6,6 +6,7 @@ import { getViteConfig } from 'astro/config'
 export default getViteConfig({
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    // Modules' frontend tests run here too (ADR-0012). EXPERIMENT.
+    include: ['tests/**/*.test.ts', '../../modules/*/tests/**/*.test.ts'],
   },
 })

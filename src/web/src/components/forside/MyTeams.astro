@@ -22,6 +22,8 @@ const { teams } = Astro.props
 <style>
   .my-teams {
     --team-tile-min-width: 16rem;
+    /* The same width whatever room is beside it, instead of stretching to fill the row. */
+    --team-tile-max-width: 16rem;
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
