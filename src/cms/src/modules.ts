@@ -1,4 +1,5 @@
 import { CONTRACT_VERSION, parseModuleList, type ModuleBackendOptions, type ModuleManifest } from '@ilag/contract'
+import dailyWord from '@ilag-module/daily-word/backend'
 import weather from '@ilag-module/weather/backend'
 import type { Config, Payload, PayloadRequest, TypedUser } from 'payload'
 
@@ -17,7 +18,7 @@ interface ModuleBackend {
   unseed?: (args: { payload: Payload; user: TypedUser }) => Promise<void>
 }
 
-const distribution: ModuleBackend[] = [weather]
+const distribution: ModuleBackend[] = [weather, dailyWord]
 
 for (const { manifest } of distribution) {
   if (manifest.contract !== CONTRACT_VERSION)

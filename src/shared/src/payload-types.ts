@@ -85,6 +85,7 @@ export interface Config {
     medier: Media;
     sok: SearchResult;
     'vaer-lokasjoner': WeatherLocation;
+    'dagens-ord': DailyWord;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -133,6 +134,7 @@ export interface Config {
     medier: MedierSelect<false> | MedierSelect<true>;
     sok: SokSelect<false> | SokSelect<true>;
     'vaer-lokasjoner': VaerLokasjonerSelect<false> | VaerLokasjonerSelect<true>;
+    'dagens-ord': DagensOrdSelect<false> | DagensOrdSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -672,6 +674,34 @@ export interface WeatherLocation {
   createdAt: string;
 }
 /**
+ * Ordene i «Dagens ord» på forsiden. Hvert ord er en del av navnet på noe i ilag, som vises når spillet er over.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dagens-ord".
+ */
+export interface DailyWord {
+  id: number;
+  /**
+   * Fem til åtte bokstaver, uten mellomrom eller bindestrek. For eksempel ARKIV.
+   */
+  word: string;
+  sourceKind: 'concept' | 'tool' | 'team' | 'unit' | 'role' | 'team-type';
+  /**
+   * ID-en til begrepet, verktøyet, teamet eller enheten, som i adressen til siden.
+   */
+  sourceId: string;
+  /**
+   * Bare godkjente ord blir dagens ord.
+   */
+  approved?: boolean | null;
+  /**
+   * Dagen ordet sist var dagens ord, satt av spillet.
+   */
+  playedOn?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -871,6 +901,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'vaer-lokasjoner';
         value: number | WeatherLocation;
+      } | null)
+    | ({
+        relationTo: 'dagens-ord';
+        value: number | DailyWord;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1226,6 +1260,19 @@ export interface VaerLokasjonerSelect<T extends boolean = true> {
   locationCode?: T;
   latitude?: T;
   longitude?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "dagens-ord_select".
+ */
+export interface DagensOrdSelect<T extends boolean = true> {
+  word?: T;
+  sourceKind?: T;
+  sourceId?: T;
+  approved?: T;
+  playedOn?: T;
   updatedAt?: T;
   createdAt?: T;
 }
