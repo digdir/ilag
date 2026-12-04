@@ -8,9 +8,9 @@
 
 // The people file's 0001BTRTL refers to these codes.
 export const locations = [
-  { code: 'LEIK', name: 'Leikanger' },
-  { code: 'OSLO', name: 'Oslo' },
-  { code: 'BRØN', name: 'Brønnøysund' },
+  { code: 'LEIK', name: 'Leikanger', latitude: 61.1833, longitude: 6.85 },
+  { code: 'OSLO', name: 'Oslo', latitude: 59.9127, longitude: 10.7461 },
+  { code: 'BRØN', name: 'Brønnøysund', latitude: 65.474, longitude: 12.211 },
 ]
 
 // Unit leaders, which administrators set in ilag: the unit's orgEnhet and
