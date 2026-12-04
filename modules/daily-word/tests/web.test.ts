@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // The core's test setup: its module registry and DOM helper.
-import { frontPanels, isOffModulePath } from '../../../src/web/src/modules'
+import { isOffModulePath, panelsIn } from '../../../src/web/src/modules'
 import { parse } from '../../../src/web/tests/dom'
 import { osloDate } from '../lib/day'
 import { freshProgress, PROGRESS_COOKIE, writeProgress, type Progress } from '../lib/progress'
@@ -138,11 +138,11 @@ describe('The module in the frontend', () => {
 
   it('has a card on the front page while on, and its endpoint answers 404 while off', () => {
     vi.stubEnv('ILAG_MODULES', 'daily-word')
-    expect(frontPanels().map((p) => [p.id, p.heading])).toEqual([['daily-word', 'Dagens ord']])
+    expect(panelsIn('front').map((p) => [p.id, p.heading])).toEqual([['daily-word', 'Dagens ord']])
     expect(isOffModulePath('/dagens-ord/gjett')).toBe(false)
 
     vi.stubEnv('ILAG_MODULES', 'weather')
-    expect(frontPanels().map((p) => p.id)).toEqual(['weather'])
+    expect(panelsIn('front')).toEqual([])
     expect(isOffModulePath('/dagens-ord/gjett')).toBe(true)
   })
 })

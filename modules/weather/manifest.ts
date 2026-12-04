@@ -8,6 +8,6 @@ export const manifest: ModuleManifest = {
   contract: 1,
   routes: ['/vaer'],
   panels: {
-    front: { heading: 'Været i digdir', more: { label: 'De neste dagene', href: '/vaer' } },
+    frontCompact: { label: 'Været i digdir' },
   },
 }

@@ -13,7 +13,7 @@ import { getNewestTools } from '../lib/cms/tools'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
 import { toolHref } from '../lib/tools'
-import { frontPanels } from '../modules'
+import { panelsIn } from '../modules'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
 // the visitor's own teams below them (FS-08, not in the prototype), the
@@ -37,25 +37,44 @@ const [page, myTeams, tools, allChanges] = await Promise.all([
 ])
 const { eyebrow, title, intro, entries } = page
 const changes = newestChanges(allChanges)
-// The panels of the modules that are on (ADR-0012). EXPERIMENT.
-const panels = frontPanels()
+// The panels of the modules that are on (ADR-0012): small ones beside the
+// visitor's teams, cards among the cards. EXPERIMENT.
+const panels = panelsIn('front')
+const compactPanels = panelsIn('frontCompact')
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)
-const empty = !hasHero && !myTeams.length && !tools.length && !changes.length && !panels.length && !entries?.length
+const empty = !hasHero && !myTeams.length && !tools.length && !changes.length && !panels.length && !compactPanels.length && !entries?.length
 ---
 
 <Layout title="ilag" wide>
   <div class="page">
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
-    {myTeams.length > 0 && <MyTeams teams={myTeams} />}
+    {
+      (myTeams.length > 0 || compactPanels.length > 0) && (
+        <div class="top">
+          {myTeams.length > 0 && <MyTeams teams={myTeams} />}
+          {compactPanels.length > 0 && (
+            <div class="compact">
+              {compactPanels.map((panel) => (
+                <ModulePanel server:defer module={panel.id} placement="frontCompact">
+                  <p slot="fallback" class="loading compact-loading">
+                    Henter …
+                  </p>
+                </ModulePanel>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    }
     {
       // The modules' cards in a row of their own, above what is new in ilag (ADR-0012). EXPERIMENT.
       panels.length > 0 && (
         <div class="cards">
           {panels.map((panel) => (
-            <ModulePanel server:defer module={panel.id}>
+            <ModulePanel server:defer module={panel.id} placement="front">
               <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
                 <li class="loading">Henter …</li>
               </FrontCard>
@@ -97,6 +116,46 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
 
   .loading {
     color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /*
+   * The visitor's teams, with small module panels in a narrow column to the
+   * right. The column keeps its place when the visitor has no teams, and goes
+   * under the teams on narrow screens.
+   */
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    gap: var(--ds-size-6);
+    align-items: start;
+    margin-block-end: var(--ds-size-4);
+  }
+
+  .top > :global(.my-teams) {
+    grid-column: 1;
+    margin-block-end: 0;
+  }
+
+  .compact {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+  }
+
+  .compact-loading {
+    min-height: 8rem;
+  }
+
+  @media (max-width: 48rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top > :global(.my-teams),
+    .compact {
+      grid-column: 1;
+    }
   }
 
   .cards {

@@ -4,12 +4,12 @@ import { describeSymbol } from "../lib/met";
 import { officeWeather, type OfficeWeather } from "../lib/offices";
 import WeatherIcon from "./WeatherIcon.astro";
 
-// The weather at the offices, for the core's card on the front page
-// (ADR-0012, point 15). The core draws the card and its heading from the
-// manifest; this gives what goes in it, as <li>. One office at a time, in a
-// carousel that moves on by itself and can be paused or stepped through.
-// Without JavaScript, the offices are shown one under the other. It never
-// fails the page: if the weather can't be read, it says so in one row.
+// The weather at the offices, small, for the core's compact placement beside
+// «Mine team» on the front page (ADR-0012, point 15). The core gives it no
+// card; this draws all of it. One office at a time, in a carousel that moves
+// on by itself and can be paused or stepped through. Without JavaScript, the offices are shown one under the
+// other. It never fails the page: if the weather can't be read, it says so
+// in one line.
 const cookie = Astro.request.headers.get("cookie");
 let offices: OfficeWeather[] | null;
 try {
@@ -31,14 +31,14 @@ const dayName = (date: string) =>
 const count = offices?.length ?? 0;
 ---
 
+<div class="weather">
 {offices === null && (
-    <li class="note">Været er ikke tilgjengelig akkurat nå.</li>
+    <p class="note">Været er ikke tilgjengelig akkurat nå.</p>
 )}
 {offices?.length === 0 && (
-    <li class="note">Ingen kontorer har fått plassering ennå.</li>
+    <p class="note">Ingen kontorer har fått plassering ennå.</p>
 )}
 {count > 0 && (
-    <li class="carousel-row">
         <weather-carousel
             role="group"
             aria-roledescription="karusell"
@@ -59,7 +59,7 @@ const count = offices?.length ?? 0;
                                 <div class="now">
                                     <WeatherIcon
                                         symbol={office.forecast.symbol}
-                                        size="4.5rem"
+                                        size="3rem"
                                     />
                                     <div class="text">
                                         <span class="name">{office.name}</span>
@@ -92,7 +92,7 @@ const count = offices?.length ?? 0;
                                                 </span>
                                                 <WeatherIcon
                                                     symbol={day.symbol}
-                                                    size="2rem"
+                                                    size="1.5rem"
                                                 />
                                                 <span class="visually-hidden">
                                                     {describeSymbol(day.symbol)}
@@ -126,7 +126,7 @@ const count = offices?.length ?? 0;
                             </>
                         ) : (
                             <div class="now">
-                                <WeatherIcon symbol={null} size="4.5rem" />
+                                <WeatherIcon symbol={null} size="3rem" />
                                 <div class="text">
                                     <span class="name">{office.name}</span>
                                     <span class="description">
@@ -218,8 +218,8 @@ const count = offices?.length ?? 0;
                 </div>
             )}
         </weather-carousel>
-    </li>
 )}
+</div>
 
 <script>
     // Moves to the next office every few seconds, unless the visitor prefers
@@ -324,13 +324,15 @@ const count = offices?.length ?? 0;
 </script>
 
 <style>
-    .note {
-        color: var(--ds-color-neutral-text-subtle);
+    .weather {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-size-2);
     }
 
-    /* The card draws a line above each row; the carousel needs none. */
-    .carousel-row::before {
-        display: none;
+    .note {
+        margin: 0;
+        color: var(--ds-color-neutral-text-subtle);
     }
 
     weather-carousel {
@@ -387,8 +389,8 @@ const count = offices?.length ?? 0;
     .slide {
         display: flex;
         flex-direction: column;
-        gap: var(--ds-size-4);
-        padding: var(--ds-size-4);
+        gap: var(--ds-size-3);
+        padding: var(--ds-size-3);
         border-radius: var(--ds-border-radius-lg);
         background: var(--ds-color-neutral-surface-tinted);
     }
@@ -436,7 +438,7 @@ const count = offices?.length ?? 0;
     .now {
         display: flex;
         align-items: center;
-        gap: var(--ds-size-4);
+        gap: var(--ds-size-3);
     }
 
     .text {
@@ -450,7 +452,7 @@ const count = offices?.length ?? 0;
     }
 
     .temperature {
-        font-size: var(--ds-heading-xl-font-size);
+        font-size: var(--ds-heading-lg-font-size);
         font-weight: 600;
         line-height: 1.1;
     }
