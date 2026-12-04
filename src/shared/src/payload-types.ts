@@ -396,6 +396,14 @@ export interface Location {
   id: number;
   code: string;
   name: string;
+  /**
+   * For eksempel 59.9127 for Oslo.
+   */
+  latitude?: number | null;
+  /**
+   * For eksempel 10.7461 for Oslo.
+   */
+  longitude?: number | null;
   people?: {
     docs?: (number | Person)[];
     hasNextPage?: boolean;
@@ -1069,6 +1077,8 @@ export interface EnheterSelect<T extends boolean = true> {
 export interface LokasjonerSelect<T extends boolean = true> {
   code?: T;
   name?: T;
+  latitude?: T;
+  longitude?: T;
   people?: T;
   updatedAt?: T;
   createdAt?: T;

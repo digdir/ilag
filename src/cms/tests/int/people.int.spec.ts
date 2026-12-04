@@ -114,6 +114,29 @@ describe('People and locations', () => {
     ).rejects.toThrow()
   })
 
+  it('stores where an office is, with both coordinates or neither', async () => {
+    const located = await payload.update({
+      collection: 'lokasjoner',
+      id: location.id,
+      data: { latitude: 61.1833, longitude: 6.85 },
+    })
+    expect([located.latitude, located.longitude]).toEqual([61.1833, 6.85])
+
+    await expect(
+      payload.update({ collection: 'lokasjoner', id: location.id, data: { longitude: null } }),
+    ).rejects.toThrow(/Breddegrad|Lengdegrad/)
+    await expect(
+      payload.create({ collection: 'lokasjoner', data: { code: `${prefix}-NORTH`, name: 'Nord', latitude: 91, longitude: 0 } }),
+    ).rejects.toThrow()
+
+    const cleared = await payload.update({
+      collection: 'lokasjoner',
+      id: location.id,
+      data: { latitude: null, longitude: null },
+    })
+    expect([cleared.latitude, cleared.longitude]).toEqual([null, null])
+  })
+
   it('links a person to a manager and a location, and lists people per location', async () => {
     const manager = await payload.create({ collection: 'personer', data: person(6) })
     const employee = await payload.create({
