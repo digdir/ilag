@@ -15,6 +15,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@ilag-module/daily-word": "workspace:*",
     "@ilag-module/weather": "workspace:*",
     "@ilag/contract": "workspace:*",
     "@astrojs/node": "^11.1.9",

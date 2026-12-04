@@ -70,8 +70,16 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
       )
     }
     {
-      (tools.length > 0 || changes.length > 0 || panels.length > 0) && (
+      // The modules' cards first, then the core's, in one grid (ADR-0012). EXPERIMENT.
+      (panels.length > 0 || tools.length > 0 || changes.length > 0) && (
         <div class="cards">
+          {panels.map((panel) => (
+            <ModulePanel server:defer module={panel.id} placement="front">
+              <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
+                <li class="loading">Henter …</li>
+              </FrontCard>
+            </ModulePanel>
+          ))}
           {tools.length > 0 && (
             <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
               {tools.map((tool) => (
@@ -86,13 +94,6 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
               ))}
             </FrontCard>
           )}
-          {panels.map((panel) => (
-            <ModulePanel server:defer module={panel.id} placement="front">
-              <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
-                <li class="loading">Henter …</li>
-              </FrontCard>
-            </ModulePanel>
-          ))}
         </div>
       )
     }
@@ -155,9 +156,10 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
     }
   }
 
+  /* A card keeps the width of one column, even when it is alone in its row. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
     gap: var(--ds-size-4);
   }
 </style>

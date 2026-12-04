@@ -1,4 +1,5 @@
 import { CONTRACT_VERSION, parseModuleList, type ModuleBackendOptions, type ModuleManifest } from '@ilag/contract'
+import dailyWord from '@ilag-module/daily-word/backend'
 import type { Config, Payload, PayloadRequest, TypedUser } from 'payload'
 
 import { localContract } from './contract/local'
@@ -17,7 +18,7 @@ interface ModuleBackend {
 }
 
 // The weather module has no backend: it reads the offices through the contract.
-const distribution: ModuleBackend[] = []
+const distribution: ModuleBackend[] = [dailyWord]
 
 for (const { manifest } of distribution) {
   if (manifest.contract !== CONTRACT_VERSION)

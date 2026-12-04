@@ -1,0 +1,541 @@
+---
+import { osloDate } from '../lib/day'
+import { PROGRESS_COOKIE, readProgress } from '../lib/progress'
+import { loadState } from './game'
+import { boardHTML, flameHTML, guessLabel } from './render'
+
+// «Dagens ord» in the core's card on the front page (ADR-0012, point 15):
+// the board, which the visitor types in, and the answer once the game is over. The
+// core draws the card and its heading; this gives one <li>. The visitor's
+// guesses are in their progress cookie; the module's endpoints score them.
+const cookie = Astro.request.headers.get('cookie')
+const progress = readProgress(Astro.cookies.get(PROGRESS_COOKIE)?.value, osloDate())
+const state = await loadState(cookie, progress)
+const game = state.game
+const fieldId = 'dagens-ord-gjett'
+---
+
+{state.unavailable === 'none' && <li class="note">Det er ikke noe ord i dag. Kom tilbake i morgen.</li>}
+{state.unavailable === 'error' && <li class="note">Dagens ord er ikke tilgjengelig akkurat nå.</li>}
+{
+  game && (
+    <li class="game-row">
+      <daily-word>
+        <div class="top">
+          <p class="intro">
+            {game.status === 'playing' ? 'Skriv i rutene og trykk Enter. Du har seks forsøk.' : 'Gjett dagens ord fra ilag på seks forsøk.'}
+          </p>
+          <span class="streak" set:html={flameHTML(state.stats.streak)} />
+        </div>
+        <form method="post" action="/dagens-ord/gjett" class="guess">
+          <div class="board-area">
+            <div class="state" set:html={boardHTML(state)} />
+            {game.status === 'playing' && (
+              <>
+                <label class="visually-hidden" for={fieldId}>{guessLabel(game.length)}</label>
+                {/* The field lies invisibly over the board, so the visitor types in the
+                    boxes; it opens the keyboard on a phone and works with a screen reader. */}
+                <input
+                  class="typing"
+                  id={fieldId}
+                  name="guess"
+                  required
+                  minlength={game.length}
+                  maxlength={game.length}
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  enterkeyhint="send"
+                  aria-describedby={`${fieldId}-feil`}
+                />
+              </>
+            )}
+          </div>
+          {game.status === 'playing' && (
+            <div class="actions">
+              <p class="ds-validation-message" id={`${fieldId}-feil`} data-error hidden={!state.error}>{state.error}</p>
+              <button type="submit" class="ds-button" data-size="sm">Gjett</button>
+            </div>
+          )}
+        </form>
+        <p class="visually-hidden" aria-live="polite" data-live></p>
+      </daily-word>
+    </li>
+  )
+}
+
+<script>
+  import { boardHTML, describeRow, flameHTML, revealMs } from './render'
+  import type { PanelState } from './game'
+
+  // Shows the letters typed in the boxes, posts guesses without leaving the
+  // page and draws the board again. Without it, the form posts and the visitor
+  // comes back to the card.
+  class DailyWord extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!
+      form.addEventListener('submit', (event) => {
+        event.preventDefault()
+        if (this.input) void this.guess(form, this.input)
+      })
+      this.addEventListener('input', () => this.type())
+      this.addEventListener('click', (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>('[data-share]')
+        if (button) void this.share(button)
+      })
+    }
+
+    get input() {
+      return this.querySelector<HTMLInputElement>('input.typing')
+    }
+
+    /** Puts what the visitor has typed in the boxes of the current row. */
+    type() {
+      const input = this.input
+      if (!input) return
+      const letters = [...input.value.toLocaleUpperCase('nb-NO').replace(/[^A-ZÆØÅ]/g, '')].slice(0, input.maxLength)
+      if (input.value !== letters.join('')) input.value = letters.join('')
+      const tiles = this.querySelectorAll<HTMLElement>('.row[data-current] .tile')
+      tiles.forEach((tile, i) => {
+        tile.textContent = letters[i] ?? ''
+        tile.toggleAttribute('data-filled', Boolean(letters[i]))
+        tile.toggleAttribute('data-next', i === letters.length)
+      })
+      this.showError('')
+    }
+
+    async guess(form: HTMLFormElement, input: HTMLInputElement) {
+      if (input.value.length < input.maxLength) {
+        this.showError(`Ordet har ${input.maxLength} bokstaver.`)
+        this.shake()
+        return
+      }
+      const button = form.querySelector<HTMLButtonElement>('button[type=submit]')
+      if (button) button.disabled = true
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        if (!res.ok) throw new Error(String(res.status))
+        this.draw((await res.json()) as PanelState, input)
+      } catch {
+        this.showError('Det gikk ikke å sende gjetningen. Prøv igjen.')
+      } finally {
+        if (button) button.disabled = false
+      }
+    }
+
+    draw(state: PanelState, input: HTMLInputElement) {
+      const game = state.game
+      if (!game) return location.reload()
+      if (state.error) {
+        this.querySelector('.state')!.innerHTML = boardHTML(state)
+        // The guess wasn't counted: keep the letters so they can be changed.
+        this.type()
+        this.showError(state.error)
+        this.shake()
+        input.focus()
+        return
+      }
+      // The guess turns over box by box, and what comes after it waits until
+      // it has: the answer, once the game is over.
+      const box = this.querySelector<HTMLElement>('.state')!
+      box.innerHTML = boardHTML(state, true)
+      input.value = ''
+      input.readOnly = true
+      const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : revealMs(game.length)
+      box.toggleAttribute('data-revealing', wait > 0)
+      setTimeout(() => this.revealed(state, input), wait)
+    }
+
+    /** After the guess has turned over. */
+    revealed(state: PanelState, input: HTMLInputElement) {
+      const game = state.game!
+      this.querySelector('.state')!.removeAttribute('data-revealing')
+      const last = game.rows.at(-1)
+      this.querySelector('[data-live]')!.textContent =
+        game.status === 'won'
+          ? `Riktig! Dagens ord var ${game.answer}.`
+          : game.status === 'lost'
+            ? `Dagens ord var ${game.answer}.`
+            : last
+              ? describeRow(last.word, last.marks)
+              : ''
+      if (game.status === 'playing') {
+        input.readOnly = false
+        this.type()
+        input.focus()
+        return
+      }
+      // The game is over: no more typing.
+      input.remove()
+      this.querySelector('.actions')?.remove()
+      this.querySelector('.intro')!.textContent = 'Gjett dagens ord fra ilag på seks forsøk.'
+      const streak = this.querySelector<HTMLElement>('.streak')!
+      const before = streak.querySelector('.count')?.textContent
+      streak.innerHTML = flameHTML(state.stats.streak)
+      if (before !== String(state.stats.streak)) streak.querySelector('.flame')?.setAttribute('data-bump', '')
+      this.querySelector<HTMLElement>('.result')?.focus()
+    }
+
+    shake() {
+      const row = this.querySelector<HTMLElement>('.row[data-current]')
+      row?.removeAttribute('data-shake')
+      void row?.offsetWidth
+      row?.setAttribute('data-shake', '')
+    }
+
+    showError(message: string) {
+      const error = this.querySelector<HTMLElement>('[data-error]')
+      if (!error) return
+      error.textContent = message
+      error.hidden = !message
+      this.input?.setAttribute('aria-invalid', String(Boolean(message)))
+    }
+
+    async share(button: HTMLButtonElement) {
+      try {
+        await navigator.clipboard.writeText(button.dataset.share ?? '')
+        button.textContent = 'Kopiert'
+      } catch {
+        button.textContent = 'Kunne ikke kopiere'
+      }
+    }
+  }
+
+  if (!customElements.get('daily-word')) customElements.define('daily-word', DailyWord)
+</script>
+
+<style>
+  .note {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* The card draws a line above each row; the game needs none. */
+  .game-row::before {
+    display: none;
+  }
+
+  daily-word {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    container-type: inline-size;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-size-3);
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* The streak in a flame, grey until a day is won. */
+  .streak :global(.flame) {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 4.1rem;
+  }
+
+  .streak :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .streak :global(.outer) {
+    fill: var(--ds-color-neutral-surface-active);
+  }
+
+  .streak :global(.inner) {
+    fill: var(--ds-color-neutral-surface-hover);
+  }
+
+  .streak :global(.flame[data-lit] .outer) {
+    fill: var(--ds-color-danger-base-default);
+  }
+
+  .streak :global(.flame[data-lit] .inner) {
+    fill: var(--ds-color-warning-base-default);
+  }
+
+  .streak :global(.count) {
+    position: relative;
+    margin-block-start: 1.45rem;
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .streak :global(.flame[data-lit] .count) {
+    color: var(--ds-color-neutral-text-default);
+  }
+
+  .streak :global(.flame[data-bump]) {
+    animation: bump 0.6s ease-out;
+  }
+
+  @keyframes bump {
+    40% {
+      transform: scale(1.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .streak :global(.flame[data-bump]) {
+      animation: none;
+    }
+  }
+
+  .state {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+
+  .state :global(.board) {
+    --tile: clamp(1.75rem, calc((100cqi - (var(--length) - 1) * 0.375rem) / var(--length)), 2.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .state :global(.row) {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .state :global(.tile) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: var(--tile);
+    border: 2px solid var(--ds-color-neutral-border-subtle);
+    border-radius: var(--ds-border-radius-sm);
+    font-size: calc(var(--tile) * 0.5);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* The colours, and a mark in the corner, so colour isn't the only signal. */
+  .state :global(.tile[data-mark='correct']) {
+    border-color: var(--ds-color-success-base-default);
+    background: var(--ds-color-success-base-default);
+    color: var(--ds-color-success-base-contrast-default);
+  }
+
+  .state :global(.tile[data-mark='present']) {
+    border-color: var(--ds-color-warning-base-default);
+    background: var(--ds-color-warning-surface-active);
+    color: var(--ds-color-warning-text-default);
+  }
+
+  .state :global(.tile[data-mark='absent']) {
+    border-color: var(--ds-color-neutral-surface-active);
+    background: var(--ds-color-neutral-surface-active);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .state :global(.tile[data-mark='correct'])::after,
+  .state :global(.tile[data-mark='present'])::after {
+    position: absolute;
+    top: 0.05rem;
+    right: 0.15rem;
+    font-size: 0.6rem;
+    line-height: 1;
+  }
+
+  .state :global(.tile[data-mark='correct'])::after {
+    content: '✓';
+  }
+
+  .state :global(.tile[data-mark='present'])::after {
+    content: '•';
+  }
+
+  /* The newest guess turns over one box at a time, as in render.ts
+     (FLIP_MS, STAGGER_MS). Each box shows the typed letter until it is edge
+     on, halfway, and its colour after. */
+  .state :global(.row[data-reveal] .tile) {
+    --delay: calc(var(--i) * 250ms);
+    animation:
+      flip 500ms ease-in-out var(--delay) both,
+      typed 250ms step-end var(--delay) both;
+  }
+
+  .state :global(.row[data-reveal] .tile)::after {
+    animation: hidden 250ms step-end calc(var(--i) * 250ms) both;
+  }
+
+  /* A won game: the boxes jump one after the other once all have turned. */
+  .state :global(.row[data-reveal][data-won] .tile) {
+    animation:
+      flip 500ms ease-in-out var(--delay) both,
+      typed 250ms step-end var(--delay) both,
+      jump 400ms ease-out calc((var(--length) - 1) * 250ms + 500ms + var(--i) * 100ms) both;
+  }
+
+  @keyframes flip {
+    0% {
+      transform: rotateX(0);
+    }
+    50% {
+      transform: rotateX(-90deg);
+    }
+    100% {
+      transform: rotateX(0);
+    }
+  }
+
+  @keyframes typed {
+    from {
+      border-color: var(--ds-color-neutral-border-strong);
+      background: var(--ds-color-neutral-background-default);
+      color: var(--ds-color-neutral-text-default);
+    }
+    to {
+    }
+  }
+
+  @keyframes hidden {
+    from {
+      opacity: 0;
+    }
+    to {
+    }
+  }
+
+  @keyframes jump {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    40% {
+      translate: 0 -0.6rem;
+    }
+    70% {
+      translate: 0 0.1rem;
+    }
+  }
+
+  /* What comes after the guess waits until it has turned. */
+  .state[data-revealing] > :global(:not(.board)) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .state :global(.row[data-reveal] .tile),
+    .state :global(.row[data-reveal] .tile)::after {
+      animation: none;
+    }
+  }
+
+  .state :global(p) {
+    margin: 0;
+  }
+
+  .state :global(.next) {
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: var(--ds-body-sm-font-size);
+    text-align: center;
+  }
+
+  .state :global(.result) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-size-2);
+    text-align: center;
+  }
+
+  .state :global(.result:focus) {
+    outline: none;
+  }
+
+  .state :global(.answer) {
+    font-size: var(--ds-body-lg-font-size);
+  }
+
+  .board-area {
+    position: relative;
+  }
+
+  /* Invisible, over the board: a click or tap on the boxes puts the cursor here. */
+  .typing {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px;
+    cursor: text;
+    caret-color: transparent;
+  }
+
+  .board-area:focus-within :global(.row[data-current] .tile) {
+    border-color: var(--ds-color-neutral-border-default);
+  }
+
+  .board-area:focus-within :global(.row[data-current] .tile[data-next]),
+  .board-area:focus-within :global(.row[data-current]:not(:has([data-filled])) .tile:first-child) {
+    border-color: var(--ds-color-accent-border-strong);
+    box-shadow: 0 0 0 2px var(--ds-color-accent-border-strong);
+  }
+
+  .state :global(.tile[data-filled]) {
+    border-color: var(--ds-color-neutral-border-strong);
+  }
+
+  .state :global(.row[data-shake]) {
+    animation: shake 0.3s ease;
+  }
+
+  @keyframes shake {
+    25% {
+      transform: translateX(-0.3rem);
+    }
+    75% {
+      transform: translateX(0.3rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .state :global(.row[data-shake]) {
+      animation: none;
+    }
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-size-3);
+    margin-block-start: var(--ds-size-3);
+  }
+
+  .actions .ds-validation-message[hidden] {
+    display: none;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

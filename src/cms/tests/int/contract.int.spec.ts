@@ -16,8 +16,9 @@ let payload: Payload
 const users: Record<string, User> = {}
 const prefix = `int-contract-${Date.now()}`.toUpperCase()
 const codes = [`${prefix}-A`, `${prefix}-B`]
+let conceptId: string
 
-type Who = 'anonymous' | 'user' | 'member' | 'admin' | 'integration'
+type Who = 'anonymous' | 'user' | 'member' | 'editor' | 'admin' | 'integration'
 const userOf = (who: Who) => (who === 'anonymous' ? null : { ...users[who], collection: 'brukere' as const })
 
 const viaLocalAPI = async (who: Who): Promise<CoreContract> =>
@@ -50,6 +51,7 @@ describe('The contract with modules', () => {
       // The administrator first: the first user in an empty database becomes one.
       ['admin', ['admin']],
       ['user', []],
+      ['editor', ['editor']],
       ['integration', ['integration']],
     ] as const) {
       users[who] = await payload.create({
@@ -63,6 +65,9 @@ describe('The contract with modules', () => {
       data: { code: codes[0], name: `Kontor ${codes[0]}`, latitude: 60.5, longitude: 10.25 },
     })
     await payload.create({ collection: 'lokasjoner', data: { code: codes[1], name: `Kontor ${codes[1]}` } })
+    conceptId = String(
+      (await payload.create({ collection: 'begreper', data: { name: `${prefix} begrep`, definition: 'Til testen.', autoLink: false } })).id,
+    )
     // A user whose own person belongs to office A.
     const person = await payload.create({
       collection: 'personer',
@@ -91,6 +96,7 @@ describe('The contract with modules', () => {
   afterAll(async () => {
     await payload.delete({ collection: 'personer', where: { externalId: { equals: `${prefix}-member` } } })
     await payload.delete({ collection: 'lokasjoner', where: { code: { in: codes } } })
+    await payload.delete({ collection: 'begreper', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix.toLowerCase() } } })
   })
 
@@ -99,15 +105,16 @@ describe('The contract with modules', () => {
     ['REST', viaREST],
   ])('through %s', (_name, contractAs) => {
     it('says who the visitor is', async () => {
-      expect(await (await contractAs('anonymous')).visitor()).toEqual({ signedIn: false, admin: false, locationCode: null })
-      expect(await (await contractAs('user')).visitor()).toEqual({ signedIn: true, admin: false, locationCode: null })
-      expect(await (await contractAs('admin')).visitor()).toEqual({ signedIn: true, admin: true, locationCode: null })
+      expect(await (await contractAs('anonymous')).visitor()).toEqual({ signedIn: false, admin: false, editor: false, locationCode: null })
+      expect(await (await contractAs('user')).visitor()).toEqual({ signedIn: true, admin: false, editor: false, locationCode: null })
+      expect(await (await contractAs('editor')).visitor()).toEqual({ signedIn: true, admin: false, editor: true, locationCode: null })
+      expect(await (await contractAs('admin')).visitor()).toEqual({ signedIn: true, admin: true, editor: true, locationCode: null })
       // The integration user may only call the import endpoints (ADR-0003).
-      expect(await (await contractAs('integration')).visitor()).toEqual({ signedIn: false, admin: false, locationCode: null })
+      expect(await (await contractAs('integration')).visitor()).toEqual({ signedIn: false, admin: false, editor: false, locationCode: null })
     })
 
     it("gives the code of the visitor's own office, and nothing else about their person", async () => {
-      expect(await (await contractAs('member')).visitor()).toEqual({ signedIn: true, admin: false, locationCode: codes[0] })
+      expect(await (await contractAs('member')).visitor()).toEqual({ signedIn: true, admin: false, editor: false, locationCode: codes[0] })
     })
 
     it('gives the offices by code, name and where they are, and nothing about the people at them', async () => {
@@ -133,6 +140,33 @@ describe('The contract with modules', () => {
 
       expect(await contract.locations()).toEqual([])
       expect(await contract.location(`${prefix}-A`)).toBeNull()
+    })
+
+    it('gives named things by kind with their name and page, and nothing more', async () => {
+      const concepts = await (await contractAs('user')).catalog('concept')
+
+      expect(concepts).toContainEqual({ kind: 'concept', id: conceptId, title: `${prefix} begrep`, href: '/verktoy/begreper' })
+      for (const item of concepts) expect(Object.keys(item).sort()).toEqual(['href', 'id', 'kind', 'title'])
+    })
+
+    it('finds one named thing by kind and ID, and null for an ID there is none with', async () => {
+      const contract = await contractAs('user')
+
+      expect(await contract.catalogItem('concept', conceptId)).toEqual({
+        kind: 'concept',
+        id: conceptId,
+        title: `${prefix} begrep`,
+        href: '/verktoy/begreper',
+      })
+      expect(await contract.catalogItem('concept', '999999999')).toBeNull()
+      expect(await contract.catalogItem('concept', 'not-an-id')).toBeNull()
+    })
+
+    it('gives a visitor who is not signed in no named things', async () => {
+      const contract = await contractAs('anonymous')
+
+      expect(await contract.catalog('concept')).toEqual([])
+      expect(await contract.catalogItem('concept', conceptId)).toBeNull()
     })
   })
 })

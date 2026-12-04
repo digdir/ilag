@@ -2,6 +2,7 @@ import type { CoreContract } from '@ilag/contract'
 import type { PayloadRequest } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
+import { canEditSharedContent } from '../access/isEditor'
 import { isSignedIn } from '../access/isSignedIn'
 import { asVisitor } from './asVisitor'
 
@@ -28,6 +29,11 @@ const ownLocationCode = async (req: PayloadRequest): Promise<string | null> => {
 export const visitorContract = (req: PayloadRequest): Pick<CoreContract, 'visitor'> => ({
   visitor: async () => {
     const signedIn = isSignedIn(req.user)
-    return { signedIn, admin: signedIn && isAdmin(req.user), locationCode: await ownLocationCode(req) }
+    return {
+      signedIn,
+      admin: signedIn && isAdmin(req.user),
+      editor: signedIn && canEditSharedContent(req.user),
+      locationCode: await ownLocationCode(req),
+    }
   },
 })

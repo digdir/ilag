@@ -1,4 +1,5 @@
 import { CONTRACT_VERSION, parseModuleList, type ModuleManifest, type ModulePanels, type PanelPlacement } from '@ilag/contract'
+import dailyWord from '@ilag-module/daily-word/web'
 import weather from '@ilag-module/weather/web'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 
@@ -14,7 +15,7 @@ interface WebModule {
   panels: Partial<Record<PanelPlacement, AstroComponentFactory>>
 }
 
-const distribution: WebModule[] = [weather]
+const distribution: WebModule[] = [weather, dailyWord]
 
 for (const { manifest } of distribution) {
   if (manifest.contract !== CONTRACT_VERSION)

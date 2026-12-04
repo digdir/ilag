@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 // The modules in the distribution add their pages (ADR-0012, point 14).
 // Every module is in every build; ILAG_MODULES turns them on. EXPERIMENT.
+import dailyWord from '@ilag-module/daily-word/integration';
 import weather from '@ilag-module/weather/integration';
 
 // https://astro.build/config
@@ -14,7 +15,7 @@ export default defineConfig({
   adapter: node({
     mode: 'standalone',
   }),
-  integrations: [weather()],
+  integrations: [weather(), dailyWord()],
   vite: {
     resolve: {
       alias: {

@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION, type CoreContract, type Location, type Visitor } from './index'
+import { CONTRACT_VERSION, type CatalogItem, type CoreContract, type Location, type Visitor } from './index'
 
 // The contract over the core's REST API, as the visitor whose cookies these
 // are. For a module's pages, and for standalone modules later. It depends on
@@ -21,22 +21,38 @@ export class ContractError extends Error {
   constructor(
     readonly status: number,
     path: string,
+    /** The core's answer, when it was JSON. */
+    readonly body?: unknown,
   ) {
     super(`CMS ${status} on ${path}`)
   }
 }
 
 /**
- * Reads a path under the CMS's /api as the visitor: for an integrated
+ * Reads, or with `json` posts to, a path under the CMS's /api as the visitor: for an integrated
  * module's own collections, whose REST API is the core's. The module gets
  * no service account and no API key.
  */
 export function visitorFetch(cookie: string | null) {
   const headers = { Accept: 'application/json', ...authHeaders(cookie) }
-  return async <T>(path: string): Promise<T> => {
-    const res = await fetch(`${CMS_URL}/api${path}`, { headers })
-    if (!res.ok) throw new ContractError(res.status, path)
+  return async <T>(path: string, init?: { method?: string; json?: unknown }): Promise<T> => {
+    const res = await fetch(`${CMS_URL}/api${path}`, {
+      method: init?.method ?? 'GET',
+      headers: init?.json === undefined ? headers : { ...headers, 'Content-Type': 'application/json' },
+      body: init?.json === undefined ? undefined : JSON.stringify(init.json),
+    })
+    if (!res.ok) throw new ContractError(res.status, path, await res.json().catch(() => undefined))
     return (await res.json()) as T
+  }
+}
+
+/** A 404 from the core as null: there is none the visitor may see. */
+const orNull = async <T>(request: Promise<T>): Promise<T | null> => {
+  try {
+    return await request
+  } catch (err) {
+    if (err instanceof ContractError && err.status === 404) return null
+    throw err
   }
 }
 
@@ -48,13 +64,8 @@ export function restContract(cookie: string | null): CoreContract {
     version: CONTRACT_VERSION,
     visitor: () => get<Visitor>(`${base}/visitor`),
     locations: async () => (await get<{ docs: Location[] }>(`${base}/locations`)).docs,
-    location: async (code) => {
-      try {
-        return await get<Location>(`${base}/locations/${encodeURIComponent(code)}`)
-      } catch (err) {
-        if (err instanceof ContractError && err.status === 404) return null
-        throw err
-      }
-    },
+    location: (code) => orNull(get<Location>(`${base}/locations/${encodeURIComponent(code)}`)),
+    catalog: async (kind) => (await get<{ docs: CatalogItem[] }>(`${base}/catalog/${kind}`)).docs,
+    catalogItem: (kind, id) => orNull(get<CatalogItem>(`${base}/catalog/${kind}/${encodeURIComponent(id)}`)),
   }
 }
