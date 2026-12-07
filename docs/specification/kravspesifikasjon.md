@@ -472,7 +472,7 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 ### 4.1 Entiteter
 Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplett, men understøtter kravene og funksjonaliteten diskutert så langt.
 
-- **Team** – jobber sammen om leveranser. Har én teamtype, og kan ha lenker til egne ressurser, hver med tekst, adresse og eventuelt en type (dokumentasjon, kodelager, verktøy, kommunikasjon eller oppgavestyring) (jf. TO-18).
+- **Team** – jobber sammen om leveranser. Har én teamtype, og kan ha lenker til egne ressurser, hver med tekst, adresse og eventuelt en type (jf. TO-18).
 
 - **Teamtype** – type team, med navn, kjennetegn (jf. TK-01) og hva som må på plass for teamtypen (jf. TK-04): prosjektteam, støtteteam, leveranseteam, produktteam og fagnettverk. Teamtypene vedlikeholdes i ilag av en administrator.
 
