@@ -1,0 +1,70 @@
+# Renders and schema-checks every overlay of both syncroots. Flux fails quietly
+# in the cluster, so this is where a broken manifest gets caught.
+name: Validate syncroot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - syncroot/**
+      - edge-syncroot/**
+      - .github/workflows/syncroot-validate.yml
+  push:
+    branches: [main]
+    paths:
+      - syncroot/**
+      - edge-syncroot/**
+      - .github/workflows/syncroot-validate.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+        with:
+          workdir: ./syncroot
+          environments: tt02
+
+      - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+        with:
+          workdir: ./edge-syncroot
+          environments: tt02
+
+      - name: Install kustomize and kubeconform
+        env:
+          KUSTOMIZE_VERSION: 5.8.0
+          KUBECONFORM_VERSION: 0.8.0
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kustomize
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+
+      - name: Build overlays
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rendered"
+          for root in syncroot edge-syncroot; do
+            kustomize build "$root/tt02" -o "$RUNNER_TEMP/rendered/$root-tt02.yaml"
+          done
+
+      # The dis-* operators publish no JSON schemas, so their kinds are skipped.
+      - name: Validate rendered manifests
+        run: |
+          kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            -skip 'application.dis.altinn.cloud/v1alpha1/ApplicationIdentity,storage.dis.altinn.cloud/v1alpha1/Database,storage.dis.altinn.cloud/v1alpha1/DatabaseServer,vault.dis.altinn.cloud/v1alpha1/Vault' \
+            "$RUNNER_TEMP"/rendered/*.yaml
+
+      - name: Image tags are placeholders in git
+        run: |
+          set -euo pipefail
+          test "$(yq '[.images[] | select(.newTag != "will-be-replaced")] | length' syncroot/tt02/kustomization.yaml)" = 0 \
+            || { echo "::error file=syncroot/tt02/kustomization.yaml::newTag must stay will-be-replaced in git"; exit 1; }
