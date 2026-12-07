@@ -3,6 +3,7 @@ import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownTeams } from '../access/teamEditor'
+import { validHttpUrl } from '../utils/links'
 import type { SearchSubtitle } from '../search/subtitle'
 import { collectionGroups } from './groups'
 
@@ -21,6 +22,17 @@ const deleteMembershipsAndMandate: CollectionBeforeDeleteHook = async ({ id, req
     req,
   })
 }
+
+// The kinds of link a team can give its own resources (TO-18), in the order
+// the dropdown shows them. The same values as LINK_TYPE_LABELS in the frontend
+// (lib/teamLinks.ts).
+export const LINK_TYPES = [
+  { value: 'dokumentasjon', label: 'Dokumentasjon' },
+  { value: 'kodelager', label: 'Kodelager' },
+  { value: 'verktoy', label: 'Verktøy' },
+  { value: 'kommunikasjon', label: 'Kommunikasjon' },
+  { value: 'oppgavestyring', label: 'Oppgavestyring' },
+] as const
 
 // The team type's name, for the search. The team comes unpopulated.
 const teamTypeName: SearchSubtitle = async ({ teamType }, req) => {
@@ -106,6 +118,41 @@ export const Teams: CollectionConfig = {
       type: 'relationship',
       relationTo: 'verktoy',
       hasMany: true,
+    },
+    {
+      // TO-18. The teameier and teamleder may change them, like the rest of
+      // the team.
+      name: 'links',
+      label: 'Lenker',
+      labels: { singular: 'Lenke', plural: 'Lenker' },
+      type: 'array',
+      admin: {
+        description: 'Teamets egne ressurser, som kanal i Slack, kodelager på GitHub eller side i Confluence.',
+      },
+      fields: [
+        {
+          name: 'label',
+          label: 'Tekst',
+          type: 'text',
+          required: true,
+        },
+        {
+          name: 'url',
+          label: 'Lenke',
+          type: 'text',
+          required: true,
+          validate: validHttpUrl,
+        },
+        {
+          name: 'type',
+          label: 'Type',
+          type: 'select',
+          options: [...LINK_TYPES],
+          admin: {
+            description: 'Teamets side samler lenkene etter type. Lenker uten type står under «Andre lenker».',
+          },
+        },
+      ],
     },
     {
       // The members and their roles (TO-03).
