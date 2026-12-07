@@ -152,6 +152,53 @@ describe('team page', () => {
     expect(await (await render('8')).text()).toContain('Ingen verktøy registrert ennå.')
   })
 
+  it('TO-18: puts the links in one box per type, in a fixed order, with untyped links last', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+
+    const { container } = parse(await (await render('7')).text())
+    const groups = [...container.querySelectorAll('[aria-labelledby="lenker"] section')].map((group) => ({
+      heading: group.querySelector('h3')?.textContent,
+      links: [...group.querySelectorAll('a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]),
+    }))
+
+    expect(groups).toEqual([
+      {
+        heading: 'Kodelager',
+        links: [
+          ['Kildekoden på GitHub', 'https://github.com/digdir/skjemabygger'],
+          ['Designsystemet på GitHub', 'https://github.com/digdir/designsystemet'],
+        ],
+      },
+      {
+        heading: 'Kommunikasjon',
+        links: [['#team-skjemabygger på Slack', 'https://digdir.slack.com/archives/C0000000']],
+      },
+      { heading: 'Andre lenker', links: [['Tavla vår i Miro', 'https://miro.com/app/board/eksempel']] },
+    ])
+  })
+
+  it('TO-18: shows the site each link goes to under it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+
+    const { container } = parse(await (await render('7')).text())
+    const items = [...container.querySelectorAll('[aria-labelledby="lenker"] li')].map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    )
+
+    expect(items).toEqual([
+      'Kildekoden på GitHub github.com',
+      'Designsystemet på GitHub github.com',
+      '#team-skjemabygger på Slack digdir.slack.com',
+      'Tavla vår i Miro miro.com',
+    ])
+  })
+
+  it('TO-18: says so when the team has no links', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+
+    expect(await (await render('8')).text()).toContain('Teamet har ikke lagt inn lenker ennå.')
+  })
+
   it('TO-04, TO-16: shows the approved mandate first, with its status and approval date', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(approvedMandate()) })))
 
