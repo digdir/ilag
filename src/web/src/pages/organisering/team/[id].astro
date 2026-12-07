@@ -3,6 +3,7 @@ import Mandate from '../../../components/Mandate.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
 import MemberList from '../../../components/team/MemberList.astro'
+import TeamLinks from '../../../components/team/TeamLinks.astro'
 import TeamOwner from '../../../components/team/TeamOwner.astro'
 import ToolList from '../../../components/verktoy/ToolList.astro'
 import Layout from '../../../layouts/Layout.astro'
@@ -53,6 +54,10 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
             <section class="ds-card" data-color="neutral">
               <h2 class="ds-heading" data-size="sm">Verktøy teamet bruker</h2>
               <ToolList tools={team.tools} />
+            </section>
+            <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
+              <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
+              <TeamLinks links={team.links ?? []} />
             </section>
           </div>
         </>

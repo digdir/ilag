@@ -205,6 +205,7 @@ Teamoversikt skal gi en oversikt over alle team i Digdir, deres leveranser og gr
 | TO-15 | Systemet skal la brukeren filtrere teamoversikten etter brukergruppe.                                                                                                      | Kan       |
 | TO-16 | Systemet skal vise mandatets status (utkast, gjeldende eller utgått) og datoen det ble godkjent. Bare teameier kan godkjenne mandatet og gjøre det gjeldende.               | Må        |
 | TO-17 | Systemet skal ta vare på alle versjoner av et mandat, både utkast og godkjente versjoner.                                                                                  | Må        |
+| TO-18 | Systemet skal la teameier og teamleder registrere lenker til teamets egne ressurser, som kanaler i Slack, kodelager på GitHub og sider i Confluence, eventuelt med en type valgt fra en fast liste, og vise dem på teamets side. | Bør       |
 
 ### 3.2 Roller og ansvar (RAMO)
 RAMO (Rolle, Ansvar, Myndighet og Oppgaver) er en strukturmodell som gir en tydelig beskrivelse av hva en rolle innebærer. Modellen bidrar til å avklare forventninger, redusere uklarheter og skape et bedre grunnlag for samarbeid og oppgaveløsning. Forkortelsene står for Rolle, Ansvar, Myndighet og Oppgaver.
@@ -471,7 +472,7 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 ### 4.1 Entiteter
 Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplett, men understøtter kravene og funksjonaliteten diskutert så langt.
 
-- **Team** – jobber sammen om leveranser. Har én teamtype.
+- **Team** – jobber sammen om leveranser. Har én teamtype, og kan ha lenker til egne ressurser, hver med tekst, adresse og eventuelt en type (jf. TO-18).
 
 - **Teamtype** – type team, med navn, kjennetegn (jf. TK-01) og hva som må på plass for teamtypen (jf. TK-04): prosjektteam, støtteteam, leveranseteam, produktteam og fagnettverk. Teamtypene vedlikeholdes i ilag av en administrator.
 

@@ -16,6 +16,12 @@ export const skjemabygger = {
     { id: 4, name: 'OKR', toolType: 'metode' },
     { id: 1, name: 'Figma', toolType: 'verktoy' },
   ],
+  links: [
+    { id: 'a1', label: '#team-skjemabygger på Slack', url: 'https://digdir.slack.com/archives/C0000000', type: 'kommunikasjon' },
+    { id: 'a2', label: 'Kildekoden på GitHub', url: 'https://github.com/digdir/skjemabygger', type: 'kodelager' },
+    { id: 'a3', label: 'Tavla vår i Miro', url: 'https://miro.com/app/board/eksempel' },
+    { id: 'a4', label: 'Designsystemet på GitHub', url: 'https://github.com/digdir/designsystemet', type: 'kodelager' },
+  ],
   members: {
     docs: [
       membership(1, 'Magnus Johansen', ['Teameier'], {

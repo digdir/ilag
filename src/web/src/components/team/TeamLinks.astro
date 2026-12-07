@@ -1,0 +1,69 @@
+---
+import { groupLinks, linkHost, type TeamLink } from '../../lib/teamLinks'
+
+interface Props {
+  links: TeamLink[]
+}
+
+// The team's own links (TO-18): a column per type, each link with the site it
+// goes to underneath.
+const groups = groupLinks(Astro.props.links)
+---
+
+{
+  groups.length ? (
+    <div class="groups">
+      {groups.map((group) => (
+        <section aria-label={group.label}>
+          <h3 class="ds-heading" data-size="2xs">{group.label}</h3>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a class="ds-link" href={link.url}>
+                  {link.label}
+                </a>{' '}
+                <span class="host">{linkHost(link.url)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  ) : (
+    <p class="ds-paragraph">Teamet har ikke lagt inn lenker ennå.</p>
+  )
+}
+
+<style>
+  /* Uses the card's width: as many columns as fit, one on a phone. */
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: var(--ds-size-6);
+  }
+
+  h3 {
+    padding-bottom: var(--ds-size-2);
+    margin-bottom: var(--ds-size-3);
+    border-bottom: 2px solid var(--ds-color-brand3-base-default);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .host {
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: var(--ds-body-sm-font-size);
+  }
+</style>

@@ -171,6 +171,58 @@ describe('Team editors', () => {
     ).rejects.toThrow()
   })
 
+  it('TO-18: lets the teamleder add links to their own team, and no other team\'s', async () => {
+    const links = [{ label: '#eget-team på Slack', url: 'https://digdir.slack.com/archives/C0000000' }]
+
+    const updated = await payload.update({ collection: 'team', id: ownTeam.id, data: { links }, ...as(leadUser) })
+    expect(updated.links).toEqual([expect.objectContaining(links[0])])
+
+    await expect(
+      payload.update({ collection: 'team', id: otherTeam.id, data: { links }, ...as(leadUser) }),
+    ).rejects.toThrow()
+    await expect(
+      payload.update({ collection: 'team', id: ownTeam.id, data: { links: [] }, ...as(memberUser) }),
+    ).rejects.toThrow()
+  })
+
+  it('TO-18: takes an optional type from the list, and nothing else', async () => {
+    const updated = await payload.update({
+      collection: 'team',
+      id: ownTeam.id,
+      data: {
+        links: [
+          { label: 'Kildekoden', url: 'https://github.com/digdir/eksempel', type: 'kodelager' },
+          { label: 'Uten type', url: 'https://example.org' },
+        ],
+      },
+      ...as(leadUser),
+    })
+    expect(updated.links?.map((l) => l.type ?? null)).toEqual(['kodelager', null])
+
+    await expect(
+      payload.update({
+        collection: 'team',
+        id: ownTeam.id,
+        data: { links: [{ label: 'Slack', url: 'https://example.org', type: 'slack' as 'kodelager' }] },
+        ...as(leadUser),
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('TO-18: refuses links that are not absolute http(s) links', async () => {
+    for (const bad of ['digdir.slack.com', 'javascript:alert(1)']) {
+      const update = payload.update({
+        collection: 'team',
+        id: ownTeam.id,
+        data: { links: [{ label: 'Slack', url: bad }] },
+        ...as(leadUser),
+      })
+      await expect(update).rejects.toMatchObject({
+        data: { errors: [expect.objectContaining({ message: expect.stringContaining('https://') })] },
+      })
+    }
+  })
+
   it('TO-08: leaves creating and deleting teams to administrators', async () => {
     await expect(
       payload.create({
