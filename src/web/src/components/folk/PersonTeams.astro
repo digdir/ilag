@@ -1,6 +1,6 @@
 ---
 import type { PersonDetail } from '../../types/person'
-import TeamTiles from '../team/TeamTiles.astro'
+import LinkTiles from '../LinkTiles.astro'
 
 interface Props {
   teams: PersonDetail['teams']
@@ -11,11 +11,11 @@ const { teams } = Astro.props
 
 <!--
   The person's active teams with their roles there (FO-02), as linked cards
-  like «Mine team» on the front page. No allocation (AL-04).
+  like «Dit område» on the front page. No allocation (AL-04).
 -->
 {
   teams.length ? (
-    <TeamTiles teams={teams.map(({ id, name, roles }) => ({ id, name, meta: roles.join(', ') }))} />
+    <LinkTiles tiles={teams.map(({ id, name, roles }) => ({ href: `/organisering/team/${id}`, name, meta: roles.join(', ') }))} />
   ) : (
     <p class="ds-paragraph none">Ikke med i noen team.</p>
   )

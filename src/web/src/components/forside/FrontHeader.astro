@@ -1,24 +1,41 @@
 ---
+import { icons, type IconName } from '../../lib/icons'
+
 interface Props {
   /** The id of the heading, which names the section. */
   id: string
   heading: string
+  /** The heading's level: 3, a size smaller, for a group within a section. */
+  level?: 2 | 3
+  /** An icon before the heading, in the colour of the section's `data-color`. */
+  icon?: IconName
   /** A link to everything the section shows a part of, at the top right. */
   more?: { label: string; href: string }
 }
 
 // The heading of a section on the front page, with an optional link to all
-// of it on the right, used by the cards (FrontCard) and «Mine team». The link
+// of it on the right, used by the cards (FrontCard) and «Dit område». The link
 // is black (`data-color="neutral"`) and keeps its underline.
-const { id, heading, more } = Astro.props
+const { id, heading, level = 2, icon, more } = Astro.props
+const Icon = icon && icons[icon]
+const Heading = `h${level}` as const
 ---
 
 <div class="header">
-  <h2 class="ds-heading" data-size="xs" id={id}>{heading}</h2>
+  <Heading class="ds-heading" data-size={level === 2 ? 'xs' : '2xs'} id={id}>
+    {Icon && <Icon class="icon" aria-hidden="true" />}
+    {heading}
+  </Heading>
   {more && <a class="ds-link" data-color="neutral" href={more.href}>{more.label}</a>}
 </div>
 
 <style>
+  .icon {
+    vertical-align: -0.15em;
+    margin-inline-end: var(--ds-size-2);
+    color: var(--ds-color-base-default);
+  }
+
   .header {
     display: flex;
     align-items: baseline;

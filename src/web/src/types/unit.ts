@@ -59,3 +59,12 @@ export type SubUnit = {
   /** The leader's name, when an administrator has set an active one. */
   leader: string | null
 }
+
+/** A unit in the visitor's area on the front page (FS-08). */
+export type MyUnit = {
+  id: number
+  name: string
+  level: Unit['level']
+  /** The visitor leads the unit. */
+  leads: boolean
+}

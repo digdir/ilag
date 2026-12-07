@@ -1,0 +1,58 @@
+---
+interface Props {
+  /** The tiles, in the order to show them, each with a short line below its name. */
+  tiles: { href: string; name: string; meta?: string | null }[]
+}
+
+// Small linked cards in a grid, used for the visitor's teams and units on the
+// front page (FS-08) and a person's teams on their page (FO-02). Still a list
+// for screen readers, but laid out as tiles. A tile is at least
+// `--tile-min-width` wide, 11rem unless the parent sets it.
+const { tiles } = Astro.props
+---
+
+<ul class="tiles">
+  {
+    tiles.map((tile) => (
+      <li>
+        <a class="ds-card" data-color="neutral" href={tile.href}>
+          <span class="ds-heading" data-size="2xs">
+            {tile.name}
+          </span>
+          {/* The space keeps the name and meta apart in the link's accessible name. */}
+          {tile.meta && ' '}
+          {tile.meta && <span class="meta">{tile.meta}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min-width, 11rem)), 1fr));
+    gap: var(--ds-size-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+  }
+
+  li > .ds-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--ds-size-2);
+    flex: 1;
+    padding: var(--ds-size-4);
+  }
+
+  .meta {
+    font-size: var(--ds-body-xs-font-size);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>
