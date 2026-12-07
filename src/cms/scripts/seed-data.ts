@@ -584,13 +584,19 @@ export const tools = [
 
 // Team types by name, members by employeeNumber with their roles by name,
 // following the roles recommended for each team type (RO-03), and the tools
-// the team uses by name (VK-06).
+// the team uses by name (VK-06), and links to the team's own resources (TO-18),
+// at made-up addresses.
 export const teams = [
   {
     name: 'Team Skjemabygger',
     teamType: 'Produktteam',
     description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
     tools: ['Teammandat', 'OKR', 'DevOps', 'Figma'],
+    links: [
+      { label: '#team-skjemabygger på Slack', url: 'https://digdir.slack.com/archives/C00SKJEMA', type: 'kommunikasjon' as const },
+      { label: 'Kildekoden på GitHub', url: 'https://github.com/digdir/skjemabygger-eksempel', type: 'kodelager' as const },
+      { label: 'Teamsiden i Confluence', url: 'https://digdir.atlassian.net/wiki/spaces/SKJEMA', type: 'dokumentasjon' as const },
+    ],
     members: [
       { person: '1005', roles: ['Teameier'] },
       { person: '1008', roles: ['Teamleder', 'Produkteier'] },
@@ -604,6 +610,7 @@ export const teams = [
     teamType: 'Leveranseteam',
     description: 'Leverer innloggingsløsningen til offentlige tjenester.',
     tools: ['Teammandat', 'Teamkontrakt', 'Retrospektiv'],
+    links: [{ label: '#team-innlogging på Slack', url: 'https://digdir.slack.com/archives/C00INNLOGG', type: 'kommunikasjon' as const }],
     members: [
       { person: '1004', roles: ['Teameier'] },
       { person: '1007', roles: ['Teamleder'] },

@@ -256,6 +256,20 @@ export interface Team {
   teamType: number | TeamType;
   active: boolean;
   tools?: (number | Tool)[] | null;
+  /**
+   * Teamets egne ressurser, som kanal i Slack, kodelager på GitHub eller side i Confluence.
+   */
+  links?:
+    | {
+        label: string;
+        url: string;
+        /**
+         * Teamets side samler lenkene etter type. Lenker uten type står under «Andre lenker».
+         */
+        type?: ('dokumentasjon' | 'kodelager' | 'verktoy' | 'kommunikasjon' | 'oppgavestyring') | null;
+        id?: string | null;
+      }[]
+    | null;
   members?: {
     docs?: (number | TeamMembership)[];
     hasNextPage?: boolean;
@@ -976,6 +990,14 @@ export interface TeamSelect<T extends boolean = true> {
   teamType?: T;
   active?: T;
   tools?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        type?: T;
+        id?: T;
+      };
   members?: T;
   mandate?: T;
   updatedAt?: T;
