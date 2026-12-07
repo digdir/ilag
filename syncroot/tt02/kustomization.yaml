@@ -1,0 +1,74 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: product-ilag
+resources:
+  - ../base
+
+images:
+  - name: ilag-cms
+    newName: altinncr.azurecr.io/ghcr.io/digdir/ilag-cms
+    newTag: will-be-replaced
+  - name: ilag-web
+    newName: altinncr.azurecr.io/ghcr.io/digdir/ilag-web
+    newTag: will-be-replaced
+
+configMapGenerator:
+  - name: ilag-cms-config
+    literals:
+      - NEXT_PUBLIC_SERVER_URL=https://ilag.tt02.dis.altinn.cloud
+      - PUBLIC_WEB_URL=https://ilag.tt02.dis.altinn.cloud
+      # TODO: the Entra app registration's tenant and client id. Empty turns Entra login off.
+      - ENTRA_TENANT_ID=
+      - ENTRA_CLIENT_ID=
+  - name: ilag-web-config
+    literals:
+      - PUBLIC_CMS_URL=https://ilag.tt02.dis.altinn.cloud
+
+patches:
+  - target:
+      kind: ApplicationIdentity
+    patch: |-
+      - op: add
+        path: /spec/tags/env
+        value: tt02
+  - target:
+      kind: Vault
+      name: ilag
+    patch: |-
+      - op: add
+        path: /spec/tags/env
+        value: tt02
+      - op: add
+        path: /spec/groupObjectId
+        value: 8784dc9b-88aa-4bcb-a0b3-84a115524e12
+  - target:
+      kind: Database
+      name: ilag
+    patch: |-
+      - op: add
+        path: /spec/access/principals/-
+        value:
+          role: Owner
+          group:
+            name: DIS AKS Admin Dev ILAG
+            principalId: 8784dc9b-88aa-4bcb-a0b3-84a115524e12
+  - target:
+      kind: DatabaseServer
+      name: ilag
+    patch: |-
+      - op: add
+        path: /spec/debugAccess
+        value:
+          principals:
+            - group:
+                name: DIS AKS Admin Dev ILAG
+                principalId: 8784dc9b-88aa-4bcb-a0b3-84a115524e12
+  - target:
+      kind: HTTPRoute
+      name: ilag
+      group: gateway.networking.k8s.io
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - ilag.tt02.dis-core.altinn.cloud

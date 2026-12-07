@@ -1,0 +1,76 @@
+apiVersion: application.dis.altinn.cloud/v1alpha1
+kind: ApplicationIdentity
+metadata:
+  name: ilag-cms
+spec:
+  tags:
+    app: ilag
+    component: cms
+---
+apiVersion: application.dis.altinn.cloud/v1alpha1
+kind: ApplicationIdentity
+metadata:
+  name: ilag-db-admin
+spec:
+  tags:
+    app: ilag
+    role: db-admin
+---
+apiVersion: storage.dis.altinn.cloud/v1alpha1
+kind: DatabaseServer
+metadata:
+  name: ilag
+spec:
+  version: 17
+  serverType: dev
+  auth:
+    admin:
+      identity:
+        identityRef:
+          name: ilag-db-admin
+---
+apiVersion: storage.dis.altinn.cloud/v1alpha1
+kind: Database
+metadata:
+  name: ilag
+spec:
+  name: ilag
+  server:
+    name: ilag
+  access:
+    principals:
+      - role: Owner
+        identityRef:
+          name: ilag-cms
+  deletionPolicy: Retain
+---
+apiVersion: vault.dis.altinn.cloud/v1alpha1
+kind: Vault
+metadata:
+  name: ilag
+spec:
+  identityRef:
+    name: ilag-cms
+  externalSecrets: true
+  tags:
+    app: ilag
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ilag-cms
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: ilag-secret-store
+    kind: SecretStore
+  target:
+    name: ilag-cms
+    creationPolicy: Owner
+  data:
+    - secretKey: payload-secret
+      remoteRef:
+        key: payload-secret
+    - secretKey: entra-client-secret
+      remoteRef:
+        key: entra-client-secret
