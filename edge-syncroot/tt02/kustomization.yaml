@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: product-ilag
+resources:
+  - ../base
+
+patches:
+  - target:
+      kind: HTTPRoute
+      name: ilag
+      group: gateway.networking.k8s.io
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - ilag.tt02.dis.altinn.cloud
+      - op: replace
+        path: /spec/rules/0/filters/0/urlRewrite/hostname
+        value: ilag.tt02.dis-core.altinn.cloud
+  - target:
+      kind: Backend
+      name: ilag
+      group: gateway.envoyproxy.io
+    patch: |-
+      - op: replace
+        path: /spec/endpoints/0/fqdn/hostname
+        value: ilag.tt02.dis-core.altinn.cloud
+  - target:
+      kind: BackendTLSPolicy
+      name: ilag
+      group: gateway.networking.k8s.io
+    patch: |-
+      - op: replace
+        path: /spec/validation/hostname
+        value: ilag.tt02.dis-core.altinn.cloud
