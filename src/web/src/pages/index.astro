@@ -4,19 +4,20 @@ import FrontCard from '../components/forside/FrontCard.astro'
 import FrontCardRow from '../components/forside/FrontCardRow.astro'
 import Hero from '../components/forside/Hero.astro'
 import ModulePanel from '../components/forside/ModulePanel.astro'
-import MyTeams from '../components/forside/MyTeams.astro'
+import MyArea from '../components/forside/MyArea.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
 import { getFrontPage } from '../lib/cms/frontPage'
 import { getMyTeams } from '../lib/cms/teams'
 import { getNewestTools } from '../lib/cms/tools'
+import { getMyUnits } from '../lib/cms/units'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
 import { toolHref } from '../lib/tools'
 import { panelsIn } from '../modules'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
-// the visitor's own teams below them (FS-08, not in the prototype), the
+// the visitor's area below them, their teams and units (FS-08, not in the prototype), the
 // newest tools in the toolbox (FS-05) and the changes in ilag (FS-06) as
 // cards side by side, and the entrances for new employees (FS-02) and for
 // those who are to set up a team (FS-03). Administrators write the texts and entrances in the global
@@ -25,26 +26,28 @@ import { panelsIn } from '../modules'
 // out. The search across ilag (FS-01) is in the header, on this page as on
 // every other.
 const cookie = Astro.request.headers.get('cookie')
-// The visitor's own person, for their teams. Payload gives the ID, or the
+// The visitor's own person, for their teams and units. Payload gives the ID, or the
 // person when populated.
 const person = Astro.locals.user?.person
 const personId = typeof person === 'object' ? (person?.id ?? null) : (person ?? null)
-const [page, myTeams, tools, allChanges] = await Promise.all([
+const [page, myTeams, myUnits, tools, allChanges] = await Promise.all([
   getFrontPage(cookie),
   getMyTeams(personId, cookie),
+  getMyUnits(personId, cookie),
   getNewestTools(cookie),
   getChanges(),
 ])
 const { eyebrow, title, intro, entries } = page
 const changes = newestChanges(allChanges)
-// The panels of the modules that are on (ADR-0012): small ones beside the
-// visitor's teams, cards among the cards. EXPERIMENT.
+// The panels of the modules that are on (ADR-0012): small ones above the
+// visitor's area, cards among the cards. EXPERIMENT.
 const panels = panelsIn('front')
 const compactPanels = panelsIn('frontCompact')
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)
-const empty = !hasHero && !myTeams.length && !tools.length && !changes.length && !panels.length && !compactPanels.length && !entries?.length
+const hasArea = myTeams.length > 0 || myUnits.length > 0
+const empty = !hasHero && !hasArea && !tools.length && !changes.length && !panels.length && !compactPanels.length && !entries?.length
 ---
 
 <Layout title="ilag" wide>
@@ -52,9 +55,8 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {
-      (myTeams.length > 0 || compactPanels.length > 0) && (
+      (hasArea || compactPanels.length > 0) && (
         <div class="top">
-          {myTeams.length > 0 && <MyTeams teams={myTeams} />}
           {compactPanels.length > 0 && (
             <div class="compact">
               {compactPanels.map((panel) => (
@@ -66,6 +68,7 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
               ))}
             </div>
           )}
+          {hasArea && <MyArea teams={myTeams} units={myUnits} />}
         </div>
       )
     }
@@ -111,48 +114,26 @@ const empty = !hasHero && !myTeams.length && !tools.length && !changes.length &&
     color: var(--ds-color-neutral-text-subtle);
   }
 
-  /*
-   * The visitor's teams, with small module panels in a narrow column to the
-   * left. The column keeps its place when the visitor has no teams, and goes
-   * under the teams on narrow screens.
-   */
+  /* Small module panels in a row above the visitor's area. */
   .top {
-    display: grid;
-    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
-    column-gap: var(--ds-size-12);
-    row-gap: var(--ds-size-6);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
     margin-block-end: var(--ds-size-4);
   }
 
-  .top > :global(.my-teams) {
-    grid-column: 2;
-    grid-row: 1;
+  .top > :global(.my-area) {
     margin-block-end: 0;
   }
 
   .compact {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 20rem));
     gap: var(--ds-size-4);
   }
 
   .compact-loading {
     min-height: 8rem;
-  }
-
-  @media (max-width: 48rem) {
-    .top {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .top > :global(.my-teams),
-    .compact {
-      grid-column: 1;
-      grid-row: auto;
-    }
   }
 
   .cards {
