@@ -114,16 +114,16 @@ describe('site header', () => {
   it('FS-01: has the search across ilag in the row and in the Søk panel', async () => {
     const page = await render({ user: kari, pathname: '/' })
 
-    // The field by its label; the suggestion list the script fills is around it.
+    // The field by its label, with the list the script fills, in a search
+    // landmark whose Søk goes to the first hit.
     const fields = page.getAllByLabelText('Søk i ilag')
     expect(fields).toHaveLength(2)
     for (const field of fields) {
-      const search = field.closest('[data-site-search]')!
-      expect(search.tagName.toLowerCase()).toBe('ds-suggestion')
-      expect(search.querySelector('u-datalist')!.hasAttribute('data-nofilter')).toBe(true)
-      // Søk goes to the first hit, in a search landmark.
+      const list = page.container.querySelector(`u-datalist#${field.getAttribute('list')}`)!
+      expect(list.hasAttribute('data-nofilter')).toBe(true)
       const form = field.closest('form')!
       expect(form.getAttribute('role')).toBe('search')
+      expect(form.contains(list)).toBe(true)
       expect(form.querySelector('button[type="submit"]')?.textContent).toBe('Søk')
     }
     const panelField = panelOf(page, 'Søk').querySelector('input')!

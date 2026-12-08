@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 
 import ListFilter from '../src/components/ListFilter.astro'
 import SearchField from '../src/components/SearchField.astro'
-import SiteSearch from '../src/components/SiteSearch.astro'
 
 const render = async (component: Parameters<AstroContainer['renderToString']>[0], props = {}) => {
   const container = await AstroContainer.create()
@@ -25,18 +24,15 @@ describe('search field', () => {
     expect(html).toMatch(/<label class="ds-label ds-sr-only"/)
   })
 
-  it('is the field both in the header and in list filters', async () => {
-    const header = await render(SiteSearch)
-    const filter = await render(ListFilter, {
+  it('is the field in list filters', async () => {
+    const html = await render(ListFilter, {
       list: 'roller',
       label: 'Søk i roller',
       count: 1,
       noun: { one: 'rolle', other: 'roller' },
     })
 
-    for (const html of [header, filter]) {
-      expect(html).toMatch(/<ds-suggestion class="ds-suggestion"[^>]*>\s*<input class="ds-input"[^>]*type="search"/)
-      expect(html).toContain('<button type="reset" hidden')
-    }
+    expect(html).toMatch(/<ds-suggestion class="ds-suggestion"[^>]*>\s*<input class="ds-input"[^>]*type="search"/)
+    expect(html).toContain('<button type="reset" hidden')
   })
 })

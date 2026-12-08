@@ -151,6 +151,12 @@ const { user, pathname, colorScheme = 'auto' } = Astro.props
     padding: var(--ds-size-10) var(--ds-size-4);
   }
 
+  /* The panel's sheet clips what hangs below it, so the hits go inside it. */
+  .panel-search :global(u-datalist) {
+    position: static;
+    box-shadow: none;
+  }
+
   /* One search at a time: in the row on wide screens, behind the Søk button on narrow ones. */
   @media (width < 1024px) {
     .row {
