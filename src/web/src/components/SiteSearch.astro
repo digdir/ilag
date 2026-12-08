@@ -52,6 +52,8 @@ const { id, autofocus } = Astro.props
     const min = Number(box.dataset.min)
     let timer: ReturnType<typeof setTimeout> | undefined
     let pending: AbortController | undefined
+    // What the visitor typed last, to put back when Suggestion empties the field.
+    let typed = ''
 
     const option = (hit: SearchHit) => {
       const el = document.createElement('u-option')
@@ -92,6 +94,16 @@ const { id, autofocus } = Astro.props
     }
 
     input.addEventListener('input', (event) => {
+      if (event.isTrusted) typed = input.value
+      // Suggestion empties the field when focus leaves it without a hit picked,
+      // as for a choice from a list; a search keeps what was typed. The clear
+      // button empties it too, and puts focus back in the field.
+      else if (!input.value) {
+        setTimeout(() => {
+          if (document.activeElement === input) typed = ''
+          else input.value = typed
+        })
+      }
       clearTimeout(timer)
       const query = input.value.trim()
       // Picking a hit fills in its name, which needs no new search. The clear
