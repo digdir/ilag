@@ -214,7 +214,7 @@ const seed = async (payload: Payload) => {
     }
   }
 
-  for (const { members, teamType, tools, ...team } of data.teams) {
+  for (const { members, teamType, tools, links, ...team } of data.teams) {
     let teamId = await findId(payload, 'team', { name: { equals: team.name } })
     if (!teamId) {
       teamId = (
@@ -224,10 +224,19 @@ const seed = async (payload: Payload) => {
             ...team,
             teamType: teamTypeIds.get(teamType)!,
             tools: tools.map((name) => toolIds.get(name)!),
+            links: [...links],
           } as RequiredDataFromCollectionSlug<'team'>,
         })
       ).id
       count('team')
+    } else if (links.length) {
+      // A database seeded before teams had links gets them; links a team
+      // already has are kept.
+      const existing = await payload.findByID({ collection: 'team', id: teamId, depth: 0, select: { links: true } })
+      if (!existing.links?.length) {
+        await payload.update({ collection: 'team', id: teamId, data: { links: [...links] } })
+        console.log(`Added links to ${team.name}`)
+      }
     }
     for (const member of members) {
       const person = personIds.get(member.person)!
