@@ -1,179 +1,192 @@
 ---
-import type { User } from "@ilag/shared";
+import type { User } from '@ilag/shared'
 
-import type { ColorScheme } from "../lib/colorScheme";
-import { icons } from "../lib/icons";
-import Avatar from "./Avatar.astro";
-import SiteMenu from "./SiteMenu.astro";
-import SiteSearch from "./SiteSearch.astro";
+import type { ColorScheme } from '../lib/colorScheme'
+import { hasReportDialog } from '../lib/feedback'
+import { icons } from '../lib/icons'
+import HeaderPanel from './HeaderPanel.astro'
+import SiteMenu from './SiteMenu.astro'
+import SiteSearch from './SiteSearch.astro'
+import UserMenu from './UserMenu.astro'
 
 interface Props {
-    /** Who is logged in. Without one (the login page) only the logo shows. */
-    user?: User;
-    pathname: string;
-    /** Dark or light mode chosen with the switch in development; `auto` follows the device. */
-    colorScheme?: ColorScheme;
+  /** Who is logged in. Without one (the login page) only the logo shows. */
+  user?: User
+  pathname: string
+  /** Dark or light mode chosen with the switch in development; `auto` follows the device. */
+  colorScheme?: ColorScheme
 }
 
-const { user, pathname, colorScheme = "auto" } = Astro.props;
-const userName =
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
-    user?.email ||
-    "";
-const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`;
+const { user, pathname, colorScheme = 'auto' } = Astro.props
 ---
 
 <header>
-    <div class="inner">
-        <div class="top">
-            <a class="brand" href="/">
-                <img
-                    src="/digdir-logo.svg"
-                    alt="Digdir"
-                    width="30"
-                    height="30"
-                />
-                <span>ilag</span>
-            </a>
-            {user && <SiteSearch />}
-            {user && (
-                <div class="actions">
-                    {/* For checking pages in dark and light mode while developing, not
+  <div class="row">
+    <a class="brand" href="/">
+      <img src="/digdir-logo.svg" alt="" width="30" height="30" />
+      <span class="name">ilag</span>
+    </a>
+    {
+      user && (
+        <>
+          {/* Wide screens; narrow ones have it in the Søk panel. */}
+          <div class="inline-search">
+            <SiteSearch id="site-search" />
+          </div>
+          <div class="actions">
+            {/* For checking pages in dark and light mode while developing, not
                 in production. A toggle button: `aria-pressed` says whether it is on. */}
-                    {import.meta.env.DEV && (
-                        <button
-                            class="ds-button"
-                            data-variant="tertiary"
-                            data-size="sm"
-                            type="button"
-                            aria-pressed={
-                                colorScheme === "dark" ? "true" : "false"
-                            }
-                            data-color-scheme-toggle={colorScheme}
-                        >
-                            <icons.Moon aria-hidden="true" />
-                        </button>
-                    )}
-                    {/* Only for those the CMS lets into the admin panel (`canAccessAdmin`
-                on their user); the CMS still decides who gets in. */}
-                    {user.canAccessAdmin && (
-                        <a
-                            class="ds-button"
-                            data-variant="tertiary"
-                            data-size="sm"
-                            href={cmsAdminURL}
-                        >
-                            CMS
-                        </a>
-                    )}
-                    {/* Who is logged in, with the way out last, at the far right. */}
-                    <span class="user">
-                        <Avatar name={userName} />
-                        <span>{userName}</span>
-                    </span>
-                    <form method="post" action="/logg-ut">
-                        <button
-                            class="ds-button"
-                            data-variant="secondary"
-                            data-size="sm"
-                            type="submit"
-                        >
-                            Logg ut
-                        </button>
-                    </form>
-                </div>
+            {import.meta.env.DEV && (
+              <button
+                class="ds-button scheme-toggle"
+                data-variant="tertiary"
+                data-size="sm"
+                type="button"
+                aria-label="Mørk modus"
+                aria-pressed={colorScheme === 'dark' ? 'true' : 'false'}
+                data-color-scheme-toggle={colorScheme}
+              >
+                <icons.Moon aria-hidden="true" />
+              </button>
             )}
-        </div>
-        {user && <SiteMenu pathname={pathname} />}
-    </div>
+            <UserMenu user={user} />
+            <HeaderPanel class="search-toggle" id="sok-panel" label="Søk" icon="MagnifyingGlass">
+              <div class="panel-search">
+                <SiteSearch id="site-search-panel" autofocus />
+              </div>
+            </HeaderPanel>
+            <HeaderPanel id="meny-panel" label="Meny" icon="MenuHamburger">
+              <SiteMenu pathname={pathname} canReport={hasReportDialog(pathname)} />
+            </HeaderPanel>
+          </div>
+        </>
+      )
+    }
+  </div>
 </header>
 
 <script>
-    import { colorSchemeCookie } from "../lib/colorScheme";
+  import { colorSchemeCookie } from '../lib/colorScheme'
 
-    // The dark mode switch in development. The page is already rendered in the choice;
-    // this keeps the toggle in step and remembers a new choice in a cookie.
-    const toggle = document.querySelector<HTMLButtonElement>(
-        "[data-color-scheme-toggle]",
-    );
-    if (toggle) {
-        const deviceIsDark = matchMedia("(prefers-color-scheme: dark)");
-        const show = (dark: boolean) =>
-            toggle.setAttribute("aria-pressed", String(dark));
-        // Without a choice the page follows the device, so the toggle shows what it is.
-        const following = () => document.body.dataset.colorScheme === "auto";
-        if (following()) show(deviceIsDark.matches);
-        deviceIsDark.addEventListener("change", () => {
-            if (following()) show(deviceIsDark.matches);
-        });
+  // The dark mode switch in development. The page is already rendered in the choice;
+  // this keeps the toggle in step and remembers a new choice in a cookie.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-color-scheme-toggle]')
+  if (toggle) {
+    const deviceIsDark = matchMedia('(prefers-color-scheme: dark)')
+    const show = (dark: boolean) => toggle.setAttribute('aria-pressed', String(dark))
+    // Without a choice the page follows the device, so the toggle shows what it is.
+    const following = () => document.body.dataset.colorScheme === 'auto'
+    if (following()) show(deviceIsDark.matches)
+    deviceIsDark.addEventListener('change', () => {
+      if (following()) show(deviceIsDark.matches)
+    })
 
-        toggle.addEventListener("click", () => {
-            const dark = toggle.getAttribute("aria-pressed") !== "true";
-            const scheme = dark ? "dark" : "light";
-            show(dark);
-            document.body.dataset.colorScheme = scheme;
-            document.cookie = colorSchemeCookie(scheme);
-        });
-    }
+    toggle.addEventListener('click', () => {
+      const dark = toggle.getAttribute('aria-pressed') !== 'true'
+      const scheme = dark ? 'dark' : 'light'
+      show(dark)
+      document.body.dataset.colorScheme = scheme
+      document.cookie = colorSchemeCookie(scheme)
+    })
+  }
 </script>
 
 <style>
-    header {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        background: var(--ds-color-neutral-background-default);
-        border-block-end: 1px solid var(--ds-color-neutral-border-subtle);
+  /* The anchor the panels drop down from (HeaderPanel). */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    anchor-name: --site-header;
+    background: var(--ds-color-neutral-background-default);
+    border-block-end: 1px solid var(--ds-color-neutral-border-subtle);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'brand search actions';
+    align-items: center;
+    gap: var(--ds-size-3) var(--ds-size-5);
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--ds-size-3) var(--ds-size-4);
+  }
+
+  .brand {
+    grid-area: brand;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-size-3);
+    color: var(--ds-color-neutral-text-default);
+    text-decoration: none;
+  }
+
+  .brand img {
+    display: block;
+  }
+
+  .name {
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .inline-search {
+    grid-area: search;
+    justify-self: center;
+    width: 100%;
+    max-width: 32rem;
+  }
+
+  .actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-size-3);
+  }
+
+  .panel-search {
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: var(--ds-size-10) var(--ds-size-4);
+  }
+
+  /* One search at a time: in the row on wide screens, behind the Søk button on narrow ones. */
+  @media (width < 1024px) {
+    .row {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: 'brand actions';
     }
 
-    .inner {
-        max-width: 72rem;
-        margin-inline: auto;
-        padding-inline: var(--ds-size-4);
-    }
-
-    .top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: var(--ds-size-4);
-        padding-block: var(--ds-size-3) var(--ds-size-1);
-    }
-
-    .brand {
-        display: flex;
-        align-items: center;
-        gap: var(--ds-size-3);
-        color: var(--ds-color-neutral-text-default);
-        font-size: 1.375rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        text-decoration: none;
-    }
-
-    .brand img {
-        display: block;
-    }
-
-    .actions,
-    .user {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--ds-size-2);
+    .inline-search {
+      display: none;
     }
 
     .actions {
-        gap: var(--ds-size-3);
+      justify-self: end;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .actions > :global(.search-toggle) {
+      display: none;
+    }
+  }
+
+  @media (width <= 520px) {
+    .row {
+      column-gap: var(--ds-size-2);
     }
 
-    .user {
-        color: var(--ds-color-neutral-text-subtle);
-        font-size: 0.875rem;
+    .actions {
+      gap: 0;
     }
+  }
 
-    form {
-        margin: 0;
+  @media (width <= 520px) {
+    .scheme-toggle {
+      display: none;
     }
+  }
 </style>

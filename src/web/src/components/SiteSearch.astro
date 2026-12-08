@@ -1,6 +1,14 @@
 ---
 import { MIN_QUERY_LENGTH } from '../lib/cms/search'
 import SearchField from './SearchField.astro'
+
+interface Props {
+  /** The field's id; the header has one search for wide screens and one in a panel. */
+  id: string
+  autofocus?: boolean
+}
+
+const { id, autofocus } = Astro.props
 ---
 
 <!--
@@ -12,7 +20,8 @@ import SearchField from './SearchField.astro'
 -->
 <SearchField
   class="site-search"
-  id="site-search"
+  id={id}
+  autofocus={autofocus}
   label="Søk i ilag"
   hideLabel
   placeholder="Søk etter team, enheter, folk …"
@@ -96,11 +105,6 @@ import SearchField from './SearchField.astro'
 </script>
 
 <style>
-  :global(.site-search) {
-    flex: 1 1 16rem;
-    max-width: 28rem;
-  }
-
   /*
    * Designsystemet makes the list as wide as the field and as tall as the room
    * below it, the height set on the element itself. Long enough for about six

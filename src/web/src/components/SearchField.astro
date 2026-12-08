@@ -8,16 +8,18 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'id'> {
   hideLabel?: boolean
   placeholder?: string
   size?: 'sm' | 'md' | 'lg'
+  /** Focus the field when it shows, such as when a popover around it opens. */
+  autofocus?: boolean
 }
 
-const { id, label, hideLabel = false, placeholder, size, class: className, ...rest } = Astro.props
+const { id, label, hideLabel = false, placeholder, size, autofocus, class: className, ...rest } = Astro.props
 ---
 
 <!-- The search field used across ilag. Put a <u-datalist> in the slot for suggestions. -->
 <ds-field class:list={['ds-field', className]} data-size={size}>
   <label class:list={['ds-label', { 'ds-sr-only': hideLabel }]} for={id}>{label}</label>
   <ds-suggestion class="ds-suggestion" {...rest}>
-    <input class="ds-input" id={id} type="search" placeholder={placeholder} autocomplete="off" />
+    <input class="ds-input" id={id} type="search" placeholder={placeholder} autocomplete="off" autofocus={autofocus} />
     <button type="reset" hidden></button>
     <slot />
   </ds-suggestion>

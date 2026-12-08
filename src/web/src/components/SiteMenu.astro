@@ -1,84 +1,95 @@
 ---
-import { hasSubMenu, isWithin, mainMenu } from '../lib/navigation'
-import MainMenu from './MainMenu.astro'
-import SubMenu from './SubMenu.astro'
+import { isWithin, mainMenu } from '../lib/navigation'
+import MenuItem from './MenuItem.astro'
 
 interface Props {
+  /** The current page's path, to mark it in the menu. */
   pathname: string
+  /** Whether the page has the footer's «Meld fra om feil» dialog, which the menu opens. */
+  canReport: boolean
 }
 
-const { pathname } = Astro.props
-const groups = mainMenu().filter(hasSubMenu)
+const { pathname, canReport } = Astro.props
 ---
 
-{/* The main menu, with a submenu row for each group that has one. The current group's row shows. */}
-<div data-site-menu>
-  <MainMenu pathname={pathname} />
-  {groups.map((group) => <SubMenu group={group} pathname={pathname} hidden={!isWithin(pathname, group.path)} />)}
-</div>
+{/* «Temaoversikt»: every page in ilag by group, in the header's Meny panel. */}
+<nav aria-label="Meny">
+  <h2>Temaoversikt</h2>
+  <div class="groups">
+    {
+      mainMenu().map((group) => (
+        <section>
+          <h3>{group.label}</h3>
+          <ul>
+            {group.pages.map((page) =>
+              page.built ? (
+                <MenuItem label={page.label} href={page.href} current={isWithin(pathname, page.href)} />
+              ) : (
+                <MenuItem label={page.label} soon />
+              ),
+            )}
+          </ul>
+        </section>
+      ))
+    }
+    <section>
+      <h3>Om tjenesten</h3>
+      <ul>
+        {canReport && <MenuItem label="Meld fra om feil" opens="meld-fra" />}
+        <MenuItem label="Tilgjengelighetserklæring" soon />
+      </ul>
+    </section>
+  </div>
+</nav>
 
-<script>
-  // A main menu item with a submenu shows that submenu instead of going to a
-  // page. Clicking it again goes back to the current group's submenu, if any.
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-
-  // Grows or shrinks a row's height, so the header extends smoothly; the
-  // links themselves don't move or fade. Resolves when done, rejects if cancelled.
-  const resize = (row: HTMLElement, opening: boolean) => {
-    if (reducedMotion.matches) return Promise.resolve()
-    const height = `${row.scrollHeight}px`
-    return row.animate(
-      { height: opening ? ['0px', height] : [height, '0px'], overflow: ['hidden', 'hidden'] },
-      { duration: 200, easing: 'ease-out' },
-    ).finished
+<style>
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-7);
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--ds-size-8) var(--ds-size-4) var(--ds-size-10);
   }
 
-  for (const menu of document.querySelectorAll<HTMLElement>('[data-site-menu]')) {
-    const rows = [...menu.querySelectorAll<HTMLElement>(':scope > nav[id]')]
-    const current = rows.find((row) => !row.hidden)
-    const buttons: HTMLButtonElement[] = []
-
-    const show = (id: string | undefined) => {
-      for (const button of buttons) {
-        button.setAttribute('aria-expanded', String(button.getAttribute('aria-controls') === id))
-      }
-      const before = rows.find((row) => !row.hidden)
-      const after = rows.find((row) => row.id === id)
-      for (const row of rows) for (const animation of row.getAnimations()) animation.cancel()
-      if (before === after) return
-
-      if (before && after) {
-        // Switching between two sections: the header keeps its height.
-        before.hidden = true
-        after.hidden = false
-      } else if (after) {
-        after.hidden = false
-        resize(after, true).catch(() => {})
-      } else if (before) {
-        resize(before, false).then(
-          () => (before.hidden = true),
-          () => {}, // Cancelled by another click, which decides what shows.
-        )
-      }
-    }
-
-    for (const link of menu.querySelectorAll<HTMLAnchorElement>('a[data-submenu]')) {
-      const id = link.dataset.submenu!
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = link.className
-      if (link.dataset.testid) button.dataset.testid = link.dataset.testid
-      button.append(...link.childNodes) // The icon and the label.
-      button.setAttribute('aria-controls', id)
-      if (link.hasAttribute('data-current')) button.dataset.current = ''
-      button.addEventListener('click', () => {
-        const open = button.getAttribute('aria-expanded') === 'true'
-        show(open ? current?.id : id)
-      })
-      link.replaceWith(button)
-      buttons.push(button)
-    }
-
-    show(current?.id)
+  h2 {
+    align-self: flex-start;
+    margin: 0;
+    padding-block-end: var(--ds-size-4);
+    border-block-end: 1px solid var(--ds-color-neutral-border-default);
+    font-size: 1.625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
-</script>
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--ds-size-8) var(--ds-size-10);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--ds-color-accent-text-subtle);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
