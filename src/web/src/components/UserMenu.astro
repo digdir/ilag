@@ -1,0 +1,126 @@
+---
+import type { User } from '@ilag/shared'
+
+import { icons } from '../lib/icons'
+import Avatar from './Avatar.astro'
+
+interface Props {
+  user: User
+}
+
+const { user } = Astro.props
+const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email
+const cmsAdminURL = `${import.meta.env.PUBLIC_CMS_URL}/admin`
+---
+
+{/*
+  Who is logged in, with the admin panel and the way out. A native popover,
+  like the header's Meny panel, that drops down from the button's bottom edge.
+*/}
+<div class="user-menu">
+  <button
+    class="ds-button trigger"
+    data-variant="tertiary"
+    data-color="neutral"
+    data-size="sm"
+    type="button"
+    popovertarget="brukermeny"
+  >
+    <Avatar name={name} />
+    <span class="name">{name}</span>
+    <icons.ChevronDown class="chevron" aria-hidden="true" />
+  </button>
+  <div class="ds-dropdown menu" id="brukermeny" popover>
+    <ul>
+      {/* Only for those the CMS lets into the admin panel; the CMS still decides who gets in. */}
+      {
+        user.canAccessAdmin && (
+          <li>
+            <a class="ds-button" data-variant="tertiary" data-color="neutral" href={cmsAdminURL}>
+              <icons.Cog aria-hidden="true" />
+              CMS
+            </a>
+          </li>
+        )
+      }
+      <li>
+        <button class="ds-button" data-variant="tertiary" data-color="neutral" type="submit" form="logg-ut">
+          <icons.Leave aria-hidden="true" />
+          Logg ut
+        </button>
+      </li>
+    </ul>
+  </div>
+  {/* Outside the list, which Designsystemet styles as menu items only. */}
+  <form id="logg-ut" method="post" action="/logg-ut"></form>
+</div>
+
+<style>
+  .trigger {
+    anchor-name: --profile;
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .chevron {
+    transition: rotate 0.2s ease;
+  }
+
+  .user-menu:has(.menu:popover-open) .chevron {
+    rotate: 180deg;
+  }
+
+  /*
+   * Placed with CSS instead of Designsystemet's floating script ('none' turns
+   * it off): right under the button, its right edge in line with the
+   * button's, but never past the window's left edge.
+   */
+  .menu {
+    --dsc-dropdown-placement: none;
+    position: fixed;
+    position-anchor: --profile;
+    inset: anchor(bottom) min(anchor(right), calc(100% - 12rem - var(--ds-size-2))) auto auto;
+    min-width: 12rem;
+    margin: 0;
+    clip-path: inset(0 -2rem 100% -2rem);
+    transition:
+      clip-path 0.35s ease,
+      display 0.35s allow-discrete,
+      overlay 0.35s allow-discrete;
+  }
+
+  /* Unrolls from the button like the header's Meny panel (HeaderPanel). */
+  .menu:popover-open {
+    clip-path: inset(0 -2rem -2rem -2rem);
+  }
+
+  @starting-style {
+    .menu:popover-open {
+      clip-path: inset(0 -2rem 100% -2rem);
+    }
+  }
+
+  @media (width <= 720px) {
+    .trigger {
+      padding-inline: var(--ds-size-1);
+    }
+
+    /* Only the avatar; the name still names the button. */
+    .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chevron,
+    .menu {
+      transition: none;
+    }
+  }
+</style>
