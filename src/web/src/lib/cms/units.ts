@@ -1,6 +1,6 @@
 import { authHeaders, PayloadSDKError, sdk, type Person, type Unit } from '@ilag/shared'
 
-import type { OrgUnit, SubUnit, UnitDetail, UnitPerson } from '../../types/unit'
+import type { MyUnit, OrgUnit, SubUnit, UnitDetail, UnitPerson } from '../../types/unit'
 import { mandateFrom } from './mandates'
 
 // The queries the line organisation pages use. Reads as the visitor, so
@@ -243,3 +243,59 @@ const toSubUnit = ({ id, name, code, level, leader }: SelectedChild): SubUnit =>
   level,
   leader: typeof leader === 'object' && leader?.active ? (leader.fullName ?? null) : null,
 })
+
+// What the front page needs of a unit.
+const myUnitFields = { name: true, level: true, active: true } as const
+
+/**
+ * The visitor's units (FS-08): the units they belong to and the units they
+ * lead. Empty without a person.
+ */
+export async function getMyUnits(personId: number | null, cookie: string | null): Promise<MyUnit[]> {
+  if (personId === null) return []
+  const headers = authHeaders(cookie)
+  const [person, { docs: led }] = await Promise.all([
+    sdk.findByID(
+      {
+        collection: 'personer',
+        id: personId,
+        select: { units: true },
+        populate: { enheter: myUnitFields },
+        depth: 1,
+      },
+      { headers },
+    ),
+    sdk.find(
+      {
+        collection: 'enheter',
+        where: { leader: { equals: personId }, active: { equals: true } },
+        select: myUnitFields,
+        depth: 0,
+        pagination: false,
+      },
+      { headers },
+    ),
+  ])
+  return toMyUnits(person.units ?? [], led)
+}
+
+type SelectedMyUnit = Pick<Unit, 'id' | 'name' | 'level' | 'active'>
+
+// The levels from the top, as levelLabels lists them.
+const levelOrder = Object.keys(levelLabels)
+
+/**
+ * The active units the visitor belongs to or leads, each once, from the top
+ * level down and by name. Not the units above them.
+ */
+export function toMyUnits(memberOf: (number | SelectedMyUnit)[], led: SelectedMyUnit[]): MyUnit[] {
+  const leads = new Set(led.map((u) => u.id))
+  const shown = new Map<number, MyUnit>()
+  for (const unit of [...memberOf, ...led]) {
+    if (typeof unit !== 'object' || !unit.active || shown.has(unit.id)) continue
+    shown.set(unit.id, { id: unit.id, name: unit.name, level: unit.level, leads: leads.has(unit.id) })
+  }
+  return [...shown.values()].sort(
+    (a, b) => levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level) || a.name.localeCompare(b.name, 'nb'),
+  )
+}

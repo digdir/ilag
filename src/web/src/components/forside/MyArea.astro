@@ -1,0 +1,80 @@
+---
+import { levelLabels } from '../../lib/cms/units'
+import type { IconName } from '../../lib/icons'
+import type { MyTeam } from '../../types/team'
+import type { MyUnit } from '../../types/unit'
+import LinkTiles from '../LinkTiles.astro'
+import FrontHeader from './FrontHeader.astro'
+
+interface Props {
+  teams: MyTeam[]
+  units: MyUnit[]
+}
+
+// The visitor's area (FS-08), right under the texts at the top of the front
+// page, with no card around it: a group side by side for each kind of thing
+// that is theirs, with a small linked card for each. Each kind has its own
+// icon in its own colour on its heading, while the cards stay neutral. More
+// kinds, such as what the visitor is responsible for, are added as groups. A
+// group with nothing in it is left out.
+const { teams, units } = Astro.props
+const groups = [
+  {
+    id: 'dine-team',
+    heading: 'Dine team',
+    color: 'brand2',
+    icon: 'PersonGroup',
+    tiles: teams.map(({ id, name, teamType }) => ({ href: `/organisering/team/${id}`, name, meta: teamType })),
+  },
+  {
+    id: 'dine-enheter',
+    heading: 'Dine enheter',
+    color: 'brand3',
+    icon: 'Buildings3',
+    tiles: units.map(({ id, name, level, leads }) => ({
+      href: `/organisering/linjeorganisasjon/${id}`,
+      name,
+      meta: leads ? `${levelLabels[level]} · du leder` : levelLabels[level],
+    })),
+  },
+] satisfies { color: string; icon: IconName; [key: string]: unknown }[]
+const shown = groups.filter((group) => group.tiles.length)
+---
+
+<section class="my-area" aria-labelledby="dit-omrade">
+  <FrontHeader id="dit-omrade" heading="Dit område" />
+  <div class="groups">
+    {
+      shown.map((group) => (
+        <section class="group" data-color={group.color} aria-labelledby={group.id}>
+          <FrontHeader id={group.id} heading={group.heading} level={3} icon={group.icon} />
+          <LinkTiles tiles={group.tiles} />
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .my-area {
+    --tile-min-width: 16rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+    /* Apart from the cards below, so it doesn't read as one of them. */
+    margin-block-end: var(--ds-size-4);
+  }
+
+  .groups {
+    display: grid;
+    /* Side by side down to one tile wide each, such as beside the module panels. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min-width)), 1fr));
+    gap: var(--ds-size-5);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+</style>
