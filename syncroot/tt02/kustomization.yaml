@@ -20,9 +20,6 @@ configMapGenerator:
       # TODO: the Entra app registration's tenant and client id. Empty turns Entra login off.
       - ENTRA_TENANT_ID=
       - ENTRA_CLIENT_ID=
-  - name: ilag-web-config
-    literals:
-      - PUBLIC_CMS_URL=https://ilag.tt02.dis.altinn.cloud
 
 patches:
   - target:
