@@ -1,19 +1,14 @@
 ---
-import { icons, type IconName } from '../lib/icons'
-
 interface Props {
   /** The tiles, in the order to show them, each with a short line below its name. */
   tiles: { href: string; name: string; meta?: string | null }[]
-  /** An icon in a round badge on each tile, for what kind of thing the tiles are. */
-  icon?: IconName
 }
 
 // Small linked cards in a grid, used for the visitor's teams and units on the
 // front page (FS-08) and a person's teams on their page (FO-02). Still a list
 // for screen readers, but laid out as tiles. A tile is at least
 // `--tile-min-width` wide, 11rem unless the parent sets it.
-const { tiles, icon } = Astro.props
-const Icon = icon && icons[icon]
+const { tiles } = Astro.props
 ---
 
 <ul class="tiles">
@@ -21,19 +16,12 @@ const Icon = icon && icons[icon]
     tiles.map((tile) => (
       <li>
         <a class="ds-card" data-color="neutral" href={tile.href}>
-          {Icon && (
-            <span class="badge">
-              <Icon aria-hidden="true" />
-            </span>
-          )}
-          <span class="text">
-            <span class="ds-heading" data-size="2xs">
-              {tile.name}
-            </span>
-            {/* The space keeps the name and meta apart in the link's accessible name. */}
-            {tile.meta && ' '}
-            {tile.meta && <span class="meta">{tile.meta}</span>}
+          <span class="ds-heading" data-size="2xs">
+            {tile.name}
           </span>
+          {/* The space keeps the name and meta apart in the link's accessible name. */}
+          {tile.meta && ' '}
+          {tile.meta && <span class="meta">{tile.meta}</span>}
         </a>
       </li>
     ))
@@ -56,31 +44,11 @@ const Icon = icon && icons[icon]
 
   li > .ds-card {
     display: flex;
-    align-items: center;
-    gap: var(--ds-size-3);
-    flex: 1;
-    padding: var(--ds-size-4);
-  }
-
-  .text {
-    display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-self: stretch;
     gap: var(--ds-size-2);
     flex: 1;
-  }
-
-  .badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: var(--ds-size-10);
-    height: var(--ds-size-10);
-    border-radius: 50%;
-    background: var(--ds-color-neutral-surface-tinted);
-    font-size: var(--ds-size-6);
+    padding: var(--ds-size-4);
   }
 
   .meta {

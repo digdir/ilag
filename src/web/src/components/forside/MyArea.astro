@@ -14,20 +14,22 @@ interface Props {
 // The visitor's area (FS-08), right under the texts at the top of the front
 // page, with no card around it: a group side by side for each kind of thing
 // that is theirs, with a small linked card for each. Each kind has its own
-// icon on its cards, so they are told apart without colour. More kinds, such
-// as what the visitor is responsible for, are added as groups. A group with
-// nothing in it is left out.
+// icon in its own colour on its heading, while the cards stay neutral. More
+// kinds, such as what the visitor is responsible for, are added as groups. A
+// group with nothing in it is left out.
 const { teams, units } = Astro.props
 const groups = [
   {
     id: 'dine-team',
     heading: 'Dine team',
+    color: 'brand2',
     icon: 'PersonGroup',
     tiles: teams.map(({ id, name, teamType }) => ({ href: `/organisering/team/${id}`, name, meta: teamType })),
   },
   {
     id: 'dine-enheter',
     heading: 'Dine enheter',
+    color: 'brand3',
     icon: 'Buildings3',
     tiles: units.map(({ id, name, level, leads }) => ({
       href: `/organisering/linjeorganisasjon/${id}`,
@@ -35,7 +37,7 @@ const groups = [
       meta: leads ? `${levelLabels[level]} · du leder` : levelLabels[level],
     })),
   },
-] satisfies { icon: IconName; [key: string]: unknown }[]
+] satisfies { color: string; icon: IconName; [key: string]: unknown }[]
 const shown = groups.filter((group) => group.tiles.length)
 ---
 
@@ -44,9 +46,9 @@ const shown = groups.filter((group) => group.tiles.length)
   <div class="groups">
     {
       shown.map((group) => (
-        <section class="group" aria-labelledby={group.id}>
-          <FrontHeader id={group.id} heading={group.heading} level={3} />
-          <LinkTiles tiles={group.tiles} icon={group.icon} />
+        <section class="group" data-color={group.color} aria-labelledby={group.id}>
+          <FrontHeader id={group.id} heading={group.heading} level={3} icon={group.icon} />
+          <LinkTiles tiles={group.tiles} />
         </section>
       ))
     }
