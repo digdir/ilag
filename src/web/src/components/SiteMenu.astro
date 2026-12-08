@@ -5,11 +5,9 @@ import MenuItem from './MenuItem.astro'
 interface Props {
   /** The current page's path, to mark it in the menu. */
   pathname: string
-  /** Whether the page has the footer's «Meld fra om feil» dialog, which the menu opens. */
-  canReport: boolean
 }
 
-const { pathname, canReport } = Astro.props
+const { pathname } = Astro.props
 ---
 
 {/* «Temaoversikt»: every page in ilag by group, in the header's Meny panel. */}
@@ -35,7 +33,7 @@ const { pathname, canReport } = Astro.props
     <section>
       <h3>Om tjenesten</h3>
       <ul>
-        {canReport && <MenuItem label="Meld fra om feil" opens="meld-fra" />}
+        <MenuItem label="Meld fra om feil" opens="meld-fra" />
         <MenuItem label="Tilgjengelighetserklæring" soon />
       </ul>
     </section>

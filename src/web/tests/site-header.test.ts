@@ -102,15 +102,12 @@ describe('site header', () => {
       expect(page.queryByRole('link', { name: /Innsatsområde/ })).toBeNull()
     })
 
-    it("opens the footer's «Meld fra om feil» dialog, except on the report page itself", async () => {
+    it("opens the footer's «Meld fra om feil» dialog", async () => {
       const page = await render({ user: kari, pathname: '/' })
 
       const report = page.getByRole('button', { name: 'Meld fra om feil' })
       expect(report.getAttribute('command')).toBe('show-modal')
       expect(report.getAttribute('commandfor')).toBe('meld-fra')
-
-      const reportPage = await render({ user: kari, pathname: '/meld-fra' })
-      expect(reportPage.queryByRole('button', { name: 'Meld fra om feil' })).toBeNull()
     })
   })
 

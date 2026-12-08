@@ -2,7 +2,6 @@
 import type { User } from '@ilag/shared'
 
 import type { ColorScheme } from '../lib/colorScheme'
-import { hasReportDialog } from '../lib/feedback'
 import { icons } from '../lib/icons'
 import HeaderPanel from './HeaderPanel.astro'
 import SiteMenu from './SiteMenu.astro'
@@ -56,7 +55,7 @@ const { user, pathname, colorScheme = 'auto' } = Astro.props
               </div>
             </HeaderPanel>
             <HeaderPanel id="meny-panel" label="Meny" icon="MenuHamburger">
-              <SiteMenu pathname={pathname} canReport={hasReportDialog(pathname)} />
+              <SiteMenu pathname={pathname} />
             </HeaderPanel>
           </div>
         </>

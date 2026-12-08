@@ -36,9 +36,3 @@ export function feedbackOwner(path: string): { team?: number; unit?: number; lab
 
 /** The query /meld-fra adds to the page it sends the visitor back to, so the footer can thank them. */
 export const FEEDBACK_SENT = 'tilbakemelding=sendt'
-
-/**
- * Whether the page has the footer's «Meld fra om feil» dialog: every page
- * but /meld-fra itself, which is the form. The header's menu opens it too.
- */
-export const hasReportDialog = (path: string) => path !== '/meld-fra'
