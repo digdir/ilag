@@ -1,6 +1,6 @@
 ---
 import FeedbackForm from './feedback/FeedbackForm.astro'
-import { FEEDBACK_SENT, feedbackOwner } from '../lib/feedback'
+import { FEEDBACK_SENT, feedbackOwner, hasReportDialog } from '../lib/feedback'
 
 interface Props {
   /** Without a logged-in user (the login page) there is nothing to report from. */
@@ -13,7 +13,7 @@ interface Props {
 const { signedIn, url, title } = Astro.props
 const page = url.pathname
 const pageTitle = title.replace(/ — ilag$/, '')
-const canReport = signedIn && page !== '/meld-fra'
+const canReport = signedIn && hasReportDialog(page)
 const sent = url.search.slice(1) === FEEDBACK_SENT
 ---
 
