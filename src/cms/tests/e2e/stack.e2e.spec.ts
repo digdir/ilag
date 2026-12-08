@@ -45,6 +45,8 @@ test.describe('Full stack', () => {
     // The site header shows who is logged in, by name or else email.
     await expect(page.getByRole('banner')).toContainText(testUser.email)
 
+    // The way out is in the menu under the user's name.
+    await page.getByRole('button', { name: testUser.email }).click()
     await page.getByRole('button', { name: 'Logg ut' }).click()
 
     await expect(page).toHaveURL('http://localhost:4321/logg-inn')

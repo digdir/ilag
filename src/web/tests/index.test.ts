@@ -314,6 +314,6 @@ describe('front page', () => {
 
     expect(html).toContain('Kari Nordmann')
     expect(html).toContain('action="/logg-ut"')
-    expect(html).toContain('aria-label="Hovedmeny"')
+    expect(html).toContain('aria-label="Meny"')
   })
 })

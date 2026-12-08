@@ -1,0 +1,162 @@
+---
+import { icons, type IconName } from '../lib/icons'
+
+interface Props {
+  /** The panel's id, which the button opens. */
+  id: string
+  /** The button's text. */
+  label: string
+  /** The button's icon, which turns into a cross while the panel is open. */
+  icon: IconName
+  class?: string
+}
+
+const { id, label, icon, class: className } = Astro.props
+const Icon = icons[icon]
+---
+
+{/*
+  A button in the header with a panel that drops down under it over the
+  dimmed page. Both are a native popover: the browser opens and closes it,
+  closes it on Escape or a click outside, returns focus to the button, and
+  keeps one panel open at a time.
+*/}
+<div class:list={['header-panel', className]}>
+  <button class="toggle" type="button" popovertarget={id}>
+    <span class="icons" aria-hidden="true">
+      <Icon class="closed" />
+      <icons.XMark class="open" />
+    </span>
+    <span class="label">{label}</span>
+  </button>
+  <div class="panel" id={id} popover>
+    <div class="sheet">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<script>
+  // The panel reaches the bottom of the window, so a click on the dimmed part is inside it.
+  for (const panel of document.querySelectorAll<HTMLElement>('.header-panel > .panel')) {
+    panel.addEventListener('click', (event) => event.target === panel && panel.hidePopover())
+  }
+</script>
+
+<style>
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-size-2);
+    height: var(--ds-size-11);
+    padding-inline: var(--ds-size-2);
+    border: 0;
+    border-radius: var(--ds-border-radius-sm);
+    background: none;
+    color: var(--ds-color-neutral-text-default);
+    font: inherit;
+    font-size: 1.125rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .toggle:hover .label {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .toggle:focus-visible {
+    outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
+    outline-offset: 2px;
+  }
+
+  .header-panel:has(.panel:popover-open) .toggle {
+    color: var(--ds-color-accent-text-subtle);
+  }
+
+  /* The icon and the cross on top of each other, one turned away. */
+  .icons {
+    display: grid;
+    font-size: 1.5rem;
+  }
+
+  .icons > :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.25s ease,
+      opacity 0.2s ease;
+  }
+
+  .icons > :global(.open),
+  .header-panel:has(.panel:popover-open) .icons > :global(.closed) {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  .header-panel:has(.panel:popover-open) .icons > :global(.open) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* From the header's bottom edge to the bottom of the window, the page dimmed. */
+  .panel {
+    position: fixed;
+    position-anchor: --site-header;
+    inset: anchor(bottom, 4.5rem) 0 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow-y: auto;
+    transition:
+      background-color 0.35s ease,
+      display 0.35s allow-discrete,
+      overlay 0.35s allow-discrete;
+  }
+
+  .panel:popover-open {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .sheet {
+    border-block-start: 1px solid var(--ds-color-neutral-border-subtle);
+    background: var(--ds-color-neutral-background-default);
+    box-shadow: 0 12px 24px rgb(30 43 60 / 0.12);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.35s ease;
+  }
+
+  /* Unrolls from the header's edge, as the menu on digdir.no; the negative inset leaves room for the shadow. */
+  .panel:popover-open .sheet {
+    clip-path: inset(0 0 -2rem 0);
+  }
+
+  @starting-style {
+    .panel:popover-open {
+      background: transparent;
+    }
+
+    .panel:popover-open .sheet {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  @media (width <= 520px) {
+    .toggle {
+      gap: var(--ds-size-1);
+      padding-inline: var(--ds-size-1);
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle,
+    .icons > :global(svg),
+    .panel,
+    .sheet {
+      transition: none;
+    }
+  }
+</style>
