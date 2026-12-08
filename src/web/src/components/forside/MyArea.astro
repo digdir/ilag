@@ -67,16 +67,30 @@ const shown = groups.filter((group) => group.tiles.length)
     margin-block-end: var(--ds-size-4);
   }
 
+  /* Each group as wide as its tiles, packed to the left. */
   .groups {
-    display: grid;
-    /* Side by side down to one tile wide each, such as beside the module panels. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min-width)), 1fr));
-    gap: var(--ds-size-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-5) var(--ds-size-8);
   }
 
   .group {
     display: flex;
+    /* Never shrunk, so its tiles don't wrap and leave a gap; the next group wraps instead. */
+    flex: 0 0 auto;
     flex-direction: column;
     gap: var(--ds-size-3);
+    max-inline-size: 100%;
+  }
+
+  .group :global(.tiles) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .group :global(.tiles > li) {
+    flex: none;
+    inline-size: var(--tile-max-width);
+    max-inline-size: 100%;
   }
 </style>

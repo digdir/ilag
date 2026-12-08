@@ -39,7 +39,7 @@ const [page, myTeams, myUnits, tools, allChanges] = await Promise.all([
 ])
 const { eyebrow, title, intro, entries } = page
 const changes = newestChanges(allChanges)
-// The panels of the modules that are on (ADR-0012): small ones above the
+// The panels of the modules that are on (ADR-0012): small ones beside the
 // visitor's area, cards among the cards. EXPERIMENT.
 const panels = panelsIn('front')
 const compactPanels = panelsIn('frontCompact')
@@ -114,26 +114,48 @@ const empty = !hasHero && !hasArea && !tools.length && !changes.length && !panel
     color: var(--ds-color-neutral-text-subtle);
   }
 
-  /* Small module panels in a row above the visitor's area. */
+  /*
+   * The visitor's area, with small module panels in a narrow column to the
+   * left. The column keeps its place when the visitor has no area, and goes
+   * above the area on narrow screens.
+   */
   .top {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-6);
+    display: grid;
+    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+    column-gap: var(--ds-size-12);
+    row-gap: var(--ds-size-6);
+    align-items: start;
     margin-block-end: var(--ds-size-4);
   }
 
   .top > :global(.my-area) {
+    grid-column: 2;
+    grid-row: 1;
     margin-block-end: 0;
   }
 
   .compact {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 20rem));
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
     gap: var(--ds-size-4);
   }
 
   .compact-loading {
     min-height: 8rem;
+  }
+
+  @media (max-width: 48rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top > :global(.my-area),
+    .compact {
+      grid-column: 1;
+      grid-row: auto;
+    }
   }
 
   .cards {
