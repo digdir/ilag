@@ -124,6 +124,10 @@ describe('site header', () => {
       const search = field.closest('[data-site-search]')!
       expect(search.tagName.toLowerCase()).toBe('ds-suggestion')
       expect(search.querySelector('u-datalist')!.hasAttribute('data-nofilter')).toBe(true)
+      // Søk goes to the first hit, in a search landmark.
+      const form = field.closest('form')!
+      expect(form.getAttribute('role')).toBe('search')
+      expect(form.querySelector('button[type="submit"]')?.textContent).toBe('Søk')
     }
     const panelField = panelOf(page, 'Søk').querySelector('input')!
     expect(panelField.hasAttribute('autofocus')).toBe(true)

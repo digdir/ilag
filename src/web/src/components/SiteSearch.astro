@@ -13,11 +13,13 @@ const { id, autofocus } = Astro.props
 
 <!--
   The search across ilag in the header (FS-01): type part of the name of a
-  team, unit, person, role or tool, and pick it to go to its page. Built on
-  SearchField, a Designsystemet Suggestion, which handles the keyboard and the
-  screen reader texts; the script below fills its list from /sok.json, since the CMS
-  does the matching. Without JavaScript the field does nothing.
+  team, unit, person, role or tool, and pick it to go to its page, or press
+  Søk (or Enter) to go to the first hit. Built on SearchField, a Designsystemet
+  Suggestion, which handles the keyboard and the screen reader texts; the
+  script below fills its list from /sok.json, since the CMS does the matching.
+  Without JavaScript the field does nothing.
 -->
+<form class="site-search-form" role="search">
 <SearchField
   class="site-search"
   id={id}
@@ -30,7 +32,9 @@ const { id, autofocus } = Astro.props
   data-min={MIN_QUERY_LENGTH}
 >
   <u-datalist data-nofilter></u-datalist>
+  <button class="ds-button" data-color="neutral" type="submit">Søk</button>
 </SearchField>
+</form>
 
 <script>
   import type { SearchHit } from '../types/search'
@@ -68,16 +72,23 @@ const { id, autofocus } = Astro.props
       list.replaceChildren(...hits.map(option), empty)
     }
 
-    const run = async (query: string) => {
+    /** The hits for `query`, or null if the search failed or a newer one replaced it. */
+    const search = async (query: string): Promise<SearchHit[] | null> => {
       pending?.abort()
       pending = new AbortController()
       try {
         const response = await fetch(`/sok.json?q=${encodeURIComponent(query)}`, { signal: pending.signal })
         if (!response.ok) throw new Error(String(response.status))
-        show(await response.json())
+        return await response.json()
       } catch (err) {
         if ((err as Error).name !== 'AbortError') show([], 'Søket virker ikke akkurat nå')
+        return null
       }
+    }
+
+    const run = async (query: string) => {
+      const hits = await search(query)
+      if (hits) show(hits)
     }
 
     input.addEventListener('input', (event) => {
@@ -101,10 +112,55 @@ const { id, autofocus } = Astro.props
       const chosen = (event as CustomEvent<HTMLDataElement>).detail
       if (chosen?.isConnected && chosen.value.startsWith('/')) window.location.assign(chosen.value)
     })
+
+    // Søk, or Enter without a hit picked, goes to the first hit. There is no
+    // page of all hits yet, so with none the list says so.
+    const form = box.closest('form')!
+    // Suggestion keeps Enter for picking the highlighted hit; with none, it searches.
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || input.getAttribute('aria-activedescendant')) return
+      event.preventDefault()
+      form.requestSubmit()
+    })
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      clearTimeout(timer)
+      const query = input.value.trim()
+      input.focus()
+      if (query.length < min) {
+        if (query) show([], `Skriv minst ${min} tegn`)
+        return
+      }
+      const hits = await search(query)
+      if (hits?.[0]) window.location.assign(hits[0].url)
+      else if (hits) show([])
+    })
   }
 </script>
 
 <style>
+  .site-search-form {
+    margin: 0;
+  }
+
+  /*
+   * Rounded at the ends, as in the design, with Søk joined on at the right.
+   * No «open the list» chevron in the empty field, which Designsystemet draws
+   * as a background: the list only opens once something is typed, and the
+   * clear button shows there then.
+   */
+  :global(.site-search .ds-input) {
+    --dsc-input-border-radius: 9999px;
+    --dsc-input-padding-inline: var(--ds-size-5);
+    background-image: none;
+  }
+
+  :global(.site-search button[type='submit']) {
+    padding-inline: var(--ds-size-5);
+    border-start-end-radius: 9999px;
+    border-end-end-radius: 9999px;
+  }
+
   /*
    * Designsystemet makes the list as wide as the field and as tall as the room
    * below it, the height set on the element itself. Long enough for about six
