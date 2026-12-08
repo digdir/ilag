@@ -584,8 +584,8 @@ export const tools = [
 
 // Team types by name, members by employeeNumber with their roles by name,
 // following the roles recommended for each team type (RO-03), and the tools
-// the team uses by name (VK-06), and links to the team's own resources (TO-18),
-// at made-up addresses.
+// the team uses by name (VK-06), and links to the team's own resources (TO-18):
+// made-up names, at the front pages of the services they would be on.
 export const teams = [
   {
     name: 'Team Skjemabygger',
@@ -593,9 +593,14 @@ export const teams = [
     description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
     tools: ['Teammandat', 'OKR', 'DevOps', 'Figma'],
     links: [
-      { label: '#team-skjemabygger på Slack', url: 'https://digdir.slack.com/archives/C00SKJEMA', type: 'kommunikasjon' as const },
-      { label: 'Kildekoden på GitHub', url: 'https://github.com/digdir/skjemabygger-eksempel', type: 'kodelager' as const },
-      { label: 'Teamsiden i Confluence', url: 'https://digdir.atlassian.net/wiki/spaces/SKJEMA', type: 'dokumentasjon' as const },
+      { label: 'Brukerveiledning for skjemabyggeren', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: 'Arkitektur og beslutninger', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: 'skjemabygger-frontend', url: 'https://github.com', type: 'kodelager' },
+      { label: 'skjemabygger-api', url: 'https://github.com', type: 'kodelager' },
+      { label: 'Skisser og prototyper', url: 'https://www.figma.com', type: 'verktoy' },
+      { label: '#team-skjemabygger', url: 'https://slack.com', type: 'kommunikasjon' },
+      { label: 'Tavla for sprinten', url: 'https://digdir.atlassian.net', type: 'oppgavestyring' },
+      { label: 'Teamets retrotavle', url: 'https://miro.com' },
     ],
     members: [
       { person: '1005', roles: ['Teameier'] },
@@ -610,7 +615,14 @@ export const teams = [
     teamType: 'Leveranseteam',
     description: 'Leverer innloggingsløsningen til offentlige tjenester.',
     tools: ['Teammandat', 'Teamkontrakt', 'Retrospektiv'],
-    links: [{ label: '#team-innlogging på Slack', url: 'https://digdir.slack.com/archives/C00INNLOGG', type: 'kommunikasjon' as const }],
+    links: [
+      { label: 'Integrasjonsguide for tjenesteeiere', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: 'innlogging-core', url: 'https://github.com', type: 'kodelager' },
+      { label: 'innlogging-admin', url: 'https://github.com', type: 'kodelager' },
+      { label: '#team-innlogging', url: 'https://slack.com', type: 'kommunikasjon' },
+      { label: '#innlogging-drift', url: 'https://slack.com', type: 'kommunikasjon' },
+      { label: 'Backlog for innlogging', url: 'https://digdir.atlassian.net', type: 'oppgavestyring' },
+    ],
     members: [
       { person: '1004', roles: ['Teameier'] },
       { person: '1007', roles: ['Teamleder'] },
@@ -625,6 +637,13 @@ export const teams = [
     teamType: 'Prosjektteam',
     description: 'Erstatter dagens intranett innen utgangen av 2027.',
     tools: ['Prosjektmandat', 'Prosjektveiviseren'],
+    links: [
+      { label: 'Prosjektplan for nytt intranett', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: 'Innsikt fra brukerintervjuene', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: 'Skisser av forsiden', url: 'https://www.figma.com', type: 'verktoy' },
+      { label: '#prosjekt-intranett', url: 'https://slack.com', type: 'kommunikasjon' },
+      { label: 'Milepæler og leveranser', url: 'https://digdir.atlassian.net', type: 'oppgavestyring' },
+    ],
     members: [
       { person: '1003', roles: ['Prosjekteier'] },
       { person: '1006', roles: ['Prosjektleder'] },
@@ -638,6 +657,12 @@ export const teams = [
     teamType: 'Støtteteam',
     description: 'Gir de andre teamene felles verktøy og arbeidsflater.',
     tools: [],
+    links: [
+      { label: 'Slik bestiller du en arbeidsflate', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: 'arbeidsflate-maler', url: 'https://github.com', type: 'kodelager' },
+      { label: '#arbeidsflate-hjelp', url: 'https://slack.com', type: 'kommunikasjon' },
+      { label: 'Innmeldte ønsker', url: 'https://digdir.atlassian.net', type: 'oppgavestyring' },
+    ],
     members: [
       { person: '1002', roles: ['Teameier'] },
       { person: '1016', roles: ['Teamleder'] },
@@ -649,6 +674,11 @@ export const teams = [
     teamType: 'Fagnettverk',
     description: 'Deler kunnskap om universell utforming på tvers av divisjonene.',
     tools: [],
+    links: [
+      { label: 'Sjekkliste for universell utforming', url: 'https://digdir.atlassian.net', type: 'dokumentasjon' },
+      { label: '#fagnettverk-uu', url: 'https://slack.com', type: 'kommunikasjon' },
+      { label: 'Opptak fra fagdagene', url: 'https://www.youtube.com' },
+    ],
     members: [
       { person: '1006', roles: ['Teameier'] },
       { person: '1012', roles: ['Fagkoordinator'] },
