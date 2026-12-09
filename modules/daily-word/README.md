@@ -1,8 +1,8 @@
 # Dagens ord
 
-EXPERIMENT for [ADR-0012](https://github.com/digdir/ilag/pull/110): a second module on top of the weather module in
-digdir/ilag#116. It's not a feature in the specification. If it's kept, it would take the place of «Dagens begrep»
-(FS-04).
+EXPERIMENT for [ADR-0012](https://github.com/digdir/ilag/pull/110): a module with its own data, on the module setup in
+digdir/ilag#132 (see [the guide for module makers](../README.md)). It's not a feature in the specification. If it's
+kept, it would take the place of «Dagens begrep» (FS-04).
 
 A daily word game in a card on the front page. Everyone gets the same word each day, a part of the name of a concept,
 tool, team, unit, role or team type in ilag. You have six guesses. When the game is over, the card shows where the word
