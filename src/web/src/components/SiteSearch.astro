@@ -1,27 +1,41 @@
 ---
 import { MIN_QUERY_LENGTH } from '../lib/cms/search'
-import SearchField from './SearchField.astro'
+
+interface Props {
+  /** The field's id; the header has one search for wide screens and one in a panel. */
+  id: string
+  autofocus?: boolean
+}
+
+const { id, autofocus } = Astro.props
+const listId = `${id}-treff`
 ---
 
 <!--
   The search across ilag in the header (FS-01): type part of the name of a
-  team, unit, person, role or tool, and pick it to go to its page. Built on
-  SearchField, a Designsystemet Suggestion, which handles the keyboard and the
-  screen reader texts; the script below fills its list from /sok.json, since the CMS
-  does the matching. Without JavaScript the field does nothing.
+  team, unit, person, role or tool, and pick it to go to its page, or press
+  Søk (or Enter) to go to the first hit. A search field with a u-datalist,
+  which handles the keyboard and reads out the hits; the script below fills
+  it from /sok.json, since the CMS does the matching. Without JavaScript the
+  field does nothing.
 -->
-<SearchField
-  class="site-search"
-  id="site-search"
-  label="Søk i ilag"
-  hideLabel
-  placeholder="Søk etter team, enheter, folk …"
-  size="sm"
-  data-site-search
-  data-min={MIN_QUERY_LENGTH}
->
-  <u-datalist data-nofilter></u-datalist>
-</SearchField>
+<form class="site-search" role="search" data-size="sm" data-site-search data-min={MIN_QUERY_LENGTH}>
+  <label class="ds-sr-only" for={id}>Søk i ilag</label>
+  <div class="field">
+    <input
+      class="ds-input"
+      id={id}
+      type="search"
+      list={listId}
+      placeholder="Søk etter team, enheter, folk …"
+      autocomplete="off"
+      autofocus={autofocus}
+    />
+    <u-datalist id={listId} data-nofilter data-sr-singular="%d treff" data-sr-plural="%d treff" data-sr-of="av"
+    ></u-datalist>
+  </div>
+  <button class="ds-button" data-color="neutral" type="submit">Søk</button>
+</form>
 
 <script>
   import type { SearchHit } from '../types/search'
@@ -29,21 +43,19 @@ import SearchField from './SearchField.astro'
   // A short pause after the last key, so a fast typist sends one search.
   const DELAY_MS = 200
 
-  for (const box of document.querySelectorAll<HTMLElement>('[data-site-search]')) {
-    const input = box.querySelector<HTMLInputElement>('input')!
-    const list = box.querySelector<HTMLElement>('u-datalist')!
-    // Suggestion shows this option when there are no hits. It is only in the
-    // list once something has been typed, so an empty field opens no list.
-    const empty = document.createElement('u-option')
-    empty.toggleAttribute('data-empty', true)
-    const min = Number(box.dataset.min)
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-site-search]')) {
+    const input = form.querySelector('input')!
+    const list = form.querySelector('u-datalist')!
+    const min = Number(form.dataset.min)
     let timer: ReturnType<typeof setTimeout> | undefined
     let pending: AbortController | undefined
+    // The hits for what is in the field, for Søk to go to the first.
+    let hits: Promise<SearchHit[]> = Promise.resolve([])
 
     const option = (hit: SearchHit) => {
       const el = document.createElement('u-option')
-      el.setAttribute('value', hit.url)
-      el.setAttribute('label', hit.title)
+      el.setAttribute('value', hit.title)
+      el.dataset.href = hit.url
       const title = document.createElement('span')
       title.className = 'title'
       title.textContent = hit.title
@@ -54,73 +66,129 @@ import SearchField from './SearchField.astro'
       return el
     }
 
-    const show = (hits: SearchHit[], emptyText = 'Ingen treff') => {
-      empty.textContent = emptyText
-      list.replaceChildren(...hits.map(option), empty)
+    // A line of text instead of hits, which the list reads out.
+    const status = (text: string) => {
+      const p = document.createElement('p')
+      p.className = 'status'
+      p.textContent = text
+      list.replaceChildren(p)
     }
 
-    const run = async (query: string) => {
-      pending?.abort()
-      pending = new AbortController()
+    const search = async (query: string, signal: AbortSignal): Promise<SearchHit[]> => {
       try {
-        const response = await fetch(`/sok.json?q=${encodeURIComponent(query)}`, { signal: pending.signal })
+        const response = await fetch(`/sok.json?q=${encodeURIComponent(query)}`, { signal })
         if (!response.ok) throw new Error(String(response.status))
-        show(await response.json())
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') show([], 'Søket virker ikke akkurat nå')
+        const found: SearchHit[] = await response.json()
+        if (found.length) list.replaceChildren(...found.map(option))
+        else status('Ingen treff')
+        return found
+      } catch {
+        if (!signal.aborted) status('Søket virker ikke akkurat nå')
+        return []
       }
     }
 
     input.addEventListener('input', (event) => {
+      // Picking a hit puts its name in the field, which needs no new search.
+      if (!event.isTrusted) return
       clearTimeout(timer)
+      pending?.abort()
+      hits = Promise.resolve([])
       const query = input.value.trim()
-      // Picking a hit fills in its name, which needs no new search. The clear
-      // button empties the field the same way, and that does close the list.
-      if (!(event instanceof InputEvent) || (!event.isTrusted && query)) return
-      if (query.length < min) {
-        pending?.abort()
-        if (query) show([], `Skriv minst ${min} tegn`)
-        else list.replaceChildren()
-        return
-      }
-      show([], 'Søker …')
-      timer = setTimeout(() => run(query), DELAY_MS)
+      if (!query) return list.replaceChildren()
+      if (query.length < min) return status(`Skriv minst ${min} tegn`)
+      status('Søker …')
+      const { signal } = (pending = new AbortController())
+      hits = new Promise((done) => (timer = setTimeout(() => done(search(query, signal)), DELAY_MS)))
     })
 
-    // A hit's value is its page.
-    box.addEventListener('comboboxafterselect', (event) => {
-      const chosen = (event as CustomEvent<HTMLDataElement>).detail
-      if (chosen?.isConnected && chosen.value.startsWith('/')) window.location.assign(chosen.value)
+    // A click on a hit, or Enter on a highlighted one, goes to its page.
+    list.addEventListener('click', (event) => {
+      const href = (event.target as Element).closest<HTMLElement>('u-option')?.dataset.href
+      if (href) window.location.assign(href)
+    })
+
+    // Søk, or Enter, goes to the first hit; there is no page of all hits yet.
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const [first] = await hits
+      if (first) window.location.assign(first.url)
     })
   }
 </script>
 
 <style>
-  :global(.site-search) {
-    flex: 1 1 16rem;
-    max-width: 28rem;
+  .site-search {
+    display: flex;
+    align-items: start;
+    margin: 0;
   }
 
-  /*
-   * Designsystemet makes the list as wide as the field and as tall as the room
-   * below it, the height set on the element itself. Long enough for about six
-   * hits here; the rest scroll.
-   */
-  :global(.site-search u-datalist) {
-    max-height: min(24rem, 60vh) !important;
+  /* The field and its list, so the list is as wide as the field. */
+  .field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
   }
 
-  /* Nothing typed yet: no list, not an empty box under the field. */
-  :global(.site-search u-datalist:empty) {
-    display: none !important;
+  /* Rounded at the ends, as in the design, with Søk joined on at the right. */
+  .ds-input {
+    padding-inline: var(--ds-size-5);
+    border-radius: 9999px 0 0 9999px;
   }
 
-  :global(.site-search u-option) {
+  /* Blue border instead of Designsystemet's focus ring, as SearchField. */
+  .ds-input:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--ds-color-accent-border-strong);
+    outline-offset: -1px;
+  }
+
+  .ds-button {
+    padding-inline: var(--ds-size-5);
+    border-radius: 0 9999px 9999px 0;
+  }
+
+  u-datalist {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 10;
     display: grid;
     gap: var(--ds-size-1);
+    max-height: min(24rem, 60vh);
+    margin-block-start: var(--ds-size-1);
+    padding: var(--ds-size-2);
+    overflow-y: auto;
+    border: 1px solid var(--ds-color-neutral-border-subtle);
+    border-radius: var(--ds-border-radius-md);
+    background: var(--ds-color-neutral-surface-default);
+    box-shadow: var(--ds-shadow-md);
   }
 
-  :global(.site-search u-option .meta) {
+  /* Closed, or nothing typed yet. */
+  u-datalist:is([hidden], :empty) {
+    display: none;
+  }
+
+  u-datalist > :global(*) {
+    margin: 0;
+    padding: var(--ds-size-3);
+    border-radius: var(--ds-border-radius-md);
+  }
+
+  u-datalist > :global(u-option) {
+    display: grid;
+    gap: var(--ds-size-1);
+    cursor: pointer;
+  }
+
+  u-datalist > :global(u-option:hover),
+  u-datalist > :global(u-option[data-activedescendant]) {
+    background: var(--ds-color-neutral-surface-hover);
+  }
+
+  u-datalist :global(.meta),
+  u-datalist :global(.status) {
     color: var(--ds-color-neutral-text-subtle);
     font-size: 0.875rem;
   }

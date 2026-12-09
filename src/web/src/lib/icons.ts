@@ -5,12 +5,33 @@
 // 1em in size unless styled otherwise.
 // Find icons at https://aksel.nav.no/ikoner, by their English name.
 import Buildings3 from '@navikt/aksel-icons/svg/Buildings3.svg'
+import ChevronDown from '@navikt/aksel-icons/svg/ChevronDown.svg'
+import ChevronRight from '@navikt/aksel-icons/svg/ChevronRight.svg'
+import Cog from '@navikt/aksel-icons/svg/Cog.svg'
 import Compass from '@navikt/aksel-icons/svg/Compass.svg'
+import Leave from '@navikt/aksel-icons/svg/Leave.svg'
+import MagnifyingGlass from '@navikt/aksel-icons/svg/MagnifyingGlass.svg'
+import MenuHamburger from '@navikt/aksel-icons/svg/MenuHamburger.svg'
 import Moon from '@navikt/aksel-icons/svg/Moon.svg'
 import PersonCross from '@navikt/aksel-icons/svg/PersonCross.svg'
 import PersonGroup from '@navikt/aksel-icons/svg/PersonGroup.svg'
 import Wrench from '@navikt/aksel-icons/svg/Wrench.svg'
+import XMark from '@navikt/aksel-icons/svg/XMark.svg'
 
-export const icons = { Buildings3, Compass, Moon, PersonCross, PersonGroup, Wrench }
+export const icons = {
+  Buildings3,
+  ChevronDown,
+  ChevronRight,
+  Cog,
+  Compass,
+  Leave,
+  MagnifyingGlass,
+  MenuHamburger,
+  Moon,
+  PersonCross,
+  PersonGroup,
+  Wrench,
+  XMark,
+}
 
 export type IconName = keyof typeof icons

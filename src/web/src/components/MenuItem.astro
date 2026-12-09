@@ -1,0 +1,84 @@
+---
+import { icons } from '../lib/icons'
+
+type Props = { label: string } & (
+  | { href: string; current?: boolean }
+  /** A button that opens a dialog, such as the footer's «Meld fra om feil». */
+  | { opens: string }
+  /** A page that is not built yet: its name, without a link. */
+  | { soon: true }
+)
+
+const props = Astro.props
+---
+
+{/* A page in the header's Meny panel. */}
+<li>
+  {
+    'href' in props ? (
+      <a class="item" href={props.href} aria-current={props.current ? 'page' : undefined}>
+        <icons.ChevronRight class="chevron" aria-hidden="true" />
+        <span class="label">{props.label}</span>
+      </a>
+    ) : 'opens' in props ? (
+      <button class="item" type="button" command="show-modal" commandfor={props.opens}>
+        <icons.ChevronRight class="chevron" aria-hidden="true" />
+        <span class="label">{props.label}</span>
+      </button>
+    ) : (
+      <span class="item soon" title="Kommer snart">
+        <span class="label">
+          {props.label}
+          <span class="ds-sr-only"> (kommer snart)</span>
+        </span>
+      </span>
+    )
+  }
+</li>
+
+<style>
+  .item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ds-size-3);
+    width: 100%;
+    padding: var(--ds-size-1) 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-neutral-text-default);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .chevron {
+    flex: none;
+    align-self: center;
+    font-size: 1rem;
+  }
+
+  a.item:hover .label,
+  button.item:hover .label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .item:focus-visible {
+    outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
+    outline-offset: 2px;
+  }
+
+  .item[aria-current='page'] {
+    font-weight: 600;
+  }
+
+  /* Lines up with the links' text, where their chevron is. */
+  .soon {
+    padding-inline-start: calc(1rem + var(--ds-size-3));
+    color: var(--ds-color-neutral-text-subtle);
+    cursor: default;
+  }
+</style>
