@@ -115,6 +115,18 @@ jobs:
       # `run` is needed: some pnpm versions run their own built-in `setup`
       # command, which installs pnpm globally, instead of the script.
       - run: pnpm run setup
+      # Fails when a collection changed without a migration. migrate:create
+      # needs no database; with --skip-empty it writes nothing when the newest
+      # snapshot matches the config.
+      - name: Check that the migrations match the collections
+        if: ${{ needs.changes.outputs.cms != 'false' }}
+        run: |
+          pnpm migrate:create ci-check --skip-empty
+          if [ -n "$(git status --porcelain src/cms/src/migrations)" ]; then
+            git status --porcelain src/cms/src/migrations
+            echo "::error::A collection changed without a migration: run pnpm migrate:create <name> and commit the files."
+            exit 1
+          fi
       - run: pnpm test:int
         if: ${{ needs.changes.outputs.cms != 'false' }}
       - run: pnpm test:web

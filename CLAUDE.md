@@ -156,6 +156,7 @@ CMS `:3000`, frontend `:4321`, PostgreSQL `:5432` (Docker).
 | `pnpm test` | CMS integration + frontend tests. Needs the database up. |
 | `pnpm test:e2e` | Playwright. Needs `pnpm --filter cms exec playwright install chromium` once. |
 | `pnpm generate:types` | Run after every change to a collection — regenerates types and copies them into `src/shared`. Then update the seed data. |
+| `pnpm migrate:create <name>` | Run after every change to a collection, with `generate:types`. Payload writes the migration to `src/cms/src/migrations/`; `<name>` is a short label for the file, such as `add-team-links`. |
 | `pnpm generate:theme` | Regenerates the Designsystemet theme from `src/web/designsystemet.config.json`. |
 | `pnpm make-admin <email>` | Makes an existing user an administrator. |
 
@@ -164,8 +165,12 @@ CMS `:3000`, frontend `:4321`, PostgreSQL `:5432` (Docker).
 Development uses the Postgres adapter's push mode: schema changes in collection
 configs are applied on startup, with no migration files. Adding fields is safe;
 removing a field or collection drops its column or table and the data in it.
-Once the content model settles, snapshot it with
-`pnpm --filter cms payload migrate:create`.
+
+Deployed environments run the migrations in `src/cms/src/migrations/` on
+startup instead. Make them only with `pnpm migrate:create <name>`, which runs
+Payload's generator for the schema `ilag`; never write or edit the SQL or the
+snapshot by hand. CI fails when a collection changed without a migration. A
+data migration is code added to the `up` and `down` of a generated migration.
 
 Keep the test data in step with the collections. When a collection or field is
 added, renamed or removed, update `src/cms/scripts/seed-data.ts` (and `seed.ts`
