@@ -16,7 +16,7 @@ module (`test/module-weather`, frontend only) and «Dagens ord» (`test/module-d
 ```
 modules/<name>/
 ├─ package.json        @ilag-module/<name>, with its exports
-├─ manifest.ts         who the module is and where it shows up
+├─ manifest.ts         what the module is and where it shows up
 ├─ web/
 │  ├─ index.ts         the manifest and the components for its panels
 │  ├─ integration.mjs  the Astro integration that adds its pages (if any)
