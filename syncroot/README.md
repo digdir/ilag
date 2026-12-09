@@ -93,8 +93,8 @@ migrations in `src/cms/src/migrations/` when the CMS starts, as the `ilag-cms`
 identity, which owns the database. The tables are in the schema `ilag`, the
 only one the operator lets the CMS create in; the CMS takes the schema name
 from `DB_NAME`. After changing a collection, create a migration with
-`DB_NAME=ilag pnpm --filter cms payload migrate:create <name>` and commit it.
-Without `DB_NAME` the migration is written for the schema `public` and fails
+`pnpm migrate:create <name>` and commit it. The script sets `DB_NAME=ilag`;
+without it Payload writes the migration for the schema `public`, which fails
 on DIS.
 
 The tt02 overlay gives the group DIS AKS Admin Dev ILAG the vault
