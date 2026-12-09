@@ -4,8 +4,8 @@
 // for integrated modules (src/cms/src/contract/local.ts) and over REST
 // (./rest.ts), and both give the same answers, as the visitor.
 //
-// EXPERIMENT: a first, tiny version to try ADR-0012 out with the weather
-// and daily-word modules. It only has what those modules need.
+// EXPERIMENT: a first, tiny version to try ADR-0012 out. A module that needs
+// more from the core adds it to the contract in its own branch.
 
 /**
  * The contract's major version. A module states the version it was written
@@ -38,21 +38,6 @@ export interface Location {
   longitude: number | null
 }
 
-/** The kinds of named things in the core that a module may refer to. */
-export const CATALOG_KINDS = ['concept', 'tool', 'team', 'unit', 'role', 'team-type'] as const
-export type CatalogKind = (typeof CATALOG_KINDS)[number]
-
-/**
- * A named thing in the core: its kind, its ID within that kind, its name and
- * its page in the core's frontend. Nothing more, and nothing about people.
- */
-export interface CatalogItem {
-  kind: CatalogKind
-  id: string
-  title: string
-  href: string
-}
-
 export interface CoreContract {
   version: number
   visitor(): Promise<Visitor>
@@ -60,10 +45,6 @@ export interface CoreContract {
   locations(): Promise<Location[]>
   /** One office by its code, or null if there is none the visitor may see. */
   location(code: string): Promise<Location | null>
-  /** The things of a kind the visitor may see. None for a visitor who isn't signed in. */
-  catalog(kind: CatalogKind): Promise<CatalogItem[]>
-  /** One thing by kind and ID, or null if there is none the visitor may see. */
-  catalogItem(kind: CatalogKind, id: string): Promise<CatalogItem | null>
 }
 
 /** Where a module shows up in the core's pages (ADR-0012, point 15). */
@@ -105,8 +86,6 @@ export interface ModuleBackendOptions<Req> {
   /** The contract as the visitor of a request. */
   contract: (req: Req) => CoreContract
 }
-
-export const isCatalogKind = (value: string): value is CatalogKind => (CATALOG_KINDS as readonly string[]).includes(value)
 
 /** Parses ILAG_MODULES, a comma-separated list of module IDs. */
 export const parseModuleList = (value: string | undefined): string[] =>
