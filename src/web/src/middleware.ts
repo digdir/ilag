@@ -2,6 +2,7 @@ import { defineMiddleware } from 'astro:middleware'
 import { currentUser } from '@ilag/shared'
 
 import { conceptsFor } from './lib/cms/concepts'
+import { isOffModulePath } from './modules'
 
 // Every page needs a logged-in user (NF-11), except the login page itself.
 // Payload owns the session: this only asks it who the cookie belongs to.
@@ -13,6 +14,10 @@ const PUBLIC_PATHS = ['/logg-inn', '/logg-inn/']
 const DATA_PATHS = ['/sok.json']
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // A module's pages answer 404 while it is off in this installation (ADR-0012, point 20).
+  if (isOffModulePath(context.url.pathname))
+    return new Response('Fant ikke siden.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+
   if (PUBLIC_PATHS.includes(context.url.pathname)) return next()
 
   let user

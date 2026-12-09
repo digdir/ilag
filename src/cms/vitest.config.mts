@@ -1,9 +1,13 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import path from 'path'
 
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
+  // Modules' integration tests run against the core's assembled config
+  // (ADR-0012). EXPERIMENT.
+  resolve: { alias: { '@payload-config': path.resolve(import.meta.dirname, 'src/payload.config.ts') } },
   test: {
     // The integration tests exercise Payload's Local API, which needs Node
     // builtins — under jsdom, `url` resolves to a browser shim and
@@ -16,6 +20,6 @@ export default defineConfig({
     fileParallelism: false,
     globalSetup: ['./tests/helpers/globalSetup.ts'],
     setupFiles: ['./vitest.setup.ts'],
-    include: ['tests/int/**/*.int.spec.ts'],
+    include: ['tests/int/**/*.int.spec.ts', '../../modules/*/tests/**/*.int.spec.ts'],
   },
 })

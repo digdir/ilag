@@ -29,6 +29,8 @@ import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
 import { importTasks } from './imports/tasks'
 import { health } from './endpoints/health'
+import { contractEndpoints } from './contract/endpoints'
+import { modulePlugins } from './modules'
 import { search } from './search'
 import { serverURL, webURL } from './urls'
 
@@ -119,7 +121,8 @@ export default buildConfig({
     // The tests run jobs themselves, when they need them.
     shouldAutoRun: () => process.env.NODE_ENV !== 'test',
   },
-  endpoints: [health],
+  // The contract with modules over REST (ADR-0012). EXPERIMENT.
+  endpoints: [health, ...contractEndpoints],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -131,5 +134,5 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [search],
+  plugins: [search, ...modulePlugins],
 })
