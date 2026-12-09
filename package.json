@@ -25,6 +25,7 @@
     "check:web": "pnpm --filter web check",
     "check:cms": "pnpm --filter cms check",
     "check:modules": "node scripts/check-modules.mjs",
+    "new:module": "node scripts/new-module.mjs",
     "test": "pnpm --filter cms test:int && pnpm --filter web test",
     "test:int": "pnpm --filter cms test:int",
     "test:web": "pnpm --filter web test",

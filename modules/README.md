@@ -15,6 +15,7 @@ module (`test/module-weather`, frontend only) and «Dagens ord» (`test/module-d
 
 ```
 modules/<name>/
+├─ README.md           what it does and how to try it
 ├─ package.json        @ilag-module/<name>, with its exports
 ├─ manifest.ts         who the module is and where it shows up
 ├─ web/
@@ -26,8 +27,8 @@ modules/<name>/
 └─ tests/              *.test.ts (frontend) and *.int.spec.ts (CMS)
 ```
 
-Only `package.json`, `manifest.ts` and `web/index.ts` are needed. The weather module has no backend; «Dagens ord» has
-no pages, only an endpoint.
+`pnpm new:module` makes this skeleton (see «Adding a module»). Only `package.json`, `manifest.ts` and `web/index.ts`
+are needed. The weather module has no backend; «Dagens ord» has no pages, only an endpoint.
 
 ### The manifest
 
@@ -161,17 +162,22 @@ These aren't checked, but apply too:
 ## Adding a module
 
 1. Branch from `test/modules-core`: `test/module-<name>`.
-2. Make the folder `modules/<name>/` as above.
-3. Register it, one line each:
-   - `src/web/src/modules.ts`: import `@ilag-module/<name>/web` and add it to `distribution`
-   - `src/web/astro.config.mjs`: import its integration and add it to `integrations` (if it has pages)
-   - `src/cms/src/modules.ts`: import `@ilag-module/<name>/backend` and add it to `distribution` (if it has a backend)
-   - `src/web/package.json`, and `src/cms/package.json` if it has a backend: `"@ilag-module/<name>": "workspace:*"`
-   - `src/cms/.env.example` and `src/web/.env.example`: add its ID to `ILAG_MODULES`
-4. With a backend: `pnpm generate:types`, then `pnpm db:seed:reset` to check the seed.
+2. Run `pnpm new:module`. It asks for the module's ID, its name and whether it needs a backend, makes the skeleton in
+   `modules/<id>/` and registers it in the core. The same answers can be given as flags:
+   `pnpm new:module --id lunch-menu --name Lunsjmeny --backend` (or `--no-backend`).
+3. Build the module: its panels, pages and, with a backend, its collections, as described above.
+4. With a backend: `pnpm generate:types` after adding collections, then `pnpm db:seed:reset` to check the seed.
 5. `pnpm check:modules` and `pnpm test`. The module's tests run with the core's: `*.test.ts` with the frontend's,
    `*.int.spec.ts` with the CMS's.
 6. Open a draft pull request against `test/modules-core`, marked as an experiment.
+
+The script registers the module with one line each in:
+
+- `src/web/src/modules.ts`: the module's `web` entry in `distribution`
+- `src/web/astro.config.mjs`: its integration in `integrations`
+- `src/cms/src/modules.ts`: its `backend` entry in `distribution`, if it has a backend
+- `src/web/package.json`, and `src/cms/package.json` if it has a backend: `"@ilag-module/<id>": "workspace:*"`
+- `src/cms/.env.example` and `src/web/.env.example`: its ID in `ILAG_MODULES`
 
 Turn a module on or off with `ILAG_MODULES` in both `.env` files, for example `ILAG_MODULES=weather,daily-word`. While
 it is off, its panels are gone, its pages answer 404, and its collections are hidden and closed.
