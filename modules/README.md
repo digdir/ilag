@@ -17,7 +17,7 @@ module (`test/module-weather`, frontend only) and «Dagens ord» (`test/module-d
 modules/<name>/
 ├─ README.md           what it does and how to try it
 ├─ package.json        @ilag-module/<name>, with its exports
-├─ manifest.ts         who the module is and where it shows up
+├─ manifest.ts         what the module is and where it shows up
 ├─ web/
 │  ├─ index.ts         the manifest and the components for its panels
 │  ├─ integration.mjs  the Astro integration that adds its pages (if any)
@@ -28,7 +28,7 @@ modules/<name>/
 ```
 
 `pnpm new:module` makes this skeleton (see «Adding a module»). Only `package.json`, `manifest.ts` and `web/index.ts`
-are needed. The weather module has no backend; «Dagens ord» has no pages, only an endpoint.
+are needed.
 
 ### The manifest
 
