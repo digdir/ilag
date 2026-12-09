@@ -3,6 +3,7 @@ import Entries from '../components/forside/Entries.astro'
 import FrontCard from '../components/forside/FrontCard.astro'
 import FrontCardRow from '../components/forside/FrontCardRow.astro'
 import Hero from '../components/forside/Hero.astro'
+import ModulePanel from '../components/forside/ModulePanel.astro'
 import MyArea from '../components/forside/MyArea.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
@@ -13,6 +14,7 @@ import { getMyUnits } from '../lib/cms/units'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
 import { toolHref } from '../lib/tools'
+import { panelsIn } from '../modules'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
 // the visitor's area below them, their teams and units (FS-08, not in the prototype), the
@@ -37,21 +39,50 @@ const [page, myTeams, myUnits, tools, allChanges] = await Promise.all([
 ])
 const { eyebrow, title, intro, entries } = page
 const changes = newestChanges(allChanges)
+// The panels of the modules that are on (ADR-0012): small ones beside the
+// visitor's area, cards among the cards. EXPERIMENT.
+const panels = panelsIn('front')
+const compactPanels = panelsIn('frontCompact')
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)
 const hasArea = myTeams.length > 0 || myUnits.length > 0
-const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entries?.length
+const empty = !hasHero && !hasArea && !tools.length && !changes.length && !panels.length && !compactPanels.length && !entries?.length
 ---
 
 <Layout title="ilag" wide>
   <div class="page">
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
-    {hasArea && <MyArea teams={myTeams} units={myUnits} />}
     {
-      (tools.length > 0 || changes.length > 0) && (
+      (hasArea || compactPanels.length > 0) && (
+        <div class="top">
+          {compactPanels.length > 0 && (
+            <div class="compact">
+              {compactPanels.map((panel) => (
+                <ModulePanel server:defer module={panel.id} placement="frontCompact">
+                  <p slot="fallback" class="loading compact-loading">
+                    Henter …
+                  </p>
+                </ModulePanel>
+              ))}
+            </div>
+          )}
+          {hasArea && <MyArea teams={myTeams} units={myUnits} />}
+        </div>
+      )
+    }
+    {
+      // The modules' cards first, then the core's, in one grid (ADR-0012). EXPERIMENT.
+      (panels.length > 0 || tools.length > 0 || changes.length > 0) && (
         <div class="cards">
+          {panels.map((panel) => (
+            <ModulePanel server:defer module={panel.id} placement="front">
+              <FrontCard slot="fallback" id={`modul-${panel.id}`} heading={panel.heading} more={panel.more}>
+                <li class="loading">Henter …</li>
+              </FrontCard>
+            </ModulePanel>
+          ))}
           {tools.length > 0 && (
             <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
               {tools.map((tool) => (
@@ -80,9 +111,65 @@ const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entri
     gap: var(--ds-size-4);
   }
 
+  .loading {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /*
+   * The visitor's area, with small module panels, if any, in a narrow column
+   * to the left. The column keeps its place when the visitor has no area, and
+   * goes above the area on narrow screens.
+   */
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--ds-size-12);
+    row-gap: var(--ds-size-6);
+    align-items: start;
+    margin-block-end: var(--ds-size-4);
+  }
+
+  .top:has(> .compact) {
+    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  }
+
+  .top > :global(.my-area) {
+    margin-block-end: 0;
+  }
+
+  .top:has(> .compact) > :global(.my-area) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .compact {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+  }
+
+  .compact-loading {
+    min-height: 8rem;
+  }
+
+  @media (max-width: 48rem) {
+    .top:has(> .compact) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .top:has(> .compact) > :global(.my-area),
+    .compact {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+
+  /* A card keeps the width of one column, even when it is alone in its row. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
     gap: var(--ds-size-4);
   }
 </style>

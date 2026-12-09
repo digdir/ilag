@@ -11,6 +11,7 @@ import { readPeopleFile } from '../src/imports/people'
 import { runImport } from '../src/imports/run'
 import { readUnitFile } from '../src/imports/units'
 import * as data from './seed-data'
+import { enabledModules } from '../src/modules'
 
 // Fills the database with test data: `pnpm db:seed`. Units and people come
 // from the files in seed-files/ and go through the import, as Ansattmottak's
@@ -321,6 +322,10 @@ const seed = async (payload: Payload) => {
     count('tilbakemeldinger')
   }
 
+  // Each module that is on seeds its own data, as the administrator (ADR-0012). EXPERIMENT.
+  const admin = await payload.findByID({ collection: 'brukere', id: adminId, depth: 0 })
+  for (const m of enabledModules()) await m.seed?.({ payload, user: { ...admin, collection: 'brukere' } })
+
   // A global can't be created or deleted, only filled in, and only while
   // nothing is there, not even a draft.
   for (const global of SEEDED_GLOBALS) {
@@ -400,6 +405,9 @@ const removeSeed = async (payload: Payload) => {
   const files = readFiles()
   const employeeNumbers = files.people.people.map((p) => p.employeeNumber)
   const unitIds = files.units.units.map((u) => u.externalUnitId)
+  // Modules first, while the administrator they delete as is still there.
+  const admin = (await payload.find({ collection: 'brukere', where: { email: { equals: ADMIN.email } }, depth: 0 })).docs[0]
+  if (admin) for (const m of enabledModules()) await m.unseed?.({ payload, user: { ...admin, collection: 'brukere' } })
   const deletes: [CollectionSlug, Where][] = [
     ['tilbakemeldinger', { text: { in: data.feedback.map((f) => f.text) } }],
     // Deleting a team deletes its memberships and its mandate.
