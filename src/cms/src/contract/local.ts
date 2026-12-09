@@ -1,6 +1,7 @@
 import { CONTRACT_VERSION, type CoreContract } from '@ilag/contract'
 import type { PayloadRequest } from 'payload'
 
+import { catalogContract } from './catalog'
 import { locationsContract } from './locations'
 import { visitorContract } from './visitor'
 
@@ -14,4 +15,5 @@ export const localContract = (req: PayloadRequest): CoreContract => ({
   version: CONTRACT_VERSION,
   ...visitorContract(req),
   ...locationsContract(req),
+  ...catalogContract(req),
 })

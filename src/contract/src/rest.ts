@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION, type CoreContract, type Location, type Visitor } from './index'
+import { CONTRACT_VERSION, type CatalogItem, type CoreContract, type Location, type Visitor } from './index'
 
 // The contract over the core's REST API, as the visitor whose cookies these
 // are. For a module's pages, and for standalone modules later. It depends on
@@ -65,5 +65,7 @@ export function restContract(cookie: string | null): CoreContract {
     visitor: () => get<Visitor>(`${base}/visitor`),
     locations: async () => (await get<{ docs: Location[] }>(`${base}/locations`)).docs,
     location: (code) => orNull(get<Location>(`${base}/locations/${encodeURIComponent(code)}`)),
+    catalog: async (kind) => (await get<{ docs: CatalogItem[] }>(`${base}/catalog/${kind}`)).docs,
+    catalogItem: (kind, id) => orNull(get<CatalogItem>(`${base}/catalog/${kind}/${encodeURIComponent(id)}`)),
   }
 }
