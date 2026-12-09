@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION } from '@ilag/contract'
+import { CONTRACT_VERSION, isCatalogKind } from '@ilag/contract'
 import type { Endpoint } from 'payload'
 
 import { localContract } from './local'
@@ -26,6 +26,25 @@ export const contractEndpoints: Endpoint[] = [
     handler: async (req) => {
       const location = await localContract(req).location(String(req.routeParams?.code ?? ''))
       return location ? Response.json(location) : Response.json({ error: 'Not found' }, { status: 404 })
+    },
+  },
+  {
+    path: `${base}/catalog/:kind`,
+    method: 'get',
+    handler: async (req) => {
+      const kind = String(req.routeParams?.kind ?? '')
+      if (!isCatalogKind(kind)) return Response.json({ error: 'Not found' }, { status: 404 })
+      return Response.json({ docs: await localContract(req).catalog(kind) })
+    },
+  },
+  {
+    path: `${base}/catalog/:kind/:id`,
+    method: 'get',
+    handler: async (req) => {
+      const kind = String(req.routeParams?.kind ?? '')
+      if (!isCatalogKind(kind)) return Response.json({ error: 'Not found' }, { status: 404 })
+      const item = await localContract(req).catalogItem(kind, String(req.routeParams?.id ?? ''))
+      return item ? Response.json(item) : Response.json({ error: 'Not found' }, { status: 404 })
     },
   },
 ]
