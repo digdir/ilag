@@ -1,0 +1,29 @@
+# Build from the repo root: docker build -f src/web/Dockerfile .
+FROM node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS build
+RUN npm install --global pnpm@12.25.1
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY src/cms/package.json src/cms/
+COPY src/shared/package.json src/shared/
+COPY src/web/package.json src/web/
+RUN pnpm install --frozen-lockfile --filter web...
+COPY src/shared src/shared
+COPY src/web src/web
+# Where browsers reach the CMS. Astro builds it into the image.
+ARG PUBLIC_CMS_URL
+RUN pnpm --filter web build \
+ && pnpm install --frozen-lockfile --prod --filter web... --config.confirmModulesPurge=false
+
+FROM node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=4321
+WORKDIR /app
+COPY --from=build /repo/node_modules ./node_modules
+COPY --from=build /repo/src/shared ./src/shared
+COPY --from=build /repo/src/web/node_modules ./src/web/node_modules
+COPY --from=build /repo/src/web/dist ./src/web/dist
+USER 10001:10001
+WORKDIR /app/src/web
+EXPOSE 4321
+CMD ["node", "dist/server/entry.mjs"]

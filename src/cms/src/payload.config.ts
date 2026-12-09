@@ -31,6 +31,8 @@ import { importTasks } from './imports/tasks'
 import { health } from './endpoints/health'
 import { search } from './search'
 import { serverURL, webURL } from './urls'
+import { poolConfig } from './utils/database'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -126,9 +128,9 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
-    },
+    pool: poolConfig(),
+    schemaName: process.env.DB_NAME,
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [search],

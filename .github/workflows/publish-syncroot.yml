@@ -1,0 +1,81 @@
+# Deploys ilag: stamps the image tag into the overlay and pushes syncroot/ as
+# oci://altinncr.azurecr.io/ilag/syncroot:<environment> for dis-core, which Flux
+# in the cluster pulls. build-images.yml calls it for tt02. An empty image tag
+# deploys the head of main. Only a manual run with publish-edge pushes
+# edge-syncroot/ as oci://altinncr.azurecr.io/ilag/edge-syncroot:<environment>
+# for dis-edge, which makes ilag public.
+name: Publish syncroots
+
+run-name: Deploy ${{ inputs.image-tag || github.sha }} to ${{ inputs.environment }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        type: choice
+        required: true
+        options:
+          - tt02
+      image-tag:
+        description: Image tag (a commit sha built by build-images.yml). Empty deploys the head of main.
+        type: string
+        required: false
+      publish-edge:
+        description: Also publish the edge route, which makes ilag public
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      image-tag:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-syncroot-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Stamp image tags
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          IMAGE_TAG: ${{ inputs.image-tag || github.sha }}
+        run: |
+          set -euo pipefail
+          OVERLAY="syncroot/$ENVIRONMENT/kustomization.yaml"
+          yq -i '(.images[] | select(.name == "ilag-cms" or .name == "ilag-web")).newTag = strenv(IMAGE_TAG)' "$OVERLAY"
+          test "$(yq '[.images[] | select(.newTag == strenv(IMAGE_TAG))] | length' "$OVERLAY")" = 2
+          echo "Deploying \`$IMAGE_TAG\` to \`$ENVIRONMENT\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: Altinn/altinn-platform/actions/flux/build-push-image@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+        with:
+          image_name: ilag/syncroot
+          tag: ${{ inputs.environment }}
+          workdir: ./syncroot
+          azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
+          azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
+          azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
+
+      - if: github.event_name == 'workflow_dispatch' && inputs.publish-edge
+        uses: Altinn/altinn-platform/actions/flux/build-push-image@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+        with:
+          image_name: ilag/edge-syncroot
+          tag: ${{ inputs.environment }}
+          workdir: ./edge-syncroot
+          azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
+          azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
+          azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
