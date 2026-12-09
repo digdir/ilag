@@ -1,0 +1,97 @@
+---
+// The layout comes from the core through @ilag/ui (ADR-0012, point 17). For
+// now that name is an alias the frontend sets up for its own Layout.astro.
+import Layout from "@ilag/ui/Layout.astro";
+
+import { describeSymbol } from "../../lib/met";
+import { officeWeather, type OfficeWeather } from "../../lib/offices";
+
+// The weather the next three days at each office. A page the module adds
+// with injectRoute (ADR-0012, point 14); the core's middleware answers 404
+// while the module is off.
+const cookie = Astro.request.headers.get("cookie");
+let offices: OfficeWeather[] | null;
+try {
+    offices = await officeWeather(cookie);
+} catch {
+    offices = null;
+}
+
+const weekday = new Intl.DateTimeFormat("nb-NO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+});
+const dayName = (date: string) => {
+    const text = weekday.format(new Date(`${date}T12:00:00Z`));
+    return text.charAt(0).toUpperCase() + text.slice(1);
+};
+const temperature = (t: number) => `${Math.round(t)} °C`;
+---
+
+<Layout title="Været i digdir – ilag" current="Været i digdir">
+    <h1 class="ds-heading" data-size="lg">
+        Været i digdir
+    </h1>
+    <p class="ds-paragraph">
+        Værvarsel for de neste tre dagene fra Meteorologisk institutt.
+    </p>
+    {offices === null && (
+        <p class="ds-paragraph">
+            Været er ikke tilgjengelig akkurat nå. Prøv igjen om litt.
+        </p>
+    )}
+    {offices?.length === 0 && (
+        <p class="ds-paragraph">Ingen kontorer har fått plassering ennå.</p>
+    )}
+    {offices?.map((office) => (
+        <section aria-labelledby={`kontor-${office.code}`}>
+            <h2 class="ds-heading" data-size="sm" id={`kontor-${office.code}`}>
+                {office.name}
+            </h2>
+            {office.forecast?.days.length ? (
+                <table class="ds-table" data-border>
+                    <thead>
+                        <tr>
+                            <th scope="col">Dag</th>
+                            <th scope="col">Vær midt på dagen</th>
+                            <th scope="col">Laveste</th>
+                            <th scope="col">Høyeste</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {office.forecast.days.map((day) => (
+                            <tr>
+                                <th scope="row">{dayName(day.date)}</th>
+                                <td>{describeSymbol(day.symbol)}</td>
+                                <td>{temperature(day.min)}</td>
+                                <td>{temperature(day.max)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p class="ds-paragraph">
+                    Varselet er ikke tilgjengelig akkurat nå.
+                </p>
+            )}
+        </section>
+    ))}
+    <p class="ds-paragraph" data-size="sm">
+        Værdata fra{" "}
+        <a class="ds-link" href="https://www.met.no/">
+            Meteorologisk institutt
+        </a>{" "}
+        (CC BY 4.0).
+    </p>
+</Layout>
+
+<style>
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-size-2);
+        margin-block: var(--ds-size-6);
+    }
+</style>

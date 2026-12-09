@@ -1,4 +1,5 @@
 import { CONTRACT_VERSION, parseModuleList, type ModuleManifest, type ModulePanels, type PanelPlacement } from '@ilag/contract'
+import weather from '@ilag-module/weather/web'
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 
 // The modules in the distribution, for the frontend (ADR-0012, points 14,
@@ -14,7 +15,7 @@ interface WebModule {
 }
 
 // Each module adds itself here, in its own branch.
-const distribution: WebModule[] = []
+const distribution: WebModule[] = [weather]
 
 for (const { manifest } of distribution) {
   if (manifest.contract !== CONTRACT_VERSION)

@@ -1,0 +1,603 @@
+---
+import { moodOf } from "../lib/icons";
+import { describeSymbol } from "../lib/met";
+import { officeWeather, ownOfficeCode, type OfficeWeather } from "../lib/offices";
+import WeatherIcon from "./WeatherIcon.astro";
+
+// The weather at the offices, small, for the core's compact placement beside
+// «Mine team» on the front page (ADR-0012, point 15). The core gives it no
+// card; this draws all of it. One office at a time, in a carousel that moves
+// on by itself and can be paused or stepped through. Without JavaScript, the offices are shown one under the
+// other. It never fails the page: if the weather can't be read, it says so
+// in one line.
+const cookie = Astro.request.headers.get("cookie");
+let offices: OfficeWeather[] | null;
+let ownCode: string | null = null;
+try {
+    [offices, ownCode] = await Promise.all([
+        officeWeather(cookie),
+        // Without the visitor's office, the carousel starts at the first.
+        ownOfficeCode(cookie).catch(() => null),
+    ]);
+} catch {
+    offices = null;
+}
+// The carousel starts at the visitor's own office, or the first one.
+const start = Math.max(
+    0,
+    offices?.findIndex((office) => office.code === ownCode) ?? 0,
+);
+
+const temperature = (t: number | null | undefined) =>
+    t == null ? "–" : `${Math.round(t)}°`;
+const sign = (t: number | null | undefined) =>
+    t == null ? undefined : t < 0 ? "minus" : "plus";
+const weekday = new Intl.DateTimeFormat("nb-NO", {
+    weekday: "short",
+    timeZone: "UTC",
+});
+const dayName = (date: string) =>
+    weekday.format(new Date(`${date}T12:00:00Z`)).replace(".", "");
+const count = offices?.length ?? 0;
+---
+
+<div class="weather">
+{offices === null && (
+    <p class="note">Været er ikke tilgjengelig akkurat nå.</p>
+)}
+{offices?.length === 0 && (
+    <p class="note">Ingen kontorer har fått plassering ennå.</p>
+)}
+{count > 0 && (
+        <weather-carousel
+            role="group"
+            aria-roledescription="karusell"
+            aria-label="Været i digdir"
+        >
+            <div class="slides" aria-live="off">
+                {offices!.map((office, i) => (
+                    <section
+                        class="slide"
+                        role="group"
+                        aria-roledescription="lysbilde"
+                        aria-label={`${office.name}, ${i + 1} av ${count}`}
+                        data-mood={moodOf(office.forecast?.symbol ?? null)}
+                        data-active={i === start ? "" : undefined}
+                    >
+                        {office.forecast ? (
+                            <>
+                                <div class="now">
+                                    <WeatherIcon
+                                        symbol={office.forecast.symbol}
+                                        size="3rem"
+                                    />
+                                    <div class="text">
+                                        <span class="name">{office.name}</span>
+                                        <span
+                                            class="temperature"
+                                            data-sign={sign(
+                                                office.forecast.temperature,
+                                            )}
+                                        >
+                                            {temperature(
+                                                office.forecast.temperature,
+                                            )}
+                                        </span>
+                                        <span class="description">
+                                            {describeSymbol(
+                                                office.forecast.symbol,
+                                            )}
+                                        </span>
+                                    </div>
+                                </div>
+                                {office.forecast.days.length > 0 && (
+                                    <ul
+                                        class="days"
+                                        aria-label={`De neste dagene i ${office.name}`}
+                                    >
+                                        {office.forecast.days.map((day) => (
+                                            <li>
+                                                <span class="day">
+                                                    {dayName(day.date)}
+                                                </span>
+                                                <WeatherIcon
+                                                    symbol={day.symbol}
+                                                    size="1.5rem"
+                                                />
+                                                <span class="visually-hidden">
+                                                    {describeSymbol(day.symbol)}
+                                                    ,
+                                                </span>
+                                                <span class="range">
+                                                    <span
+                                                        data-sign={sign(
+                                                            day.max,
+                                                        )}
+                                                    >
+                                                        {temperature(day.max)}
+                                                    </span>
+                                                    <span class="visually-hidden">
+                                                        {" "}
+                                                        til{" "}
+                                                    </span>
+                                                    <span
+                                                        class="min"
+                                                        data-sign={sign(
+                                                            day.min,
+                                                        )}
+                                                    >
+                                                        {temperature(day.min)}
+                                                    </span>
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </>
+                        ) : (
+                            <div class="now">
+                                <WeatherIcon symbol={null} size="3rem" />
+                                <div class="text">
+                                    <span class="name">{office.name}</span>
+                                    <span class="description">
+                                        Ikke tilgjengelig
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                ))}
+            </div>
+            {count > 1 && (
+                <div class="controls" hidden>
+                    <button
+                        type="button"
+                        class="ds-button"
+                        data-variant="tertiary"
+                        data-size="sm"
+                        data-icon
+                        data-action="previous"
+                        aria-label="Forrige kontor"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="1.25em"
+                            height="1.25em"
+                            aria-hidden="true"
+                        >
+                            <path d="M15 5l-7 7 7 7" />
+                        </svg>
+                    </button>
+                    <div class="dots">
+                        {offices!.map((office, i) => (
+                            <button
+                                type="button"
+                                class="dot"
+                                data-index={i}
+                                aria-label={`Vis ${office.name}`}
+                                aria-current={i === start ? "true" : undefined}
+                            />
+                        ))}
+                    </div>
+                    <button
+                        type="button"
+                        class="ds-button"
+                        data-variant="tertiary"
+                        data-size="sm"
+                        data-icon
+                        data-action="pause"
+                        aria-label="Stopp karusellen"
+                    >
+                        <svg
+                            class="pause"
+                            viewBox="0 0 24 24"
+                            width="1.25em"
+                            height="1.25em"
+                            aria-hidden="true"
+                        >
+                            <path d="M9 5v14M15 5v14" />
+                        </svg>
+                        <svg
+                            class="play"
+                            viewBox="0 0 24 24"
+                            width="1.25em"
+                            height="1.25em"
+                            aria-hidden="true"
+                        >
+                            <path d="M8 5l11 7-11 7z" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="ds-button"
+                        data-variant="tertiary"
+                        data-size="sm"
+                        data-icon
+                        data-action="next"
+                        aria-label="Neste kontor"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="1.25em"
+                            height="1.25em"
+                            aria-hidden="true"
+                        >
+                            <path d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            )}
+        </weather-carousel>
+)}
+</div>
+
+<script>
+    // Moves to the next office every few seconds, unless the visitor prefers
+    // less motion, has paused it, or has the pointer or focus in it (WCAG 2.2.2).
+    const INTERVAL_MS = 7000;
+
+    class WeatherCarousel extends HTMLElement {
+        #index = 0;
+        #timer: ReturnType<typeof setInterval> | undefined;
+        #paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        #hovered = false;
+
+        connectedCallback() {
+            const slides = this.slides;
+            // Starts where the page put the active office.
+            this.#index = Math.max(
+                0,
+                slides.findIndex((slide) => slide.hasAttribute("data-active")),
+            );
+            const controls = this.querySelector<HTMLElement>(".controls");
+            if (slides.length < 2 || !controls) return;
+            this.dataset.ready = "";
+            controls.hidden = false;
+            // Animate only from the next frame, so the other offices don't fade out on load.
+            requestAnimationFrame(() =>
+                requestAnimationFrame(() => (this.dataset.animated = "")),
+            );
+
+            controls.addEventListener("click", (event) => {
+                const button = (event.target as Element).closest("button");
+                if (!button) return;
+                const live = this.querySelector(".slides")!;
+                if (button.dataset.action === "pause") {
+                    this.#paused = !this.#paused;
+                    this.#update();
+                    return;
+                }
+                live.setAttribute("aria-live", "polite");
+                if (button.dataset.action === "previous")
+                    this.show(this.#index - 1);
+                else if (button.dataset.action === "next")
+                    this.show(this.#index + 1);
+                else if (button.dataset.index)
+                    this.show(Number(button.dataset.index));
+            });
+            this.addEventListener(
+                "pointerenter",
+                () => ((this.#hovered = true), this.#update()),
+            );
+            this.addEventListener(
+                "pointerleave",
+                () => ((this.#hovered = false), this.#update()),
+            );
+            this.addEventListener("focusin", () => this.#update());
+            this.addEventListener("focusout", () =>
+                queueMicrotask(() => this.#update()),
+            );
+            this.#update();
+        }
+
+        disconnectedCallback() {
+            clearInterval(this.#timer);
+        }
+
+        get slides() {
+            return [...this.querySelectorAll<HTMLElement>(".slide")];
+        }
+
+        show(index: number) {
+            const slides = this.slides;
+            this.#index = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) =>
+                slide.toggleAttribute("data-active", i === this.#index),
+            );
+            this.querySelectorAll<HTMLElement>(".dot").forEach((dot, i) =>
+                i === this.#index
+                    ? dot.setAttribute("aria-current", "true")
+                    : dot.removeAttribute("aria-current"),
+            );
+        }
+
+        #update() {
+            const pause = this.querySelector<HTMLElement>(
+                '[data-action="pause"]',
+            );
+            pause?.setAttribute(
+                "aria-label",
+                this.#paused ? "Start karusellen" : "Stopp karusellen",
+            );
+            pause?.toggleAttribute("data-paused", this.#paused);
+            clearInterval(this.#timer);
+            const running =
+                !this.#paused &&
+                !this.#hovered &&
+                !this.contains(document.activeElement);
+            if (!running) return;
+            this.querySelector(".slides")?.setAttribute("aria-live", "off");
+            this.#timer = setInterval(
+                () => this.show(this.#index + 1),
+                INTERVAL_MS,
+            );
+        }
+    }
+
+    if (!customElements.get("weather-carousel"))
+        customElements.define("weather-carousel", WeatherCarousel);
+</script>
+
+<style>
+    .weather {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-size-2);
+    }
+
+    .note {
+        margin: 0;
+        color: var(--ds-color-neutral-text-subtle);
+    }
+
+    weather-carousel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-size-3);
+    }
+
+    .slides {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-size-3);
+    }
+
+    /* With JavaScript, the slides lie on top of each other and one shows. */
+    weather-carousel[data-ready] .slides {
+        display: grid;
+    }
+
+    weather-carousel[data-ready] .slide {
+        grid-area: 1 / 1;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(0.75rem);
+    }
+
+    weather-carousel[data-ready] .slide[data-active] {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    weather-carousel[data-animated] .slide {
+        transition:
+            opacity 0.4s ease,
+            transform 0.4s ease,
+            visibility 0s linear 0.4s;
+    }
+
+    weather-carousel[data-animated] .slide[data-active] {
+        transition:
+            opacity 0.4s ease,
+            transform 0.4s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        weather-carousel[data-animated] .slide,
+        weather-carousel[data-animated] .slide[data-active] {
+            transform: none;
+            transition: none;
+        }
+    }
+
+    .slide {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-size-3);
+        padding: var(--ds-size-3);
+        border-radius: var(--ds-border-radius-lg);
+        background: var(--ds-color-neutral-surface-tinted);
+    }
+
+    .slide[data-mood="sun"] {
+        background: linear-gradient(
+            135deg,
+            var(--ds-color-warning-surface-tinted),
+            var(--ds-color-neutral-background-default)
+        );
+    }
+
+    .slide[data-mood="rain"] {
+        background: linear-gradient(
+            135deg,
+            var(--ds-color-info-surface-tinted),
+            var(--ds-color-neutral-background-default)
+        );
+    }
+
+    .slide[data-mood="snow"] {
+        background: linear-gradient(
+            135deg,
+            var(--ds-color-info-surface-default),
+            var(--ds-color-neutral-background-default)
+        );
+    }
+
+    .slide[data-mood="night"] {
+        background: linear-gradient(
+            135deg,
+            var(--ds-color-accent-surface-tinted),
+            var(--ds-color-neutral-background-default)
+        );
+    }
+
+    .slide[data-mood="cloud"] {
+        background: linear-gradient(
+            135deg,
+            var(--ds-color-neutral-surface-hover),
+            var(--ds-color-neutral-background-default)
+        );
+    }
+
+    .now {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-size-3);
+    }
+
+    .text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .name {
+        font-weight: 600;
+    }
+
+    .temperature {
+        font-size: var(--ds-heading-lg-font-size);
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    .description {
+        color: var(--ds-color-neutral-text-subtle);
+    }
+
+    /* Plus in red and minus in blue, as Norwegian forecasts show them. */
+    [data-sign="plus"] {
+        color: var(--ds-color-danger-text-default);
+    }
+
+    [data-sign="minus"] {
+        color: var(--ds-color-info-text-default);
+    }
+
+    .days {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--ds-size-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .days li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--ds-size-1);
+        padding: var(--ds-size-2);
+        border-radius: var(--ds-border-radius-md);
+        background: color-mix(
+            in srgb,
+            var(--ds-color-neutral-background-default) 70%,
+            transparent
+        );
+        font-size: var(--ds-body-sm-font-size);
+    }
+
+    .day {
+        text-transform: capitalize;
+        color: var(--ds-color-neutral-text-subtle);
+    }
+
+    .range {
+        display: flex;
+        gap: var(--ds-size-2);
+        font-weight: 600;
+    }
+
+    .range .min {
+        font-weight: 400;
+        opacity: 0.8;
+    }
+
+    .controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--ds-size-1);
+    }
+
+    .controls[hidden] {
+        display: none;
+    }
+
+    .controls svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .controls .play {
+        fill: currentColor;
+    }
+
+    [data-action="pause"] .play,
+    [data-action="pause"][data-paused] .pause {
+        display: none;
+    }
+
+    [data-action="pause"][data-paused] .play {
+        display: inline;
+    }
+
+    .dots {
+        display: flex;
+        gap: var(--ds-size-1);
+        margin-inline: var(--ds-size-2);
+    }
+
+    /* A dot with room around it for the pointer. */
+    .dot {
+        position: relative;
+        width: 0.625rem;
+        height: 0.625rem;
+        padding: 0;
+        margin: 0.4rem;
+        border: 2px solid var(--ds-color-neutral-border-default);
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .dot::after {
+        content: "";
+        position: absolute;
+        inset: -0.5rem;
+    }
+
+    .dot[aria-current="true"] {
+        border-color: var(--ds-color-accent-base-default);
+        background: var(--ds-color-accent-base-default);
+    }
+
+    .dot:focus-visible {
+        outline: 3px solid var(--ds-color-focus-outer, currentColor);
+        outline-offset: 2px;
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+</style>
