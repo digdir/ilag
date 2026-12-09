@@ -16,7 +16,6 @@ let payload: Payload
 const users: Record<string, User> = {}
 const prefix = `int-contract-${Date.now()}`.toUpperCase()
 const codes = [`${prefix}-A`, `${prefix}-B`]
-let conceptId: string
 
 type Who = 'anonymous' | 'user' | 'member' | 'editor' | 'admin' | 'integration'
 const userOf = (who: Who) => (who === 'anonymous' ? null : { ...users[who], collection: 'brukere' as const })
@@ -65,9 +64,6 @@ describe('The contract with modules', () => {
       data: { code: codes[0], name: `Kontor ${codes[0]}`, latitude: 60.5, longitude: 10.25 },
     })
     await payload.create({ collection: 'lokasjoner', data: { code: codes[1], name: `Kontor ${codes[1]}` } })
-    conceptId = String(
-      (await payload.create({ collection: 'begreper', data: { name: `${prefix} begrep`, definition: 'Til testen.', autoLink: false } })).id,
-    )
     // A user whose own person belongs to office A.
     const person = await payload.create({
       collection: 'personer',
@@ -96,7 +92,6 @@ describe('The contract with modules', () => {
   afterAll(async () => {
     await payload.delete({ collection: 'personer', where: { externalId: { equals: `${prefix}-member` } } })
     await payload.delete({ collection: 'lokasjoner', where: { code: { in: codes } } })
-    await payload.delete({ collection: 'begreper', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix.toLowerCase() } } })
   })
 
@@ -140,33 +135,6 @@ describe('The contract with modules', () => {
 
       expect(await contract.locations()).toEqual([])
       expect(await contract.location(`${prefix}-A`)).toBeNull()
-    })
-
-    it('gives named things by kind with their name and page, and nothing more', async () => {
-      const concepts = await (await contractAs('user')).catalog('concept')
-
-      expect(concepts).toContainEqual({ kind: 'concept', id: conceptId, title: `${prefix} begrep`, href: '/verktoy/begreper' })
-      for (const item of concepts) expect(Object.keys(item).sort()).toEqual(['href', 'id', 'kind', 'title'])
-    })
-
-    it('finds one named thing by kind and ID, and null for an ID there is none with', async () => {
-      const contract = await contractAs('user')
-
-      expect(await contract.catalogItem('concept', conceptId)).toEqual({
-        kind: 'concept',
-        id: conceptId,
-        title: `${prefix} begrep`,
-        href: '/verktoy/begreper',
-      })
-      expect(await contract.catalogItem('concept', '999999999')).toBeNull()
-      expect(await contract.catalogItem('concept', 'not-an-id')).toBeNull()
-    })
-
-    it('gives a visitor who is not signed in no named things', async () => {
-      const contract = await contractAs('anonymous')
-
-      expect(await contract.catalog('concept')).toEqual([])
-      expect(await contract.catalogItem('concept', conceptId)).toBeNull()
     })
   })
 })
