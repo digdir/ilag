@@ -26,8 +26,7 @@ modules/<name>/
 └─ tests/              *.test.ts (frontend) and *.int.spec.ts (CMS)
 ```
 
-Only `package.json`, `manifest.ts` and `web/index.ts` are needed. The weather module has no backend; «Dagens ord» has
-no pages, only an endpoint.
+Only `package.json`, `manifest.ts` and `web/index.ts` are needed.
 
 ### The manifest
 
