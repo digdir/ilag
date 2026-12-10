@@ -1,5 +1,5 @@
 # Build from the repo root: docker build -f src/web/Dockerfile .
-FROM node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS build
+FROM node:24.23.0-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS build
 RUN npm install --global pnpm@12.25.1
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
@@ -14,7 +14,7 @@ ARG PUBLIC_CMS_URL
 RUN pnpm --filter web build \
  && pnpm install --frozen-lockfile --prod --filter web... --config.confirmModulesPurge=false
 
-FROM node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+FROM node:24.23.0-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=4321
