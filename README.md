@@ -141,7 +141,9 @@ Units and people come from SAP through Ansattmottak, which posts a CSV file to
 [ADR-0003](docs/adr/0003-imports-from-the-authoritative-source.md), and the
 files are described in the [unit](docs/integrations/unit-import.md) and
 [people](docs/integrations/people-import.md) contracts. The code is in
-`src/cms/src/imports/`.
+`src/cms/src/imports/`. To send a file by hand, use
+[`Send-IlagImport.ps1`](docs/integrations/Send-IlagImport.ps1): it posts the
+file to tt02 unless given `-BaseUrl`, and prints the result.
 
 - **The integration user** sends the files. In the admin panel, create a user
   under *Brukere* with a long random password, give it only the role
