@@ -17,9 +17,10 @@ configMapGenerator:
     literals:
       - NEXT_PUBLIC_SERVER_URL=https://ilag.tt02.dis.altinn.cloud
       - PUBLIC_WEB_URL=https://ilag.tt02.dis.altinn.cloud
-      # TODO: the Entra app registration's tenant and client id. Empty turns Entra login off.
-      - ENTRA_TENANT_ID=
-      - ENTRA_CLIENT_ID=
+      # The Entra ID app registration's tenant and client ID. Empty turns
+      # Entra ID login off.
+      - ENTRA_TENANT_ID=008e560f-08af-4cec-a056-b35447503991
+      - ENTRA_CLIENT_ID=c4827b3d-e778-4f2d-ae3c-9822f917f893
 
 patches:
   - target:
