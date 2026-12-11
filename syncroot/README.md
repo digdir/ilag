@@ -123,8 +123,7 @@ only email and password work.
 - Create the GitHub environment `tt02` on the repository, limited to the
   branch `main`, before the workflows are merged. An environment that the
   first run creates has no protection.
-- Fill in `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID` in the overlay, and add the
-  redirect URI above to the app registration.
+- Add the redirect URI above to the app registration.
 - Write the two vault secrets after the first reconcile.
 - Make the GHCR packages `ilag-cms` and `ilag-web` public, or give altinncr's
   cache rule for `ghcr.io/digdir/*` credentials for them.
