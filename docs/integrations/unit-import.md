@@ -204,7 +204,17 @@ Polling is optional. Administrators see the same in ilag's admin panel.
 
 ## Example script
 
-Works in Windows PowerShell 5.1 and PowerShell 7.
+[`Send-IlagImport.ps1`](Send-IlagImport.ps1) is a ready-made script for both
+imports. It sends the file, waits until ilag has applied it and prints the
+result, and lists every error when the file is refused:
+
+```powershell
+.\Send-IlagImport.ps1 -Kind units -Path C:\eksport\enheter.csv -BaseUrl https://<ilag>
+```
+
+It reads the key from `ILAG_API_KEY`, or asks for it. The shortest version,
+for a script of your own, is below. Both work in Windows PowerShell 5.1 and
+PowerShell 7.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
