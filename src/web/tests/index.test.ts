@@ -29,18 +29,17 @@ const frontPage = {
   entries: [
     {
       id: 'a',
-      title: 'Ny i Digdir?',
-      text: 'Start med organisasjonen og begrepene.',
-      links: [
-        { id: 'a1', label: 'Se organisasjonen', href: '/organisering/linjeorganisasjon' },
-        { id: 'a2', label: 'Begreper', href: '/verktoy/begreper' },
-      ],
+      title: 'Se organisasjonen',
+      text: 'Ny i Digdir? Start med organisasjonen.',
+      href: '/organisering/linjeorganisasjon',
+      icon: 'Buildings3',
     },
     {
       id: 'b',
-      title: 'Skal du etablere et team?',
+      title: 'Start veiviseren',
       text: 'Veiviseren tar deg gjennom noen spørsmål.',
-      links: [{ id: 'b1', label: 'Start veiviseren', href: '/verktoy/veiviser' }],
+      href: '/verktoy/veiviser',
+      icon: 'Compass',
     },
   ],
 }
@@ -148,15 +147,16 @@ describe('front page', () => {
     expect(await render()).toContain('<img src="http://localhost:3000/api/medier/file/forside.png" alt=""')
   })
 
-  it('FS-02, FS-03: shows the entrances, with the first link as the main button', async () => {
+  it('FS-02, FS-03: shows each entrance as a card that links on', async () => {
     vi.stubGlobal('fetch', cms(frontPage))
 
-    const html = await render()
+    const { getByRole } = parse(await render())
 
-    expect(html).toMatch(/Ny i Digdir\?[\s\S]*Start med organisasjonen og begrepene[\s\S]*Skal du etablere et team\?/)
-    expect(html).toMatch(/<a class="ds-button" data-variant="primary"[^>]*href="\/organisering\/linjeorganisasjon"[^>]*>\s*Se organisasjonen/)
-    expect(html).toMatch(/<a class="ds-button" data-variant="secondary"[^>]*href="\/verktoy\/begreper"[^>]*>\s*Begreper/)
-    expect(html).toMatch(/<a class="ds-button" data-variant="primary"[^>]*href="\/verktoy\/veiviser"[^>]*>\s*Start veiviseren/)
+    expect(getByRole('link', { name: /Se organisasjonen.*Ny i Digdir\? Start med organisasjonen\./ }).getAttribute('href')).toBe(
+      '/organisering/linjeorganisasjon',
+    )
+    expect(getByRole('link', { name: /Start veiviseren.*Veiviseren tar deg gjennom/ }).getAttribute('href')).toBe('/verktoy/veiviser')
+    expect(getByRole('heading', { level: 2, name: 'Start veiviseren' })).toBeTruthy()
   })
 
   it('FS-05: asks for the three newest tools and shows them with the day they were added', async () => {

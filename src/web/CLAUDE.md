@@ -38,13 +38,13 @@
   | Kind | Use for | Under the pointer | How |
   | --- | --- | --- | --- |
   | Row link | A row in a list that leads to one place, such as the lists on the front page | The whole row greys, no underline; the whole row is the link. A row without a link doesn't grey | `class="row-link"` on the `li`, with one link in it |
-  | Card link | A card that leads to one place, such as a team or tool card | Grey border; greys like a row link, no underline on the heading | `<a class="ds-card" data-color="neutral">`, never another colour |
+  | Card link | A card that leads to one place, such as a team or tool card | Shades in its own colour: a neutral card greys like a row link, a coloured one darkens in its colour; no underline on the heading | `<a class="ds-card" data-color="neutral">`, or another `data-color` where the design gives the card a colour, such as the yellow entrances on the front page |
   | Inline link | A link in text, or one of several links in a row, such as the people table | Designsystemet's underline | `ds-link` |
   | Action | Something to do rather than somewhere to go | Designsystemet's button | `ds-button` |
 
   A row or box that isn't a list row or a `ds-card`, such as the boxes in the
   org chart, shades its background like a card link. Under the pointer, links
-  grey; they don't turn blue.
+  don't turn blue.
 - **Tests:** every page gets a render test in `tests/`, through Astro's
   container API with `fetch` stubbed (see `tests/team.test.ts`).
 - **Finding elements in tests:** find elements as a visitor would, which also

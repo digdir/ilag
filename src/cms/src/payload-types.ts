@@ -1392,25 +1392,20 @@ export interface FrontPage {
    */
   image?: (number | null) | Media;
   /**
-   * Vises nederst på forsiden, side om side, for eksempel for nyansatte og for dem som skal etablere et team.
+   * Vises nederst på forsiden som gule kort side om side. Hele kortet er en lenke.
    */
   entries?:
     | {
+        /**
+         * Hva leseren gjør, som «Start veiviseren».
+         */
         title: string;
         text?: string | null;
         /**
-         * Vises som knapper. Den første er hovedknappen.
+         * En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.
          */
-        links?:
-          | {
-              label: string;
-              /**
-               * En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.
-               */
-              href: string;
-              id?: string | null;
-            }[]
-          | null;
+        href: string;
+        icon: 'Buildings3' | 'Compass' | 'PersonGroup' | 'Wrench' | 'OpenBook' | 'FileText';
         id?: string | null;
       }[]
     | null;
@@ -1497,13 +1492,8 @@ export interface ForsideSelect<T extends boolean = true> {
     | {
         title?: T;
         text?: T;
-        links?:
-          | T
-          | {
-              label?: T;
-              href?: T;
-              id?: T;
-            };
+        href?: T;
+        icon?: T;
         id?: T;
       };
   _status?: T;

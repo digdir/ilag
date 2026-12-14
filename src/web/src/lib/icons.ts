@@ -9,10 +9,12 @@ import ChevronDown from '@navikt/aksel-icons/svg/ChevronDown.svg'
 import ChevronRight from '@navikt/aksel-icons/svg/ChevronRight.svg'
 import Cog from '@navikt/aksel-icons/svg/Cog.svg'
 import Compass from '@navikt/aksel-icons/svg/Compass.svg'
+import FileText from '@navikt/aksel-icons/svg/FileText.svg'
 import Leave from '@navikt/aksel-icons/svg/Leave.svg'
 import MagnifyingGlass from '@navikt/aksel-icons/svg/MagnifyingGlass.svg'
 import MenuHamburger from '@navikt/aksel-icons/svg/MenuHamburger.svg'
 import Moon from '@navikt/aksel-icons/svg/Moon.svg'
+import OpenBook from '@navikt/aksel-icons/svg/OpenBook.svg'
 import PersonCross from '@navikt/aksel-icons/svg/PersonCross.svg'
 import PersonGroup from '@navikt/aksel-icons/svg/PersonGroup.svg'
 import Wrench from '@navikt/aksel-icons/svg/Wrench.svg'
@@ -24,10 +26,12 @@ export const icons = {
   ChevronRight,
   Cog,
   Compass,
+  FileText,
   Leave,
   MagnifyingGlass,
   MenuHamburger,
   Moon,
+  OpenBook,
   PersonCross,
   PersonGroup,
   Wrench,
