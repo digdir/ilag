@@ -8,7 +8,7 @@ import { getTeamTypes } from '../../../lib/cms/teamTypes'
 const cookie = Astro.request.headers.get('cookie')
 const [teams, types] = await Promise.all([getTeams(cookie), getTeamTypes(cookie)])
 
-// Search by name and filter by type (TO-05), like the prototype's
+// Search by name and description and filter by type (TO-05), like the prototype's
 // «2 team av typen produktteam».
 const chips = [
   {
@@ -25,7 +25,8 @@ const chips = [
     <header>
       <h1 class="ds-heading" data-size="lg">Teamoversikt</h1>
       <p class="ds-paragraph">
-        Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes.
+        Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder
+        informasjonen selv.
       </p>
     </header>
     {
@@ -34,15 +35,15 @@ const chips = [
           <ListFilter
             list="team"
             empty="team-tom"
-            label="Søk i team"
-            placeholder="Søk etter teamnavn"
+            label="Søk etter team"
+            placeholder="Navn på team eller leveranse"
             count={teams.length}
             noun={{ one: 'team', other: 'team' }}
             chips={chips}
           />
           <ul class="teams" id="team">
             {teams.map((team) => (
-              <li data-search={team.name.toLowerCase()} data-filter-type={team.teamType?.id}>
+              <li data-search={[team.name, team.description].filter(Boolean).join(' ').toLowerCase()} data-filter-type={team.teamType?.id}>
                 <TeamCard team={team} />
               </li>
             ))}

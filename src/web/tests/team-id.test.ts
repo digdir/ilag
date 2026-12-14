@@ -46,16 +46,32 @@ describe('team page', () => {
     ])
   })
 
+  it('puts the mandate and links in one column, and the people and tools in the other, like the design', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+
+    const { container } = parse(await (await render('7')).text())
+    const columns = [...container.querySelectorAll('.columns > .column')].map((column) =>
+      [...column.querySelectorAll(':scope > section > h2')].map((h2) => h2.textContent),
+    )
+
+    expect(columns).toEqual([
+      ['Mandat', 'Lenker'],
+      ['Hvem er vi?', 'Teameier', 'Verktøy teamet bruker'],
+    ])
+  })
+
   it('TO-03: shows the team owner in a box of their own, with location and unit', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
 
     const html = await (await render('7')).text()
-    const [owner, members] = html.split('Hvem er vi?</h2>')
+    const [, members, owner] = html.split(/Hvem er vi\?<\/h2>|Teameier<\/h2>/)
 
     expect(members).not.toContain('Magnus Johansen')
     expect(owner).toContain('Magnus Johansen')
     expect(owner).toContain('Leikanger')
     expect(owner).toContain('Organisasjonslæring')
+    // The design's line by the team type.
+    expect(html.slice(0, html.indexOf('<h1'))).toMatch(/Teameier: Magnus Johansen/)
   })
 
   it('TO-03: finds the team owner by the role\'s code, whatever the role is called', async () => {
@@ -70,7 +86,7 @@ describe('team page', () => {
     }
     vi.stubGlobal('fetch', vi.fn(async () => json(renamed)))
 
-    const [owner, members] = (await (await render('7')).text()).split('Hvem er vi?</h2>')
+    const [, members, owner] = (await (await render('7')).text()).split(/Hvem er vi\?<\/h2>|Teameier<\/h2>/)
 
     expect(owner).toContain('Kari Nordmann')
     expect(owner).not.toContain('Ola Nordmann')
@@ -135,14 +151,14 @@ describe('team page', () => {
     expect(await (await render('8')).text()).toContain('Ingen medlemmer registrert ennå.')
   })
 
-  it('TO-07: lists the tools the team uses by name, linking to the toolbox', async () => {
+  it('TO-07: lists the tools the team uses as chips, linking to the toolbox', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
 
     const html = await (await render('7')).text()
     const [, tools] = html.split('Verktøy teamet bruker</h2>')
 
-    expect(tools).toMatch(/href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
-    expect(tools).toMatch(/href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
+    expect(tools).toMatch(/<a class="ds-tag"[^>]*href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
+    expect(tools).toMatch(/<a class="ds-tag"[^>]*href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
     expect(tools.indexOf('Figma')).toBeLessThan(tools.indexOf('OKR'))
   })
 

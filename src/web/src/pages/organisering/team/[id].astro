@@ -17,6 +17,7 @@ if (!team) Astro.response.status = 404
 
 // The owner has a box of their own; everyone else is in «Hvem er vi?».
 const isOwner = (m: { roleCodes: string[] }) => m.roleCodes.includes(ROLE_CODES.teamOwner)
+const owners = team?.members.filter(isOwner) ?? []
 
 // The visitor's own person, so the member list can let them say they aren't
 // in the team (TB-06). Payload gives the ID, or the person when populated.
@@ -30,35 +31,48 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
       team ? (
         <>
           <header>
-            {team.teamType && <Tag href={teamTypeHref(team.teamType.id)}>{team.teamType.name}</Tag>}
+            <div class="kicker">
+              {team.teamType && <Tag href={teamTypeHref(team.teamType.id)}>{team.teamType.name}</Tag>}
+              {owners.length > 0 && (
+                <span class="ds-paragraph" data-size="sm">
+                  Teameier: {owners.map((owner) => owner.name).join(', ')}
+                </span>
+              )}
+            </div>
             <h1 class="ds-heading" data-size="lg">{team.name}</h1>
-            <Prose text={team.description} />
+            <div class="lead" data-size="lg">
+              <Prose text={team.description} />
+            </div>
           </header>
-          <div class="sections">
-            <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
-              <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
-              <Mandate mandate={team.mandate} owner="team" />
-            </section>
-            <section class="ds-card" data-color="neutral">
-              <h2 class="ds-heading" data-size="sm">Teameier</h2>
-              <TeamOwner owners={team.members.filter(isOwner)} />
-            </section>
-            <section class="ds-card" data-color="neutral">
-              <h2 class="ds-heading" data-size="sm">Hvem er vi?</h2>
-              <MemberList
-                members={team.members.filter((m) => !isOwner(m))}
-                team={{ id: team.id, name: team.name }}
-                visitorPersonId={visitorPersonId}
-              />
-            </section>
-            <section class="ds-card" data-color="neutral">
-              <h2 class="ds-heading" data-size="sm">Verktøy teamet bruker</h2>
-              <ToolList tools={team.tools} />
-            </section>
-            <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
-              <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
-              <TeamLinks links={team.links ?? []} />
-            </section>
+          <div class="columns">
+            <div class="column">
+              <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
+                <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
+                <Mandate mandate={team.mandate} owner="team" />
+              </section>
+              <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
+                <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
+                <TeamLinks links={team.links ?? []} />
+              </section>
+            </div>
+            <div class="column">
+              <section class="ds-card" data-color="neutral">
+                <h2 class="ds-heading" data-size="sm">Hvem er vi?</h2>
+                <MemberList
+                  members={team.members.filter((m) => !isOwner(m))}
+                  team={{ id: team.id, name: team.name }}
+                  visitorPersonId={visitorPersonId}
+                />
+              </section>
+              <section class="ds-card" data-color="neutral">
+                <h2 class="ds-heading" data-size="sm">Teameier</h2>
+                <TeamOwner owners={owners} />
+              </section>
+              <section class="ds-card tools" data-color="neutral">
+                <h2 class="ds-heading" data-size="sm">Verktøy teamet bruker</h2>
+                <ToolList tools={team.tools} />
+              </section>
+            </div>
           </div>
         </>
       ) : (
@@ -86,7 +100,35 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
     max-width: 48rem;
   }
 
-  .sections {
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-size-2) var(--ds-size-3);
+  }
+
+  .kicker span {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .lead {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* Two columns like the design, one on narrow screens. */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+    gap: var(--ds-size-6);
+  }
+
+  .tools h2 {
+    margin-bottom: var(--ds-size-4);
+  }
+
+  .column {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-6);

@@ -30,7 +30,14 @@ const meta = team.members.length
 </a>
 
 <style>
+  /* The meta line sits at the bottom, so it lines up across a row of cards. */
+  .ds-card {
+    display: flex;
+    flex-direction: column;
+  }
+
   .meta {
+    margin-top: auto;
     color: var(--ds-color-text-subtle);
   }
 </style>

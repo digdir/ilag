@@ -1,12 +1,13 @@
 ---
 import { toolHref } from '../../lib/tools'
 import type { ToolSummary } from '../../types/tool'
+import Tag from '../Tag.astro'
 
 interface Props {
   tools: ToolSummary[]
 }
 
-// The tools a team uses (TO-07), each linking to its page in the toolbox.
+// The tools a team uses (TO-07), as chips linking to their pages in the toolbox.
 const { tools } = Astro.props
 ---
 
@@ -15,9 +16,7 @@ const { tools } = Astro.props
     <ul>
       {tools.map((tool) => (
         <li>
-          <a class="ds-link" href={toolHref(tool.id)}>
-            {tool.name}
-          </a>
+          <Tag href={toolHref(tool.id)}>{tool.name}</Tag>
         </li>
       ))}
     </ul>
@@ -32,7 +31,7 @@ const { tools } = Astro.props
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ds-size-2) var(--ds-size-5);
+    gap: var(--ds-size-2);
     margin: 0;
     padding: 0;
     list-style: none;

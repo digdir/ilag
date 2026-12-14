@@ -59,18 +59,18 @@ describe('team overview', () => {
     expect(html).toContain('Medlemmer ikke registrert')
   })
 
-  it('TO-05: has a name search and a filter per team type, marking each card for it', async () => {
+  it('TO-05: has a search on name and description and a filter per team type, marking each card for it', async () => {
     vi.stubGlobal('fetch', cms([skjemabygger, nettverk]))
 
     const html = await render()
 
-    expect(html).toMatch(/<label[^>]*for="team-search"[^>]*>Søk i team<\/label>/)
+    expect(html).toMatch(/<label[^>]*for="team-search"[^>]*>Søk etter team<\/label>/)
     expect(html).toContain('data-list="team"')
     expect(html).toContain('data-count-suffix="av typen"')
     expect(html).toContain('Teamtype</legend>')
     expect(html).toMatch(/name="team-type" value="5"[^>]*>\s*Fagnettverk/)
     expect(html).toMatch(/name="team-type" value="1"[^>]*>\s*Produktteam/)
-    expect(html).toContain('data-search="team skjemabygger" data-filter-type="1"')
+    expect(html).toContain('data-search="team skjemabygger utvikler og forvalter verktøyet for å lage digitale skjema." data-filter-type="1"')
     expect(html).toMatch(/data-filter-count[^>]*>\s*2 team\s*</)
     expect(html).toMatch(/id="team-tom" hidden[^>]*>\s*Ingen team passer søket\./)
   })
