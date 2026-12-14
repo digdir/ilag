@@ -1,0 +1,5 @@
+# Generated files, collapsed in pull request diffs on GitHub. Migration .ts
+# files stay visible: they can hold hand-written data steps.
+src/cms/src/migrations/*.json linguist-generated=true
+src/cms/src/payload-types.ts linguist-generated=true
+src/shared/src/payload-types.ts linguist-generated=true
