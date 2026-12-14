@@ -41,7 +41,7 @@ const colorScheme = colorSchemeFrom(Astro.cookies)
       crossorigin="anonymous"
     />
   </head>
-  <body data-color-scheme={colorScheme} data-size="md">
+  <body data-color-scheme={colorScheme} data-size="sm">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
     <SiteHeader user={Astro.locals.user} pathname={Astro.url.pathname} colorScheme={colorScheme} />
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
