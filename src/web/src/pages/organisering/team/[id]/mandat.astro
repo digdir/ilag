@@ -1,0 +1,74 @@
+---
+import Mandate from '../../../../components/Mandate.astro'
+import Layout from '../../../../layouts/Layout.astro'
+import { getTeam } from '../../../../lib/cms/teams'
+
+// A team's whole mandate (TO-04, TO-09, TO-10, TO-16); the team page shows a
+// short version that links here.
+const cookie = Astro.request.headers.get('cookie')
+const team = await getTeam(Astro.params.id!, cookie)
+if (!team) Astro.response.status = 404
+
+const teamHref = team && `/organisering/team/${team.id}`
+---
+
+<Layout
+  title={team ? `Mandat for ${team.name} — ilag` : 'Fant ikke teamet — ilag'}
+  wide
+  trail={team ? [{ label: team.name, href: teamHref! }] : []}
+  current={team && 'Mandat'}
+>
+  <div class="page">
+    {
+      team ? (
+        <>
+          <header>
+            <p class="ds-paragraph kicker" data-size="sm">
+              {[team.name, team.teamType?.name].filter(Boolean).join(' · ')}
+            </p>
+            <h1 class="ds-heading" data-size="lg">Mandat</h1>
+            <p class="ds-paragraph" data-size="lg">
+              Mandatet er avtalen mellom teamet og den som har gitt oppdraget. Det sier hvorfor teamet finnes, hva det
+              har ansvar for og hvilket handlingsrom det har.
+            </p>
+          </header>
+          <div class="ds-card" data-color="neutral">
+            <Mandate mandate={team.mandate} owner="team" headingLevel={2} />
+          </div>
+          <a class="ds-link" href={teamHref}>Tilbake til {team.name}</a>
+        </>
+      ) : (
+        <>
+          <h1 class="ds-heading" data-size="lg">Fant ikke teamet</h1>
+          <p class="ds-paragraph">Teamet finnes ikke, eller du har ikke tilgang til det.</p>
+        </>
+      )
+    }
+  </div>
+</Layout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-size-8);
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    max-width: 48rem;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .ds-card {
+    align-self: stretch;
+    max-width: 52rem;
+  }
+</style>

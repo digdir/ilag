@@ -33,3 +33,12 @@ md.core.ruler.push('designsystemet_classes', (state) => {
 
 /** HTML for markdown text, safe to put on a page with `set:html`. */
 export const renderMarkdown = (text: string): string => md.render(text)
+
+/** HTML for the first paragraph or list of markdown text, for a short version of it. */
+export const renderFirstBlock = (text: string): string => {
+  const tokens = md.parse(text, {})
+  const start = tokens.findIndex((token) => token.level === 0 && token.nesting !== -1)
+  if (start < 0) return ''
+  const end = tokens[start]!.nesting === 0 ? start : tokens.findIndex((t, i) => i > start && t.level === 0 && t.nesting === -1)
+  return md.renderer.render(tokens.slice(start, end + 1), md.options, {})
+}

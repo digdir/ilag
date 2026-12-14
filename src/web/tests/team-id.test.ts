@@ -46,16 +46,32 @@ describe('team page', () => {
     ])
   })
 
+  it('puts the mandate and links in one column, and the people and tools in the other, like the design', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+
+    const { container } = parse(await (await render('7')).text())
+    const columns = [...container.querySelectorAll('.columns > .column')].map((column) =>
+      [...column.querySelectorAll(':scope > section > h2')].map((h2) => h2.textContent),
+    )
+
+    expect(columns).toEqual([
+      ['Mandat', 'Lenker'],
+      ['Hvem er vi?', 'Teameier', 'Verktøy teamet bruker'],
+    ])
+  })
+
   it('TO-03: shows the team owner in a box of their own, with location and unit', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
 
     const html = await (await render('7')).text()
-    const [owner, members] = html.split('Hvem er vi?</h2>')
+    const [, members, owner] = html.split(/Hvem er vi\?<\/h2>|Teameier<\/h2>/)
 
     expect(members).not.toContain('Magnus Johansen')
     expect(owner).toContain('Magnus Johansen')
     expect(owner).toContain('Leikanger')
     expect(owner).toContain('Organisasjonslæring')
+    // The design's line by the team type.
+    expect(html.slice(0, html.indexOf('<h1'))).toMatch(/Teameier: Magnus Johansen/)
   })
 
   it('TO-03: finds the team owner by the role\'s code, whatever the role is called', async () => {
@@ -70,7 +86,7 @@ describe('team page', () => {
     }
     vi.stubGlobal('fetch', vi.fn(async () => json(renamed)))
 
-    const [owner, members] = (await (await render('7')).text()).split('Hvem er vi?</h2>')
+    const [, members, owner] = (await (await render('7')).text()).split(/Hvem er vi\?<\/h2>|Teameier<\/h2>/)
 
     expect(owner).toContain('Kari Nordmann')
     expect(owner).not.toContain('Ola Nordmann')
@@ -135,14 +151,14 @@ describe('team page', () => {
     expect(await (await render('8')).text()).toContain('Ingen medlemmer registrert ennå.')
   })
 
-  it('TO-07: lists the tools the team uses by name, linking to the toolbox', async () => {
+  it('TO-07: lists the tools the team uses as chips, linking to the toolbox', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
 
     const html = await (await render('7')).text()
     const [, tools] = html.split('Verktøy teamet bruker</h2>')
 
-    expect(tools).toMatch(/href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
-    expect(tools).toMatch(/href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
+    expect(tools).toMatch(/<a class="ds-tag"[^>]*href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
+    expect(tools).toMatch(/<a class="ds-tag"[^>]*href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
     expect(tools.indexOf('Figma')).toBeLessThan(tools.indexOf('OKR'))
   })
 
@@ -199,42 +215,47 @@ describe('team page', () => {
     expect(await (await render('8')).text()).toContain('Teamet har ikke lagt inn lenker ennå.')
   })
 
-  it('TO-04, TO-16: shows the approved mandate first, with its status and approval date', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(approvedMandate()) })))
+  it('TO-04, TO-16: shows the start of the approved mandate first, with its status, linking to the whole', async () => {
+    const mandate = approvedMandate({ expectations: 'Teamet eier skjemaverktøyet.\n\nOg mer som bare står på mandatsiden.' })
+    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(mandate) })))
 
     const html = await (await render('7')).text()
-    const mandate = mandateSection(html)
+    const section = mandateSection(html)
 
-    expect(html.indexOf('id="mandat"')).toBeLessThan(html.indexOf('Teameier</h2>'))
-    expect(mandate).toMatch(/<span class="ds-tag" data-color="success"[^>]*>\s*Gjeldende/)
-    expect(mandate).toContain('Godkjent 15. september 2026')
+    expect(html.indexOf('id="mandat"')).toBeLessThan(html.indexOf('Hvem er vi?</h2>'))
+    expect(section).toMatch(/<span class="ds-tag" data-color="success"[^>]*>\s*Gjeldende/)
+    expect(section).toContain('Godkjent 15. september 2026')
     for (const label of ['Hva skal vi løse?', 'Hva skal vi oppnå?', 'Hva forventes av oss?', 'Hvordan samarbeider vi med andre?']) {
-      expect(mandate).toMatch(new RegExp(`<h3[^>]*>\\s*${label.replace('?', '\\?')}`))
+      expect(section).toMatch(new RegExp(`<h3[^>]*>\\s*${label.replace('?', '\\?')}`))
     }
-    // TO-09: the fields are markdown.
-    expect(mandate).toContain('<strong>gode</strong>')
-    expect(mandate).toContain('<a href="https://example.com/innsikt" class="ds-link">innsikten</a>')
-    expect(mandate).toContain('<li>Et nytt skjema på under en dag.</li>')
-    expect(mandate).not.toContain('ikke komplett')
+    // TO-09: the fields are markdown, of which the first paragraph or list shows.
+    expect(section).toContain('<strong>gode</strong>')
+    expect(section).toContain('<li>Et nytt skjema på under en dag.</li>')
+    expect(section).toContain('Teamet eier skjemaverktøyet.')
+    expect(section).not.toContain('Og mer som bare står på mandatsiden.')
+    expect(section).toMatch(/<a class="ds-link" href="\/organisering\/team\/7\/mandat"[^>]*>Se hele mandatet<\/a>/)
+    expect(section).not.toContain('ikke komplett')
   })
 
-  it('TO-10: says the mandate is incomplete, and which fields are missing', async () => {
+  it('TO-10: says the mandate is incomplete, leaving the list of what is missing to the mandate page', async () => {
     const incomplete = approvedMandate({ status: 'draft', _status: 'draft', approvedAt: null, outcomes: null, collaboration: '  ' })
     vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(incomplete) })))
 
-    const mandate = mandateSection(await (await render('7')).text())
+    const section = mandateSection(await (await render('7')).text())
 
-    expect(mandate).toMatch(/<div class="ds-alert" data-color="warning"[^>]*>[\s\S]*Mandatet er ikke komplett\. Teamet fyller ut resten selv/)
-    expect(mandate).toMatch(/<li[^>]*>Hva skal vi oppnå\?<\/li>\s*<li[^>]*>Hvordan samarbeider vi med andre\?<\/li>/)
-    expect(mandate.match(/Ikke registrert ennå/g)).toHaveLength(2)
+    expect(section).toMatch(/<div class="ds-alert" data-color="warning"[^>]*>[\s\S]*Mandatet er ikke komplett\. Teamet fyller ut resten selv/)
+    expect(section).not.toMatch(/<li[^>]*>Hva skal vi oppnå\?<\/li>/)
+    expect(section.match(/Ikke registrert ennå/g)).toHaveLength(2)
     // TO-16: a mandate that has never been approved is a draft, which only its editors get.
-    expect(mandate).toMatch(/data-color="warning"[^>]*>\s*Utkast/)
-    expect(mandate).toContain('Ikke godkjent ennå')
+    expect(section).toMatch(/data-color="warning"[^>]*>\s*Utkast/)
+    expect(section).toContain('Ikke godkjent ennå')
   })
 
   it('says so when the team has no mandate the visitor may see', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined() })))
-    expect(mandateSection(await (await render('7')).text())).toContain('Mandat ikke registrert.')
+    const section = mandateSection(await (await render('7')).text())
+    expect(section).toContain('Mandat ikke registrert.')
+    expect(section).not.toContain('Se hele mandatet')
 
     vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
     expect(mandateSection(await (await render('8')).text())).toContain('Mandat ikke registrert.')

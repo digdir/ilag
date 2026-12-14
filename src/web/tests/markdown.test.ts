@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { renderMarkdown } from '../src/lib/markdown'
+import { renderFirstBlock, renderMarkdown } from '../src/lib/markdown'
 
 // Mandates are written in markdown in the admin panel (TO-09) and rendered on
 // the server without raw HTML (ADR-0007).
@@ -35,5 +35,21 @@ describe('renderMarkdown', () => {
     expect(html).not.toMatch(/<h\d/)
     expect(html).not.toContain('<img')
     expect(html).toContain('# Overskrift')
+  })
+})
+
+describe('renderFirstBlock', () => {
+  it('TO-04: renders only the first paragraph or list, with the same classes', () => {
+    expect(renderFirstBlock('Første **avsnitt**.\n\nAndre avsnitt.')).toBe(
+      '<p class="ds-paragraph">Første <strong>avsnitt</strong>.</p>\n',
+    )
+    expect(renderFirstBlock('- En\n- To\n\nEtter listen.')).toBe(
+      '<ul class="ds-list">\n<li>En</li>\n<li>To</li>\n</ul>\n',
+    )
+  })
+
+  it('renders nothing for empty text, and escapes raw HTML', () => {
+    expect(renderFirstBlock('  ')).toBe('')
+    expect(renderFirstBlock('<script>x</script>')).not.toContain('<script>')
   })
 })
