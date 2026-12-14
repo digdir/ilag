@@ -1,64 +1,72 @@
 ---
+import { icons } from '../../lib/icons'
 import type { Entry } from '../../types/frontPage'
 
 interface Props {
   entries: Entry[]
 }
 
-// The entrances at the bottom of the front page, side by side on a tinted
-// panel: for new employees (FS-02), for those who are to set up a team
-// (FS-03), or whatever administrators add. Each link is a button; the first
-// is the main one.
+// The entrances at the bottom of the front page as yellow cards side by side,
+// one column on narrow screens: for new employees (FS-02), for those who are
+// to set up a team (FS-03), or whatever administrators add. The whole card is
+// the link, with the icon administrators chose.
 const { entries } = Astro.props
 ---
 
-<div class="entries">
+<ul class="entries">
   {
-    entries.map((entry, i) => (
-      <section aria-labelledby={`inngang-${i}`}>
-        <h2 class="ds-heading" data-size="sm" id={`inngang-${i}`}>
-          {entry.title}
-        </h2>
-        {entry.text && <p class="ds-paragraph">{entry.text}</p>}
-        {entry.links?.length ? (
-          <div class="buttons">
-            {entry.links.map((link, j) => (
-              <a class="ds-button" data-variant={j === 0 ? 'primary' : 'secondary'} data-size="sm" href={link.href}>
-                {link.label}
-              </a>
-            ))}
-          </div>
-        ) : null}
-      </section>
-    ))
+    entries.map((entry) => {
+      const Icon = icons[entry.icon]
+      return (
+        <li>
+          <a class="ds-card" data-color="brand3" data-variant="tinted" href={entry.href}>
+            <Icon class="icon" aria-hidden="true" />
+            <h2 class="ds-heading" data-size="xs">
+              {entry.title}
+            </h2>
+            {entry.text && <p class="ds-paragraph">{entry.text}</p>}
+          </a>
+        </li>
+      )
+    })
   }
-</div>
+</ul>
 
 <style>
   .entries {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--ds-size-7) var(--ds-size-10);
-    margin-block-start: var(--ds-size-10);
-    padding: var(--ds-size-8);
-    border-radius: var(--ds-border-radius-lg);
-    background: var(--ds-color-accent-surface-tinted);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--ds-size-4);
+    margin: var(--ds-size-6) 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  section {
+  li {
+    display: flex;
+  }
+
+  li > .ds-card {
     display: flex;
     flex-direction: column;
-    gap: var(--ds-size-3);
-  }
-
-  .ds-paragraph {
-    color: var(--ds-color-neutral-text-subtle);
-  }
-
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
     gap: var(--ds-size-2);
-    margin-block-start: var(--ds-size-1);
+    flex: 1;
+    /* No outline, as in the design. */
+    --dsc-card-border-color: transparent;
+  }
+
+  li > .ds-card > * {
+    margin: 0;
+  }
+
+  /* Underlined as in the design, where other card links leave it out;
+     Designsystemet thickens it under the pointer. */
+  li > .ds-card > h2 {
+    text-decoration-line: underline;
+  }
+
+  .icon {
+    font-size: var(--ds-size-9);
+    color: var(--ds-color-brand3-text-default);
   }
 </style>

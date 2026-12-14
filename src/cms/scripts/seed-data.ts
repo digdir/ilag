@@ -1102,9 +1102,9 @@ export const governanceFoundation = {
   ),
 }
 
-// The front page (3.15), with the prototype's texts. The prototype's third
-// entrance is about OKR, which ilag doesn't have yet. The changes in ilag
-// (FS-06) are markdown files in the frontend (ADR-0011), not seed data.
+// The front page (3.15), with the prototype's texts and the ilag 2.0
+// design's three entrances. The changes in ilag (FS-06) are markdown files in
+// the frontend (ADR-0011), not seed data.
 export const frontPage = {
   eyebrow: 'Rammeverk for team og leveranser',
   title: 'Slik jobber vi sammen i Digdir',
@@ -1112,17 +1112,22 @@ export const frontPage = {
     'ilag er vår felles måte å jobbe sammen på – der vi bygger tillit, deler ansvar og drar i samme retning som ett lag.',
   entries: [
     {
-      title: 'Ny i Digdir?',
-      text: 'Start med organisasjonen og begrepene. Da blir resten av rammeverket lettere å lese.',
-      links: [
-        { label: 'Se organisasjonen', href: '/organisering/linjeorganisasjon' },
-        { label: 'Begreper', href: '/verktoy/begreper' },
-      ],
+      title: 'Se organisasjonen',
+      text: 'Ny i Digdir? Start med hvordan Digdir er organisert.',
+      href: '/organisering/linjeorganisasjon',
+      icon: 'Buildings3' as const,
     },
     {
-      title: 'Skal du etablere et team?',
-      text: 'Veiviseren tar deg gjennom noen spørsmål og foreslår arbeidsform, mandatkrav og roller.',
-      links: [{ label: 'Start veiviseren', href: '/verktoy/veiviser' }],
+      title: 'Start veiviseren',
+      text: 'Skal du etablere et team? Veiviseren foreslår arbeidsform, mandatkrav og roller.',
+      href: '/verktoy/veiviser',
+      icon: 'Compass' as const,
+    },
+    {
+      title: 'Finn teamet ditt',
+      text: 'Se alle team i Digdir og hva de jobber med.',
+      href: '/organisering/team',
+      icon: 'PersonGroup' as const,
     },
   ],
 }

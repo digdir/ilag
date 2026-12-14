@@ -18,7 +18,7 @@ const slug = 'forside'
 const as = (u: User) => ({ user: { ...u, collection: 'brukere' as const }, overrideAccess: false })
 const titleOf = (doc: FrontPage) => doc.title
 const withLink = (href: string) => ({
-  entries: [{ title: 'Skal du etablere et team?', links: [{ label: 'Start veiviseren', href }] }],
+  entries: [{ title: 'Start veiviseren', href, icon: 'Compass' as const }],
 })
 
 describe('Forside', () => {
@@ -71,7 +71,7 @@ describe('Forside', () => {
   it.each(['/verktoy/veiviser', 'https://www.digdir.no/'])('FS-02, FS-03: accepts the link %s', async (href) => {
     const saved = await payload.updateGlobal({ slug, data: withLink(href), ...as(admin) })
 
-    expect(saved.entries?.[0].links?.[0].href).toBe(href)
+    expect(saved.entries?.[0].href).toBe(href)
   })
 
   it.each(['javascript:alert(1)', '//evil.example.com', 'www.digdir.no', 'verktoy/veiviser'])(
