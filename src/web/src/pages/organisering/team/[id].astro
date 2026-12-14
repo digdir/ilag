@@ -1,7 +1,7 @@
 ---
+import Mandate from '../../../components/Mandate.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
-import MandateSummary from '../../../components/team/MandateSummary.astro'
 import MemberList from '../../../components/team/MemberList.astro'
 import TeamLinks from '../../../components/team/TeamLinks.astro'
 import TeamOwner from '../../../components/team/TeamOwner.astro'
@@ -48,7 +48,7 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
             <div class="column">
               <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
                 <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
-                <MandateSummary mandate={team.mandate} href={`/organisering/team/${team.id}/mandat`} />
+                <Mandate mandate={team.mandate} owner="team" />
               </section>
               <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
                 <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
