@@ -47,16 +47,16 @@
   inset: 0;
 }
 
-/* Card link: a ds-card that is a link. It greys under the pointer like a row
-   link, whatever its data-color, where Designsystemet would tint it in its
-   own colour (blue for accent). ilag also leaves out the underline
+/* Card link: a ds-card that is a link. It shades under the pointer in its own
+   data-color: neutral cards grey like a row link, the front page's yellow
+   entrances turn a darker yellow. ilag also leaves out the underline
    Designsystemet puts on the heading. */
 a.ds-card:hover {
-  background: var(--ds-color-neutral-surface-hover);
+  background: var(--ds-color-surface-hover);
 }
 
 a.ds-card:active {
-  background: var(--ds-color-neutral-surface-active);
+  background: var(--ds-color-surface-active);
 }
 
 a.ds-card :is(h1, h2, h3, h4, h5, h6) {
