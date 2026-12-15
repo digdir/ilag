@@ -339,17 +339,24 @@ export const Mandates: CollectionConfig = {
         condition: (data) => !data?.team,
       },
     },
-    ...MANDATE_FIELDS.map(
-      ({ name, label, help }, index): TextareaField => ({
-        name,
-        type: 'textarea',
-        label,
-        // Checked when the mandate is approved, not for drafts.
-        required: true,
-        // The markdown help once, under the first field: it is the same for all four.
-        admin: { description: index === 0 ? `${help} ${MARKDOWN_HELP}` : help },
-      }),
-    ),
+    {
+      // Without a name, the group only shows the markdown help once, above
+      // the fields. They are stored as if it weren't there. Payload shows the
+      // description only when there is a label.
+      type: 'group',
+      label: 'Mandatet',
+      admin: { description: MARKDOWN_HELP },
+      fields: MANDATE_FIELDS.map(
+        ({ name, label, help }): TextareaField => ({
+          name,
+          type: 'textarea',
+          label,
+          // Checked when the mandate is approved, not for drafts.
+          required: true,
+          admin: { description: help },
+        }),
+      ),
+    },
     {
       name: 'approvedAt',
       type: 'date',

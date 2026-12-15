@@ -228,7 +228,7 @@ export interface Mandate {
    */
   unit?: (number | null) | Unit;
   /**
-   * Gi en presis og avgrenset beskrivelse av problemet eller behovet som skal løses. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   * Gi en presis og avgrenset beskrivelse av problemet eller behovet som skal løses.
    */
   problem: string;
   /**
