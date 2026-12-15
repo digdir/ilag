@@ -4,6 +4,7 @@ import { isAdmin } from '../access/isAdmin'
 import { isIntegration } from '../access/isIntegration'
 import { IMPORT_TASKS } from '../collections/ImportRuns'
 import { serverURL } from '../urls'
+import { decodeText } from './csv'
 import { readPeopleFile } from './people'
 import { HOLD_BELOW_SHARE, MAX_FILE_BYTES } from './settings'
 import { readUnitFile } from './units'
@@ -38,8 +39,10 @@ const receive =
     if (Number(req.headers.get('content-length') ?? 0) > MAX_FILE_BYTES) {
       return problem(413, 'The file is larger than 5 MB')
     }
-    const text = (await req.text?.()) ?? ''
-    if (Buffer.byteLength(text) > MAX_FILE_BYTES) return problem(413, 'The file is larger than 5 MB')
+    // Read the bytes rather than text: req.text() always assumes UTF-8.
+    const bytes = new Uint8Array((await req.arrayBuffer?.()) ?? new ArrayBuffer(0))
+    if (bytes.byteLength > MAX_FILE_BYTES) return problem(413, 'The file is larger than 5 MB')
+    const text = decodeText(bytes)
 
     const file = read(kind, text)
     if ('errors' in file) return Response.json({ errors: file.errors }, { status: 400 })

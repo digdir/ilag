@@ -1,7 +1,26 @@
-// A small CSV reader for the files from the authoritative source: UTF-8 with
-// or without a byte order mark, comma or semicolon, values optionally in
-// double quotes, and a leading `#TYPE …` line from older versions of
-// PowerShell's Export-Csv.
+// A small CSV reader for the files from the authoritative source: UTF-8 or
+// UTF-16 with or without a byte order mark, comma or semicolon, values
+// optionally in double quotes, and a leading `#TYPE …` line from older
+// versions of PowerShell's Export-Csv.
+
+// Turns the bytes of a file into text. Windows saves "Unicode" files as
+// UTF-16, so a file is UTF-16 when it starts with UTF-16's byte order mark,
+// or, without one, when the first character has a zero byte: the header
+// always starts with a letter, a digit, a quote or #, which take one byte in
+// UTF-8 and two, one of them zero, in UTF-16. Anything else is read as UTF-8.
+export const decodeText = (bytes: Uint8Array): string => {
+  const [b0, b1] = bytes
+  const utf16 = (littleEndian: boolean, skip: number) => {
+    const body = bytes.subarray(skip, skip + ((bytes.length - skip) & ~1))
+    const ordered = littleEndian ? body : Buffer.from(body).swap16()
+    return new TextDecoder('utf-16le').decode(ordered)
+  }
+  if (b0 === 0xff && b1 === 0xfe) return utf16(true, 2)
+  if (b0 === 0xfe && b1 === 0xff) return utf16(false, 2)
+  if (bytes.length >= 2 && b0 !== 0 && b1 === 0) return utf16(true, 0)
+  if (bytes.length >= 2 && b0 === 0 && b1 !== 0) return utf16(false, 0)
+  return new TextDecoder('utf-8').decode(bytes)
+}
 
 export type CsvRow = {
   // The line in the file, counting from 1, as the sender sees it.
