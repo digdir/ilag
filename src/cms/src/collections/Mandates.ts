@@ -31,12 +31,29 @@ import { collectionGroups } from './groups'
 
 
 // The template's fields, in its order. Plain text in markdown; the frontend
-// renders it without raw HTML (ADR-0007).
+// renders it without raw HTML (ADR-0007). The help texts fit both teams and
+// units, and are the same as in Vedlegg 3.
 export const MANDATE_FIELDS = [
-  { name: 'problem', label: 'Hva skal vi løse?' },
-  { name: 'outcomes', label: 'Hva skal vi oppnå?' },
-  { name: 'expectations', label: 'Hva forventes av oss?' },
-  { name: 'collaboration', label: 'Hvordan samarbeider vi med andre?' },
+  {
+    name: 'problem',
+    label: 'Hva skal vi løse?',
+    help: 'Gi en presis og avgrenset beskrivelse av problemet eller behovet som skal løses.',
+  },
+  {
+    name: 'outcomes',
+    label: 'Hva skal vi oppnå?',
+    help: 'Beskriv konkrete, målbare resultater og gevinster (evt. OKR). Tenk suksesskriterier som gjør oss i stand til å vite at teamet/enheten leverer godt nok.',
+  },
+  {
+    name: 'expectations',
+    label: 'Hva forventes av oss?',
+    help: 'Beskriv forventninger og retning for teamet/enheten (fra DFD, TLG, nærmeste leder eller teameier), konkrete ansvarsområder og oppgaver og hvem teamet/enheten rapporterer til.',
+  },
+  {
+    name: 'collaboration',
+    label: 'Hvordan samarbeider vi med andre?',
+    help: 'Beskriv samspill og samarbeidsområder med andre enheter, team eller eksterne aktører.',
+  },
 ] as const
 
 type MandateField = (typeof MANDATE_FIELDS)[number]['name']
@@ -323,14 +340,14 @@ export const Mandates: CollectionConfig = {
       },
     },
     ...MANDATE_FIELDS.map(
-      ({ name, label }, index): TextareaField => ({
+      ({ name, label, help }, index): TextareaField => ({
         name,
         type: 'textarea',
         label,
         // Checked when the mandate is approved, not for drafts.
         required: true,
-        // Once, under the first field: it is the same for all four.
-        admin: index === 0 ? { description: MARKDOWN_HELP } : {},
+        // The markdown help once, under the first field: it is the same for all four.
+        admin: { description: index === 0 ? `${help} ${MARKDOWN_HELP}` : help },
       }),
     ),
     {

@@ -228,11 +228,20 @@ export interface Mandate {
    */
   unit?: (number | null) | Unit;
   /**
-   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   * Gi en presis og avgrenset beskrivelse av problemet eller behovet som skal løses. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
    */
   problem: string;
+  /**
+   * Beskriv konkrete, målbare resultater og gevinster (evt. OKR). Tenk suksesskriterier som gjør oss i stand til å vite at teamet/enheten leverer godt nok.
+   */
   outcomes: string;
+  /**
+   * Beskriv forventninger og retning for teamet/enheten (fra DFD, TLG, nærmeste leder eller teameier), konkrete ansvarsområder og oppgaver og hvem teamet/enheten rapporterer til.
+   */
   expectations: string;
+  /**
+   * Beskriv samspill og samarbeidsområder med andre enheter, team eller eksterne aktører.
+   */
   collaboration: string;
   /**
    * Dagens dato hvis tomt når mandatet godkjennes. Kan ikke være frem i tid.
