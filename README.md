@@ -66,6 +66,18 @@ branches don't drop each other's tables. It starts empty, not as a copy of
 users gets the test data from `pnpm db:seed` once the CMS has loaded, so you can
 log in as `admin@example.com`.
 
+## Test data in a test environment
+
+Where `TEST_DATA=on`, as in tt02, administrators get a **Testdata** page in the
+admin panel (under «Testmiljø»). Tick the parts you want and click **Legg inn
+testdata** or **Fjern testdata**.
+
+- No users are created.
+- Removing deletes only what the page added, and keeps records that have been
+  edited or that other data still uses.
+
+To try it locally, set `TEST_DATA=on` in `src/cms/.env`.
+
 ## Ports
 
 | Service | Port |

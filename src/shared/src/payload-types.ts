@@ -154,6 +154,7 @@ export interface Config {
   locale: null;
   widgets: {
     'my-teams': MyTeamsWidget;
+    'test-data': TestDataWidget;
     collections: CollectionsWidget;
   };
   user: User;
@@ -1516,6 +1517,16 @@ export interface PayloadJobsStatsSelect<T extends boolean = true> {
  * via the `definition` "my-teams_widget".
  */
 export interface MyTeamsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "test-data_widget".
+ */
+export interface TestDataWidget {
   data?: {
     [k: string]: unknown;
   };

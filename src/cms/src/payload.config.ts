@@ -29,6 +29,7 @@ import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
 import { importTasks } from './imports/tasks'
 import { health } from './endpoints/health'
+import { testDataEnabled, testDataEndpoints } from './seed/endpoints'
 import { search } from './search'
 import { serverURL, webURL } from './urls'
 import { poolConfig } from './utils/database'
@@ -49,6 +50,11 @@ export default buildConfig({
     components: {
       afterLogin: ['/components/ProviderLoginButtons#ProviderLoginButtons'],
       actions: ['/components/GoToWebsite#GoToWebsite'],
+      // The Testdata page, only in a test environment and for administrators.
+      afterNavLinks: ['/components/TestData#TestDataNav'],
+      views: {
+        testData: { Component: '/components/TestData#TestDataView', path: '/testdata' },
+      },
     },
     // Teameiere and teamledere see only their own teams on the dashboard
     // (TO-08, RO-06); administrators and redaktører see Payload's cards for the
@@ -62,11 +68,23 @@ export default buildConfig({
           label: { nb: 'Dine team', en: 'Your teams' },
           minWidth: 'full',
         },
+        // A card for the Testdata page, only in a test environment and for
+        // administrators.
+        {
+          slug: 'test-data',
+          Component: '/components/TestData#TestData',
+          label: { nb: 'Testdata', en: 'Test data' },
+          minWidth: 'full',
+        },
       ],
       // Redaktører get the cards for the collections they maintain, and their
       // teams if they also edit teams; MyTeams shows nothing when they don't.
       defaultLayout: ({ req }) => {
-        if (isAdmin(req.user)) return [{ widgetSlug: 'collections', width: 'full' }]
+        if (isAdmin(req.user))
+          return [
+            { widgetSlug: 'collections', width: 'full' },
+            ...(testDataEnabled() ? [{ widgetSlug: 'test-data', width: 'full' } as const] : []),
+          ]
         if (isEditor(req.user))
           return [
             { widgetSlug: 'my-teams', width: 'full' },
@@ -121,7 +139,7 @@ export default buildConfig({
     // The tests run jobs themselves, when they need them.
     shouldAutoRun: () => process.env.NODE_ENV !== 'test',
   },
-  endpoints: [health],
+  endpoints: [health, ...testDataEndpoints],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
