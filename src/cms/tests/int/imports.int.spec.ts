@@ -3,7 +3,7 @@ import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { parseCsv } from '@/imports/csv'
+import { decodeText, parseCsv } from '@/imports/csv'
 import { importEndpoints } from '@/imports/endpoints'
 import { readPeopleFile } from '@/imports/people'
 import { readUnitFile } from '@/imports/units'
@@ -50,14 +50,24 @@ const csv = (lines: string[]) => lines.join('\r\n') + '\r\n'
 const [receiveUnits, unitStatus] = importEndpoints('units')
 const [receivePeople] = importEndpoints('people')
 
-const request = (body: string, user: User | null, type = 'text/csv; charset=utf-8', routeParams = {}) =>
-  ({
+// A body given as text is sent as UTF-8, as most senders do; bytes as they are.
+const request = (body: string | Uint8Array, user: User | null, type = 'text/csv; charset=utf-8', routeParams = {}) => {
+  const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
+  return {
     payload,
     user,
     headers: new Headers({ 'content-type': type }),
-    text: async () => body,
+    arrayBuffer: async () => bytes.slice().buffer,
     routeParams,
-  }) as unknown as PayloadRequest
+  } as unknown as PayloadRequest
+}
+
+// The text in UTF-16, as Windows saves a "Unicode" file, with or without a
+// byte order mark.
+const utf16le = (text: string, bom = true) =>
+  new Uint8Array(Buffer.concat([Buffer.from(bom ? [0xff, 0xfe] : []), Buffer.from(text, 'utf16le')]))
+const utf16be = (text: string, bom = true) =>
+  new Uint8Array(Buffer.concat([Buffer.from(bom ? [0xfe, 0xff] : []), Buffer.from(text, 'utf16le').swap16()]))
 
 const runJobs = () => payload.jobs.run({ queue: 'imports' })
 const findRun = (id: number) => payload.findByID({ collection: 'importkjoringer', id }) as Promise<ImportRun>
@@ -81,6 +91,27 @@ describe('CSV files', () => {
 
   it('detects a comma as separator', () => {
     expect(parseCsv('a,b\n1,2').rows[0]!.values).toEqual(['1', '2'])
+  })
+
+  it('reads UTF-8 and UTF-16, with or without a byte order mark', () => {
+    const text = '"0000PERNR";"0002VORNA"\r\n"4720";"Åse Ødegård"\r\n'
+    const files = {
+      'UTF-8': new TextEncoder().encode(text),
+      'UTF-8 with BOM': new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(text)]),
+      'UTF-16 LE with BOM': utf16le(text),
+      'UTF-16 LE': utf16le(text, false),
+      'UTF-16 BE with BOM': utf16be(text),
+      'UTF-16 BE': utf16be(text, false),
+    }
+    for (const [encoding, bytes] of Object.entries(files)) {
+      const file = parseCsv(decodeText(bytes))
+      expect({ encoding, header: file.header, values: file.rows[0]!.values }).toEqual({
+        encoding,
+        header: ['0000PERNR', '0002VORNA'],
+        values: ['4720', 'Åse Ødegård'],
+      })
+    }
+    expect(decodeText(new Uint8Array())).toBe('')
   })
 })
 
@@ -243,6 +274,16 @@ describe('The import endpoints and jobs', () => {
     expect(res.status).toBe(400)
     expect((await res.json()).errors).toHaveLength(1)
     expect((await payload.count({ collection: 'importkjoringer' })).totalDocs).toBe(0)
+  })
+
+  it('accepts a people file saved as UTF-16, and keeps its letters', async () => {
+    const res = await receivePeople!.handler(request(utf16le(csv(PEOPLE)), integration))
+    expect(res.status).toBe(202)
+    const accepted = await res.json()
+    expect(accepted).toMatchObject({ status: 'queued', rows: 5, people: 4 })
+    // The run keeps the file as text. The next test's file replaces this run
+    // before it is applied.
+    expect((await findRun(accepted.importRunId)).file).toContain('Åse')
   })
 
   it('ADR-0003: applies people before units, and links them when the units arrive', async () => {

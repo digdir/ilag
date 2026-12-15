@@ -36,7 +36,9 @@ Content-Type: text/csv; charset=utf-8
 
 ## The file
 
-- UTF-8, with or without a byte order mark.
+- UTF-8 or UTF-16, with or without a byte order mark. UTF-16 is what
+  Windows calls «Unicode». ilag works out which from the bytes, not from
+  `charset` in `Content-Type`.
 - The first line is the header, with SAP's field names. ilag matches them
   without regard to case or surrounding spaces, in any order. A leading
   `#TYPE …` line from older versions of `Export-Csv` is ignored.

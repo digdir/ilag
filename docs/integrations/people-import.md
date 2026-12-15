@@ -39,7 +39,9 @@ Content-Type: text/csv; charset=utf-8
 
 ## The file
 
-- UTF-8, with or without a byte order mark.
+- UTF-8 or UTF-16, with or without a byte order mark. UTF-16 is what
+  Windows calls «Unicode». ilag works out which from the bytes, not from
+  `charset` in `Content-Type`.
 - Semicolon as separator. ilag detects the separator from the header, so a
   comma also works, as in the unit file.
 - The first line is the header, with SAP's field names. ilag matches them
