@@ -1,15 +1,15 @@
 # Deploying ilag to DIS
 
-ilag runs on DIS Core (Digdir Infrastructure Services) in `tt02` and `prod`,
-in the namespace `product-ilag`. Deployment is pull-based: GitHub Actions publish the
+ilag runs on DIS Core (Digdir Infrastructure Services) in `tt02` and `prod`, in the
+namespace `product-ilag`. Deployment is pull-based: GitHub Actions publish the
 manifests in this folder as an OCI artifact, and Flux in the cluster applies
 them. Nothing in this repository talks to the cluster.
 
 ```
 build-images.yml        ghcr.io/digdir/ilag-{cms,web}:<sha>
        │
-publish-syncroot.yml    oci://altinncr.azurecr.io/ilag/syncroot:<env>       → Flux in dis-core
-                        oci://altinncr.azurecr.io/ilag/edge-syncroot:<env>  → Flux in dis-edge (by hand)
+publish-syncroot.yml    oci://altinncr.azurecr.io/ilag/syncroot:tt02       → Flux in dis-core
+                        oci://altinncr.azurecr.io/ilag/edge-syncroot:tt02  → Flux in dis-edge (by hand)
        │
 dis-core pulls the images through altinncr's cache:
 altinncr.azurecr.io/ghcr.io/digdir/ilag-{cms,web}:<sha>
@@ -21,7 +21,7 @@ as custom resources and created by the DIS operators, not in Terraform.
 ## Layout
 
 ```
-syncroot/              dis-core, oci://altinncr.azurecr.io/ilag/syncroot:<env>
+syncroot/              dis-core, oci://altinncr.azurecr.io/ilag/syncroot:tt02
   base/
     platform.yaml        identities ilag-cms and ilag-db-admin, the DatabaseServer and
                          Database ilag (PostgreSQL 17), the Vault ilag and the
@@ -29,23 +29,21 @@ syncroot/              dis-core, oci://altinncr.azurecr.io/ilag/syncroot:<env>
     httproute.yaml       Traefik route: /admin, /api, /_next to the CMS, the rest to the frontend
     cms.yaml             Deployment, Service and Linkerd policy for src/cms
     web.yaml             ServiceAccount, Deployment, Service and Linkerd policy for src/web
-  tt02/  prod/            overlays: image tags, URLs, Entra group, server size
-edge-syncroot/         dis-edge, oci://altinncr.azurecr.io/ilag/edge-syncroot:<env>
+  tt02/                  overlay: image tags, URLs, Entra group, server size
+edge-syncroot/         dis-edge, oci://altinncr.azurecr.io/ilag/edge-syncroot:tt02
   base/route.yaml        Envoy Backend, BackendTLSPolicy and HTTPRoute to the dis-core name
-  tt02/  prod/            overlays: edge and core hostnames
+  tt02/                  overlay: edge and core hostnames
 ```
 
 The overlay folder name is the OCI tag, and Flux reads the folder of the same
-name. Each environment is its own cluster, so the same names in `base/` (the
-`Vault`, the `DatabaseServer`, the identities) become separate Azure resources
-in tt02 and prod.
+name.
 
 ## Hostnames and paths
 
-| Environment | Public (dis-edge) | Core (dis-core) |
-| --- | --- | --- |
-| tt02 | `ilag.tt02.dis.altinn.cloud` | `ilag.tt02.dis-core.altinn.cloud` |
-| prod | `ilag.prod.dis.altinn.cloud` | `ilag.prod.dis-core.altinn.cloud` |
+| Public (dis-edge) | Core (dis-core) |
+| --- | --- |
+| `ilag.tt02.dis.altinn.cloud` | `ilag.tt02.dis-core.altinn.cloud` |
+| `ilag.prod.dis.altinn.cloud` | `ilag.prod.dis-core.altinn.cloud` |
 
 The edge forwards everything on the public name to the core name, rewriting
 the Host header. On dis-core the CMS and the frontend share the hostname:
@@ -57,9 +55,8 @@ edge: the overlay's `ilag-web-config` sets `CMS_URL`, which the frontend reads
 when it starts. The images hold no environment's URLs, so the same image runs
 in every environment.
 
-tt02 and prod use the same Entra ID app registration. It needs a redirect URI
-for each public name,
-`https://ilag.<env>.dis.altinn.cloud/api/brukere/oauth/entra/callback`. The CMS
+The Entra ID app registration needs the redirect URI
+`https://ilag.tt02.dis.altinn.cloud/api/brukere/oauth/entra/callback`. The CMS
 builds it from `NEXT_PUBLIC_SERVER_URL`, so the Host rewrite doesn't affect it.
 
 ## Deploying
@@ -67,16 +64,12 @@ builds it from `NEXT_PUBLIC_SERVER_URL`, so the Host rewrite doesn't affect it.
 - **tt02** deploys on every push to `main`: `build-images.yml` builds both
   images tagged with the commit sha and calls `publish-syncroot.yml` for tt02
   with that sha. It publishes only `syncroot/`.
-- **prod** deploys only by hand: run **Publish syncroots** with `prod`. It
-  takes the image tag from the syncroot last published to tt02
-  (`oci://altinncr.azurecr.io/ilag/syncroot:tt02`), so prod gets exactly the
-  images tt02 runs, and refuses an image tag typed in. The manifests come from
-  the head of `main`. It doesn't wait for tt02 to be healthy: check tt02 first.
+- **prod** deploys when someone runs **Publish syncroots** with `prod`. It
+  takes the image tag last published to tt02.
 - **The edge route** (`edge-syncroot/`) is published only when someone runs
   **Publish syncroots** by hand with **publish-edge** ticked. That makes ilag
   public; see «Before the first deploy».
-- **Roll back** tt02 by running **Publish syncroots** with an older sha, and
-  prod by promoting again after that. That only
+- **Roll back** by running **Publish syncroots** with an older sha. That only
   moves the image tag: the manifests still come from the head of `main`, and
   database migrations are not reverted. Left empty, it deploys the head of
   `main`.
@@ -107,23 +100,14 @@ from `DB_NAME`. After changing a collection, create a migration with
 without it Payload writes the migration for the schema `public`, which fails
 on DIS.
 
-Each overlay gives its environment's admin group the vault (`groupObjectId`),
-Owner on the database and the server's `debugAccess`:
-
-| Environment | Group | Object ID | Server |
-| --- | --- | --- | --- |
-| tt02 | DIS AKS Admin Dev ILAG | `8784dc9b-88aa-4bcb-a0b3-84a115524e12` | `serverType: dev` |
-| prod | DIS AKS Admin Prod ILAG | `da89cbd5-20b4-4f40-a1dd-2c4a534b46ba` | `serverType: prod` |
-
-Everyone in the prod group can read and change all data in prod, past
-Payload's access control, so keep the group small. Membership is managed
-outside this repository. The database is kept if the resource is deleted
+The tt02 overlay gives the group DIS AKS Admin Dev ILAG the vault
+(`groupObjectId`), Owner on the database and the server's `debugAccess`. The
+server is `serverType: dev`. The database is kept if the resource is deleted
 (`deletionPolicy: Retain`).
 
 `TEST_DATA=on` in the tt02 overlay lets administrators add and remove the
 test data in the admin panel; see «Test data in a test
-environment» in the root README. Never set it in prod: `syncroot-validate.yml`
-fails if the rendered prod overlay has it.
+environment» in the root README. Never set it in prod.
 
 ## Secrets
 
@@ -132,27 +116,21 @@ The `ExternalSecret` in `platform.yaml` copies these from the Key Vault the
 
 | Key in Key Vault | Becomes |
 | --- | --- |
-| `payload-secret` | `PAYLOAD_SECRET`, generated once per environment (`openssl rand -hex 32`) and never changed |
+| `payload-secret` | `PAYLOAD_SECRET`, generated once (`openssl rand -hex 32`) and never changed |
 | `entra-client-secret` | `ENTRA_CLIENT_SECRET` |
 
-Someone in the environment's admin group writes them after the first
-reconcile, when the vault exists. Give prod its own client secret on the app
-registration, so one environment's can be rotated without the other. Until then the CMS stays in `CreateContainerConfigError`.
+Someone in the admin group writes them after the first reconcile, when the
+vault exists. Until then the CMS stays in `CreateContainerConfigError`.
 `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID` are not secret and are set in the
 overlay's `ilag-cms-config`. While they are empty, Entra ID login is off and
 only email and password work.
 
 ## Before the first deploy
 
-These apply to each environment. For prod, the platform team also sets up Flux
-for `ilag/syncroot:prod` in dis-core and `ilag/edge-syncroot:prod` in dis-edge.
-
-- Create the GitHub environment on the repository, limited to the branch
-  `main`, before the workflows are merged. An environment that the first run
-  creates has no protection. Give it the `DIS_SYNCROOT_AZURE_*` secrets if
-  they are set per environment. `prod` has no required reviewers: anyone who
-  can run workflows on `main` can promote tt02 to prod.
-- Add the environment's redirect URI to the app registration.
+- Create the GitHub environment `tt02` on the repository, limited to the
+  branch `main`, before the workflows are merged. An environment that the
+  first run creates has no protection.
+- Add the redirect URI above to the app registration.
 - Write the two vault secrets after the first reconcile.
 - Make the GHCR packages `ilag-cms` and `ilag-web` public, or give altinncr's
   cache rule for `ghcr.io/digdir/*` credentials for them.
@@ -180,9 +158,7 @@ for `ilag/syncroot:prod` in dis-core and `ilag/edge-syncroot:prod` in dis-edge.
 
 ```bash
 kustomize build syncroot/tt02
-kustomize build syncroot/prod
 kustomize build edge-syncroot/tt02
-kustomize build edge-syncroot/prod
 
 kustomize build syncroot/tt02 | kubeconform -strict -summary \
   -schema-location default \
