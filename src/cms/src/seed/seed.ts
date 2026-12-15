@@ -9,9 +9,10 @@ import type { ImportError } from '../imports/csv'
 import { readPeopleFile } from '../imports/people'
 import { runImport } from '../imports/run'
 import { readUnitFile } from '../imports/units'
+import { partCollections, TEST_DATA_PARTS, withDependents, withNeeds } from './parts'
 
 // The test data: `pnpm db:seed` on a developer machine (scripts/seed.ts), and
-// the Testdata widget in a test environment's admin panel (endpoints.ts).
+// the Testdata page in a test environment's admin panel (endpoints.ts).
 // Units and people come from the files in scripts/seed-files/ and go through
 // the import, as Ansattmottak's files do; the rest is in scripts/seed-data.ts.
 // Records that already exist are left as they are, except that the files are
@@ -109,12 +110,16 @@ const saveRecords = async (payload: Payload, previous: SeedRecord[], createdIds:
 
 interface SeedOptions {
   log?: Log
+  // The parts of the test data to add (parts.ts), with what they need; all
+  // of them by default.
+  parts?: string[]
   // A test environment's seed, sent by this administrator.
   testEnvironment?: { sender: number; previous: SeedRecord[]; createdIds: [CollectionSlug, number][] }
 }
 
-export const seed = async (payload: Payload, { log = console.log, testEnvironment }: SeedOptions = {}) => {
+export const seed = async (payload: Payload, { log = console.log, parts, testEnvironment }: SeedOptions = {}) => {
   const inTestEnvironment = Boolean(testEnvironment)
+  const want = (part: string) => !parts || parts.includes(part)
   const previous = testEnvironment?.previous ?? []
   const files = readFiles()
   const created: Partial<Record<CollectionSlug, number>> = {}
@@ -128,7 +133,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   // Each import is a full snapshot that marks the units and people not in
   // the file inactive, so a test environment imports only while all of them
   // are its own.
-  if (inTestEnvironment) {
+  if (inTestEnvironment && want('enheter')) {
     for (const collection of ['enheter', 'personer'] as const) {
       const ours = previous.filter((r) => r.collection === collection).map((r) => r.id)
       const { totalDocs: others } = await payload.count({ collection, where: { id: { not_in: ours } } })
@@ -140,7 +145,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
     count('brukere', adminId)
   }
 
-  for (const location of data.locations) {
+  for (const location of want('lokasjoner') ? data.locations : []) {
     if (!(await findId(payload, 'lokasjoner', { code: { equals: location.code } }))) {
       count('lokasjoner', (await payload.create({ collection: 'lokasjoner', data: location })).id)
     }
@@ -150,7 +155,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   // then sets their leaders again. The ones nobody had edited still count as
   // unedited afterwards.
   const unedited: SeedRecord[] = []
-  for (const collection of ['enheter', 'personer'] as const) {
+  for (const collection of want('enheter') ? (['enheter', 'personer'] as const) : []) {
     const ours = previous.filter((r) => r.collection === collection)
     const { docs } = await payload.find({ collection, where: { id: { in: ours.map((r) => r.id) } }, pagination: false, depth: 0 })
     for (const record of ours) {
@@ -158,8 +163,10 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
     }
   }
   const track = inTestEnvironment ? count : undefined
-  await importFile(payload, 'units', file('enheter.csv'), files.units.rows, files.units.units.length, adminId, log, track)
-  await importFile(payload, 'people', file('personer.csv'), files.people.rows, files.people.people.length, adminId, log, track)
+  if (want('enheter')) {
+    await importFile(payload, 'units', file('enheter.csv'), files.units.rows, files.units.units.length, adminId, log, track)
+    await importFile(payload, 'people', file('personer.csv'), files.people.rows, files.people.people.length, adminId, log, track)
+  }
 
   const personIds = new Map<string, number>()
   const { docs: people } = await payload.find({
@@ -171,7 +178,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   for (const person of people) personIds.set(person.employeeNumber, person.id)
 
   // Unit leaders, which the file doesn't have. Leaders set by hand are kept.
-  for (const { unit, person } of data.leaders) {
+  for (const { unit, person } of want('enheter') ? data.leaders : []) {
     const { docs } = await payload.find({
       collection: 'enheter',
       where: { externalUnitId: { equals: unit } },
@@ -185,7 +192,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
 
   // Unit descriptions, which the file doesn't have either. Descriptions set by
   // hand are kept.
-  for (const { unit, description } of data.unitDescriptions) {
+  for (const { unit, description } of want('enheter') ? data.unitDescriptions : []) {
     const { docs } = await payload.find({
       collection: 'enheter',
       where: { externalUnitId: { equals: unit } },
@@ -198,15 +205,17 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   }
 
   // Units that advise all of Digdir, which the file doesn't have either.
-  await payload.update({
-    collection: 'enheter',
-    where: { externalUnitId: { in: data.advisesAllOfDigdir } },
-    data: { advisesAllOfDigdir: true },
-    depth: 0,
-  })
+  if (want('enheter')) {
+    await payload.update({
+      collection: 'enheter',
+      where: { externalUnitId: { in: data.advisesAllOfDigdir } },
+      data: { advisesAllOfDigdir: true },
+      depth: 0,
+    })
+  }
 
   const teamTypeIds = new Map<string, number>()
-  for (const teamType of data.teamTypes) {
+  for (const teamType of want('teamtyper') ? data.teamTypes : []) {
     let id = await findId(payload, 'teamtyper', { name: { equals: teamType.name } })
     if (!id) {
       id = (await payload.create({ collection: 'teamtyper', data: teamType })).id
@@ -218,7 +227,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   // The team type wizard's questions, leaves first, so each answer's
   // question exists when it is created.
   const questionIds = new Map<string, number>()
-  for (const { key, answers, ...question } of data.wizardQuestions) {
+  for (const { key, answers, ...question } of want('teamtype-veiviser') ? data.wizardQuestions : []) {
     let id = await findId(payload, 'teamtype-veiviser', { title: { equals: question.title } })
     if (!id) {
       const data = {
@@ -239,7 +248,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   }
 
   const roleIds = new Map<string, number>()
-  for (const role of data.roles) {
+  for (const role of want('roller') ? data.roles : []) {
     let id = await findId(payload, 'roller', { code: { equals: role.code } })
     // A role seeded before roles had codes gets its code.
     const uncoded = !inTestEnvironment && !id && (await findId(payload, 'roller', { name: { equals: role.name }, code: { exists: false } }))
@@ -261,7 +270,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
   }
 
   const toolIds = new Map<string, number>()
-  for (const { teamTypes, ...tool } of data.tools) {
+  for (const { teamTypes, ...tool } of want('verktoy') ? data.tools : []) {
     let id = await findId(payload, 'verktoy', { name: { equals: tool.name } })
     if (!id) {
       id = (
@@ -279,7 +288,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
     toolIds.set(tool.name, id)
   }
 
-  for (const principle of data.principles) {
+  for (const principle of want('prinsipper') ? data.principles : []) {
     // The number is unique, so a principle renamed by hand still counts.
     const where: Where = { or: [{ title: { equals: principle.title } }, { number: { equals: principle.number } }] }
     if (!(await findId(payload, 'prinsipper', where))) {
@@ -287,14 +296,14 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
     }
   }
 
-  for (const concept of data.concepts) {
+  for (const concept of want('begreper') ? data.concepts : []) {
     if (!(await findId(payload, 'begreper', { name: { equals: concept.name } }))) {
       const { id } = await payload.create({ collection: 'begreper', data: { ...concept, variants: [...concept.variants] } })
       count('begreper', id)
     }
   }
 
-  for (const { members, teamType, tools, links, ...team } of data.teams) {
+  for (const { members, teamType, tools, links, ...team } of want('team') ? data.teams : []) {
     let teamId = await findId(payload, 'team', { name: { equals: team.name } })
     if (!teamId) {
       teamId = (
@@ -318,7 +327,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
         log(`Added links to ${team.name}`)
       }
     }
-    for (const member of members) {
+    for (const member of want('teammedlemskap') ? members : []) {
       const person = personIds.get(member.person)!
       const exists = await findId(payload, 'teammedlemskap', {
         team: { equals: teamId },
@@ -336,7 +345,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
 
   // Mandates, made through drafts and approval like in the admin panel. A
   // team or unit that already has a mandate keeps it.
-  for (const { team, unit, approvedAt, draft, ...fields } of data.mandates) {
+  for (const { team, unit, approvedAt, draft, ...fields } of want('mandater') ? data.mandates : []) {
     const ownerId = team
       ? await findId(payload, 'team', { name: { equals: team } })
       : await findId(payload, 'enheter', { externalUnitId: { equals: unit } })
@@ -382,7 +391,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
 
   // Sent as the reporter, so the collection's hook stores them as it does for
   // anyone who may be contacted.
-  for (const item of data.feedback) {
+  for (const item of want('tilbakemeldinger') ? data.feedback : []) {
     if (await findId(payload, 'tilbakemeldinger', { text: { equals: item.text } })) continue
     const team = 'team' in item ? await findId(payload, 'team', { name: { equals: item.team } }) : undefined
     const unit =
@@ -403,7 +412,7 @@ export const seed = async (payload: Payload, { log = console.log, testEnvironmen
 
   // A global can't be created or deleted, only filled in, and only while
   // nothing is there, not even a draft.
-  for (const global of SEEDED_GLOBALS) {
+  for (const global of SEEDED_GLOBALS.filter((g) => want(g.slug))) {
     const state = await globalState(payload, global)
     if (state === 'empty') {
       await publishGlobal(payload, global.slug, global.data)
@@ -516,8 +525,8 @@ export const removeSeed = async (payload: Payload, log: Log = console.log) => {
 
 // Empties every field of a global while its content is still the seed's,
 // keeping the versions. Content an administrator has written is left as it is.
-const emptyGlobals = async (payload: Payload, log: Log) => {
-  for (const global of SEEDED_GLOBALS) {
+const emptyGlobals = async (payload: Payload, log: Log, slugs?: string[]) => {
+  for (const global of SEEDED_GLOBALS.filter((g) => !slugs || slugs.includes(g.slug))) {
     const state = await globalState(payload, global)
     if (state === 'edited') log(`Left ${global.slug} as it is: it has been edited`)
     if (state !== 'seed') continue
@@ -553,8 +562,7 @@ const CLEAR_ORDER: CollectionSlug[] = [
 const UNIT_LEVELS = ['section', 'department', 'support', 'authority', 'division', 'directorate']
 
 // Kept while a record that isn't deleted points at them: deleting a team
-// deletes its memberships and mandate, a membership needs its person and
-// roles, and a team its type.
+// deletes its memberships and mandate, and the rest would lose the link.
 const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
   team: [
     ['teammedlemskap', 'team'],
@@ -563,16 +571,27 @@ const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
   personer: [['teammedlemskap', 'person']],
   roller: [['teammedlemskap', 'roles']],
   teamtyper: [['team', 'teamType']],
+  verktoy: [['team', 'tools']],
+  enheter: [
+    ['enheter', 'parent'],
+    ['personer', 'units'],
+    ['mandater', 'unit'],
+    ['tilbakemeldinger', 'unit'],
+  ],
+  lokasjoner: [['personer', 'location']],
 }
 
 // Deletes what a test environment's seeds created and nobody has touched
-// since. The records it keeps stay remembered, so a later clear can take them
-// when they are no longer in use.
-export const clearTestData = async (payload: Payload, log: Log = console.log) => {
+// since, in the parts chosen and the parts that need them; all of it by
+// default. The records it keeps stay remembered, so a later clear can take
+// them when they are no longer in use.
+export const clearTestData = async (payload: Payload, log: Log = console.log, chosen?: string[]) => {
+  const parts = chosen ? withDependents(chosen) : TEST_DATA_PARTS.map((p) => p.key)
+  const collections = partCollections(parts)
   const records = await readRecords(payload)
-  const kept: SeedRecord[] = []
+  const kept: SeedRecord[] = records.filter((r) => !collections.includes(r.collection))
   const deleted: Partial<Record<CollectionSlug, number>> = {}
-  for (const collection of CLEAR_ORDER) {
+  for (const collection of CLEAR_ORDER.filter((c) => collections.includes(c))) {
     const ours = records.filter((r) => r.collection === collection)
     if (!ours.length) continue
     const { docs } = await payload.find({
@@ -613,24 +632,34 @@ export const clearTestData = async (payload: Payload, log: Log = console.log) =>
   }
   if (kept.length) await payload.kv.set(RECORDS_KEY, { records: kept })
   else await payload.kv.delete(RECORDS_KEY)
-  await emptyGlobals(payload, log)
+  await emptyGlobals(payload, log, parts)
   const summary = Object.entries(deleted).map(([collection, n]) => `${n} ${collection}`)
   log(summary.length ? `Deleted ${summary.join(', ')}.` : 'Nothing to delete.')
-  if (kept.length) log(`Kept ${kept.length} seeded records, listed above.`)
+  const keptHere = kept.filter((r) => collections.includes(r.collection)).length
+  if (keptHere) log(`Kept ${keptHere} seeded records, listed above.`)
 }
 
-// Seeds a test environment, as this administrator, and remembers what it
-// created, also when it stops halfway.
-export const seedTestData = async (payload: Payload, sender: number, log: Log = console.log) => {
+// Seeds the parts chosen of a test environment, with what they need, as this
+// administrator, and remembers what it created, also when it stops halfway.
+export const seedTestData = async (payload: Payload, sender: number, log: Log = console.log, chosen?: string[]) => {
   const previous = await readRecords(payload)
   const createdIds: [CollectionSlug, number][] = []
+  const parts = chosen && withNeeds(chosen)
   try {
-    return await seed(payload, { log, testEnvironment: { sender, previous, createdIds } })
+    return await seed(payload, { log, parts, testEnvironment: { sender, previous, createdIds } })
   } finally {
     await saveRecords(payload, previous, createdIds)
   }
 }
 
 // How many records the test environment's seeds have created that are still
-// remembered.
-export const countTestData = async (payload: Payload) => (await readRecords(payload)).length
+// remembered, per collection.
+export const countTestData = async (payload: Payload) => {
+  const counts: Record<string, number> = {}
+  for (const { collection } of await readRecords(payload)) counts[collection] = (counts[collection] ?? 0) + 1
+  return counts
+}
+
+// Whether each seeded global is empty, still the seed's, or edited since.
+export const testDataGlobals = async (payload: Payload) =>
+  Object.fromEntries(await Promise.all(SEEDED_GLOBALS.map(async (g) => [g.slug, await globalState(payload, g)] as const)))

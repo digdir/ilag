@@ -21,7 +21,7 @@ configMapGenerator:
       # Entra ID login off.
       - ENTRA_TENANT_ID=008e560f-08af-4cec-a056-b35447503991
       - ENTRA_CLIENT_ID=c4827b3d-e778-4f2d-ae3c-9822f917f893
-      # Administrators can add and remove the test data from the dashboard.
+      # Administrators can add and remove the test data in the admin panel.
       - TEST_DATA=on
 
 patches:

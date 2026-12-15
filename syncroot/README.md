@@ -103,7 +103,7 @@ server is `serverType: dev`. The database is kept if the resource is deleted
 (`deletionPolicy: Retain`).
 
 `TEST_DATA=on` in the tt02 overlay lets administrators add and remove the
-test data from the admin panel's dashboard; see «Test data in a test
+test data in the admin panel; see «Test data in a test
 environment» in the root README. Never set it in prod.
 
 ## Secrets

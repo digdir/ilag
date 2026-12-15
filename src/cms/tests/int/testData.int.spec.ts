@@ -1,10 +1,11 @@
 import { getPayload, type CollectionSlug, type Payload, type PayloadRequest, type RequiredDataFromCollectionSlug } from 'payload'
 import config from '@/payload.config'
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { User } from '@/payload-types'
 import { testDataEndpoints } from '@/seed/endpoints'
+import { withDependents, withNeeds } from '@/seed/parts'
 import { clearTestData, RECORDS_KEY, seedTestData } from '@/seed/seed'
 
 // The test data in a test environment: who may add and remove it, what
@@ -19,7 +20,8 @@ const prefix = `int-testdata-${Date.now()}`
 const quiet = () => {}
 
 const [seedEndpoint] = testDataEndpoints
-const request = (u: User | null) => ({ payload, user: u }) as unknown as PayloadRequest
+const request = (u: User | null, body?: unknown) =>
+  ({ payload, user: u, json: async () => body }) as unknown as PayloadRequest
 
 const person = (n: number, locationCode: string) =>
   payload.create({
@@ -54,6 +56,11 @@ describe('Test data', () => {
     })
   })
 
+  // Whatever the .env says.
+  beforeEach(() => {
+    delete process.env.TEST_DATA
+  })
+
   afterEach(async () => {
     delete process.env.TEST_DATA
     await payload.kv.delete(RECORDS_KEY)
@@ -73,6 +80,20 @@ describe('Test data', () => {
     process.env.TEST_DATA = 'on'
     expect((await seedEndpoint.handler(request(null))).status).toBe(401)
     expect((await seedEndpoint.handler(request(user))).status).toBe(403)
+  })
+
+  it('takes only parts it knows', async () => {
+    process.env.TEST_DATA = 'on'
+    expect((await seedEndpoint.handler(request(admin))).status).toBe(400)
+    expect((await seedEndpoint.handler(request(admin, { parts: [] }))).status).toBe(400)
+    expect((await seedEndpoint.handler(request(admin, { parts: ['brukere'] }))).status).toBe(400)
+  })
+
+  it('adds a part with what it needs, and removes it with what needs it', () => {
+    expect(withNeeds(['teammedlemskap'])).toEqual(['team', 'teammedlemskap', 'teamtyper', 'verktoy', 'enheter', 'lokasjoner', 'roller'])
+    expect(withNeeds(['begreper', 'forside'])).toEqual(['begreper', 'forside'])
+    expect(withDependents(['lokasjoner'])).toEqual(['mandater', 'teammedlemskap', 'enheter', 'lokasjoner', 'tilbakemeldinger'])
+    expect(withDependents(['verktoy'])).toEqual(['mandater', 'team', 'teammedlemskap', 'verktoy', 'tilbakemeldinger'])
   })
 
   it('removes only what the seed created and nobody has changed or still uses', async () => {
@@ -144,5 +165,24 @@ describe('Test data', () => {
     await person(3, location.code)
     await expect(seedTestData(payload, admin.id, quiet)).rejects.toThrow("the seed didn't create")
     expect((await payload.kv.get<{ records: unknown[] }>(RECORDS_KEY))?.records).toEqual([])
+  })
+
+  it('adds and removes only the parts chosen', async () => {
+    // People it didn't create don't matter when units and people aren't chosen.
+    const location = await payload.create({ collection: 'lokasjoner', data: { code: `${prefix}-BGO`, name: 'Bergen' } })
+    await person(4, location.code)
+    const type = await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Annen del` } })
+    await remember([['teamtyper', type]])
+
+    await seedTestData(payload, admin.id, quiet, ['begreper'])
+    const seeded = (await payload.kv.get<{ records: { collection: string; id: number }[] }>(RECORDS_KEY))!.records
+    expect(new Set(seeded.map((r) => r.collection))).toEqual(new Set(['teamtyper', 'begreper']))
+    const concepts = seeded.filter((r) => r.collection === 'begreper').map((r) => r.id)
+
+    await clearTestData(payload, quiet, ['begreper'])
+    expect((await payload.count({ collection: 'begreper', where: { id: { in: concepts } } })).totalDocs).toBe(0)
+    expect(await exists('teamtyper', type.id)).toBe(true)
+    const { records } = (await payload.kv.get<{ records: { id: number }[] }>(RECORDS_KEY))!
+    expect(records.map((r) => r.id)).toEqual([type.id])
   })
 })

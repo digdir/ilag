@@ -50,6 +50,11 @@ export default buildConfig({
     components: {
       afterLogin: ['/components/ProviderLoginButtons#ProviderLoginButtons'],
       actions: ['/components/GoToWebsite#GoToWebsite'],
+      // The Testdata page, only in a test environment and for administrators.
+      afterNavLinks: ['/components/TestData#TestDataNav'],
+      views: {
+        testData: { Component: '/components/TestData#TestDataView', path: '/testdata' },
+      },
     },
     // Teameiere and teamledere see only their own teams on the dashboard
     // (TO-08, RO-06); administrators and redaktører see Payload's cards for the
@@ -63,7 +68,8 @@ export default buildConfig({
           label: { nb: 'Dine team', en: 'Your teams' },
           minWidth: 'full',
         },
-        // Only in a test environment, and only for administrators.
+        // A card for the Testdata page, only in a test environment and for
+        // administrators.
         {
           slug: 'test-data',
           Component: '/components/TestData#TestData',
@@ -76,8 +82,8 @@ export default buildConfig({
       defaultLayout: ({ req }) => {
         if (isAdmin(req.user))
           return [
-            ...(testDataEnabled() ? [{ widgetSlug: 'test-data', width: 'full' } as const] : []),
             { widgetSlug: 'collections', width: 'full' },
+            ...(testDataEnabled() ? [{ widgetSlug: 'test-data', width: 'full' } as const] : []),
           ]
         if (isEditor(req.user))
           return [
