@@ -28,12 +28,12 @@ jobs:
       - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
         with:
           workdir: ./syncroot
-          environments: tt02
+          environments: tt02 prod
 
       - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
         with:
           workdir: ./edge-syncroot
-          environments: tt02
+          environments: tt02 prod
 
       - name: Install kustomize and kubeconform
         env:
@@ -51,7 +51,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/rendered"
           for root in syncroot edge-syncroot; do
-            kustomize build "$root/tt02" -o "$RUNNER_TEMP/rendered/$root-tt02.yaml"
+            for env in tt02 prod; do
+              kustomize build "$root/$env" -o "$RUNNER_TEMP/rendered/$root-$env.yaml"
+            done
           done
 
       # The dis-* operators publish no JSON schemas, so their kinds are skipped.
@@ -66,5 +68,17 @@ jobs:
       - name: Image tags are placeholders in git
         run: |
           set -euo pipefail
-          test "$(yq '[.images[] | select(.newTag != "will-be-replaced")] | length' syncroot/tt02/kustomization.yaml)" = 0 \
-            || { echo "::error file=syncroot/tt02/kustomization.yaml::newTag must stay will-be-replaced in git"; exit 1; }
+          for env in tt02 prod; do
+            overlay="syncroot/$env/kustomization.yaml"
+            test "$(yq '[.images[] | select(.newTag != "will-be-replaced")] | length' "$overlay")" = 0 \
+              || { echo "::error file=$overlay::newTag must stay will-be-replaced in git"; exit 1; }
+          done
+
+      # TEST_DATA lets administrators replace data with test data.
+      - name: No test data in prod
+        run: |
+          set -euo pipefail
+          if grep -n 'TEST_DATA' "$RUNNER_TEMP/rendered/syncroot-prod.yaml"; then
+            echo "::error file=syncroot/prod/kustomization.yaml::TEST_DATA must never be set in prod"
+            exit 1
+          fi

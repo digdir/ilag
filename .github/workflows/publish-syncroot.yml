@@ -1,12 +1,13 @@
 # Deploys ilag: stamps the image tag into the overlay and pushes syncroot/ as
 # oci://altinncr.azurecr.io/ilag/syncroot:<environment> for dis-core, which Flux
 # in the cluster pulls. build-images.yml calls it for tt02. An empty image tag
-# deploys the head of main. Only a manual run with publish-edge pushes
+# deploys the head of main. prod always gets the image tag published to tt02,
+# so only an image that has run in tt02 reaches prod. Only a manual run with publish-edge pushes
 # edge-syncroot/ as oci://altinncr.azurecr.io/ilag/edge-syncroot:<environment>
 # for dis-edge, which makes ilag public.
 name: Publish syncroots
 
-run-name: Deploy ${{ inputs.image-tag || github.sha }} to ${{ inputs.environment }}
+run-name: ${{ inputs.environment == 'prod' && 'Promote tt02 to prod' || format('Deploy {0} to {1}', inputs.image-tag || github.sha, inputs.environment) }}
 
 on:
   workflow_dispatch:
@@ -17,8 +18,9 @@ on:
         required: true
         options:
           - tt02
+          - prod
       image-tag:
-        description: Image tag (a commit sha built by build-images.yml). Empty deploys the head of main.
+        description: Image tag (a commit sha built by build-images.yml), tt02 only. Empty deploys the head of main. prod takes tt02's.
         type: string
         required: false
       publish-edge:
@@ -50,10 +52,37 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - if: inputs.environment == 'prod'
+        uses: Altinn/altinn-platform/actions/flux/setup-flux-acr@cd48d3d472e66fdb58c1305979d97a50d5edca0c # main
+        with:
+          azure_subscription_id: ${{ secrets.DIS_SYNCROOT_AZURE_SUBSCRIPTION_ID }}
+          azure_app_id: ${{ secrets.DIS_SYNCROOT_AZURE_CLIENT_ID }}
+          azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
+
+      # Reads the image tag from the syncroot last published to tt02.
+      - name: Take the image tag from tt02
+        id: tt02
+        if: inputs.environment == 'prod'
+        env:
+          REQUESTED_TAG: ${{ inputs.image-tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "$REQUESTED_TAG" ]; then
+            echo "::error::prod takes the image tag from tt02. Deploy $REQUESTED_TAG to tt02 first, then promote it."
+            exit 1
+          fi
+          flux pull artifact oci://altinncr.azurecr.io/ilag/syncroot:tt02 --provider=azure --output "$RUNNER_TEMP/tt02"
+          tags=$(yq '[.images[] | select(.name == "ilag-cms" or .name == "ilag-web") | .newTag] | unique | .[]' "$RUNNER_TEMP/tt02/tt02/kustomization.yaml")
+          if ! [[ "$tags" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Expected one commit sha for both images in tt02, found: $tags"
+            exit 1
+          fi
+          echo "image-tag=$tags" >> "$GITHUB_OUTPUT"
+
       - name: Stamp image tags
         env:
           ENVIRONMENT: ${{ inputs.environment }}
-          IMAGE_TAG: ${{ inputs.image-tag || github.sha }}
+          IMAGE_TAG: ${{ steps.tt02.outputs.image-tag || inputs.image-tag || github.sha }}
         run: |
           set -euo pipefail
           OVERLAY="syncroot/$ENVIRONMENT/kustomization.yaml"

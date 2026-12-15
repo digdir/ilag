@@ -1,0 +1,80 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: product-ilag
+resources:
+  - ../base
+
+# The publish workflow stamps in the image tag that runs in tt02.
+images:
+  - name: ilag-cms
+    newName: altinncr.azurecr.io/ghcr.io/digdir/ilag-cms
+    newTag: will-be-replaced
+  - name: ilag-web
+    newName: altinncr.azurecr.io/ghcr.io/digdir/ilag-web
+    newTag: will-be-replaced
+
+configMapGenerator:
+  - name: ilag-cms-config
+    literals:
+      - NEXT_PUBLIC_SERVER_URL=https://ilag.prod.dis.altinn.cloud
+      - PUBLIC_WEB_URL=https://ilag.prod.dis.altinn.cloud
+      # The same Entra ID app registration as tt02. Empty turns Entra ID login off.
+      - ENTRA_TENANT_ID=008e560f-08af-4cec-a056-b35447503991
+      - ENTRA_CLIENT_ID=c4827b3d-e778-4f2d-ae3c-9822f917f893
+      # Never TEST_DATA here; syncroot-validate.yml fails if it appears.
+  - name: ilag-web-config
+    literals:
+      # Where the frontend's server reaches the CMS: the public name, through the edge.
+      - CMS_URL=https://ilag.prod.dis.altinn.cloud
+
+patches:
+  - target:
+      kind: ApplicationIdentity
+    patch: |-
+      - op: add
+        path: /spec/tags/env
+        value: prod
+  - target:
+      kind: Vault
+      name: ilag
+    patch: |-
+      - op: add
+        path: /spec/tags/env
+        value: prod
+      - op: add
+        path: /spec/groupObjectId
+        value: da89cbd5-20b4-4f40-a1dd-2c4a534b46ba # DIS AKS Admin Prod ILAG
+  - target:
+      kind: Database
+      name: ilag
+    patch: |-
+      - op: add
+        path: /spec/access/principals/-
+        value:
+          role: Owner
+          group:
+            name: DIS AKS Admin Prod ILAG
+            principalId: da89cbd5-20b4-4f40-a1dd-2c4a534b46ba
+  - target:
+      kind: DatabaseServer
+      name: ilag
+    patch: |-
+      - op: replace
+        path: /spec/serverType
+        value: prod
+      - op: add
+        path: /spec/debugAccess
+        value:
+          principals:
+            - group:
+                name: DIS AKS Admin Prod ILAG
+                principalId: da89cbd5-20b4-4f40-a1dd-2c4a534b46ba
+  - target:
+      kind: HTTPRoute
+      name: ilag
+      group: gateway.networking.k8s.io
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value:
+          - ilag.prod.dis-core.altinn.cloud
