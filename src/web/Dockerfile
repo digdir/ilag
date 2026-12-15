@@ -9,8 +9,6 @@ COPY src/web/package.json src/web/
 RUN pnpm install --frozen-lockfile --filter web...
 COPY src/shared src/shared
 COPY src/web src/web
-# Where browsers reach the CMS. Astro builds it into the image.
-ARG PUBLIC_CMS_URL
 RUN pnpm --filter web build \
  && pnpm install --frozen-lockfile --prod --filter web... --config.confirmModulesPurge=false
 

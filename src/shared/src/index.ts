@@ -5,7 +5,8 @@ import type { Config, User } from './payload-types'
 export * from './payload-types'
 export { PayloadSDKError } from '@payloadcms/sdk'
 
-const CMS_URL = import.meta.env?.PUBLIC_CMS_URL ?? process.env.PUBLIC_CMS_URL ?? 'http://localhost:3000'
+/** Where the frontend's server reaches the CMS. Read at runtime, so one image serves every environment. */
+export const CMS_URL = process.env.CMS_URL ?? 'http://localhost:3000'
 
 /**
  * Payload's typed REST client, e.g.

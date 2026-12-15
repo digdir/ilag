@@ -2,6 +2,11 @@
 import { defineConfig } from 'astro/config';
 
 import node from '@astrojs/node';
+import { existsSync } from 'node:fs';
+
+// @ilag/shared reads CMS_URL from process.env at runtime; in dev it comes from .env.
+const envFile = new URL('.env', import.meta.url);
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 // https://astro.build/config
 export default defineConfig({
