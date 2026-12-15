@@ -1,11 +1,14 @@
 ---
 import ListFilter from '../../../components/ListFilter.astro'
 import PrincipleCard from '../../../components/prinsipper/PrincipleCard.astro'
+import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { getPrinciples } from '../../../lib/cms/principles'
 import { PRINCIPLE_AREA_LABELS } from '../../../lib/principles'
 
-const principles = await getPrinciples(Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const [principles, texts] = await Promise.all([getPrinciples(cookie), getPageTexts(cookie)])
 
 // Filter by area (PR-03). There are few principles, so no search.
 const chips = [
@@ -19,13 +22,7 @@ const chips = [
 
 <Layout title="Prinsipper — ilag" wide>
   <div class="page">
-    <header>
-      <h1 class="ds-heading" data-size="lg">Prinsipper</h1>
-      <p class="ds-paragraph">
-        Grunnleggende prinsipper vi etterstreber å leve etter i hverdagen – når vi leder og når vi
-        jobber sammen for å levere.
-      </p>
-    </header>
+    <PageHeader title="Prinsipper" intro={texts.principles?.intro} />
     {
       principles.length ? (
         <>
@@ -59,13 +56,6 @@ const chips = [
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-6);
-  }
-
-  header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-3);
-    max-width: 45rem;
   }
 
   .principles {

@@ -1132,3 +1132,39 @@ export const frontPage = {
     },
   ],
 }
+
+// The intros of the pages that list a collection (NF-06), in the global «Sidetekster».
+export const pageTexts = {
+  principles: {
+    intro:
+      'Grunnleggende prinsipper vi etterstreber å leve etter i hverdagen – når vi leder og når vi jobber sammen for å levere.',
+  },
+  teams: {
+    intro:
+      'Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder informasjonen selv.',
+  },
+  units: {
+    intro:
+      'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.',
+  },
+  roles: {
+    intro:
+      'Rollene er beskrevet etter RAMO: rolle, ansvar, myndighet og oppgaver. Når rammene er klare, blir det lettere å samarbeide og enklere å ta gode beslutninger.',
+  },
+  people: {
+    intro:
+      'Alle ansatte i Digdir, med enhet i linjen og teamene de er med i.',
+  },
+  tools: {
+    intro:
+      'Anbefalte metoder, maler og verktøy. Noe må du forholde deg til, men i det store handler det om å velge verktøyet som passer formålet.',
+  },
+  concepts: {
+    intro:
+      'Målet er ikke at alle skal bruke identisk språk, men at vi har et felles referansepunkt for hva vi legger i de viktigste begrepene.',
+  },
+  wizard: {
+    intro:
+      'Spørsmål som hjelper deg å finne riktig arbeidsform, og riktig teamtype hvis det er et team du trenger. Valget avgjør hvilke prinsipper, roller og verktøy som anbefales videre.',
+  },
+}

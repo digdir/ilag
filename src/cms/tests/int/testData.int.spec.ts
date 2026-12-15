@@ -105,6 +105,21 @@ describe('Test data', () => {
     expect((await statusEndpoint.handler(request(user))).status).toBe(403)
   })
 
+  it('NF-06: fills in the intros of the pages, and empties them again', async () => {
+    process.env.TEST_DATA = 'on'
+    const slug = 'sidetekster'
+    const intro = async () => (await payload.findGlobal({ slug })).principles?.intro
+    await payload.updateGlobal({ slug, data: { principles: { intro: null } } })
+
+    await seedEndpoint.handler(request(admin, { parts: [slug] }))
+    await testDataRunFinished()
+    expect(await intro()).toMatch(/^Grunnleggende prinsipper/)
+
+    await clearEndpoint.handler(request(admin, { parts: [slug] }))
+    await testDataRunFinished()
+    expect(await intro()).toBeNull()
+  })
+
   it('adds a part with what it needs, and removes it with what needs it', () => {
     expect(withNeeds(['teammedlemskap'])).toEqual(['team', 'teammedlemskap', 'teamtyper', 'verktoy', 'enheter', 'lokasjoner', 'roller'])
     expect(withNeeds(['begreper', 'forside'])).toEqual(['begreper', 'forside'])

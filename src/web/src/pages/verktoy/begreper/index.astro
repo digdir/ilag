@@ -1,23 +1,20 @@
 ---
 import ListFilter from '../../../components/ListFilter.astro'
 import ConceptRow from '../../../components/begreper/ConceptRow.astro'
+import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { getConcepts } from '../../../lib/cms/concepts'
 
 // The concept list (BG-01): each concept's name and definition (BG-02),
 // searchable by name, other forms and definition (BG-03).
-const concepts = await getConcepts(Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const [concepts, texts] = await Promise.all([getConcepts(cookie), getPageTexts(cookie)])
 ---
 
 <Layout title="Begreper — ilag" wide>
   <div class="page">
-    <header>
-      <h1 class="ds-heading" data-size="lg">Begreper</h1>
-      <p class="ds-paragraph">
-        Målet er ikke at alle skal bruke identisk språk, men at vi har et felles referansepunkt for hva vi
-        legger i de viktigste begrepene.
-      </p>
-    </header>
+    <PageHeader title="Begreper" intro={texts.concepts?.intro} />
     {
       concepts.length ? (
         <>
@@ -52,17 +49,6 @@ const concepts = await getConcepts(Astro.request.headers.get('cookie'))
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-6);
-  }
-
-  header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-3);
-    max-width: 45rem;
-  }
-
-  header > * {
-    margin: 0;
   }
 
   .concepts {

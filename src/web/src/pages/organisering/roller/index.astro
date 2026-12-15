@@ -1,12 +1,14 @@
 ---
 import ListFilter from '../../../components/ListFilter.astro'
 import RoleCard from '../../../components/roller/RoleCard.astro'
+import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { getRoles } from '../../../lib/cms/roles'
 import { getTeamTypes } from '../../../lib/cms/teamTypes'
 
 const cookie = Astro.request.headers.get('cookie')
-const [roles, types] = await Promise.all([getRoles(cookie), getTeamTypes(cookie)])
+const [roles, types, texts] = await Promise.all([getRoles(cookie), getTeamTypes(cookie), getPageTexts(cookie)])
 
 // A chip per team type (RO-04), and one for the roles teams work with that
 // belong to no team type, such as linjeleder.
@@ -26,13 +28,7 @@ const filterValues = (role: (typeof roles)[number]) =>
 
 <Layout title="Roller — ilag" wide>
   <div class="page">
-    <header>
-      <h1 class="ds-heading" data-size="lg">Roller</h1>
-      <p class="ds-paragraph">
-        Rollene er beskrevet etter RAMO: rolle, ansvar, myndighet og oppgaver. Når rammene er klare,
-        blir det lettere å samarbeide og enklere å ta gode beslutninger.
-      </p>
-    </header>
+    <PageHeader title="Roller" intro={texts.roles?.intro} />
     {
       roles.length ? (
         <>
@@ -68,13 +64,6 @@ const filterValues = (role: (typeof roles)[number]) =>
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-6);
-  }
-
-  header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-3);
-    max-width: 45rem;
   }
 
   .roles {
