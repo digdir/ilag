@@ -54,7 +54,7 @@ Content-Type: text/csv; charset=utf-8
 
 | Column | Meaning in SAP | Required | Field in ilag |
 | --- | --- | --- | --- |
-| `01050001USRID` | SAP user ID (SapUserId) | yes | `externalId` |
+| `01050001USRID` | SAP user ID (SapUserId), the person's initials | no | `externalId`, for information only. Empty for someone with no initials registered, who has no need to log in to systems such as timeføring in DFØ's self-service portal. ilag doesn't match people on it, and two people may have the same |
 | `0000PERNR` | Employee number (AnsattNr) | yes | `employeeNumber`. ilag matches people on it |
 | `0002VORNA` | First name (Fornavn) | yes | `firstName` |
 | `0002NACHN` | Last name (Etternavn) | yes | `lastName` |
@@ -119,7 +119,7 @@ ilag matches people on the employee number.
   longer working in Digdir.
 - **Someone who comes back** keeps their employee number. ilag finds them
   again, marks them as active and keeps their history in teams. A new SAP user
-  ID replaces the old one.
+  ID replaces the old one, and an empty one removes it.
 - **A contractor who becomes an employee** gets a new SAP user ID and a new
   employee number, but keeps their email. ilag then sees a new person, and
   marks the contractor as no longer working in Digdir. Their history in teams
@@ -132,8 +132,7 @@ The whole file is refused, and nothing changes, if any row:
 
 - lacks a required column or value
 - repeats both the `0000PERNR` and the `0001ORGEH` of another line
-- has a `01050001USRID` or an email that another line has with a different
-  `0000PERNR`
+- has an email that another line has with a different `0000PERNR`
 - has an email that isn't valid
 - has a `0001PERSG` other than `1`, `3`, `4`, `8` or `9`
 

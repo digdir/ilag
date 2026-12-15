@@ -97,11 +97,13 @@ export const People: CollectionConfig = {
       unique: true,
     },
     {
-      // The SAP user ID.
+      // The SAP user ID, the person's initials. Information only: empty for
+      // someone with no initials registered, who has no need to log in to
+      // systems such as DFØ's self-service portal. Not unique, since initials
+      // may be given to someone new after a person has left. People are
+      // matched on employeeNumber.
       name: 'externalId',
       type: 'text',
-      required: true,
-      unique: true,
     },
     {
       // The manager's employeeNumber, as it comes from the source.
