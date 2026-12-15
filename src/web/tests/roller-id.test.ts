@@ -65,7 +65,7 @@ describe('role page', () => {
 
     const html = await (await render('3')).text()
 
-    expect(html).toContain('Samspiller med team')
+    expect(html).not.toContain('Samspiller med team')
     expect(html).toMatch(/<h2[^>]*>\s*Rolle\s*<\/h2>/)
     expect(html).not.toMatch(/<h2[^>]*>\s*Ansvar\s*<\/h2>/)
   })

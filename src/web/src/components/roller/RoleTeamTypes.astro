@@ -8,12 +8,12 @@ interface Props {
 }
 
 // The team types the role is relevant for (RO-03), as tags. A role without
-// team types is one teams work with, such as linjeleder.
+// team types, such as linjeleder, shows none.
 const { teamTypes } = Astro.props.role
 ---
 
 {
-  teamTypes.length ? (
+  teamTypes.length > 0 && (
     <div>
       <span class="ds-sr-only">Aktuell for</span>
       <ul>
@@ -24,8 +24,6 @@ const { teamTypes } = Astro.props.role
         ))}
       </ul>
     </div>
-  ) : (
-    <Tag color="neutral">Samspiller med team</Tag>
   )
 }
 

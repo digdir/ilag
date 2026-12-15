@@ -41,7 +41,8 @@ describe('roles page', () => {
 
     const html = await render()
 
-    expect(html).toContain('Roller og ansvar')
+    expect(html).toMatch(/<h1[^>]*>Roller<\/h1>/)
+    expect(html).not.toContain('Roller og ansvar')
     expect(html).toContain('2 roller')
     expect(html).toMatch(/<dt[^>]*>Rolle<\/dt>/)
     expect(html).toMatch(/<dt[^>]*>Ansvar<\/dt>/)
@@ -75,8 +76,8 @@ describe('roles page', () => {
       'Leveranseteam',
       'Produktteam',
       'Støtteteam',
-      'Samspiller med team',
     ])
+    expect(html).not.toContain('Samspiller med team')
     expect(html).toContain('Aktuell for')
   })
 
