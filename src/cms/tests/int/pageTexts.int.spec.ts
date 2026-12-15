@@ -32,27 +32,18 @@ describe('Sidetekster', () => {
   })
 
   afterAll(async () => {
+    await payload.updateGlobal({ slug, data: { principles: { intro: null }, teams: { intro: null } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix } } })
   })
 
-  // First, while the test database's global has never been saved.
-  it('NF-06: gives readers the default intro for every page until it is saved', async () => {
-    const texts = await payload.findGlobal({ slug, ...as(user) })
-
-    expect(texts.updatedAt).toBeFalsy()
-    for (const key of ['principles', 'teams', 'units', 'roles', 'people', 'tools', 'concepts', 'wizard'] as const) {
-      expect(texts[key]?.intro, key).toBeTruthy()
-    }
-  })
-
   it('NF-06: administrators and redaktører update it, and readers see it at once', async () => {
-    const teams = (await payload.findGlobal({ slug, ...as(user) })).teams?.intro
+    await payload.updateGlobal({ slug, data: { teams: { intro: 'Om team' } }, ...as(admin) })
 
     for (const u of [admin, editor]) {
       await payload.updateGlobal({ slug, data: { principles: { intro: `Fra ${u.email}` } }, ...as(u) })
       expect(await readIntro()).toBe(`Fra ${u.email}`)
     }
-    expect((await payload.findGlobal({ slug, ...as(user) })).teams?.intro).toBe(teams)
+    expect((await payload.findGlobal({ slug, ...as(user) })).teams?.intro).toBe('Om team')
   })
 
   it('NF-06: an intro that is cleared stays empty', async () => {

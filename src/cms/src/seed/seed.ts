@@ -473,6 +473,7 @@ const SEEDED_GLOBALS: SeededGlobal[] = [
     },
   },
   { slug: 'forside', data: data.frontPage },
+  { slug: 'sidetekster', data: data.pageTexts },
 ]
 
 // Publishes new content for a global. Its data type depends on which global

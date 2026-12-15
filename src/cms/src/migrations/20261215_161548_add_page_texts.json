@@ -7924,57 +7924,49 @@
           "name": "principles_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Grunnleggende prinsipper vi etterstreber å leve etter i hverdagen – når vi leder og når vi jobber sammen for å levere.'"
+          "notNull": false
         },
         "teams_intro": {
           "name": "teams_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder informasjonen selv.'"
+          "notNull": false
         },
         "units_intro": {
           "name": "units_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.'"
+          "notNull": false
         },
         "roles_intro": {
           "name": "roles_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Rollene er beskrevet etter RAMO: rolle, ansvar, myndighet og oppgaver. Når rammene er klare, blir det lettere å samarbeide og enklere å ta gode beslutninger.'"
+          "notNull": false
         },
         "people_intro": {
           "name": "people_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Alle ansatte i Digdir, med enhet i linjen og teamene de er med i.'"
+          "notNull": false
         },
         "tools_intro": {
           "name": "tools_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Anbefalte metoder, maler og verktøy. Noe må du forholde deg til, men i det store handler det om å velge verktøyet som passer formålet.'"
+          "notNull": false
         },
         "concepts_intro": {
           "name": "concepts_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Målet er ikke at alle skal bruke identisk språk, men at vi har et felles referansepunkt for hva vi legger i de viktigste begrepene.'"
+          "notNull": false
         },
         "wizard_intro": {
           "name": "wizard_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Spørsmål som hjelper deg å finne riktig arbeidsform, og riktig teamtype hvis det er et team du trenger. Valget avgjør hvilke prinsipper, roller og verktøy som anbefales videre.'"
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -8011,57 +8003,49 @@
           "name": "version_principles_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Grunnleggende prinsipper vi etterstreber å leve etter i hverdagen – når vi leder og når vi jobber sammen for å levere.'"
+          "notNull": false
         },
         "version_teams_intro": {
           "name": "version_teams_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder informasjonen selv.'"
+          "notNull": false
         },
         "version_units_intro": {
           "name": "version_units_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.'"
+          "notNull": false
         },
         "version_roles_intro": {
           "name": "version_roles_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Rollene er beskrevet etter RAMO: rolle, ansvar, myndighet og oppgaver. Når rammene er klare, blir det lettere å samarbeide og enklere å ta gode beslutninger.'"
+          "notNull": false
         },
         "version_people_intro": {
           "name": "version_people_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Alle ansatte i Digdir, med enhet i linjen og teamene de er med i.'"
+          "notNull": false
         },
         "version_tools_intro": {
           "name": "version_tools_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Anbefalte metoder, maler og verktøy. Noe må du forholde deg til, men i det store handler det om å velge verktøyet som passer formålet.'"
+          "notNull": false
         },
         "version_concepts_intro": {
           "name": "version_concepts_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Målet er ikke at alle skal bruke identisk språk, men at vi har et felles referansepunkt for hva vi legger i de viktigste begrepene.'"
+          "notNull": false
         },
         "version_wizard_intro": {
           "name": "version_wizard_intro",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'Spørsmål som hjelper deg å finne riktig arbeidsform, og riktig teamtype hvis det er et team du trenger. Valget avgjør hvilke prinsipper, roller og verktøy som anbefales videre.'"
+          "notNull": false
         },
         "version_updated_at": {
           "name": "version_updated_at",
@@ -8382,6 +8366,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "eecc7a57-ff82-4b5c-819f-c6c13bcbf022",
+  "id": "f9e9f3c9-d0b4-4b88-b70e-2aea20bba337",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
