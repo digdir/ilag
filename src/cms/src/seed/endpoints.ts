@@ -1,4 +1,4 @@
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
 import { isPartKey } from './parts'
@@ -8,8 +8,18 @@ import { clearTestData, seedTestData, type Log } from './seed'
 // production.
 export const testDataEnabled = () => process.env.TEST_DATA === 'on'
 
-// One run at a time; the CMS runs as a single pod.
-let running = false
+// The latest run, kept in memory: the CMS runs as a single pod.
+export interface TestDataRun {
+  action: 'seed' | 'clear'
+  parts: string[]
+  status: 'running' | 'done' | 'failed'
+  log: string[]
+}
+let latest: TestDataRun | undefined
+let finished: Promise<void> = Promise.resolve()
+
+// For the tests: waits until the latest run has finished.
+export const testDataRunFinished = () => finished
 
 const problem = (status: number, message: string) => Response.json({ message }, { status })
 
@@ -26,35 +36,41 @@ const readParts = async (req: PayloadRequest) => {
   return Array.isArray(parts) && parts.length && parts.every(isPartKey) ? parts : undefined
 }
 
-const run = (action: (req: PayloadRequest, parts: string[], log: Log) => Promise<unknown>) => async (req: PayloadRequest) => {
+type Action = (payload: Payload, user: number, parts: string[], log: Log) => Promise<unknown>
+
+// Starts the run and answers at once: in tt02 the gateway in front of the CMS
+// gives up on a request after 15 seconds, sooner than a run may take.
+const start = (action: TestDataRun['action'], work: Action) => async (req: PayloadRequest) => {
   const refused = guard(req)
   if (refused) return refused
   const parts = await readParts(req)
   if (!parts) return problem(400, 'Choose which parts of the test data to change')
-  if (running) return problem(409, 'The test data is already being changed')
-  running = true
-  const lines: string[] = []
-  try {
-    await action(req, parts, (line) => lines.push(line))
-    return Response.json({ log: lines })
-  } catch (error) {
-    req.payload.logger.error({ err: error, msg: 'Changing the test data failed' })
-    lines.push(error instanceof Error ? error.message : String(error))
-    return Response.json({ log: lines, failed: true }, { status: 500 })
-  } finally {
-    running = false
-  }
+  if (latest?.status === 'running') return problem(409, 'The test data is already being changed')
+  const run: TestDataRun = { action, parts, status: 'running', log: [] }
+  latest = run
+  finished = work(req.payload, req.user!.id as number, parts, (line) => run.log.push(line)).then(
+    () => {
+      run.status = 'done'
+    },
+    (error: unknown) => {
+      req.payload.logger.error({ err: error, msg: 'Changing the test data failed' })
+      run.log.push(error instanceof Error ? error.message : String(error))
+      run.status = 'failed'
+    },
+  )
+  return Response.json({ run }, { status: 202 })
 }
 
-// POST /api/testdata/seed and /api/testdata/clear add and remove the parts
-// of the test data chosen (parts.ts), answering with what they did. Used by
-// the Testdata page.
+// POST /api/testdata/seed and /api/testdata/clear start adding or removing
+// the parts of the test data chosen (parts.ts); GET /api/testdata/status
+// tells how the latest run is going and what it did. Used by the Testdata
+// page.
 export const testDataEndpoints: Endpoint[] = [
   {
     path: '/testdata/seed',
     method: 'post',
-    handler: run(async (req, parts, log) => {
-      const created = await seedTestData(req.payload, req.user!.id, log, parts)
+    handler: start('seed', async (payload, user, parts, log) => {
+      const created = await seedTestData(payload, user, log, parts)
       const summary = Object.entries(created).map(([collection, n]) => `${n} ${collection}`)
       log(summary.length ? `Created ${summary.join(', ')}.` : 'Nothing else to create; the test data is already there.')
     }),
@@ -62,6 +78,11 @@ export const testDataEndpoints: Endpoint[] = [
   {
     path: '/testdata/clear',
     method: 'post',
-    handler: run((req, parts, log) => clearTestData(req.payload, log, parts)),
+    handler: start('clear', (payload, _user, parts, log) => clearTestData(payload, log, parts)),
+  },
+  {
+    path: '/testdata/status',
+    method: 'get',
+    handler: (req) => guard(req) ?? Response.json({ run: latest ?? null }),
   },
 ]
