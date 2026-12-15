@@ -52,8 +52,9 @@ type Key = keyof typeof COLUMNS
 
 const REQUIRED = (Object.keys(COLUMNS) as Key[]).filter((key) => COLUMNS[key].required)
 
-// 0001PERSG: 1 and 4 are employees, 8 and 9 contractors.
-const EMPLOYEE_GROUPS: Record<string, boolean> = { '1': true, '4': true, '8': false, '9': false }
+// 0001PERSG: 1, 3 and 4 are employees, 8 and 9 contractors. 3 is
+// åremålsansatt, appointed for a fixed term, typically the director.
+const EMPLOYEE_GROUPS: Record<string, boolean> = { '1': true, '3': true, '4': true, '8': false, '9': false }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -86,7 +87,7 @@ export const readPeopleFile = (text: string): { errors: ImportError[] } | People
       valid = false
     }
     if (!(group in EMPLOYEE_GROUPS)) {
-      errors.push({ line: row.line, column: COLUMNS.group.name, message: `«${group}» is not 1, 4, 8 or 9` })
+      errors.push({ line: row.line, column: COLUMNS.group.name, message: `«${group}» is not 1, 3, 4, 8 or 9` })
       valid = false
     }
 
