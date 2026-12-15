@@ -4,7 +4,7 @@ import config from '@/payload.config'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { User } from '@/payload-types'
-import { testDataEndpoints } from '@/seed/endpoints'
+import { testDataEndpoints, testDataRunFinished } from '@/seed/endpoints'
 import { withDependents, withNeeds } from '@/seed/parts'
 import { clearTestData, RECORDS_KEY, seedTestData } from '@/seed/seed'
 
@@ -19,7 +19,7 @@ let user: User
 const prefix = `int-testdata-${Date.now()}`
 const quiet = () => {}
 
-const [seedEndpoint] = testDataEndpoints
+const [seedEndpoint, clearEndpoint, statusEndpoint] = testDataEndpoints
 const request = (u: User | null, body?: unknown) =>
   ({ payload, user: u, json: async () => body }) as unknown as PayloadRequest
 
@@ -87,6 +87,22 @@ describe('Test data', () => {
     expect((await seedEndpoint.handler(request(admin))).status).toBe(400)
     expect((await seedEndpoint.handler(request(admin, { parts: [] }))).status).toBe(400)
     expect((await seedEndpoint.handler(request(admin, { parts: ['brukere'] }))).status).toBe(400)
+  })
+
+  it('runs in the background and tells how it went', async () => {
+    process.env.TEST_DATA = 'on'
+    const started = await seedEndpoint.handler(request(admin, { parts: ['begreper'] }))
+    expect(started.status).toBe(202)
+    expect((await seedEndpoint.handler(request(admin, { parts: ['begreper'] }))).status).toBe(409)
+    await testDataRunFinished()
+    const status = async () => (await (await statusEndpoint.handler(request(admin))).json()).run
+    expect(await status()).toMatchObject({ action: 'seed', parts: ['begreper'], status: 'done' })
+    expect((await status()).log.at(-1)).toMatch(/^Created|^Nothing else/)
+
+    expect((await clearEndpoint.handler(request(admin, { parts: ['begreper'] }))).status).toBe(202)
+    await testDataRunFinished()
+    expect(await status()).toMatchObject({ action: 'clear', status: 'done' })
+    expect((await statusEndpoint.handler(request(user))).status).toBe(403)
   })
 
   it('adds a part with what it needs, and removes it with what needs it', () => {
