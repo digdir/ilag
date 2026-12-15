@@ -63,7 +63,7 @@ Content-Type: text/csv; charset=utf-8
 | `0001ORGEH` | Organisational unit (OrgEnhetId) | yes | `externalUnitIds`, then `units`. The same ID as `orgEnhet` in the [unit file](unit-import.md) |
 | `0001BTRTL` | Location, as an abbreviation such as `LEI` (Lokasjon) | yes | `locationCode`, then `location`: the location with that `code`. See «Locations» |
 | `9999LEDER_PERNR` | The manager's employee number (LederAnsattNr) | no | `managerEmployeeNumber`, then `manager`: the person with that `employeeNumber` |
-| `0001PERSG` | Employee group (AnsattType) | yes | `isEmployee`: `1` or `4` is an employee, `8` or `9` a contractor |
+| `0001PERSG` | Employee group (AnsattType) | yes | `isEmployee`: `1`, `3` or `4` is an employee, `8` or `9` a contractor. `3` is åremålsansatt, appointed for a fixed term, typically the director |
 | `01059003USRID` | Mobile 1 (Mobil1) | no | `mobile` |
 | `01059004USRID` | Mobile 2 (Mobil2) | no | `mobile`, when Mobile 1 is empty |
 
@@ -135,7 +135,7 @@ The whole file is refused, and nothing changes, if any row:
 - has a `01050001USRID` or an email that another line has with a different
   `0000PERNR`
 - has an email that isn't valid
-- has a `0001PERSG` other than `1`, `4`, `8` or `9`
+- has a `0001PERSG` other than `1`, `3`, `4`, `8` or `9`
 
 These are **not** errors, because the unit file may come later, the location
 may not be registered yet, or the manager may be outside the file. They are listed in the import's result:

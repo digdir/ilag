@@ -38,7 +38,8 @@ const line = (p: Partial<Record<'pernr' | 'loc' | 'unit' | 'group' | 'last' | 'f
   [p.pernr, p.loc ?? 'LEI', p.unit, p.group ?? '1', '50001234', p.last ?? 'Nordmann', p.first ?? 'Kari', p.sap ?? `SAP${p.pernr}`, p.email ?? `${prefix}-${p.pernr}@example.com`, p.m1 ?? '', p.m2 ?? '', '01.03.2019', p.mgr ?? '', p.title ?? 'Seniorrådgiver'].join(';')
 const PEOPLE = [
   PEOPLE_HEADER,
-  line({ pernr: '4711', unit: '10008925', mgr: '4711', title: 'Direktør', m1: '+4791234567' }),
+  // 3 is åremålsansatt, appointed for a fixed term, as directors are.
+  line({ pernr: '4711', unit: '10008925', mgr: '4711', group: '3', title: 'Direktør', m1: '+4791234567' }),
   line({ pernr: '4712', unit: '10002031', mgr: '4711', loc: 'OSL', m2: '+4799887766' }),
   line({ pernr: '4720', unit: '10014302', mgr: '4712', group: '8', first: 'Åse', last: 'Ødegård' }),
   line({ pernr: '4720', unit: '10014625', mgr: '4712', group: '8', first: 'Åse', last: 'Ødegård', title: 'Rådgiver' }),
@@ -209,7 +210,7 @@ describe('The people file', () => {
     )
     expect('errors' in file && file.errors).toEqual([
       { line: 3, column: '0001ORGEH', message: '«1» is already in unit «10002031» on line 2' },
-      { line: 4, column: '0001PERSG', message: '«5» is not 1, 4, 8 or 9' },
+      { line: 4, column: '0001PERSG', message: '«5» is not 1, 3, 4, 8 or 9' },
       { line: 5, column: '01050010USRID_LONG', message: '«kari.nordmann» is not a valid email' },
       { line: 6, column: '01050001USRID', message: '«SAP1» already belongs to employee number «1»' },
       { line: 7, column: '01050010USRID_LONG', message: `«${prefix}-1@example.com» already belongs to employee number «1»` },
