@@ -10,7 +10,7 @@ export const brukerbehov = {
 
 export const retning = {
   id: 8,
-  number: 8,
+  number: 1,
   title: 'Vi leder gjennom tydelig retning og handlingsrom',
   area: 'ledelse',
   description: 'Ledere setter tydelige mål og rammer.',

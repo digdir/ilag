@@ -196,11 +196,11 @@ export interface BrukereAuthOperations {
 export interface Principle {
   id: number;
   /**
-   * Prinsippene vises i rekkefølge etter nummeret.
+   * Nummeret innenfor området. Prinsipper for Alle i Digdir vises som 1, 2 …, de andre med forbokstaven foran, som T1 og L1.
    */
   number: number;
   title: string;
-  area: 'felles' | 'ledelse' | 'arkitektur';
+  area: 'felles' | 'team' | 'ledelse' | 'arkitektur';
   /**
    * Hva prinsippet innebærer. Avsnitt skilles med en tom linje.
    */

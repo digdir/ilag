@@ -15,7 +15,7 @@ let integration: User
 let principle: Principle
 
 const prefix = `int-principles-${Date.now()}`
-// Numbers are unique, so the tests use their own range.
+// Numbers are unique within an area, so the tests use their own range.
 const base = 900_000 + Math.floor(Math.random() * 90_000)
 
 const as = (u: User) => ({ user: { ...u, collection: 'brukere' as const }, overrideAccess: false })
@@ -67,10 +67,10 @@ describe('Principles', () => {
     })
   })
 
-  it('PR-01: lists the principles in order of their number', async () => {
+  it('PR-01: lists the principles area by area, in order of their number', async () => {
     await payload.create({
       collection: 'prinsipper',
-      data: principleData('Vi løser reelle brukerbehov', { number: base - 1, area: 'felles' }),
+      data: principleData('Vi løser reelle brukerbehov', { number: base + 5, area: 'felles' }),
       ...as(admin),
     })
 
@@ -81,7 +81,10 @@ describe('Principles', () => {
       ...as(user),
     })
 
-    expect(docs.map((p) => p.number)).toEqual([base - 1, base])
+    expect(docs.map((p) => [p.area, p.number])).toEqual([
+      ['felles', base + 5],
+      ['ledelse', base],
+    ])
   })
 
   it('NF-11: shows no principles to anyone not signed in, or to integrations', async () => {
@@ -109,9 +112,15 @@ describe('Principles', () => {
     ).rejects.toThrow()
   })
 
-  it('gives each principle its own number', async () => {
+  it('gives each principle its own number within its area', async () => {
     await expect(
       payload.create({ collection: 'prinsipper', data: principleData('Samme nummer'), ...as(admin) }),
     ).rejects.toThrow()
+    const other = await payload.create({
+      collection: 'prinsipper',
+      data: principleData('Samme nummer, annet område', { area: 'arkitektur' }),
+      ...as(admin),
+    })
+    expect(other.number).toBe(base)
   })
 })
