@@ -51,8 +51,9 @@ the Host header. On dis-core the CMS and the frontend share the hostname:
 and GraphQL API and Next.js's assets), and every other path to the frontend.
 Since both are on one origin, the session cookie, CORS and CSRF need nothing
 extra. The frontend's server reaches the CMS on the public name, through the
-edge: `build-images.yml` builds `PUBLIC_CMS_URL` for tt02 into the frontend
-image.
+edge: the overlay's `ilag-web-config` sets `CMS_URL`, which the frontend reads
+when it starts. The images hold no environment's URLs, so the same image runs
+in every environment.
 
 The Entra ID app registration needs the redirect URI
 `https://ilag.tt02.dis.altinn.cloud/api/brukere/oauth/entra/callback`. The CMS
