@@ -1,12 +1,14 @@
 ---
 import ListFilter from '../../../components/ListFilter.astro'
 import TeamCard from '../../../components/team/TeamCard.astro'
+import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { getTeams } from '../../../lib/cms/teams'
 import { getTeamTypes } from '../../../lib/cms/teamTypes'
 
 const cookie = Astro.request.headers.get('cookie')
-const [teams, types] = await Promise.all([getTeams(cookie), getTeamTypes(cookie)])
+const [teams, types, texts] = await Promise.all([getTeams(cookie), getTeamTypes(cookie), getPageTexts(cookie)])
 
 // Search by name and description and filter by type (TO-05), like the prototype's
 // «2 team av typen produktteam».
@@ -22,13 +24,7 @@ const chips = [
 
 <Layout title="Teamoversikt — ilag" wide>
   <div class="page">
-    <header>
-      <h1 class="ds-heading" data-size="lg">Teamoversikt</h1>
-      <p class="ds-paragraph">
-        Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder
-        informasjonen selv.
-      </p>
-    </header>
+    <PageHeader title="Teamoversikt" intro={texts.teams?.intro} />
     {
       teams.length ? (
         <>
@@ -64,12 +60,6 @@ const chips = [
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-6);
-  }
-
-  header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-3);
   }
 
   .teams {

@@ -144,11 +144,13 @@ export interface Config {
   globals: {
     styringsfundament: GovernanceFoundation;
     forside: FrontPage;
+    sidetekster: PageTexts;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     styringsfundament: StyringsfundamentSelect<false> | StyringsfundamentSelect<true>;
     forside: ForsideSelect<false> | ForsideSelect<true>;
+    sidetekster: SideteksterSelect<false> | SideteksterSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -1415,6 +1417,41 @@ export interface FrontPage {
   createdAt?: string | null;
 }
 /**
+ * Innledningen under overskriften på hver side. Endringer vises på nettsiden når du lagrer.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sidetekster".
+ */
+export interface PageTexts {
+  id: number;
+  principles?: {
+    intro?: string | null;
+  };
+  teams?: {
+    intro?: string | null;
+  };
+  units?: {
+    intro?: string | null;
+  };
+  roles?: {
+    intro?: string | null;
+  };
+  people?: {
+    intro?: string | null;
+  };
+  tools?: {
+    intro?: string | null;
+  };
+  concepts?: {
+    intro?: string | null;
+  };
+  wizard?: {
+    intro?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -1498,6 +1535,55 @@ export interface ForsideSelect<T extends boolean = true> {
         id?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sidetekster_select".
+ */
+export interface SideteksterSelect<T extends boolean = true> {
+  principles?:
+    | T
+    | {
+        intro?: T;
+      };
+  teams?:
+    | T
+    | {
+        intro?: T;
+      };
+  units?:
+    | T
+    | {
+        intro?: T;
+      };
+  roles?:
+    | T
+    | {
+        intro?: T;
+      };
+  people?:
+    | T
+    | {
+        intro?: T;
+      };
+  tools?:
+    | T
+    | {
+        intro?: T;
+      };
+  concepts?:
+    | T
+    | {
+        intro?: T;
+      };
+  wizard?:
+    | T
+    | {
+        intro?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
