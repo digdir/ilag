@@ -1,6 +1,7 @@
 import * as migration_20261209_114702_initial from './20261209_114702_initial';
 import * as migration_20261214_084806_front_page_entry_cards from './20261214_084806_front_page_entry_cards';
 import * as migration_20261215_095221_make_sap_user_id_optional from './20261215_095221_make_sap_user_id_optional';
+import * as migration_20261215_151459_principle_area_team from './20261215_151459_principle_area_team';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261215_095221_make_sap_user_id_optional.up,
     down: migration_20261215_095221_make_sap_user_id_optional.down,
-    name: '20261215_095221_make_sap_user_id_optional'
+    name: '20261215_095221_make_sap_user_id_optional',
+  },
+  {
+    up: migration_20261215_151459_principle_area_team.up,
+    down: migration_20261215_151459_principle_area_team.down,
+    name: '20261215_151459_principle_area_team'
   },
 ];

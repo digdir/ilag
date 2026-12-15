@@ -10,6 +10,7 @@ import { collectionGroups } from './groups'
 // if the label changes.
 export const PRINCIPLE_AREAS = [
   { value: 'felles', label: 'Alle i Digdir' },
+  { value: 'team', label: 'Team' },
   { value: 'ledelse', label: 'Ledelse' },
   { value: 'arkitektur', label: 'Arkitektur' },
 ] as const
@@ -34,19 +35,23 @@ export const Principles: CollectionConfig = {
     defaultColumns: ['number', 'title', 'area'],
   },
   access: sharedContentAccess,
-  defaultSort: 'number',
+  // Area by area, in the order of PRINCIPLE_AREAS, then by number.
+  defaultSort: ['area', 'number'],
+  // Numbered within the area: the site shows 1, 2 … for Alle i Digdir and
+  // T1, L1, A1 … for the others.
+  indexes: [{ fields: ['area', 'number'], unique: true }],
   fields: [
     {
-      // The principle's number, which also orders the list.
+      // The principle's number within its area, which also orders the list.
       name: 'number',
       label: 'Nummer',
       type: 'number',
       required: true,
-      unique: true,
       min: 1,
       admin: {
         step: 1,
-        description: 'Prinsippene vises i rekkefølge etter nummeret.',
+        description:
+          'Nummeret innenfor området. Prinsipper for Alle i Digdir vises som 1, 2 …, de andre med forbokstaven foran, som T1 og L1.',
       },
     },
     {

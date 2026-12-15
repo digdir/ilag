@@ -1,5 +1,5 @@
 ---
-import { principleAreaLabel } from '../../lib/principles'
+import { principleAreaLabel, principleCode } from '../../lib/principles'
 import type { PrincipleView } from '../../types/principle'
 import Tag from '../Tag.astro'
 
@@ -19,7 +19,7 @@ const paragraphs = principle.description
 
 <article class="ds-card" data-color="neutral" aria-labelledby={`prinsipp-${principle.id}`}>
   <div class="meta">
-    <span class="number">{principle.number}</span>
+    <span class="number">{principleCode(principle.area, principle.number)}</span>
     <Tag>{principleAreaLabel(principle.area)}</Tag>
   </div>
   <h2 class="ds-heading" data-size="xs" id={`prinsipp-${principle.id}`}>{principle.title}</h2>

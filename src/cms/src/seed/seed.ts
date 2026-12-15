@@ -289,8 +289,13 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
   }
 
   for (const principle of want('prinsipper') ? data.principles : []) {
-    // The number is unique, so a principle renamed by hand still counts.
-    const where: Where = { or: [{ title: { equals: principle.title } }, { number: { equals: principle.number } }] }
+    // The number is unique within the area, so a principle renamed by hand still counts.
+    const where: Where = {
+      or: [
+        { title: { equals: principle.title } },
+        { and: [{ area: { equals: principle.area } }, { number: { equals: principle.number } }] },
+      ],
+    }
     if (!(await findId(payload, 'prinsipper', where))) {
       count('prinsipper', (await payload.create({ collection: 'prinsipper', data: { ...principle } })).id)
     }
