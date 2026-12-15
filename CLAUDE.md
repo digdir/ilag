@@ -173,7 +173,7 @@ snapshot by hand. CI fails when a collection changed without a migration. A
 data migration is code added to the `up` and `down` of a generated migration.
 
 Keep the test data in step with the collections. When a collection or field is
-added, renamed or removed, update `src/cms/scripts/seed-data.ts` (and `seed.ts`
+added, renamed or removed, update `src/cms/scripts/seed-data.ts` (and `src/cms/src/seed/seed.ts`
 if needed) in the same change, and check it with `pnpm db:seed:reset`. A new
 collection gets test data there too, unless it is filled some other way. Units
 and people come from the CSV files in `src/cms/scripts/seed-files/`, in the

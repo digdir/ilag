@@ -66,6 +66,29 @@ branches don't drop each other's tables. It starts empty, not as a copy of
 users gets the test data from `pnpm db:seed` once the CMS has loaded, so you can
 log in as `admin@example.com`.
 
+## Test data in a test environment
+
+Where `TEST_DATA=on`, as in tt02, administrators get a **Testdata** widget on
+the admin panel's dashboard, with **Legg inn testdata** and **Fjern testdata**.
+An administrator who has changed their dashboard adds it from the widget list.
+Set `TEST_DATA=on` in `src/cms/.env` to try it locally. Compared with
+`pnpm db:seed`, adding the test data there:
+
+- creates no users, so there are no accounts with a known password; the
+  administrator who clicks is the sender of the import runs;
+- imports units and people only while all of them are its own, so nothing
+  is marked inactive, and stops if there are some it didn't create;
+- remembers what it created in Payload's key-value store (`payload-kv`, key
+  `seed:test-data`). Adding it again adds what is missing.
+
+Removing it deletes only those records. It keeps the ones edited since they
+were added, a team that still has memberships or a mandate not from the test
+data, a person who is still a member of one, and a team type a team not from
+the test data uses, and lists them. If adding stops halfway, what it created
+is still remembered. Records not from the test data that point at a deleted
+one lose that link. The front page and the governance foundation are emptied
+only while they are still the test data's.
+
 ## Ports
 
 | Service | Port |

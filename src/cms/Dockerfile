@@ -22,6 +22,9 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=build /app/src/cms/.next/standalone ./
 COPY --from=build /app/src/cms/.next/static ./src/cms/.next/static
+# The test data's units and people, read when an administrator adds the test
+# data in a test environment (src/seed/).
+COPY --from=build /app/src/cms/scripts/seed-files ./src/cms/scripts/seed-files
 RUN mkdir -p src/cms/.next/cache src/cms/media && chown 10001:10001 src/cms/.next/cache src/cms/media
 USER 10001:10001
 WORKDIR /app/src/cms
