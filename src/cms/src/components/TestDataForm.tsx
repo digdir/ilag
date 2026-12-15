@@ -4,6 +4,7 @@ import { Button, CheckboxInput, useStepNav } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
+import type { TestDataRun } from '@/seed/endpoints'
 import { withDependents, withNeeds } from '@/seed/parts'
 
 export interface PartRow {
@@ -13,15 +14,50 @@ export interface PartRow {
   needs: string[]
 }
 
-// The Testdata page's checkboxes and buttons, and what the last run did.
+// Calls the test data API. An answer that isn't JSON, such as a gateway's
+// error page, becomes an error with its text.
+const call = async (url: string, init?: RequestInit) => {
+  const response = await fetch(url, { credentials: 'include', ...init })
+  const text = await response.text()
+  let body: { run?: TestDataRun | null; message?: string } | undefined
+  try {
+    body = JSON.parse(text)
+  } catch {
+    body = undefined
+  }
+  if (!response.ok || !body) throw new Error(body?.message ?? `${response.status} ${text.slice(0, 200)}`)
+  return body.run ?? undefined
+}
+
+// The Testdata page's checkboxes and buttons, and how the latest run went.
 export function TestDataForm({ apiRoute, en, rows, title }: { apiRoute: string; en: boolean; rows: PartRow[]; title: string }) {
   const router = useRouter()
   const { setStepNav } = useStepNav()
   const [chosen, setChosen] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<{ log: string[]; failed?: boolean }>()
+  const [run, setRun] = useState<TestDataRun>()
+  const [error, setError] = useState<string>()
+  const busy = run?.status === 'running'
 
   useEffect(() => setStepNav([{ label: title }]), [setStepNav, title])
+
+  // A run started before the page was opened, still going.
+  useEffect(() => {
+    call(`${apiRoute}/testdata/status`)
+      .then((latest) => latest?.status === 'running' && setRun(latest))
+      .catch(() => {})
+  }, [apiRoute])
+
+  // Follows a run until it is finished; a failed check is tried again.
+  useEffect(() => {
+    if (!busy) return
+    const timer = setInterval(async () => {
+      const latest = await call(`${apiRoute}/testdata/status`).catch(() => undefined)
+      if (!latest) return
+      setRun(latest)
+      if (latest.status !== 'running') router.refresh()
+    }, 1500)
+    return () => clearInterval(timer)
+  }, [apiRoute, busy, router])
 
   const labels = (keys: string[]) => rows.filter((r) => keys.includes(r.key)).map((r) => r.label)
   const extra = (keys: string[]) => labels(keys.filter((k) => !chosen.includes(k)))
@@ -30,27 +66,24 @@ export function TestDataForm({ apiRoute, en, rows, title }: { apiRoute: string; 
 
   const toggle = (key: string) => setChosen((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]))
 
-  const run = async (action: 'seed' | 'clear') => {
+  const start = async (action: 'seed' | 'clear') => {
     if (action === 'clear') {
       const all = labels(withDependents(chosen)).join(', ')
       if (!window.confirm(en ? `Remove the test data in: ${all}?` : `Fjerne testdataene i: ${all}?`)) return
     }
-    setBusy(true)
-    setResult(undefined)
+    setError(undefined)
+    setRun(undefined)
     try {
-      const response = await fetch(`${apiRoute}/testdata/${action}`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ parts: chosen }),
-      })
-      const body = (await response.json()) as { log?: string[]; message?: string; failed?: boolean }
-      setResult({ log: body.log ?? [body.message ?? response.statusText], failed: !response.ok })
-    } catch (error) {
-      setResult({ log: [String(error)], failed: true })
-    } finally {
-      setBusy(false)
-      router.refresh()
+      setRun(
+        await call(`${apiRoute}/testdata/${action}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ parts: chosen }),
+        }),
+      )
+    } catch (e) {
+      setRun(undefined)
+      setError(e instanceof Error ? e.message : String(e))
     }
   }
 
@@ -89,22 +122,29 @@ export function TestDataForm({ apiRoute, en, rows, title }: { apiRoute: string; 
         <p style={gap}>{(en ? 'Removing also removes what needs them: ' : 'Fjerner du, forsvinner også det som trenger dem: ') + alsoRemoved.join(', ')}.</p>
       )}
       <div style={{ display: 'flex', gap: 'var(--base)' }}>
-        <Button buttonStyle="primary" disabled={busy || !chosen.length} margin={false} onClick={() => run('seed')}>
+        <Button buttonStyle="primary" disabled={busy || !chosen.length} margin={false} onClick={() => start('seed')}>
           {en ? 'Add test data' : 'Legg inn testdata'}
         </Button>
-        <Button buttonStyle="secondary" disabled={busy || !chosen.length} margin={false} onClick={() => run('clear')}>
+        <Button buttonStyle="secondary" disabled={busy || !chosen.length} margin={false} onClick={() => start('clear')}>
           {en ? 'Remove test data' : 'Fjern testdata'}
         </Button>
       </div>
-      {busy && <p style={{ marginTop: 'var(--base)' }}>{en ? 'Working…' : 'Jobber …'}</p>}
-      {result && (
+      {(run || error) && (
         <div role="status" style={{ marginTop: 'var(--base)' }}>
           <p>
             <strong>
-              {result.failed ? (en ? 'It stopped with an error:' : 'Det stoppet med en feil:') : en ? 'Done:' : 'Ferdig:'}
+              {error
+                ? en
+                  ? 'Could not start:'
+                  : 'Kunne ikke starte:'
+                : {
+                    running: en ? 'Working…' : 'Jobber …',
+                    done: en ? 'Done:' : 'Ferdig:',
+                    failed: en ? 'It stopped with an error:' : 'Det stoppet med en feil:',
+                  }[run!.status]}
             </strong>
           </p>
-          <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{result.log.join('\n')}</pre>
+          <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{error ?? run!.log.join('\n')}</pre>
         </div>
       )}
     </div>
