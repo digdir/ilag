@@ -384,7 +384,7 @@ export interface Person {
   email: string;
   title?: string | null;
   employeeNumber: string;
-  externalId: string;
+  externalId?: string | null;
   managerEmployeeNumber?: string | null;
   manager?: (number | null) | Person;
   locationCode: string;

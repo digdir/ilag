@@ -67,14 +67,18 @@ describe('People and locations', () => {
     expect(created.active).toBe(true)
   })
 
-  it('NF-07: rejects a duplicate externalId', async () => {
+  it('NF-07: takes the SAP user ID for information only, so it may be empty or shared', async () => {
     await payload.create({ collection: 'personer', data: person(3) })
-    await expect(
-      payload.create({
-        collection: 'personer',
-        data: person(4, { externalId: `${prefix}-person-3` }),
-      }),
-    ).rejects.toThrow()
+    const shared = await payload.create({
+      collection: 'personer',
+      data: person(4, { externalId: `${prefix}-person-3` }),
+    })
+    expect(shared.externalId).toBe(`${prefix}-person-3`)
+
+    // Without externalId, so afterAll can't find this one by it.
+    const without = await payload.create({ collection: 'personer', data: person(15, { externalId: undefined }) })
+    expect(without.externalId ?? null).toBeNull()
+    await payload.delete({ collection: 'personer', id: without.id })
   })
 
   it('NF-07: rejects a duplicate employeeNumber', async () => {

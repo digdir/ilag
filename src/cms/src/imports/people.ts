@@ -9,7 +9,7 @@ import { idOf } from '../utils/ids'
 
 export type FilePerson = {
   employeeNumber: string
-  externalId: string
+  externalId: string | null
   firstName: string
   lastName: string
   email: string
@@ -35,7 +35,7 @@ export type PeopleResult = {
 
 const COLUMNS = {
   employeeNumber: { name: '0000PERNR', required: true },
-  externalId: { name: '01050001USRID', required: true },
+  externalId: { name: '01050001USRID', required: false },
   firstName: { name: '0002VORNA', required: true },
   lastName: { name: '0002NACHN', required: true },
   email: { name: '01050010USRID_LONG', required: true },
@@ -65,7 +65,7 @@ export const readPeopleFile = (text: string): { errors: ImportError[] } | People
 
   const people = new Map<string, FilePerson & { line: number }>()
   const unitLines = new Map<string, number>()
-  const owners = { externalId: new Map<string, string>(), email: new Map<string, string>() }
+  const emailOwners = new Map<string, string>()
   const differing = new Set<string>()
 
   for (const row of file.rows) {
@@ -104,21 +104,16 @@ export const readPeopleFile = (text: string): { errors: ImportError[] } | People
       unitLines.set(unitKey, row.line)
     }
 
-    for (const [key, id] of [
-      ['externalId', value('externalId')],
-      ['email', email],
-    ] as const) {
-      const owner = owners[key].get(id)
-      if (owner !== undefined && owner !== employeeNumber) {
-        errors.push({
-          line: row.line,
-          column: COLUMNS[key].name,
-          message: `«${id}» already belongs to employee number «${owner}»`,
-        })
-        valid = false
-      } else {
-        owners[key].set(id, employeeNumber)
-      }
+    const emailOwner = emailOwners.get(email)
+    if (emailOwner !== undefined && emailOwner !== employeeNumber) {
+      errors.push({
+        line: row.line,
+        column: COLUMNS.email.name,
+        message: `«${email}» already belongs to employee number «${emailOwner}»`,
+      })
+      valid = false
+    } else {
+      emailOwners.set(email, employeeNumber)
     }
     if (!valid) continue
 
@@ -126,7 +121,7 @@ export const readPeopleFile = (text: string): { errors: ImportError[] } | People
     const person: FilePerson & { line: number } = {
       line: row.line,
       employeeNumber,
-      externalId: value('externalId'),
+      externalId: value('externalId') || null,
       firstName: value('firstName'),
       lastName: value('lastName'),
       email,

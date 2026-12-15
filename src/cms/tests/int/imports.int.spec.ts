@@ -1,7 +1,7 @@
 import { getPayload, type Payload, type PayloadRequest } from 'payload'
 import config from '@/payload.config'
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { decodeText, parseCsv } from '@/imports/csv'
 import { importEndpoints } from '@/imports/endpoints'
@@ -196,7 +196,7 @@ describe('The people file', () => {
     expect(file.differingLines).toEqual(['4720'])
   })
 
-  it('refuses a repeated person and unit, unknown employee groups, bad emails and shared IDs', () => {
+  it('refuses a repeated person and unit, unknown employee groups, bad emails and shared emails', () => {
     const file = readPeopleFile(
       csv([
         PEOPLE_HEADER,
@@ -204,7 +204,6 @@ describe('The people file', () => {
         line({ pernr: '1', unit: '10002031' }),
         line({ pernr: '2', unit: '10002031', group: '5' }),
         line({ pernr: '3', unit: '10002031', email: 'kari.nordmann' }),
-        line({ pernr: '4', unit: '10002031', sap: 'SAP1' }),
         line({ pernr: '5', unit: '10002031', email: `${prefix}-1@EXAMPLE.com` }),
       ]),
     )
@@ -212,9 +211,21 @@ describe('The people file', () => {
       { line: 3, column: '0001ORGEH', message: '«1» is already in unit «10002031» on line 2' },
       { line: 4, column: '0001PERSG', message: '«5» is not 1, 3, 4, 8 or 9' },
       { line: 5, column: '01050010USRID_LONG', message: '«kari.nordmann» is not a valid email' },
-      { line: 6, column: '01050001USRID', message: '«SAP1» already belongs to employee number «1»' },
-      { line: 7, column: '01050010USRID_LONG', message: `«${prefix}-1@example.com» already belongs to employee number «1»` },
+      { line: 6, column: '01050010USRID_LONG', message: `«${prefix}-1@example.com» already belongs to employee number «1»` },
     ])
+  })
+
+  it('NF-07: takes the SAP user ID for information only, so it may be empty or shared', () => {
+    const file = readPeopleFile(
+      csv([
+        PEOPLE_HEADER,
+        line({ pernr: '1', unit: '10002031', sap: '' }),
+        line({ pernr: '2', unit: '10002031', sap: 'KNORDMANN' }),
+        line({ pernr: '3', unit: '10002031', sap: 'KNORDMANN' }),
+      ]),
+    )
+    if ('errors' in file) throw new Error(JSON.stringify(file.errors))
+    expect(file.people.map((p) => p.externalId)).toEqual([null, 'KNORDMANN', 'KNORDMANN'])
   })
 })
 
@@ -374,14 +385,25 @@ describe('The import endpoints and jobs', () => {
   })
 
   it('ADR-0003: changes nothing when applying a file fails halfway', async () => {
-    // Valid in itself, but 4801 takes the SAP user ID of 4730, who is still in
-    // ilag, so the database refuses it after the others are updated.
+    // Valid, but creating 4801, the last person, fails after the others are
+    // updated.
     const failing = [
       ...PEOPLE.filter((l) => !l.startsWith('4730;')).map((l) => l.replace('Seniorrådgiver', 'Endret')),
-      line({ pernr: '4801', unit: '10002031', sap: 'SAP4730-NY' }),
+      line({ pernr: '4801', unit: '10002031' }),
     ]
+    const create = payload.create.bind(payload)
+    const spy = vi.spyOn(payload, 'create').mockImplementation(((args: Parameters<Payload['create']>[0]) => {
+      if (args.collection === 'personer' && (args.data as { employeeNumber?: string }).employeeNumber === '4801') {
+        throw new Error('The database refused 4801')
+      }
+      return create(args)
+    }) as Payload['create'])
     const res = await receivePeople!.handler(request(csv(failing), integration))
-    await runJobs()
+    try {
+      await runJobs()
+    } finally {
+      spy.mockRestore()
+    }
 
     const run = await findRun((await res.json()).importRunId)
     expect(run.status).toBe('failed')
