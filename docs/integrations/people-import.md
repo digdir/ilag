@@ -225,7 +225,8 @@ result, and lists every error when the file is refused:
 .\Send-IlagImport.ps1 -Kind people -Path C:\eksport\personer.csv -BaseUrl https://<ilag>
 ```
 
-It reads the key from `ILAG_API_KEY`, or asks for it. The shortest version,
+It reads the key from `ILAG_API_KEY`, or asks for it. A file saved as UTF-16
+("Unicode") or Windows-1252 ("ANSI") is sent converted to UTF-8. The shortest version,
 for a script of your own, is below. Both work in Windows PowerShell 5.1 and
 PowerShell 7.
 

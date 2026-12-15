@@ -13,7 +13,8 @@
     people for the people file, units for the unit file.
 
 .PARAMETER Path
-    The CSV file. UTF-8, at most 5 MB.
+    The CSV file, at most 5 MB. ilag takes UTF-8; a file in UTF-16
+    ("Unicode") or Windows-1252 ("ANSI") is sent converted to UTF-8.
 
 .PARAMETER BaseUrl
     ilag's address. tt02 unless given.
@@ -58,10 +59,47 @@ $ErrorActionPreference = 'Stop'
 $collection = @{ people = 'personer'; units = 'enheter' }[$Kind]
 $uri = "$($BaseUrl.TrimEnd('/'))/api/$collection/import"
 
-# The file
+# The file. ilag reads it as UTF-8. A file saved as UTF-16 ("Unicode") or in
+# Windows' own encoding (Windows-1252, "ANSI") is converted to UTF-8 first;
+# otherwise ilag can't read the header of a UTF-16 file, and Norwegian
+# letters in a Windows-1252 file arrive garbled.
 $file = Get-Item -LiteralPath $Path
-if ($file.Length -gt 5MB) {
-    throw "The file is $([math]::Round($file.Length / 1MB, 1)) MB; ilag takes at most 5 MB."
+$bytes = [IO.File]::ReadAllBytes($file.FullName)
+
+$source = $null
+if ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) {
+    $source = 'UTF-16 LE'; $text = [Text.Encoding]::Unicode.GetString($bytes, 2, $bytes.Length - 2)
+}
+elseif ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFE -and $bytes[1] -eq 0xFF) {
+    $source = 'UTF-16 BE'; $text = [Text.Encoding]::BigEndianUnicode.GetString($bytes, 2, $bytes.Length - 2)
+}
+elseif ($bytes.Length -ge 2 -and $bytes[0] -ne 0 -and $bytes[1] -eq 0) {
+    $source = 'UTF-16 LE'; $text = [Text.Encoding]::Unicode.GetString($bytes)
+}
+elseif ($bytes.Length -ge 2 -and $bytes[0] -eq 0 -and $bytes[1] -ne 0) {
+    $source = 'UTF-16 BE'; $text = [Text.Encoding]::BigEndianUnicode.GetString($bytes)
+}
+else {
+    $strictUtf8 = New-Object Text.UTF8Encoding($false, $true)
+    try { [void]$strictUtf8.GetString($bytes) }
+    catch {
+        $source = 'Windows-1252'; $text = [Text.Encoding]::GetEncoding(1252).GetString($bytes)
+    }
+}
+
+$sendPath = $file.FullName
+$tempPath = $null
+if ($source) {
+    $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes($text)
+    $tempPath = [IO.Path]::GetTempFileName()
+    [IO.File]::WriteAllBytes($tempPath, $bytes)
+    $sendPath = $tempPath
+    Write-Host "The file is $source, not UTF-8. Sending it converted to UTF-8; the file itself is unchanged." -ForegroundColor Yellow
+}
+
+if ($bytes.Length -gt 5MB) {
+    if ($tempPath) { Remove-Item -LiteralPath $tempPath }
+    throw "The file is $([math]::Round($bytes.Length / 1MB, 1)) MB as UTF-8; ilag takes at most 5 MB."
 }
 
 # The key
@@ -82,14 +120,15 @@ function Get-ErrorBody($err) {
 }
 
 # Send
-Write-Host "Sending $($file.Name) ($([math]::Round($file.Length / 1KB)) KB) to $uri"
+Write-Host "Sending $($file.Name) ($([math]::Round($bytes.Length / 1KB)) KB) to $uri"
 try {
     # -InFile sends the file's bytes as they are. A string in -Body can be
     # re-encoded by Windows PowerShell 5.1, and Norwegian letters are lost.
     $run = Invoke-RestMethod -Method Post -Uri $uri -Headers $headers `
-        -ContentType 'text/csv; charset=utf-8' -InFile $file.FullName
+        -ContentType 'text/csv; charset=utf-8' -InFile $sendPath
 }
 catch {
+    if ($tempPath) { Remove-Item -LiteralPath $tempPath }
     $e = Get-ErrorBody $_
     switch ($e.Status) {
         400 {
@@ -105,8 +144,9 @@ catch {
     }
     exit 1
 }
+if ($tempPath) { Remove-Item -LiteralPath $tempPath }
 
-$counted = if ($Kind -eq 'people') { $run.people } else { $run.units }
+$counted =if ($Kind -eq 'people') { $run.people } else { $run.units }
 Write-Host "Accepted: import run $($run.importRunId), $($run.rows) lines, $counted $Kind, status $($run.status)" -ForegroundColor Green
 
 if ($run.status -eq 'held') {
