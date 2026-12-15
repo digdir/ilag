@@ -761,19 +761,19 @@ Malen består av følgende felter. I ilag registreres de fire første, frem til 
 
 **Hva skal vi løse?**
 
-Gi en presis og avgrenset beskrivelse av problemet eller behovet som skal løses. Lenk til mer detaljerte beskrivelser av brukerbehov.
+Gi en presis og avgrenset beskrivelse av problemet eller behovet som skal løses.
 
 **Hva skal vi oppnå?**
 
-Beskriv konkrete, målbare resultater og gevinster. Tenk suksesskriterier som gjør oss i stand til å vite at oppdraget er løst godt nok.
+Beskriv konkrete, målbare resultater og gevinster (evt. OKR). Tenk suksesskriterier som gjør oss i stand til å vite at teamet/enheten leverer godt nok.
 
 **Hva forventes av oss?**
 
-Beskriv forventninger og retning for teamet, inkludert spesifikke ansvarsområder og eventuelle milepæler. For produktteam bør styringsinformasjon inkluderes her. Spesifiser hvem teamet rapporterer til (beslutningslinjer) og eventuelle budsjettrammer. Beskriv også hva teamet eier og svarer for i det daglige.
+Beskriv forventninger og retning for teamet/enheten (fra DFD, TLG, nærmeste leder eller teameier), konkrete ansvarsområder og oppgaver og hvem teamet/enheten rapporterer til.
 
 **Hvordan samarbeider vi med andre?**
 
-Beskriv ønsket samspill og samarbeidsområder med andre team, enheter eller eksterne aktører. Avhengigheter bør også synliggjøres her, spesielt for produktteam.
+Beskriv samspill og samarbeidsområder med andre enheter, team eller eksterne aktører.
 
 ### Andre rammer
 **Nyttige begrepsavklaringer**
