@@ -49,7 +49,7 @@ export function TestDataNav({ i18n, payload, user }: ServerProps) {
   return <TestDataNavLink group={group(en)} href={href(payload)} label={title(en)} />
 }
 
-export async function TestDataView({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function TestDataView({ initPageResult, params, searchParams, viewActions }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   if (!shown(req.user)) notFound()
   const { i18n, payload } = req
@@ -92,6 +92,7 @@ export async function TestDataView({ initPageResult, params, searchParams }: Adm
       req={req}
       searchParams={searchParams}
       user={req.user ?? undefined}
+      viewActions={viewActions}
       visibleEntities={visibleEntities}
     >
       <Gutter>
