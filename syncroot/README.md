@@ -147,13 +147,11 @@ only email and password work.
 These apply to each environment. For prod, the platform team also sets up Flux
 for `ilag/syncroot:prod` in dis-core and `ilag/edge-syncroot:prod` in dis-edge.
 
-- The GitHub environment needs no setup: the first run creates it, with no
-  branch limit or required reviewers. Only people with write access can run
-  the workflow, and its `if: github.ref == 'refs/heads/main'` stops runs from
-  other branches, so anyone with write access can promote tt02 to prod. The
-  `DIS_SYNCROOT_AZURE_*` secrets are repository secrets, shared by every
-  environment. Branch protection (only `main`, set by a repository admin under
-  Settings → Environments) may be added to `tt02` and `prod` later.
+- Create the GitHub environment on the repository, limited to the branch
+  `main`, before the workflows are merged. An environment that the first run
+  creates has no protection. Give it the `DIS_SYNCROOT_AZURE_*` secrets if
+  they are set per environment. `prod` has no required reviewers: anyone who
+  can run workflows on `main` can promote tt02 to prod.
 - Add the environment's redirect URI to the app registration.
 - Write the two vault secrets after the first reconcile.
 - Make the GHCR packages `ilag-cms` and `ilag-web` public, or give altinncr's
