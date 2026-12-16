@@ -430,7 +430,14 @@ Innsatsområder skal gi en oversikt over Digdirs innsatsområder, hvem som leder
 ### 3.14 Porteføljestyring
 Toppledergruppen er Digdirs porteføljestyre, og beslutter strategisk retning og prioriteringer. ilag skal ha et eget funksjonsområde for porteføljestyring, men modellen for porteføljestyring i Digdir er fortsatt under utarbeidelse.
 
-Detaljerte krav avventes til det er avklart hva funksjonsområdet skal inneholde (jf. åpen avklaring 5).
+Inntil det er avklart hva funksjonsområdet skal inneholde, har det én side med en tekst og lenker. Flere krav avventes til avklaringen (jf. åpen avklaring 5).
+
+#### Krav
+Porteføljestyring skal gi ansatte den informasjonen om porteføljestyringen som er klar til å deles.
+
+| ID    | Beskrivelse                                                                                                                                  | Prioritet |
+|-------|----------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| PS-01 | Systemet skal vise en side om porteføljestyring med en tekst og en liste med lenker, som administrator og redaktør kan redigere og publisere. | Bør       |
 
 ### 3.15 Forside
 Forsiden er inngangen til ilag for alle ansatte. Den skal gjøre det enkelt å finne en kollega, et team eller en enhet, og lede nye brukere til det som er mest nyttig å starte med.
