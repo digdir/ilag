@@ -22,6 +22,8 @@
     "dev:stop": "node scripts/dev-switch.mjs stop",
     "build": "pnpm --filter cms build && pnpm --filter web build",
     "lint": "pnpm --filter cms lint",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
     "check:web": "pnpm --filter web check",
     "check:cms": "pnpm --filter cms check",
     "test": "pnpm --filter cms test:int && pnpm --filter web test",

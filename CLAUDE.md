@@ -151,6 +151,7 @@ CMS `:3000`, frontend `:4321`, PostgreSQL `:5432` (Docker).
 | `pnpm dev` | Both apps. `pnpm dev:stop` stops leftovers. |
 | `pnpm dev:wt [worktree]` | Moves both dev servers to the worktree you are in (or `[worktree]`) in the background, on :3000 and :4321. A worktree on `ilag_dev` first gets its own empty database, `ilag_<worktree>`, and a worktree database with no users is seeded. `pnpm dev:status`, `pnpm dev:logs`, `pnpm dev:stop`. |
 | `pnpm lint` | ESLint for the CMS. |
+| `pnpm format` | Formats the repo with Prettier. `pnpm check:format` only checks, and CI runs it. |
 | `pnpm check:web` | Type-checks the frontend (`astro check`). Dev and build don't. |
 | `pnpm check:cms` | Type-checks the CMS with its tests and scripts (`tsc`). Dev doesn't, and ESLint isn't type-aware. |
 | `pnpm test` | CMS integration + frontend tests. Needs the database up. |
