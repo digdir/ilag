@@ -423,19 +423,27 @@ For at ansatte og ledere skal forstå hvordan arbeidet henger sammen, må det v�
 #### Krav
 Innsatsområder skal gi en oversikt over Digdirs innsatsområder, hvem som leder dem og hvilke team som er tilknyttet.
 
-| ID    | Beskrivelse                                                                                    | Prioritet |
-|-------|------------------------------------------------------------------------------------------------|-----------|
-| IO-01 | Systemet skal vise en oversikt over Digdirs innsatsområder med formål, mål og områdeansvarlig. | Bør       |
-| IO-02 | Systemet skal vise hvilke team som er tilknyttet hvert innsatsområde.                          | Bør       |
-| IO-03 | Systemet skal la team knyttes til ett eller flere innsatsområder.                              | Bør       |
-| IO-04 | Systemet skal vise hvilke innsatsområder et team er tilknyttet på teamsiden.                   | Kan       |
-| IO-05 | Systemet skal vise innsatsområdets mål og nøkkelresultater (OKR).                              | Kan       |
-| IO-06 | Systemet skal la administrator opprette, endre og avvikle innsatsområder.                      | Bør       |
+| ID    | Beskrivelse                                                                                                             | Prioritet |
+|-------|-------------------------------------------------------------------------------------------------------------------------|-----------|
+| IO-01 | Systemet skal vise en oversikt over Digdirs innsatsområder med formål, mål og områdeansvarlig.                          | Bør       |
+| IO-02 | Systemet skal vise hvilke team som er tilknyttet hvert innsatsområde.                                                   | Bør       |
+| IO-03 | Systemet skal la team knyttes til ett eller flere innsatsområder.                                                       | Bør       |
+| IO-04 | Systemet skal vise hvilke innsatsområder et team er tilknyttet på teamsiden.                                            | Kan       |
+| IO-05 | Systemet skal vise innsatsområdets mål og nøkkelresultater (OKR).                                                       | Kan       |
+| IO-06 | Systemet skal la administrator og redaktør opprette, endre og avvikle innsatsområder.                                   | Bør       |
+| IO-07 | Systemet skal vise en tekst om innsatsområder over oversikten, som administrator og redaktør kan redigere og publisere. | Bør       |
 
 ### 3.14 Porteføljestyring
 Toppledergruppen er Digdirs porteføljestyre, og beslutter strategisk retning og prioriteringer. ilag skal ha et eget funksjonsområde for porteføljestyring, men modellen for porteføljestyring i Digdir er fortsatt under utarbeidelse.
 
-Detaljerte krav avventes til det er avklart hva funksjonsområdet skal inneholde (jf. åpen avklaring 5).
+Inntil det er avklart hva funksjonsområdet skal inneholde, har det én side med en tekst og lenker. Flere krav avventes til avklaringen (jf. åpen avklaring 5).
+
+#### Krav
+Porteføljestyring skal gi ansatte den informasjonen om porteføljestyringen som er klar til å deles.
+
+| ID    | Beskrivelse                                                                                                                                  | Prioritet |
+|-------|----------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| PS-01 | Systemet skal vise en side om porteføljestyring med en tekst og en liste med lenker, som administrator og redaktør kan redigere og publisere. | Bør       |
 
 ### 3.15 Forside
 Forsiden er inngangen til ilag for alle ansatte. Den skal gjøre det enkelt å finne en kollega, et team eller en enhet, og lede nye brukere til det som er mest nyttig å starte med.

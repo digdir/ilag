@@ -487,6 +487,8 @@ const SEEDED_GLOBALS: SeededGlobal[] = [
   },
   { slug: 'forside', data: data.frontPage },
   { slug: 'sidetekster', data: data.pageTexts },
+  { slug: 'portefoljestyring', data: data.portfolioManagement },
+  { slug: 'innsatsomrader', data: data.focusAreas },
 ]
 
 // Publishes new content for a global. Its data type depends on which global

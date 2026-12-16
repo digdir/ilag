@@ -3,7 +3,9 @@ import * as migration_20261214_084806_front_page_entry_cards from './20261214_08
 import * as migration_20261215_095221_make_sap_user_id_optional from './20261215_095221_make_sap_user_id_optional';
 import * as migration_20261215_151459_principle_area_team from './20261215_151459_principle_area_team';
 import * as migration_20261215_161548_add_page_texts from './20261215_161548_add_page_texts';
-import * as migration_20261216_074403_add_tool_responsible from './20261216_074403_add_tool_responsible';
+import * as migration_20261216_091723_add_portfolio_management from './20261216_091723_add_portfolio_management';
+import * as migration_20261216_093224_add_focus_areas from './20261216_093224_add_focus_areas';
+import * as migration_20261216_111830_add_tool_responsible from './20261216_111830_add_tool_responsible';
 
 export const migrations = [
   {
@@ -32,8 +34,18 @@ export const migrations = [
     name: '20261215_161548_add_page_texts',
   },
   {
-    up: migration_20261216_074403_add_tool_responsible.up,
-    down: migration_20261216_074403_add_tool_responsible.down,
-    name: '20261216_074403_add_tool_responsible'
+    up: migration_20261216_091723_add_portfolio_management.up,
+    down: migration_20261216_091723_add_portfolio_management.down,
+    name: '20261216_091723_add_portfolio_management',
+  },
+  {
+    up: migration_20261216_093224_add_focus_areas.up,
+    down: migration_20261216_093224_add_focus_areas.down,
+    name: '20261216_093224_add_focus_areas',
+  },
+  {
+    up: migration_20261216_111830_add_tool_responsible.up,
+    down: migration_20261216_111830_add_tool_responsible.down,
+    name: '20261216_111830_add_tool_responsible'
   },
 ];
