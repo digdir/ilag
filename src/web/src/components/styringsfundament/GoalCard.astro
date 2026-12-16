@@ -24,7 +24,7 @@ const { goal, index } = Astro.props
     goal.details && (
       <div class="more" data-color="accent" data-size="sm">
         <div>
-          <Markdown text={goal.details} />
+          <Markdown text={goal.details} headingLevel={4} />
         </div>
       </div>
     )

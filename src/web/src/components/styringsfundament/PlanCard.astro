@@ -14,6 +14,6 @@ const { plan } = Astro.props
 
 <article class="ds-card">
   <h3 class="ds-heading" data-size="xs">{plan.title || 'Virksomhetsplanen'}</h3>
-  <Markdown text={plan.text} />
+  <Markdown text={plan.text} headingLevel={4} />
   <FileLinks files={plan.files} />
 </article>

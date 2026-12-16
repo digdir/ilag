@@ -1,18 +1,18 @@
 ---
-import { renderMarkdown } from '../lib/markdown'
+import { renderMarkdown, type HeadingLevel } from '../lib/markdown'
 
 interface Props {
   /** Markdown from the admin panel. */
   text: string | null | undefined
-  /** Let the text have headings, from h2. */
-  headings?: boolean
+  /** The level the text's headings start at, one below the heading it sits under. */
+  headingLevel?: HeadingLevel
 }
 
 // Markdown text from the CMS, rendered without raw HTML (ADR-0007).
-const { text, headings } = Astro.props
+const { text, headingLevel } = Astro.props
 ---
 
-{text && <div class="markdown" set:html={renderMarkdown(text, { headings })} />}
+{text && <div class="markdown" set:html={renderMarkdown(text, { headingLevel })} />}
 
 <style>
   /* Room between the paragraphs and lists that markdown makes, which have no margins of their own. */

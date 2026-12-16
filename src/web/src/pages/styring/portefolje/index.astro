@@ -14,7 +14,7 @@ const empty = !text?.trim() && !links?.length
   <div class="page">
     <h1 class="ds-heading" data-size="lg">Porteføljestyring</h1>
     {empty && <p class="ds-paragraph">Innholdet om porteføljestyring er ikke klart ennå.</p>}
-    <Markdown text={text} headings />
+    <Markdown text={text} />
     {
       links?.length ? (
         <section class="ds-card" data-color="neutral" aria-labelledby="lenker">

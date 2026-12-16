@@ -37,7 +37,7 @@ export const PortfolioManagement: GlobalConfig = {
       name: 'text',
       label: 'Tekst',
       type: 'textarea',
-      admin: { description: `${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 16 },
+      admin: { description: MARKDOWN_HELP, rows: 16 },
     },
     {
       name: 'links',
