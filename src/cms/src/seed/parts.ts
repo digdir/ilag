@@ -15,6 +15,7 @@ export interface TestDataPart {
 
 export const TEST_DATA_PARTS: TestDataPart[] = [
   { key: 'styringsfundament', global: 'styringsfundament', needs: [] },
+  { key: 'portefoljestyring', global: 'portefoljestyring', needs: [] },
   { key: 'prinsipper', collections: ['prinsipper'], needs: [] },
   { key: 'mandater', collections: ['mandater'], needs: ['team', 'enheter'] },
   { key: 'team', collections: ['team'], needs: ['teamtyper', 'verktoy'] },

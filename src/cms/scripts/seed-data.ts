@@ -1133,6 +1133,33 @@ export const frontPage = {
   ],
 }
 
+// The page about porteføljestyring (PS-01). Made up, except that the top
+// management group is the porteføljestyre (3.14).
+export const portfolioManagement = {
+  text: `Porteføljestyring handler om å prioritere tiltak og fordele ressurser på tvers av Digdir.
+
+## Hvem beslutter
+
+Toppledergruppen er Digdirs porteføljestyre, og beslutter **strategisk retning** og prioriteringer.
+
+## Under arbeid
+
+Modellen for porteføljestyring er under utarbeidelse. Siden blir oppdatert når mer er på plass.`,
+  links: [
+    {
+      label: 'Styringsfundamentet',
+      href: '/styring/styringsfundament',
+      description: 'Visjonen, målbildet og verdiene som prioriteringene bygger på.',
+    },
+    {
+      label: 'Prosjektveiviseren',
+      href: 'https://prosjektveiviseren.digdir.no',
+      description: 'Digdirs anbefalte modell for å gjennomføre digitaliseringsprosjekter.',
+    },
+    { label: 'Begreper', href: '/verktoy/begreper' },
+  ],
+}
+
 // The intros of the pages that list a collection (NF-06), in the global «Sidetekster».
 export const pageTexts = {
   principles: {

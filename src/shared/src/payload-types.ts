@@ -143,12 +143,14 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     styringsfundament: GovernanceFoundation;
+    portefoljestyring: PortfolioManagement;
     forside: FrontPage;
     sidetekster: PageTexts;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     styringsfundament: StyringsfundamentSelect<false> | StyringsfundamentSelect<true>;
+    portefoljestyring: PortefoljestyringSelect<false> | PortefoljestyringSelect<true>;
     forside: ForsideSelect<false> | ForsideSelect<true>;
     sidetekster: SideteksterSelect<false> | SideteksterSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -1389,6 +1391,37 @@ export interface GovernanceFoundation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "portefoljestyring".
+ */
+export interface PortfolioManagement {
+  id: number;
+  /**
+   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   */
+  text?: string | null;
+  /**
+   * Vises i en liste under teksten.
+   */
+  links?:
+    | {
+        label: string;
+        /**
+         * En side i ilag, som «/verktoy/veiviser», eller en lenke som starter med https://.
+         */
+        href: string;
+        /**
+         * Kort om hva leseren finner der. Vises under lenken.
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forside".
  */
 export interface FrontPage {
@@ -1520,6 +1553,25 @@ export interface StyringsfundamentSelect<T extends boolean = true> {
   audiences?: T;
   roles?: T;
   footnote?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "portefoljestyring_select".
+ */
+export interface PortefoljestyringSelect<T extends boolean = true> {
+  text?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        description?: T;
+        id?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
