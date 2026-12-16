@@ -1,10 +1,11 @@
 // Test data for `pnpm db:seed`. Units and people come as the files from
 // Ansattmottak, in seed-files/, and go through the import
 // (docs/integrations/unit-import.md, people-import.md). enheter.csv is
-// Ansattmottak's example org file; personer.csv is made up, with email
-// addresses at example.com so nobody can mistake a test person for a real
-// one. What isn't in the files is here. Each record has a key the seed finds
-// it by: the location's code, the role's and the team's name.
+// Ansattmottak's first example org file, in the current format; personer.csv
+// is made up, with email addresses at example.com so nobody can mistake a
+// test person for a real one. What isn't in the files is here. Each record
+// has a key the seed finds it by: the location's code, the role's and the
+// team's name.
 
 // The people file's 0001BTRTL refers to these codes.
 export const locations = [
@@ -13,20 +14,20 @@ export const locations = [
   { code: 'BRØN', name: 'Brønnøysund', latitude: 65.474, longitude: 12.211 },
 ]
 
-// Unit leaders, which administrators set in ilag: the unit's orgEnhet and
+// Unit leaders, which administrators set in ilag: the unit's SapKode and
 // the leader's employee number.
 export const leaders = [
   { unit: '10008925', person: '1001' }, // Digitaliseringsdirektoratet
   { unit: '10002031', person: '1002' }, // Fellesløsninger
   { unit: '10008675', person: '1003' }, // Digital strategi og samordning
-  { unit: '10003276', person: '1004' }, // FEL - Utvikling
-  { unit: '10006700', person: '1005' }, // FEL - Strategi og forretningsutvikling
-  { unit: '10009528', person: '1006' }, // DSS1
-  { unit: '10014302', person: '1007' }, // FEL – Backend
-  { unit: '10014301', person: '1008' }, // FEL - Arkitektur og produktutvikling
+  { unit: '10003276', person: '1004' }, // Utvikling (FUT)
+  { unit: '10006700', person: '1005' }, // Strategi og forretningsutvikling (FSF)
+  { unit: '10009528', person: '1006' }, // DSS1 (DS1)
+  { unit: '10014302', person: '1007' }, // Backend (FBA)
+  { unit: '10014301', person: '1008' }, // Arkitektur og produktutvikling (FAP)
 ]
 
-// Unit descriptions, which administrators set in ilag: the unit's orgEnhet
+// Unit descriptions, which administrators set in ilag: the unit's SapKode
 // and a few sentences on what it does. Made up, like the prototype's.
 export const unitDescriptions = [
   {
@@ -40,21 +41,21 @@ export const unitDescriptions = [
       'Utvikler, drifter og forvalter de nasjonale fellesløsningene som offentlige virksomheter bruker for å levere digitale tjenester.',
   },
   {
-    unit: '10003276', // FEL - Utvikling
+    unit: '10003276', // Utvikling (FUT)
     description: 'Utvikler og videreutvikler fellesløsningene, fra arkitektur til drift.',
   },
   {
-    unit: '10014302', // FEL – Backend
+    unit: '10014302', // Backend (FBA)
     description: 'Lager og vedlikeholder tjenestene bak fellesløsningene.',
   },
 ]
 
 // Units that advise all of Digdir (LO-06), which administrators set in ilag:
-// the units' orgEnhet. Like the prototype's Brukeropplevelse og design and
+// the units' SapKode. Like the prototype's Brukeropplevelse og design and
 // Marked og utbredelse.
 export const advisesAllOfDigdir = [
-  '10014090', // BOD – Interaksjonsdesign
-  '10014306', // FEL – Marked
+  '10014090', // Interaksjonsdesign (BB1)
+  '10014306', // Marked (FMA)
 ]
 
 // The roles in the prototype, with RAMO as it shows them (ROLES, ROLE_EXTRA,
@@ -729,7 +730,7 @@ export const mandates: (MandateText & {
     problem: 'Teamene i Digdir bruker ulike verktøy for det samme, og bruker tid på å sette dem opp.',
   },
   {
-    unit: '10003276', // FEL - Utvikling
+    unit: '10003276', // Utvikling (FUT)
     approvedAt: '2026-08-20',
     problem: 'Fellesløsningene må utvikles i takt med behovene til virksomhetene som bruker dem.',
     outcomes: 'Fellesløsningene leveres med jevn kvalitet, og nye behov kommer raskere i produksjon.',

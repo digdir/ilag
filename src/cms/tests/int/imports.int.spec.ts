@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { decodeText, parseCsv } from '@/imports/csv'
 import { importEndpoints } from '@/imports/endpoints'
 import { readPeopleFile } from '@/imports/people'
-import { readUnitFile } from '@/imports/units'
+import { readUnitFile, unitName } from '@/imports/units'
 import type { ImportRun, Person, Unit, User } from '@/payload-types'
 
 // The imports from the authoritative source (NF-07, ADR-0003), from the
@@ -20,16 +20,17 @@ let admin: User
 const prefix = `int-imports-${Date.now()}`
 const apiKey = `${prefix}-key`
 
-const UNIT_HEADER = 'orgEnhet,Betegnelse på organisasjonsenh,Koststed,Avdeling,Seksjon,gruppe'
+// As SAP exports it: with a separator at the end of each line, and without
+// the directorate, which ilag adds.
+const UNIT_HEADER = 'SapKode;Divisjon;Avdeling;Seksjon;Navn;'
 const UNITS = [
   UNIT_HEADER,
-  '10008925,Digitaliseringsdirektoratet,1000,Digitaliseringsdirektoratet,Digitaliseringsdirektoratet,',
-  '10003925,Kommunikasjon,1200,KOM,KOM,',
-  '10014625,KOM – Gruppe Nett og innhold,1200,KOM,KNI,',
-  '10002031,Fellesløsninger,7100,FEL,FEL,',
-  '10003276,FEL - Utvikling,7120,FEL,FUT,',
-  '10014302,FEL – Backend,7120,FEL,FUT,FBA',
-  '10013301,BOD-ekstern,7200,BOD-ekstern,BEK,',
+  '10003925;KOM;;;Divisjon Kommunikasjon;',
+  '10014625;KOM;KNI;;Avdeling KNI - Nett og innhold;',
+  '10002031;FEL;;;Divisjon Fellesløsninger;',
+  '10003276;FEL;FUT;;Avdeling FUT - Utvikling;',
+  '10014302;FEL;FUT;FBA;Seksjon FBA - Backend;',
+  '10013301;BOD-ekstern;;;BOD-ekstern;',
 ]
 
 const PEOPLE_HEADER =
@@ -117,26 +118,59 @@ describe('CSV files', () => {
 })
 
 describe('The unit file', () => {
-  it('LO-01: works out level, code and parent from the codes, and skips BOD-ekstern', () => {
+  it('LO-01: works out level, code, name and parent from the codes, and skips BOD-ekstern', () => {
     const file = readUnitFile(csv(UNITS))
     if ('errors' in file) throw new Error(JSON.stringify(file.errors))
     const byId = Object.fromEntries(file.units.map((u) => [u.externalUnitId, u]))
 
-    expect(byId['10008925']).toMatchObject({ level: 'directorate', code: null, parentId: null })
-    expect(byId['10002031']).toMatchObject({ level: 'division', code: 'FEL', parentId: '10008925' })
-    expect(byId['10003276']).toMatchObject({ level: 'department', code: 'FUT', parentId: '10002031' })
-    expect(byId['10014302']).toMatchObject({ level: 'section', code: 'FBA', parentId: '10003276' })
+    expect(byId['10002031']).toMatchObject({ level: 'division', code: 'FEL', name: 'Fellesløsninger', parentId: '10008925' })
+    expect(byId['10003276']).toMatchObject({ level: 'department', code: 'FUT', name: 'Utvikling', parentId: '10002031' })
+    expect(byId['10014302']).toMatchObject({ level: 'section', code: 'FBA', name: 'Backend', parentId: '10003276' })
     expect(byId['10014625']).toMatchObject({ level: 'department', code: 'KNI', parentId: '10003925' })
     expect(byId['10013301']).toBeUndefined()
     expect(file.skipped).toEqual(['10013301'])
+    expect(file.rows).toBe(6)
   })
 
-  it('LO-01: gives KOM the level support and TUU the level authority, with their units under them as under a division', () => {
+  it('LO-01: adds the directorate when the file leaves it out, and takes it from the file when it is there', () => {
+    const without = readUnitFile(csv(UNITS))
+    if ('errors' in without) throw new Error(JSON.stringify(without.errors))
+    expect(without.units.find((u) => u.level === 'directorate')).toEqual({
+      externalUnitId: '10008925',
+      name: 'Digitaliseringsdirektoratet',
+      code: null,
+      level: 'directorate',
+      parentId: null,
+    })
+
+    const withIt = readUnitFile(csv([...UNITS, '10008925;;;;Digitaliseringsdirektoratet (Digdir);']))
+    if ('errors' in withIt) throw new Error(JSON.stringify(withIt.errors))
+    expect(withIt.units.filter((u) => u.level === 'directorate')).toEqual([
+      { externalUnitId: '10008925', name: 'Digitaliseringsdirektoratet (Digdir)', code: null, level: 'directorate', parentId: null },
+    ])
+  })
+
+  it('stores names without the level and code ilag shows on their own', () => {
+    expect(unitName('Divisjon Kommunikasjon', 'KOM')).toBe('Kommunikasjon')
+    expect(unitName('Divisjon KI Norge', 'KIN')).toBe('KI Norge')
+    expect(unitName('Avdeling TDID - Data', 'TDID')).toBe('Data')
+    expect(unitName('Avdeling VØIA - Økonomi, innkjøp og arkiv', 'VOIA')).toBe('Økonomi, innkjøp og arkiv')
+    expect(unitName('Seksjon VITD IT-drift', 'VITD')).toBe('IT-drift')
+    expect(unitName('Seksjon TUDL2 - Seksjon3 (LEIK)', 'TUDL3')).toBe('Seksjon3 (LEIK)')
+    expect(unitName('Avdeling SAIS - Arkitektur, informasjonsforvalt. og standard.', 'SAIS')).toBe(
+      'Arkitektur, informasjonsforvalt. og standard.',
+    )
+    expect(unitName('Seksjon IT-drift', 'VITD')).toBe('IT-drift')
+    expect(unitName('Digitaliseringsdirektoratet', null)).toBe('Digitaliseringsdirektoratet')
+    expect(unitName('Seksjon', 'X')).toBe('Seksjon')
+  })
+
+  it('LO-01: gives KOM the level support and TDI the level authority, with their units under them as under a division', () => {
     const file = readUnitFile(
       csv([
         ...UNITS,
-        '10004805,Tilsyn for universell utforming av IKT,1300,TUU,TUU,',
-        '10011800,TUU- seksjon for tilsyn,1310,TUU,TUS,',
+        '10004805;TDI;;;Divisjon Tilsyn for digital inkludering;',
+        '10011800;TDI;TDIT;;Avdeling TDIT - Tilsyn;',
       ]),
     )
     if ('errors' in file) throw new Error(JSON.stringify(file.errors))
@@ -144,35 +178,44 @@ describe('The unit file', () => {
 
     expect(byId['10003925']).toMatchObject({ level: 'support', code: 'KOM', parentId: '10008925' })
     expect(byId['10014625']).toMatchObject({ level: 'department', parentId: '10003925' })
-    expect(byId['10004805']).toMatchObject({ level: 'authority', code: 'TUU', parentId: '10008925' })
-    expect(byId['10011800']).toMatchObject({ level: 'department', code: 'TUS', parentId: '10004805' })
+    expect(byId['10004805']).toMatchObject({ level: 'authority', code: 'TDI', parentId: '10008925' })
+    expect(byId['10011800']).toMatchObject({ level: 'department', code: 'TDIT', parentId: '10004805' })
   })
 
   it('refuses a file with errors, listing all of them with their lines', () => {
     const file = readUnitFile(
       csv([
         UNIT_HEADER,
-        '10002031,Fellesløsninger,7100,FEL,FEL,',
-        '10002031,Fellesløsninger igjen,7100,FEL,FEL,',
-        '10003276,FEL - Utvikling,7120,FELL,FUT,',
-        '10014302,FEL – Backend,7120,FEL,FUX,FBA',
-        '10014303,,7120,FEL,FUT,FFR',
+        '10002031;FEL;;;Divisjon Fellesløsninger;',
+        '10002031;FEL;;;Divisjon Fellesløsninger igjen;',
+        '10003276;FELL;FUT;;Avdeling FUT - Utvikling;',
+        '10014302;FEL;FUX;FBA;Seksjon FBA - Backend;',
+        '10014303;FEL;FUT;FFR;;',
+        '10014304;;;;Divisjon uten kode;',
+        '10014305;FEL;;FFU;Seksjon FFU - Fullstack;',
+        '10014306;FEL;;;Divisjon Fellesløsninger på nytt;',
       ]),
     )
     expect('errors' in file && file.errors).toEqual([
-      { line: 1, column: 'orgEnhet', message: 'The directorate, «10008925», is not in the file' },
-      { line: 3, column: 'orgEnhet', message: '«10002031» is already on line 2' },
-      { line: 4, column: 'Avdeling', message: 'No division in the file has the code «FELL»' },
-      { line: 5, column: 'Seksjon', message: 'No department in the file has the codes «FEL» and «FUX»' },
-      { line: 6, column: 'Betegnelse på organisasjonsenh', message: '«Betegnelse på organisasjonsenh» is empty' },
+      { line: 3, column: 'SapKode', message: '«10002031» is already on line 2' },
+      { line: 4, column: 'Divisjon', message: 'No division in the file has the code «FELL»' },
+      { line: 5, column: 'Avdeling', message: 'No department in the file has the codes «FEL» and «FUX»' },
+      { line: 6, column: 'Navn', message: '«Navn» is empty' },
+      { line: 7, column: 'Divisjon', message: '«Divisjon» is empty' },
+      { line: 8, column: 'Avdeling', message: '«Avdeling» is empty' },
+      { line: 9, column: 'Divisjon', message: '«FEL» is already the code of line 2' },
     ])
   })
 
-  it('refuses a file without a required column', () => {
-    const file = readUnitFile('orgEnhet,Avdeling,Seksjon\n10008925,D,D\n')
-    expect('errors' in file && file.errors).toEqual([
-      { line: 1, column: 'Betegnelse på organisasjonsenh', message: 'The column «Betegnelse på organisasjonsenh» is missing' },
-    ])
+  it('refuses a file without a required column, such as one in the old format', () => {
+    const file = readUnitFile('orgEnhet,Betegnelse på organisasjonsenh,Avdeling,Seksjon,gruppe\n10002031,Fellesløsninger,FEL,FEL,\n')
+    expect('errors' in file && file.errors).toEqual(
+      ['SapKode', 'Navn', 'Divisjon'].map((column) => ({
+        line: 1,
+        column,
+        message: `The column «${column}» is missing`,
+      })),
+    )
   })
 })
 
@@ -282,7 +325,7 @@ describe('The import endpoints and jobs', () => {
   })
 
   it('answers 400 with every error, and queues nothing', async () => {
-    const res = await receiveUnits!.handler(request(csv([UNIT_HEADER, '10002031,FEL,7100,FEL,FEL,']), integration))
+    const res = await receiveUnits!.handler(request(csv([UNIT_HEADER, '10003276;FEL;FUT;;Avdeling FUT - Utvikling;']), integration))
     expect(res.status).toBe(400)
     expect((await res.json()).errors).toHaveLength(1)
     expect((await payload.count({ collection: 'importkjoringer' })).totalDocs).toBe(0)
@@ -349,7 +392,8 @@ describe('The import endpoints and jobs', () => {
     const fel = await unitByExternalId('10002031')
     const fut = await unitByExternalId('10003276')
     const directorate = await unitByExternalId('10008925')
-    expect(fel).toMatchObject({ level: 'division', code: 'FEL', parent: directorate!.id, active: true })
+    expect(fel).toMatchObject({ level: 'division', code: 'FEL', name: 'Fellesløsninger', parent: directorate!.id, active: true })
+    expect(directorate).toMatchObject({ level: 'directorate', name: 'Digitaliseringsdirektoratet', parent: null })
     expect(fut!.parent).toBe(fel!.id)
 
     const ase = await personByNumber('4720')
@@ -455,7 +499,8 @@ describe('The import endpoints and jobs', () => {
   })
 
   it('ADR-0003: holds a file with under half the active units until an administrator confirms it', async () => {
-    const res = await receiveUnits!.handler(request(csv(UNITS.slice(0, 3)), integration))
+    // KOM and the directorate, which ilag adds: two of six.
+    const res = await receiveUnits!.handler(request(csv(UNITS.slice(0, 2)), integration))
     const held = await res.json()
     expect(held.status).toBe('held')
     await runJobs()

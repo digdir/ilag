@@ -2,11 +2,12 @@ import type { PayloadRequest } from 'payload'
 
 import type { Unit } from '../payload-types'
 import { columns, parseCsv, type ImportError } from './csv'
-import { DIRECTORATE_UNIT_ID, SKIPPED_UNIT_IDS, UNIT_LEVELS } from './settings'
+import { DIRECTORATE_NAME, DIRECTORATE_UNIT_ID, SKIPPED_UNIT_IDS, UNIT_LEVELS } from './settings'
 import { idOf } from '../utils/ids'
 
-// The unit file from SAP (docs/integrations/unit-import.md). Its Avdeling,
-// Seksjon and gruppe are what ilag calls divisjon, avdeling and seksjon.
+// The unit file from SAP (docs/integrations/unit-import.md), with one column
+// for each of ilag's levels below the directorate: Divisjon, Avdeling and
+// Seksjon.
 
 export type FileUnit = {
   externalUnitId: string
@@ -27,22 +28,40 @@ export type UnitsResult = {
 }
 
 const COLUMNS = {
-  id: { name: 'orgEnhet', required: true },
-  name: { name: 'Betegnelse på organisasjonsenh', required: true },
-  division: { name: 'Avdeling', required: true },
-  department: { name: 'Seksjon', required: true },
-  section: { name: 'gruppe', required: false },
+  id: { name: 'SapKode', required: true },
+  name: { name: 'Navn', required: true },
+  division: { name: 'Divisjon', required: true },
+  department: { name: 'Avdeling', required: true },
+  section: { name: 'Seksjon', required: true },
 } as const
 
 // The order the levels are created in, so a parent always exists first.
 const LEVELS: Unit['level'][] = ['directorate', 'division', 'support', 'authority', 'department', 'section']
+
+// For comparing a code in a name with the code column, where SAP's codes have
+// no æ, ø or å: «VØIA» in a name is the code «VOIA».
+const plain = (code: string) =>
+  code.toUpperCase().replace(/Æ/g, 'AE').replace(/Ø/g, 'O').replace(/Å/g, 'A')
+
+// The name without the level and code ilag shows on their own: «Avdeling TDID
+// - Data» is «Data», «Seksjon VITD IT-drift» is «IT-drift» and «Divisjon KI
+// Norge» is «KI Norge». A code is removed when a dash follows it, or when it
+// is the unit's code. A name that would be left empty is kept as it is.
+export const unitName = (name: string, code: string | null): string => {
+  const withoutLevel = name.replace(/^(divisjon|avdeling|seksjon)\s+/i, '')
+  const dashed = withoutLevel.match(/^[A-ZÆØÅ0-9]+(?:\s+[-–]\s*|\s*[-–]\s+)(\S.*)$/)
+  if (dashed) return dashed[1]!.trim()
+  const [first, ...rest] = withoutLevel.split(/\s+/)
+  if (code && rest.length > 0 && plain(first!) === plain(code)) return rest.join(' ')
+  return withoutLevel || name
+}
 
 export const readUnitFile = (text: string): { errors: ImportError[] } | UnitFile => {
   const file = parseCsv(text)
   const { get, errors } = columns(file, COLUMNS)
   if (errors.length > 0) return { errors }
 
-  type Line = FileUnit & { line: number; division: string; department: string }
+  type Line = FileUnit & { line: number; key: string }
   const lines: Line[] = []
   const skipped: string[] = []
   const firstLineOfId = new Map<string, number>()
@@ -63,7 +82,9 @@ export const readUnitFile = (text: string): { errors: ImportError[] } | UnitFile
     const missing = [
       ['id', id],
       ['name', name],
-      ...(isDirectorate ? [] : [['division', division], ['department', department]]),
+      ...(isDirectorate ? [] : [['division', division]]),
+      // A section is in a department.
+      ...(section ? [['department', department]] : []),
     ].filter(([, value]) => !value)
     for (const [key] of missing) {
       const column = COLUMNS[key as keyof typeof COLUMNS].name
@@ -82,54 +103,72 @@ export const readUnitFile = (text: string): { errors: ImportError[] } | UnitFile
       ? 'directorate'
       : section
         ? 'section'
-        : division === department
-          ? 'division'
-          : 'department'
-    const code = level === 'directorate' ? null : level === 'section' ? section : department
-    lines.push({ line: row.line, externalUnitId: id, name, code, level, parentId: null, division, department })
+        : department
+          ? 'department'
+          : 'division'
+    const code = level === 'directorate' ? null : level === 'section' ? section : level === 'department' ? department : division
+    // What identifies the unit at its level, and is its children's parent key.
+    const key = [division, department, section].filter(Boolean).join('/')
+    lines.push({ line: row.line, externalUnitId: id, name: unitName(name, code), code, level, parentId: null, key })
   }
 
+  // The file may leave the directorate out: ilag then adds it, with its ID and
+  // name from the settings, so the divisions have it as their parent.
   if (!lines.some((l) => l.level === 'directorate')) {
-    errors.push({
+    lines.unshift({
       line: file.headerLine,
-      column: COLUMNS.id.name,
-      message: `The directorate, «${DIRECTORATE_UNIT_ID}», is not in the file`,
+      externalUnitId: DIRECTORATE_UNIT_ID,
+      name: DIRECTORATE_NAME,
+      code: null,
+      level: 'directorate',
+      parentId: null,
+      key: '',
     })
   }
 
-  // The keys that identify a unit at its level, for finding parents.
-  const keyOf = (l: Line) =>
-    l.level === 'division' ? l.division : l.level === 'department' ? `${l.division}/${l.department}` : l.code
+  const COLUMN_OF_LEVEL: Partial<Record<Unit['level'], string>> = {
+    division: COLUMNS.division.name,
+    department: COLUMNS.department.name,
+    section: COLUMNS.section.name,
+  }
   const byLevel = new Map(LEVELS.map((level) => [level, new Map<string, Line>()]))
   for (const l of lines) {
     if (l.level === 'directorate') continue
     const units = byLevel.get(l.level)!
-    const key = keyOf(l)!
-    const other = units.get(key)
+    const other = units.get(l.key)
     if (other) {
-      const column = l.level === 'division' ? 'Avdeling' : l.level === 'department' ? 'Seksjon' : 'gruppe'
-      errors.push({ line: l.line, column, message: `«${l.code}» is already the code of line ${other.line}` })
+      errors.push({
+        line: l.line,
+        column: COLUMN_OF_LEVEL[l.level],
+        message: `«${l.code}» is already the code of line ${other.line}`,
+      })
     } else {
-      units.set(key, l)
+      units.set(l.key, l)
     }
   }
 
-  const directorate = lines.find((l) => l.level === 'directorate')
+  const parentKey = (key: string) => key.split('/').slice(0, -1).join('/')
   for (const l of lines) {
-    if (l.level === 'division') l.parentId = directorate?.externalUnitId ?? null
+    if (l.level === 'division') l.parentId = DIRECTORATE_UNIT_ID
     if (l.level === 'department') {
-      const parent = byLevel.get('division')!.get(l.division)
-      if (parent) l.parentId = parent.externalUnitId
-      else errors.push({ line: l.line, column: 'Avdeling', message: `No division in the file has the code «${l.division}»` })
-    }
-    if (l.level === 'section') {
-      const parent = byLevel.get('department')!.get(`${l.division}/${l.department}`)
+      const parent = byLevel.get('division')!.get(parentKey(l.key))
       if (parent) l.parentId = parent.externalUnitId
       else
         errors.push({
           line: l.line,
-          column: 'Seksjon',
-          message: `No department in the file has the codes «${l.division}» and «${l.department}»`,
+          column: COLUMNS.division.name,
+          message: `No division in the file has the code «${parentKey(l.key)}»`,
+        })
+    }
+    if (l.level === 'section') {
+      const [division, department] = l.key.split('/')
+      const parent = byLevel.get('department')!.get(parentKey(l.key))
+      if (parent) l.parentId = parent.externalUnitId
+      else
+        errors.push({
+          line: l.line,
+          column: COLUMNS.department.name,
+          message: `No department in the file has the codes «${division}» and «${department}»`,
         })
     }
   }
