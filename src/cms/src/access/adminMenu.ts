@@ -13,5 +13,4 @@ type Hidden = Exclude<CollectionAdminOptions['hidden'], boolean | undefined>
 export const hiddenUnlessAdmin: Hidden = ({ user }) => !isAdmin({ roles: user?.roles })
 
 // Shared content that redaktører change too.
-export const hiddenUnlessSharedContentEditor: Hidden = ({ user }) =>
-  !canEditSharedContent({ roles: user?.roles })
+export const hiddenUnlessSharedContentEditor: Hidden = ({ user }) => !canEditSharedContent({ roles: user?.roles })

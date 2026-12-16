@@ -97,9 +97,9 @@ describe('organisation chart', () => {
     expect(fel.getByText('FEL')).toBeTruthy()
     expect(fel.getByText('Kari Nordmann')).toBeTruthy()
     const divisions = within(page.getByRole('list', { name: 'Divisjoner' }))
-    expect(
-      before(divisions.getByRole('link', { name: 'Digital strategi og samordning' }), fel.getByText('FEL')),
-    ).toBe(true)
+    expect(before(divisions.getByRole('link', { name: 'Digital strategi og samordning' }), fel.getByText('FEL'))).toBe(
+      true,
+    )
   })
 
   it('LO-01: shows the size as a number, with «ansatte» for screen readers, and nothing when it is 0', async () => {

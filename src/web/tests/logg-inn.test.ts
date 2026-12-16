@@ -24,7 +24,10 @@ describe('login page', () => {
   })
 
   it('offers Entra ID, coming back to where the user was going (NF-02)', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([{ id: 'entra', label: 'Entra ID' }])))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => providers([{ id: 'entra', label: 'Entra ID' }])),
+    )
 
     const html = await (await render('/logg-inn?redirect=%2Fteam')).text()
 
@@ -35,7 +38,10 @@ describe('login page', () => {
   })
 
   it('still offers email and password when the CMS has no providers (NF-12)', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([])))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => providers([])),
+    )
 
     const html = await (await render('/logg-inn')).text()
 
@@ -58,7 +64,10 @@ describe('login page', () => {
   })
 
   it('only redirects within the site', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc' } })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc' } })),
+    )
 
     for (const target of [
       'https://evil.example',
@@ -78,7 +87,10 @@ describe('login page', () => {
   })
 
   it('keeps the path, query and fragment of a target on the site', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc' } })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc' } })),
+    )
 
     for (const [target, location] of [
       ['/team?vis=alle#ledere', '/team?vis=alle#ledere'],
@@ -93,9 +105,7 @@ describe('login page', () => {
   it('says so when the password is wrong', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) =>
-        url.endsWith('/login') ? Response.json({}, { status: 401 }) : providers([]),
-      ),
+      vi.fn(async (url: string) => (url.endsWith('/login') ? Response.json({}, { status: 401 }) : providers([]))),
     )
 
     const res = await postLogin('/logg-inn')
@@ -105,10 +115,15 @@ describe('login page', () => {
   })
 
   it('shows a failed login as a Designsystemet error alert', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([])))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => providers([])),
+    )
 
     const html = await (await render('/logg-inn?feil')).text()
 
-    expect(html).toMatch(/<div class="ds-alert" data-color="danger" role="alert"[^>]*>\s*<p[^>]*>Innloggingen mislyktes/)
+    expect(html).toMatch(
+      /<div class="ds-alert" data-color="danger" role="alert"[^>]*>\s*<p[^>]*>Innloggingen mislyktes/,
+    )
   })
 })

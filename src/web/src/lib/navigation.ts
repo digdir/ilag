@@ -44,12 +44,10 @@ export const NAV: NavGroup[] = [
 ]
 
 /** Whether `pathname` is `path` or a page below it. */
-export const isWithin = (pathname: string, path: string) =>
-  pathname === path || pathname.startsWith(`${path}/`)
+export const isWithin = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`)
 
 /** The groups in the menu: those with at least one built page. */
-export const mainMenu = (nav: NavGroup[] = NAV) =>
-  nav.filter((group) => group.pages.some((page) => page.built))
+export const mainMenu = (nav: NavGroup[] = NAV) => nav.filter((group) => group.pages.some((page) => page.built))
 
 /** A link in the breadcrumbs. */
 export interface Crumb {
@@ -68,13 +66,7 @@ export function breadcrumbs(
   { trail = [], current }: { trail?: Crumb[]; current?: string | null } = {},
   nav: NavGroup[] = NAV,
 ): Crumb[] | null {
-  const above = nav
-    .flatMap((group) => group.pages)
-    .find((page) => page.built && pathname.startsWith(`${page.href}/`))
+  const above = nav.flatMap((group) => group.pages).find((page) => page.built && pathname.startsWith(`${page.href}/`))
   if (!above) return null
-  return [
-    { label: above.label, href: above.href },
-    ...trail,
-    ...(current ? [{ label: current, href: pathname }] : []),
-  ]
+  return [{ label: above.label, href: above.href }, ...trail, ...(current ? [{ label: current, href: pathname }] : [])]
 }

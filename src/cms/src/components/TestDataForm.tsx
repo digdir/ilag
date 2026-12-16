@@ -30,7 +30,17 @@ const call = async (url: string, init?: RequestInit) => {
 }
 
 // The Testdata page's checkboxes and buttons, and how the latest run went.
-export function TestDataForm({ apiRoute, en, rows, title }: { apiRoute: string; en: boolean; rows: PartRow[]; title: string }) {
+export function TestDataForm({
+  apiRoute,
+  en,
+  rows,
+  title,
+}: {
+  apiRoute: string
+  en: boolean
+  rows: PartRow[]
+  title: string
+}) {
   const router = useRouter()
   const { setStepNav } = useStepNav()
   const [chosen, setChosen] = useState<string[]>([])
@@ -116,10 +126,18 @@ export function TestDataForm({ apiRoute, en, rows, title }: { apiRoute: string; 
         ))}
       </ul>
       {alsoAdded.length > 0 && (
-        <p style={gap}>{(en ? 'Adding also adds what they need: ' : 'Legger du inn, kommer også det de trenger: ') + alsoAdded.join(', ')}.</p>
+        <p style={gap}>
+          {(en ? 'Adding also adds what they need: ' : 'Legger du inn, kommer også det de trenger: ') +
+            alsoAdded.join(', ')}
+          .
+        </p>
       )}
       {alsoRemoved.length > 0 && (
-        <p style={gap}>{(en ? 'Removing also removes what needs them: ' : 'Fjerner du, forsvinner også det som trenger dem: ') + alsoRemoved.join(', ')}.</p>
+        <p style={gap}>
+          {(en ? 'Removing also removes what needs them: ' : 'Fjerner du, forsvinner også det som trenger dem: ') +
+            alsoRemoved.join(', ')}
+          .
+        </p>
       )}
       <div style={{ display: 'flex', gap: 'var(--base)' }}>
         <Button buttonStyle="primary" disabled={busy || !chosen.length} margin={false} onClick={() => start('seed')}>

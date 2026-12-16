@@ -37,7 +37,9 @@ describe('Users', () => {
 
   it('keeps employees who edit no team out of the admin panel', async () => {
     const access = payload.collections.brukere.config.access.admin!
-    const req = async (user: User) => ({ req: await createLocalReq({ user: { ...user, collection: 'brukere' } }, payload) })
+    const req = async (user: User) => ({
+      req: await createLocalReq({ user: { ...user, collection: 'brukere' } }, payload),
+    })
 
     expect(await access(await req(admin))).toBe(true)
     expect(await access(await req(employee))).toBe(false)

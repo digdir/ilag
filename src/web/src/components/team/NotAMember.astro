@@ -33,10 +33,17 @@ const { PersonCross } = icons
   data-tooltip="Ikke med i teamet? Si fra"
   data-placement="top"
   command="show-modal"
-  commandfor="ikke-med-i-teamet">
+  commandfor="ikke-med-i-teamet"
+>
   <PersonCross aria-hidden="true" />
 </button>
-<dialog class="ds-dialog" id="ikke-med-i-teamet" data-modal="true" closedby="any" aria-labelledby="ikke-med-i-teamet-tittel">
+<dialog
+  class="ds-dialog"
+  id="ikke-med-i-teamet"
+  data-modal="true"
+  closedby="any"
+  aria-labelledby="ikke-med-i-teamet-tittel"
+>
   <button
     class="ds-button"
     data-icon="true"
@@ -45,12 +52,9 @@ const { PersonCross } = icons
     type="button"
     aria-label="Lukk dialogvindu"
     command="close"
-    commandfor="ikke-med-i-teamet"
-  />
+    commandfor="ikke-med-i-teamet"></button>
   <h2 class="ds-heading" data-size="sm" id="ikke-med-i-teamet-tittel">Er du ikke med i {team.name}?</h2>
-  <p class="ds-paragraph">
-    Si fra, så blir det rettet. Navnet ditt sendes med.
-  </p>
+  <p class="ds-paragraph">Si fra, så blir det rettet. Navnet ditt sendes med.</p>
   <form method="post" action={action}>
     <input type="hidden" name="category" value={MEMBERSHIP_CATEGORY} />
     <input type="hidden" name="contactMe" value="on" />

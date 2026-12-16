@@ -29,7 +29,6 @@ import { collectionGroups } from './groups'
 // publishes it. Payload stores the published version in the collection's
 // table and every save, drafts included, in the versions table.
 
-
 // The template's fields, in its order. Plain text in markdown; the frontend
 // renders it without raw HTML (ADR-0007). The help texts fit both teams and
 // units, and are the same as in Vedlegg 3.
@@ -222,8 +221,7 @@ export const Mandates: CollectionConfig = {
       if (isAdmin(req.user)) return null
       return ownedBy((await mandateOwners(req)).edit) || { id: { in: [] } }
     },
-    description:
-      'Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres).',
+    description: 'Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres).',
     components: {
       // Shows the description above, and titles a mandate by its owner.
       Description: '/components/MandateTitle#MandateTitle',
@@ -346,16 +344,14 @@ export const Mandates: CollectionConfig = {
       type: 'group',
       label: 'Mandatet',
       admin: { description: MARKDOWN_HELP },
-      fields: MANDATE_FIELDS.map(
-        ({ name, label, help }): TextareaField => ({
-          name,
-          type: 'textarea',
-          label,
-          // Checked when the mandate is approved, not for drafts.
-          required: true,
-          admin: { description: help },
-        }),
-      ),
+      fields: MANDATE_FIELDS.map(({ name, label, help }): TextareaField => ({
+        name,
+        type: 'textarea',
+        label,
+        // Checked when the mandate is approved, not for drafts.
+        required: true,
+        admin: { description: help },
+      })),
     },
     {
       name: 'approvedAt',

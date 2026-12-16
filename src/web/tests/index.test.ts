@@ -47,9 +47,19 @@ const frontPage = {
 // Out of order, and more than are shown.
 const changes: Change[] = [
   { id: '2026-10-01-eldst', date: '2026-10-01T00:00:00.000Z', title: 'Den eldste endringen.' },
-  { id: '2026-11-24-prinsipper', date: '2026-11-24T00:00:00.000Z', title: 'Prinsippene kan filtreres.', href: '/styring/prinsipper' },
+  {
+    id: '2026-11-24-prinsipper',
+    date: '2026-11-24T00:00:00.000Z',
+    title: 'Prinsippene kan filtreres.',
+    href: '/styring/prinsipper',
+  },
   { id: '2026-11-06-ilag', date: '2026-11-06T00:00:00.000Z', title: 'Saman har byttet navn til ilag.' },
-  { id: '2026-11-18-veiviser', date: '2026-11-18T00:00:00.000Z', title: 'Veiviseren er på plass.', href: '/verktoy/veiviser' },
+  {
+    id: '2026-11-18-veiviser',
+    date: '2026-11-18T00:00:00.000Z',
+    title: 'Veiviseren er på plass.',
+    href: '/verktoy/veiviser',
+  },
   { id: '2026-11-16-mandat', date: '2026-11-16T00:00:00.000Z', title: 'Team har fått mandat.' },
   { id: '2026-11-20-verktoy', date: '2026-11-20T00:00:00.000Z', title: 'Verktøy på teamtypens side.' },
 ]
@@ -62,7 +72,13 @@ const tools = [
     description: 'En workshop for team som trenger en ny start.',
     createdAt: '2026-11-25T09:00:00.000Z',
   },
-  { id: 13, name: 'DevOps', toolType: 'veileder', description: 'Slik jobber vi med drift.', createdAt: '2026-11-20T09:00:00.000Z' },
+  {
+    id: 13,
+    name: 'DevOps',
+    toolType: 'veileder',
+    description: 'Slik jobber vi med drift.',
+    createdAt: '2026-11-20T09:00:00.000Z',
+  },
 ]
 
 // The visitor's memberships (FS-08), with the team and its type populated,
@@ -105,7 +121,8 @@ const cms = (
   )
 
 // Each tile's link text, with the name and the line below it.
-const tiles = (items: HTMLElement[]) => items.map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())
+const tiles = (items: HTMLElement[]) =>
+  items.map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())
 
 // The visitor's user, linked to a person (or not).
 const visitor = (person: number | { id: number } | null) =>
@@ -136,7 +153,9 @@ describe('front page', () => {
 
     const html = await render()
 
-    expect(html).toMatch(/Rammeverk for team og leveranser[\s\S]*<h1[^>]*>Slik jobber vi sammen i Digdir<\/h1>[\s\S]*ilag er vår felles måte/)
+    expect(html).toMatch(
+      /Rammeverk for team og leveranser[\s\S]*<h1[^>]*>Slik jobber vi sammen i Digdir<\/h1>[\s\S]*ilag er vår felles måte/,
+    )
     expect(html).toContain('<img src="/forside-illustrasjon.png" alt=""')
   })
 
@@ -152,10 +171,12 @@ describe('front page', () => {
 
     const { getByRole } = parse(await render())
 
-    expect(getByRole('link', { name: /Se organisasjonen.*Ny i Digdir\? Start med organisasjonen\./ }).getAttribute('href')).toBe(
-      '/organisering/linjeorganisasjon',
+    expect(
+      getByRole('link', { name: /Se organisasjonen.*Ny i Digdir\? Start med organisasjonen\./ }).getAttribute('href'),
+    ).toBe('/organisering/linjeorganisasjon')
+    expect(getByRole('link', { name: /Start veiviseren.*Veiviseren tar deg gjennom/ }).getAttribute('href')).toBe(
+      '/verktoy/veiviser',
     )
-    expect(getByRole('link', { name: /Start veiviseren.*Veiviseren tar deg gjennom/ }).getAttribute('href')).toBe('/verktoy/veiviser')
     expect(getByRole('heading', { level: 2, name: 'Start veiviseren' })).toBeTruthy()
   })
 
@@ -211,21 +232,28 @@ describe('front page', () => {
     expect(card.queryByRole('link', { name: 'Saman har byttet navn til ilag.' })).toBeNull()
   })
 
-  it('FS-08: shows the visitor\'s area above the other cards, with no card around it or its groups', async () => {
+  it("FS-08: shows the visitor's area above the other cards, with no card around it or its groups", async () => {
     vi.stubGlobal('fetch', cms(frontPage))
 
     const { getByRole } = parse(await render(visitor(102)))
 
     const area = getByRole('region', { name: 'Dit område' })
     expect(getByRole('heading', { level: 2, name: 'Dit område' })).toBeTruthy()
-    expect(within(area).getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim())).toEqual(['Dine team', 'Dine enheter'])
+    expect(
+      within(area)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent?.trim()),
+    ).toEqual(['Dine team', 'Dine enheter'])
     expect(area.classList.contains('ds-card')).toBe(false)
     expect(getByRole('region', { name: 'Dine team' }).classList.contains('ds-card')).toBe(false)
     expect(getByRole('region', { name: 'Dine enheter' }).classList.contains('ds-card')).toBe(false)
-    expect(area.compareDocumentPosition(getByRole('region', { name: 'Nytt i verktøykassen' })) & area.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(
+      area.compareDocumentPosition(getByRole('region', { name: 'Nytt i verktøykassen' })) &
+        area.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
-  it('FS-08: shows the visitor\'s active teams with team type, linked to the team page', async () => {
+  it("FS-08: shows the visitor's active teams with team type, linked to the team page", async () => {
     const fetchMock = cms(frontPage)
     vi.stubGlobal('fetch', fetchMock)
 
@@ -236,11 +264,10 @@ describe('front page', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
     const group = within(getByRole('region', { name: 'Dine team' }))
     // Each team is a small card that links to its page, with its type if it has one.
-    expect(tiles(group.getAllByRole('listitem'))).toEqual([
-      'Arkitekturrådet',
-      'Team Skjemabygger Produktteam',
-    ])
-    expect(group.getByRole('link', { name: 'Team Skjemabygger Produktteam' }).getAttribute('href')).toBe('/organisering/team/7')
+    expect(tiles(group.getAllByRole('listitem'))).toEqual(['Arkitekturrådet', 'Team Skjemabygger Produktteam'])
+    expect(group.getByRole('link', { name: 'Team Skjemabygger Produktteam' }).getAttribute('href')).toBe(
+      '/organisering/team/7',
+    )
     // No link to all teams: the visitor's own are all the section is for.
     expect(group.queryByRole('link', { name: 'Alle team' })).toBeNull()
   })
@@ -265,11 +292,10 @@ describe('front page', () => {
     expect(new URL(ledUrl).searchParams.get('where[leader][equals]')).toBe('102')
     const group = within(getByRole('region', { name: 'Dine enheter' }))
     // From the top level down.
-    expect(tiles(group.getAllByRole('listitem'))).toEqual([
-      'Analyse Avdeling · du leder',
-      'Skjemautvikling Seksjon',
-    ])
-    expect(group.getByRole('link', { name: 'Skjemautvikling Seksjon' }).getAttribute('href')).toBe('/organisering/linjeorganisasjon/4')
+    expect(tiles(group.getAllByRole('listitem'))).toEqual(['Analyse Avdeling · du leder', 'Skjemautvikling Seksjon'])
+    expect(group.getByRole('link', { name: 'Skjemautvikling Seksjon' }).getAttribute('href')).toBe(
+      '/organisering/linjeorganisasjon/4',
+    )
   })
 
   it('FS-08: leaves out a group with nothing in it, and the area when both are empty', async () => {

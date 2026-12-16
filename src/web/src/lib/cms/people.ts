@@ -85,10 +85,7 @@ export async function getPerson(id: string, cookie: string | null): Promise<Pers
   }
 }
 
-type SelectedDetail = Pick<
-  Person,
-  'id' | 'fullName' | 'title' | 'email' | 'mobile' | 'location' | 'units' | 'teams'
->
+type SelectedDetail = Pick<Person, 'id' | 'fullName' | 'title' | 'email' | 'mobile' | 'location' | 'units' | 'teams'>
 
 const toDetail = (person: SelectedDetail): PersonDetail => ({
   id: person.id,

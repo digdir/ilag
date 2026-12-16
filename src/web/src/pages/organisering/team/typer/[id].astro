@@ -23,11 +23,7 @@ const [teams, tools] = teamType
 const requirements = lines(teamType?.requirements)
 ---
 
-<Layout
-  title={teamType ? `${teamType.name} — ilag` : 'Fant ikke teamtypen — ilag'}
-  wide
-  current={teamType?.name}
->
+<Layout title={teamType ? `${teamType.name} — ilag` : 'Fant ikke teamtypen — ilag'} wide current={teamType?.name}>
   <div class="page">
     {
       teamType ? (
@@ -108,7 +104,9 @@ const requirements = lines(teamType?.requirements)
         </>
       ) : (
         <>
-          <h1 class="ds-heading" data-size="lg">Fant ikke teamtypen</h1>
+          <h1 class="ds-heading" data-size="lg">
+            Fant ikke teamtypen
+          </h1>
           <p class="ds-paragraph">Teamtypen finnes ikke, eller du har ikke tilgang til den.</p>
         </>
       )

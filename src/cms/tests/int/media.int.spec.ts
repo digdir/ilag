@@ -50,9 +50,7 @@ describe('Media', () => {
   })
 
   it('hides media, such as photos of employees, from anonymous users', async () => {
-    await expect(
-      payload.findByID({ collection: 'medier', id: media.id, overrideAccess: false }),
-    ).rejects.toThrow()
+    await expect(payload.findByID({ collection: 'medier', id: media.id, overrideAccess: false })).rejects.toThrow()
   })
 
   it('answers the health check without revealing content', async () => {

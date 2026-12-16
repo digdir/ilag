@@ -109,11 +109,12 @@ describe('person page', () => {
 
     const section = within(getByRole('region', { name: 'Team' }))
     // Each team is a card that links to its page, with the person's roles there.
-    expect(section.getAllByRole('listitem').map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'Team Altinn Utvikler',
-      'Team Skjemabygger Teamleder, Utvikler',
-    ])
-    expect(section.getByRole('link', { name: 'Team Altinn Utvikler' }).getAttribute('href')).toBe('/organisering/team/11')
+    expect(
+      section.getAllByRole('listitem').map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual(['Team Altinn Utvikler', 'Team Skjemabygger Teamleder, Utvikler'])
+    expect(section.getByRole('link', { name: 'Team Altinn Utvikler' }).getAttribute('href')).toBe(
+      '/organisering/team/11',
+    )
     expect(section.getByRole('link', { name: 'Team Skjemabygger Teamleder, Utvikler' }).getAttribute('href')).toBe(
       '/organisering/team/9',
     )
@@ -145,7 +146,10 @@ describe('person page', () => {
     expect(html).toContain('Fant ikke personen')
     expect(backLink(html)).toEqual(['Folk', '/folk'])
 
-    vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Not Found' }] }, 404)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ errors: [{ message: 'Not Found' }] }, 404)),
+    )
     expect((await render('42')).status).toBe(404)
 
     const fetchMock = vi.fn()

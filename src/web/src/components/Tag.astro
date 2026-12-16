@@ -16,8 +16,7 @@ const { color = 'info', href } = Astro.props
   something that is already a link, such as a card. For something to click
   that changes the page, such as a filter, use a chip. One size and shape
   throughout ilag.
--->
-{
+-->{
   href ? (
     <a class="ds-tag" data-color={color} data-size="sm" href={href}>
       <slot />

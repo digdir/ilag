@@ -10,8 +10,7 @@ interface Props {
 const { employees } = Astro.props
 ---
 
-<!-- The people who work in the unit itself, with their title and contact information (LO-02). -->
-{
+<!-- The people who work in the unit itself, with their title and contact information (LO-02). -->{
   employees.length ? (
     <ul class="employees">
       {employees.map((person) => (

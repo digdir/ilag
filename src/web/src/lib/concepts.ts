@@ -55,10 +55,7 @@ const patternFor = (forms: string[]) => {
  * text. A word naming several concepts is marked while one of them is still
  * unexplained, and explains them all.
  */
-export function markConcepts(
-  text: string | null | undefined,
-  { pattern, byForm }: ConceptMatcher,
-): Segment[][] {
+export function markConcepts(text: string | null | undefined, { pattern, byForm }: ConceptMatcher): Segment[][] {
   const paragraphs = (text ?? '')
     .split(/\n\s*\n/)
     .map((p) => p.trim())

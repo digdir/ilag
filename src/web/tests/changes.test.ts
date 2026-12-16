@@ -8,7 +8,14 @@ const change = (id: string): Change => ({ id, date: `${id.slice(0, 10)}T00:00:00
 
 describe('the changes in ilag (FS-06)', () => {
   it('takes the five newest, newest first', () => {
-    const changes = ['2026-11-01-a', '2026-11-20-b', '2026-11-05-c', '2026-11-30-d', '2026-11-10-e', '2026-11-15-f'].map(change)
+    const changes = [
+      '2026-11-01-a',
+      '2026-11-20-b',
+      '2026-11-05-c',
+      '2026-11-30-d',
+      '2026-11-10-e',
+      '2026-11-15-f',
+    ].map(change)
 
     expect(newestChanges(changes).map(({ id }) => id)).toEqual([
       '2026-11-30-d',
@@ -30,7 +37,10 @@ describe('the changes in ilag (FS-06)', () => {
     expect(isSiteLink(href)).toBe(true)
   })
 
-  it.each(['javascript:alert(1)', '//evil.example.com', 'www.digdir.no', 'verktoy/veiviser'])('refuses the link %s', (href) => {
-    expect(isSiteLink(href)).toBe(false)
-  })
+  it.each(['javascript:alert(1)', '//evil.example.com', 'www.digdir.no', 'verktoy/veiviser'])(
+    'refuses the link %s',
+    (href) => {
+      expect(isSiteLink(href)).toBe(false)
+    },
+  )
 })

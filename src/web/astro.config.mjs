@@ -1,12 +1,12 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig } from 'astro/config'
 
-import node from '@astrojs/node';
-import { existsSync } from 'node:fs';
+import node from '@astrojs/node'
+import { existsSync } from 'node:fs'
 
 // @ilag/shared reads CMS_URL from process.env at runtime; in dev it comes from .env.
-const envFile = new URL('.env', import.meta.url);
-if (existsSync(envFile)) process.loadEnvFile(envFile);
+const envFile = new URL('.env', import.meta.url)
+if (existsSync(envFile)) process.loadEnvFile(envFile)
 
 // https://astro.build/config
 export default defineConfig({
@@ -20,4 +20,4 @@ export default defineConfig({
     // resolve to ::1 only, and `agentctl port-forward` connects to 127.0.0.1.
     host: true,
   },
-});
+})

@@ -70,7 +70,11 @@ const back = path.length ? href(path.slice(0, -1)) : null
               <h2 class="ds-heading" data-size="sm" id="sporsmal">
                 {question.title}
               </h2>
-              {question.intro && <p class="ds-paragraph" data-size="sm">{question.intro}</p>}
+              {question.intro && (
+                <p class="ds-paragraph" data-size="sm">
+                  {question.intro}
+                </p>
+              )}
               {lines(question.considerations).length > 0 && (
                 <div>
                   <p class="ds-paragraph" data-size="sm">
@@ -78,7 +82,9 @@ const back = path.length ? href(path.slice(0, -1)) : null
                   </p>
                   <ul>
                     {lines(question.considerations).map((c) => (
-                      <li class="ds-paragraph" data-size="sm">{c}</li>
+                      <li class="ds-paragraph" data-size="sm">
+                        {c}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -112,7 +118,11 @@ const back = path.length ? href(path.slice(0, -1)) : null
               <h2 class="ds-heading" data-size="md" id="resultat">
                 {result.title}
               </h2>
-              {result.text && <p class="ds-paragraph text" data-size="sm">{result.text}</p>}
+              {result.text && (
+                <p class="ds-paragraph text" data-size="sm">
+                  {result.text}
+                </p>
+              )}
             </div>
             {result.points.length > 0 && (
               <div class="column">
@@ -123,7 +133,9 @@ const back = path.length ? href(path.slice(0, -1)) : null
                 )}
                 <ul>
                   {result.points.map((p) => (
-                    <li class="ds-paragraph" data-size="sm">{p}</li>
+                    <li class="ds-paragraph" data-size="sm">
+                      {p}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -134,12 +146,7 @@ const back = path.length ? href(path.slice(0, -1)) : null
                   {result.more.label}
                 </a>
               )}
-              <a
-                class="ds-button"
-                data-variant={result.more ? 'secondary' : 'primary'}
-                data-size="sm"
-                href={href([])}
-              >
+              <a class="ds-button" data-variant={result.more ? 'secondary' : 'primary'} data-size="sm" href={href([])}>
                 Start på nytt
               </a>
             </div>

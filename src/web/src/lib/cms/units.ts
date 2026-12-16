@@ -180,15 +180,7 @@ type SelectedContact = Pick<Person, 'id' | 'fullName' | 'title' | 'email' | 'mob
 type SelectedChild = Pick<Unit, 'id' | 'name' | 'code' | 'level' | 'leader'>
 type SelectedDetail = Pick<
   Unit,
-  | 'id'
-  | 'name'
-  | 'code'
-  | 'level'
-  | 'description'
-  | 'parent'
-  | 'leader'
-  | 'advisesAllOfDigdir'
-  | 'active'
+  'id' | 'name' | 'code' | 'level' | 'description' | 'parent' | 'leader' | 'advisesAllOfDigdir' | 'active'
 > &
   Partial<Pick<Unit, 'mandate'>>
 
@@ -201,13 +193,8 @@ const toPerson = ({ id, fullName, title, email, mobile }: SelectedContact): Unit
 })
 
 /** The unit page's shape: an inactive leader counts as none, and the leader is not among the employees. */
-export function toDetail(
-  unit: SelectedDetail,
-  people: SelectedContact[],
-  children: SelectedChild[] = [],
-): UnitDetail {
-  const leader =
-    typeof unit.leader === 'object' && unit.leader?.active ? toPerson(unit.leader) : null
+export function toDetail(unit: SelectedDetail, people: SelectedContact[], children: SelectedChild[] = []): UnitDetail {
+  const leader = typeof unit.leader === 'object' && unit.leader?.active ? toPerson(unit.leader) : null
   // Follow the populated parents up to the directorate, or until one is not
   // populated (the visitor may not see it) or the chain loops.
   const ancestors: { id: number; name: string }[] = []

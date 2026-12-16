@@ -66,7 +66,12 @@ export const GovernanceFoundation: GlobalConfig = {
               admin: { description: 'Vises under samfunnsoppdraget, bak «Vis eksterne styrende dokumenter».' },
               fields: [
                 { name: 'title', label: 'Tittel', type: 'text', required: true },
-                { name: 'tag', label: 'Merkelapp', type: 'text', admin: { description: 'For eksempel «Varig» eller «Årlig».' } },
+                {
+                  name: 'tag',
+                  label: 'Merkelapp',
+                  type: 'text',
+                  admin: { description: 'For eksempel «Varig» eller «Årlig».' },
+                },
                 { name: 'summary', label: 'Sammendrag', type: 'textarea' },
                 markdown('details', 'Mer om dokumentet', 'Vises bak «Les mer».'),
                 files,
@@ -84,7 +89,11 @@ export const GovernanceFoundation: GlobalConfig = {
               labels: { singular: 'Mål', plural: 'Mål' },
               fields: [
                 { name: 'title', label: 'Mål', type: 'text', required: true },
-                markdown('details', 'Delmål', 'Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet».'),
+                markdown(
+                  'details',
+                  'Delmål',
+                  'Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet».',
+                ),
               ],
             },
             {

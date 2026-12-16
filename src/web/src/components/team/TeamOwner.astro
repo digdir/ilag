@@ -20,11 +20,19 @@ const { owners } = Astro.props
           <p class="ds-paragraph name">
             {owner.personId ? <PersonLink id={owner.personId} name={owner.name} /> : owner.name}
           </p>
-          <p class="ds-paragraph role" data-size="sm">Teameier</p>
+          <p class="ds-paragraph role" data-size="sm">
+            Teameier
+          </p>
           <dl>
-            <dt class="ds-label" data-size="xs">Lokasjon</dt>
-            <dd class="ds-paragraph" data-size="sm">{owner.location ?? 'Ikke registrert'}</dd>
-            <dt class="ds-label" data-size="xs">Linjetilhørighet</dt>
+            <dt class="ds-label" data-size="xs">
+              Lokasjon
+            </dt>
+            <dd class="ds-paragraph" data-size="sm">
+              {owner.location ?? 'Ikke registrert'}
+            </dd>
+            <dt class="ds-label" data-size="xs">
+              Linjetilhørighet
+            </dt>
             <dd class="ds-paragraph" data-size="sm">
               {owner.units.join(', ') || 'Ikke registrert'}
             </dd>

@@ -100,9 +100,7 @@ describe('Feedback', () => {
         data: { code: `${prefix}-LEI`, name: 'Leikanger' },
       })
     ).code
-    const teamType = (
-      await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Produktteam` } })
-    ).id
+    const teamType = (await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Produktteam` } })).id
     const newTeam = (name: string) =>
       payload.create({
         collection: 'team',
@@ -112,10 +110,7 @@ describe('Feedback', () => {
     otherTeam = await newTeam('Annet')
 
     const [ownerP, leadP, unitLeaderP] = await Promise.all([person(), person(), person()])
-    const [ownerRole, leadRole] = await Promise.all([
-      roleWithCode('teameier'),
-      roleWithCode('teamleder'),
-    ])
+    const [ownerRole, leadRole] = await Promise.all([roleWithCode('teameier'), roleWithCode('teamleder')])
     await payload.create({
       collection: 'teammedlemskap',
       data: { team: team.id, person: ownerP.id, roles: [ownerRole.id] },
@@ -149,8 +144,7 @@ describe('Feedback', () => {
     await payload.delete({ collection: 'enheter', where: { externalUnitId: { like: prefix } } })
     await payload.delete({ collection: 'team', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'teamtyper', where: { name: { like: prefix } } })
-    if (createdRoles.length)
-      await payload.delete({ collection: 'roller', where: { id: { in: createdRoles } } })
+    if (createdRoles.length) await payload.delete({ collection: 'roller', where: { id: { in: createdRoles } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix } } })
     await payload.delete({ collection: 'personer', where: { externalId: { like: prefix } } })
     await payload.delete({ collection: 'lokasjoner', where: { code: { like: prefix } } })
@@ -197,9 +191,7 @@ describe('Feedback', () => {
 
     // Anonymous feedback belongs to no one, not even the one who sent it.
     expect(await readable(otherUser)).not.toContain(shared.id)
-    expect(await readable(admin)).toEqual(
-      expect.arrayContaining([onTeam.id, onOtherTeam.id, onUnit.id, shared.id]),
-    )
+    expect(await readable(admin)).toEqual(expect.arrayContaining([onTeam.id, onOtherTeam.id, onUnit.id, shared.id]))
   })
 
   it('TB-03: lets the owner and administrators set the status, and nothing else', async () => {
@@ -234,9 +226,7 @@ describe('Feedback', () => {
     })
     expect(byAdmin.status).toBe('rettet')
     expect(byAdmin.reporter).toBe(reporter.id)
-    await expect(
-      payload.delete({ collection: 'tilbakemeldinger', id: onTeam.id, ...as(teamLead) }),
-    ).rejects.toThrow()
+    await expect(payload.delete({ collection: 'tilbakemeldinger', id: onTeam.id, ...as(teamLead) })).rejects.toThrow()
   })
 
   it('TB-02: lets unit leaders into the admin panel, and not everyone', async () => {

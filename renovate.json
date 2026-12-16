@@ -1,8 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>digdir/renovate-config"
-  ],
+  "extends": ["local>digdir/renovate-config"],
   "major": {
     "dependencyDashboardApproval": true
   },

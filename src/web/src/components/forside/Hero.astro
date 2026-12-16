@@ -20,7 +20,13 @@ const { eyebrow, title, intro, image } = Astro.props
   <section>
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
     <h1 class="ds-heading" data-size="xl">{title || 'ilag'}</h1>
-    {intro && <p class="ds-paragraph" data-size="lg">{intro}</p>}
+    {
+      intro && (
+        <p class="ds-paragraph" data-size="lg">
+          {intro}
+        </p>
+      )
+    }
   </section>
 </div>
 

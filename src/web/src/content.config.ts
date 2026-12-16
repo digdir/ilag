@@ -18,7 +18,10 @@ const endringer = defineCollection({
     /** Where the change is: a page in ilag, such as `/verktoy/veiviser`, or an https:// address. */
     href: z
       .string()
-      .refine(isSiteLink, 'Lenken må være en side i ilag som starter med /, som «/verktoy/veiviser», eller starte med https://.')
+      .refine(
+        isSiteLink,
+        'Lenken må være en side i ilag som starter med /, som «/verktoy/veiviser», eller starte med https://.',
+      )
       .optional(),
   }),
 })

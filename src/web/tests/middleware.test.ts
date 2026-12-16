@@ -12,16 +12,14 @@ const run = async (path: string, cookie?: string) => {
     url,
     request: new Request(url, { headers: cookie ? { cookie } : {} }),
     locals: {} as App.Locals,
-    redirect: (location: string) =>
-      new Response(null, { status: 302, headers: { Location: location } }),
+    redirect: (location: string) => new Response(null, { status: 302, headers: { Location: location } }),
   }
   const next = vi.fn(async () => new Response('page'))
   const response = (await onRequest(context as never, next)) as Response
   return { response, next, locals: context.locals }
 }
 
-const me = (body: unknown) =>
-  vi.fn(async (..._args: unknown[]) => Response.json(body))
+const me = (body: unknown) => vi.fn(async (..._args: unknown[]) => Response.json(body))
 
 describe('middleware', () => {
   afterEach(() => {
@@ -87,7 +85,10 @@ describe('middleware', () => {
   })
 
   it('lets nobody in when the CMS is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 502 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('nope', { status: 502 })),
+    )
 
     const { response, next } = await run('/', 'payload-token=abc')
 

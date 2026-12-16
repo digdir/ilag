@@ -187,7 +187,8 @@ async function stop({ quiet = false } = {}) {
       // pnpm runs each package's script in a process group of its own; end the
       // whole group (`next dev` and its server) when its leader is that script.
       const group = processGroup(pid)
-      const kill = group && s.command.test(processCommand(group)) ? (sig) => signalGroup(group, sig) : (sig) => signal(pid, sig)
+      const kill =
+        group && s.command.test(processCommand(group)) ? (sig) => signalGroup(group, sig) : (sig) => signal(pid, sig)
       kill('SIGTERM')
       if (!(await waitFor(() => !isAlive(pid), 5_000))) kill('SIGKILL')
       say(`Stopped the ${s.name} on :${s.port} (pid ${pid})`)
@@ -291,7 +292,10 @@ function ensureOwnDatabase(checkout) {
   const url = new URL(line[1].trim().replace(/^["']|["']$/g, ''))
   if (url.pathname.slice(1) !== SHARED_DATABASE) return
 
-  const name = `ilag_${path.basename(checkout.path).toLowerCase().replace(/[^a-z0-9]/g, '_')}`.slice(0, 58)
+  const name = `ilag_${path
+    .basename(checkout.path)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '_')}`.slice(0, 58)
   const user = decodeURIComponent(url.username) || 'ilag'
   console.log(`\nGiving this worktree a database of its own: ${name}`)
 
@@ -322,7 +326,8 @@ function seedIfEmpty(checkout) {
   console.log('\n$ pnpm db:seed')
   const seed = spawnSync('pnpm', ['db:seed'], { cwd: checkout.path, stdio: 'inherit' })
   // The servers run either way, so a failed seed is not fatal.
-  if (seed.status !== 0) console.warn(`\nCould not seed ${db}; the servers still run. Try \`pnpm db:seed\` in ${checkout.path}.`)
+  if (seed.status !== 0)
+    console.warn(`\nCould not seed ${db}; the servers still run. Try \`pnpm db:seed\` in ${checkout.path}.`)
 }
 
 // psql inside the database container, so it works without psql on the machine.
@@ -337,7 +342,10 @@ function psql(cwd, user, sql, db = 'postgres') {
 function databaseUser(checkoutPath) {
   try {
     const env = fs.readFileSync(path.join(checkoutPath, 'src/cms/.env'), 'utf8')
-    const url = env.match(/^DATABASE_URL=(.*)$/m)?.[1]?.trim().replace(/^["']|["']$/g, '')
+    const url = env
+      .match(/^DATABASE_URL=(.*)$/m)?.[1]
+      ?.trim()
+      .replace(/^["']|["']$/g, '')
     return (url && decodeURIComponent(new URL(url).username)) || 'ilag'
   } catch {
     return 'ilag'
@@ -347,7 +355,10 @@ function databaseUser(checkoutPath) {
 function databaseName(checkoutPath) {
   try {
     const env = fs.readFileSync(path.join(checkoutPath, 'src/cms/.env'), 'utf8')
-    const url = env.match(/^DATABASE_URL=(.*)$/m)?.[1]?.trim().replace(/^["']|["']$/g, '')
+    const url = env
+      .match(/^DATABASE_URL=(.*)$/m)?.[1]
+      ?.trim()
+      .replace(/^["']|["']$/g, '')
     return url ? new URL(url).pathname.slice(1) : undefined
   } catch {
     return undefined
@@ -382,7 +393,10 @@ function processCwd(pid) {
   } catch {
     // macOS has no /proc.
     const out = spawnSync('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'], { encoding: 'utf8' }).stdout ?? ''
-    return out.split('\n').find((l) => l.startsWith('n'))?.slice(1)
+    return out
+      .split('\n')
+      .find((l) => l.startsWith('n'))
+      ?.slice(1)
   }
 }
 

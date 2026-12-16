@@ -53,7 +53,13 @@ describe('finding concepts in text', () => {
   })
 
   it('BG-06: explains every concept that shares a form, in one mark', () => {
-    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver enheten.', variants: ['mandatet'], autoLink: true }
+    const enhetsmandat = {
+      id: 6,
+      name: 'Enhetsmandat',
+      definition: 'Beskriver enheten.',
+      variants: ['mandatet'],
+      autoLink: true,
+    }
     const matcher = conceptMatcher([{ ...teammandat, variants: ['mandatet'] }, enhetsmandat])
 
     expect(marked(markConcepts('Mandatet er godkjent. Mandatet gjelder.', matcher))).toEqual([
@@ -62,7 +68,13 @@ describe('finding concepts in text', () => {
   })
 
   it('BG-06: marks a shared form while one of its concepts is still unexplained', () => {
-    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver enheten.', variants: ['mandatet'], autoLink: true }
+    const enhetsmandat = {
+      id: 6,
+      name: 'Enhetsmandat',
+      definition: 'Beskriver enheten.',
+      variants: ['mandatet'],
+      autoLink: true,
+    }
     const matcher = conceptMatcher([{ ...teammandat, variants: ['mandatet'] }, enhetsmandat])
 
     expect(marked(markConcepts('Teammandat først, så mandatet.', matcher))).toEqual([

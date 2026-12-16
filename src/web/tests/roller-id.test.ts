@@ -50,7 +50,10 @@ describe('role page', () => {
   })
 
   it('lines up with the other pages, in the wide column', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(teameier)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(teameier)),
+    )
 
     const html = await (await render('1')).text()
 

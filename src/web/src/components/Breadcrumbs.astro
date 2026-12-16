@@ -12,10 +12,12 @@ const { items } = Astro.props
 const up = items.length > 1 ? items.at(-2)! : items[0]!
 ---
 
-{/*
+{
+  /*
   Designsystemet's breadcrumbs: below 650px only the back link shows, above it
   only the trail. Without a trail the back link shows at every width.
-*/}
+*/
+}
 <nav class="ds-breadcrumbs" aria-label="Du er her:">
   <a class="ds-link" href={up.href} aria-label={`Tilbake til ${up.label}`}>
     {up.label}

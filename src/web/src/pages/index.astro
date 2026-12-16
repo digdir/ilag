@@ -46,16 +46,33 @@ const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entri
 
 <Layout title="ilag" wide>
   <div class="page">
-    {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
+    {
+      hasHero ? (
+        <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} />
+      ) : (
+        <h1 class="ds-heading" data-size="xl">
+          ilag
+        </h1>
+      )
+    }
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {hasArea && <MyArea teams={myTeams} units={myUnits} />}
     {
       (tools.length > 0 || changes.length > 0) && (
         <div class="cards">
           {tools.length > 0 && (
-            <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
+            <FrontCard
+              id="nye-verktoy"
+              heading="Nytt i verktøykassen"
+              more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}
+            >
               {tools.map((tool) => (
-                <FrontCardRow title={tool.name} href={toolHref(tool.id)} date={tool.createdAt} description={tool.description} />
+                <FrontCardRow
+                  title={tool.name}
+                  href={toolHref(tool.id)}
+                  date={tool.createdAt}
+                  description={tool.description}
+                />
               ))}
             </FrontCard>
           )}

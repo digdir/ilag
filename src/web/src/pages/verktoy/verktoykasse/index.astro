@@ -38,10 +38,7 @@ const chips = [
           />
           <ul class="tools" id="verktoy">
             {tools.map((tool) => (
-              <li
-                data-search={`${tool.name} ${tool.description}`.toLowerCase()}
-                data-filter-kind={tool.toolType}
-              >
+              <li data-search={`${tool.name} ${tool.description}`.toLowerCase()} data-filter-kind={tool.toolType}>
                 <ToolCard tool={tool} />
               </li>
             ))}

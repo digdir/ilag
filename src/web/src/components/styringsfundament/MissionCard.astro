@@ -15,7 +15,13 @@ const { mission, documents } = Astro.props
 <section class="ds-card" data-color="accent" data-variant="tinted" aria-labelledby="samfunnsoppdrag">
   <div class="ds-card__block">
     <h2 class="ds-heading" data-size="2xs" id="samfunnsoppdrag">Vårt samfunnsoppdrag</h2>
-    {mission && <p class="ds-heading" data-size="sm">{mission}</p>}
+    {
+      mission && (
+        <p class="ds-heading" data-size="sm">
+          {mission}
+        </p>
+      )
+    }
   </div>
   {
     documents?.length ? (

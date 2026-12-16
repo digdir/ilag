@@ -24,7 +24,9 @@ if (command === 'reset' || command === 'clear') await removeSeed(payload)
 if (command !== 'clear') {
   const created = await seed(payload)
   const summary = Object.entries(created).map(([collection, n]) => `${n} ${collection}`)
-  console.log(summary.length ? `Created ${summary.join(', ')}.` : 'Nothing else to create; the test data is already there.')
+  console.log(
+    summary.length ? `Created ${summary.join(', ')}.` : 'Nothing else to create; the test data is already there.',
+  )
   console.log(`Log in to the admin panel as ${ADMIN.email} with the password «${ADMIN.password}».`)
   for (const { email, description } of data.users) console.log(`  ${email}: ${description}, same password.`)
 }

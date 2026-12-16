@@ -40,7 +40,9 @@ describe('principles page', () => {
 
     expect(html).toMatch(/<h1[^>]*>Prinsipper<\/h1>/)
     expect(html).toContain('2 prinsipper')
-    expect(html).toMatch(/<article class="ds-card"[\s\S]*?>1<\/span>[\s\S]*?Alle i Digdir[\s\S]*?Vi løser reelle brukerbehov/)
+    expect(html).toMatch(
+      /<article class="ds-card"[\s\S]*?>1<\/span>[\s\S]*?Alle i Digdir[\s\S]*?Vi løser reelle brukerbehov/,
+    )
     // Numbered within the area, with the area's initial except for Alle i Digdir.
     expect(html).toMatch(/>L1<\/span>[\s\S]*?Ledelse[\s\S]*?Vi leder gjennom tydelig retning og handlingsrom/)
     // Each paragraph of the text on its own, and no link to a page per principle.

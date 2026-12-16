@@ -6,8 +6,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'prototype/**'
-      - '.github/workflows/deploy-prototype.yml'
+      - "prototype/**"
+      - ".github/workflows/deploy-prototype.yml"
   workflow_dispatch:
 
 permissions:

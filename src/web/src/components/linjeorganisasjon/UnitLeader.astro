@@ -15,8 +15,7 @@ const { leader } = Astro.props
   The unit's leader with contact information (LO-02), compact: the name,
   email and mobile on one line, which wraps on a narrow screen, and the title
   under it. A card like the employees' below, so the avatars line up.
--->
-{
+-->{
   leader ? (
     <div class="leader">
       <Avatar name={leader.name} size="md" />
@@ -29,11 +28,7 @@ const { leader } = Astro.props
             {leader.email}
           </a>
           {leader.mobile && (
-            <a
-              class="ds-link"
-              href={`tel:${leader.mobile.replace(/\s/g, '')}`}
-              aria-label={`Mobil ${leader.mobile}`}
-            >
+            <a class="ds-link" href={`tel:${leader.mobile.replace(/\s/g, '')}`} aria-label={`Mobil ${leader.mobile}`}>
               {leader.mobile}
             </a>
           )}

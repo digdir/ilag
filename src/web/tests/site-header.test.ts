@@ -20,9 +20,7 @@ type Page = Awaited<ReturnType<typeof render>>
 /** The panel a header button opens, as a native popover. */
 const panelOf = (page: Page, button: string) => {
   // Not another button with the same name, such as the search's Søk.
-  const opener = page
-    .getAllByRole('button', { name: button })
-    .find((element) => element.hasAttribute('popovertarget'))!
+  const opener = page.getAllByRole('button', { name: button }).find((element) => element.hasAttribute('popovertarget'))!
   const id = opener.getAttribute('popovertarget')!
   const panel = page.container.querySelector(`#${id}`)!
   expect(panel.hasAttribute('popover')).toBe(true)

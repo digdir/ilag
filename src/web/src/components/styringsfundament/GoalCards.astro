@@ -43,7 +43,9 @@ const button = goals.some((goal) => goal.details)
   {
     rest.length > 0 && (
       <div class="row">
-        {rest.map((goal, index) => <GoalCard goal={goal} index={index + first.length} />)}
+        {rest.map((goal, index) => (
+          <GoalCard goal={goal} index={index + first.length} />
+        ))}
       </div>
     )
   }

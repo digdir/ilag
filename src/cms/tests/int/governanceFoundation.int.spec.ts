@@ -29,7 +29,11 @@ describe('Styringsfundament', () => {
       collection: 'brukere',
       data: { email: `${prefix}@example.com`, password: 'test-password' },
     })
-    await payload.updateGlobal({ slug, data: { ...withVision('Publisert visjon'), _status: 'published' }, ...as(admin) })
+    await payload.updateGlobal({
+      slug,
+      data: { ...withVision('Publisert visjon'), _status: 'published' },
+      ...as(admin),
+    })
   })
 
   afterAll(async () => {

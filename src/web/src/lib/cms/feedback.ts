@@ -8,5 +8,8 @@ type NewFeedback = Pick<Feedback, 'category' | 'text' | 'page' | 'contactMe'> & 
  */
 export async function sendFeedback(data: NewFeedback, cookie: string | null): Promise<void> {
   // The type requires a status; the CMS sets every new one to «ny» anyway.
-  await sdk.create({ collection: 'tilbakemeldinger', data: { ...data, status: 'ny' } }, { headers: authHeaders(cookie) })
+  await sdk.create(
+    { collection: 'tilbakemeldinger', data: { ...data, status: 'ny' } },
+    { headers: authHeaders(cookie) },
+  )
 }

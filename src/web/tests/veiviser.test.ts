@@ -16,7 +16,9 @@ const slutt = {
   id: 11,
   title: 'Har oppgaven en definert avslutning?',
   isStart: false,
-  answers: [{ label: 'Ja, oppgaven har en definert avslutning', leadsTo: { relationTo: 'teamtyper', value: prosjektteam } }],
+  answers: [
+    { label: 'Ja, oppgaven har en definert avslutning', leadsTo: { relationTo: 'teamtyper', value: prosjektteam } },
+  ],
 }
 const team = {
   id: 10,
@@ -37,7 +39,8 @@ const render = async (search = '') => {
   })
 }
 
-const cms = (questions: unknown[] = [slutt, team]) => vi.fn(async (_url: string, _init?: RequestInit) => json({ docs: questions }))
+const cms = (questions: unknown[] = [slutt, team]) =>
+  vi.fn(async (_url: string, _init?: RequestInit) => json({ docs: questions }))
 
 describe('team type wizard', () => {
   afterEach(() => {

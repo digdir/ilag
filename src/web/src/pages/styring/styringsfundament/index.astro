@@ -15,7 +15,18 @@ import { readableFiles } from '../../../lib/files'
 const sf = await getGovernanceFoundation(Astro.request.headers.get('cookie'))
 const { intro, vision, mission, documents, goals, plan, values, audiences, roles, footnote } = sf
 const hasPlan = Boolean(plan?.text || readableFiles(plan?.files).length)
-const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPlan, values?.length, audiences, roles, footnote].some(Boolean)
+const empty = ![
+  intro,
+  vision,
+  mission,
+  documents?.length,
+  goals?.length,
+  hasPlan,
+  values?.length,
+  audiences,
+  roles,
+  footnote,
+].some(Boolean)
 ---
 
 <Layout title="Styringsfundament — ilag" wide>
@@ -30,7 +41,9 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
     {
       (goals?.length || hasPlan) && (
         <section aria-labelledby="malbilde">
-          <h2 class="ds-heading" data-size="2xs" id="malbilde">Vårt målbilde</h2>
+          <h2 class="ds-heading" data-size="2xs" id="malbilde">
+            Vårt målbilde
+          </h2>
           {goals?.length ? <GoalCards goals={goals} /> : null}
           {plan && hasPlan && <PlanCard plan={plan} />}
         </section>
@@ -39,11 +52,15 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
     {
       values?.length ? (
         <section aria-labelledby="verdiar">
-          <h2 class="ds-heading" data-size="2xs" id="verdiar">Våre verdiar</h2>
+          <h2 class="ds-heading" data-size="2xs" id="verdiar">
+            Våre verdiar
+          </h2>
           <div class="values">
             {values.map((value) => (
               <article class="ds-card" data-color="neutral" data-variant="tinted">
-                <h3 class="ds-heading" data-size="sm">{value.name}</h3>
+                <h3 class="ds-heading" data-size="sm">
+                  {value.name}
+                </h3>
                 <Prose text={value.text} />
               </article>
             ))}
@@ -60,8 +77,20 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
       )
     }
     <footer>
-      {footnote && <p class="ds-paragraph" data-size="sm">{footnote}</p>}
-      {sf.updatedAt && <p class="ds-paragraph" data-size="sm">Sist oppdatert {formatDate(sf.updatedAt)}</p>}
+      {
+        footnote && (
+          <p class="ds-paragraph" data-size="sm">
+            {footnote}
+          </p>
+        )
+      }
+      {
+        sf.updatedAt && (
+          <p class="ds-paragraph" data-size="sm">
+            Sist oppdatert {formatDate(sf.updatedAt)}
+          </p>
+        )
+      }
     </footer>
   </div>
 </Layout>

@@ -48,7 +48,9 @@ async function logIn(redirect = `${webURL}/team`, tamper?: (cookie: string) => s
 }
 
 const sessionUser = async (res: Response) => {
-  const token = cookiesOf(res).find((c) => c.startsWith('payload-token='))?.split('=')[1]
+  const token = cookiesOf(res)
+    .find((c) => c.startsWith('payload-token='))
+    ?.split('=')[1]
   if (!token) return null
   const { user } = await payload.auth({ headers: new Headers({ Authorization: `JWT ${token}` }) })
   return user

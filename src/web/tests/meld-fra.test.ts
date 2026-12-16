@@ -56,7 +56,11 @@ describe('report an error page', () => {
   })
 
   it('TB-02: says who gets feedback on a team, and offers the categories', async () => {
-    const html = await (await render(`/meld-fra?${new URLSearchParams({ side: '/organisering/team/7', tittel: 'Team Skjemabygger — ilag' })}`)).text()
+    const html = await (
+      await render(
+        `/meld-fra?${new URLSearchParams({ side: '/organisering/team/7', tittel: 'Team Skjemabygger — ilag' })}`,
+      )
+    ).text()
     expect(html).toContain('Team Skjemabygger')
     expect(html).toContain('teameier og teamleder for teamet')
     for (const label of ['Faktafeil', 'Utdatert', 'Uklart', 'Mangler', 'Annet']) expect(html).toContain(label)
@@ -99,7 +103,10 @@ describe('report an error page', () => {
   })
 
   it('TB-06: keeps the membership category checked when the CMS refuses it', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)),
+    )
 
     const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Ola mangler' })
 
@@ -149,7 +156,10 @@ describe('report an error page', () => {
   })
 
   it('keeps what was typed when the CMS refuses it', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)),
+    )
 
     const res = await post('/organisering/linjeorganisasjon/3', { category: 'mangler', text: 'Mangler leder' })
 

@@ -51,7 +51,9 @@ describe('PS-01: the porteføljestyring page', () => {
     expect(page.getByRole('heading', { level: 2, name: 'Hvem beslutter' })).toBeTruthy()
     const links = page.getByRole('region', { name: 'Lenker' })
     expect(links.textContent).toContain('Alle tiltakene.')
-    expect(page.getByRole('link', { name: 'Porteføljen 2026' }).getAttribute('href')).toBe('https://example.com/portefolje')
+    expect(page.getByRole('link', { name: 'Porteføljen 2026' }).getAttribute('href')).toBe(
+      'https://example.com/portefolje',
+    )
     expect(page.getByText('Sist oppdatert 16. desember 2026')).toBeTruthy()
   })
 

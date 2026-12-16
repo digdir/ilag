@@ -17,15 +17,11 @@ import { collectionGroups } from './groups'
 // A role without a code gets one from its name. beforeChange, since Payload
 // drops a value set in beforeValidate when field access is denied.
 const codeFromNameIfEmpty: FieldHook = ({ originalDoc, siblingData, value }) =>
-  value ||
-  originalDoc?.code ||
-  (typeof siblingData.name === 'string' ? codeFromName(siblingData.name) : value)
+  value || originalDoc?.code || (typeof siblingData.name === 'string' ? codeFromName(siblingData.name) : value)
 
 // Empty passes: the admin form validates before the hook above has filled it.
 const validCode: Validate = (value) =>
-  !value || isCode(value)
-    ? true
-    : 'Koden kan bare ha små bokstaver a–z, tall og bindestrek, som «teamleder».'
+  !value || isCode(value) ? true : 'Koden kan bare ha små bokstaver a–z, tall og bindestrek, som «teamleder».'
 
 // Who may edit a team follows the roles with these codes (TEAM_EDITOR_ROLES),
 // so deleting one would leave every team without editors. Only administrators

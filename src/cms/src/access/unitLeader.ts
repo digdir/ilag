@@ -26,5 +26,4 @@ export const unitIdsLedBy = (req: PayloadRequest): Promise<ID[]> => {
   return ids
 }
 
-export const isUnitLeader = async (req: PayloadRequest): Promise<boolean> =>
-  (await unitIdsLedBy(req)).length > 0
+export const isUnitLeader = async (req: PayloadRequest): Promise<boolean> => (await unitIdsLedBy(req)).length > 0

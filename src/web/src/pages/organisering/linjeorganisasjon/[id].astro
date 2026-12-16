@@ -25,12 +25,7 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
   The unit page (LO-02): the mandate, the leader with contact information, the
   people who work in the unit and the units under it. OKR comes later.
 -->
-<Layout
-  title={unit ? `${unit.name} — ilag` : 'Fant ikke enheten — ilag'}
-  wide
-  current={unit?.name}
-  trail={trail}
->
+<Layout title={unit ? `${unit.name} — ilag` : 'Fant ikke enheten — ilag'} wide current={unit?.name} trail={trail}>
   <div class="page">
     {
       unit ? (
@@ -43,9 +38,7 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
               {unit.name}
             </h1>
             <Prose text={unit.description} />
-            {unit.advisesAllOfDigdir && (
-              <Tag>Bistår og rådgir hele Digdir</Tag>
-            )}
+            {unit.advisesAllOfDigdir && <Tag>Bistår og rådgir hele Digdir</Tag>}
           </header>
           <section aria-labelledby="mandat" data-color="neutral">
             <h2 class="ds-heading" data-size="sm" id="mandat">
@@ -81,10 +74,10 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
         </>
       ) : (
         <>
-          <h1 class="ds-heading" data-size="lg">Fant ikke enheten</h1>
-          <p class="ds-paragraph">
-            Enheten finnes ikke, er lagt ned, eller du har ikke tilgang til den.
-          </p>
+          <h1 class="ds-heading" data-size="lg">
+            Fant ikke enheten
+          </h1>
+          <p class="ds-paragraph">Enheten finnes ikke, er lagt ned, eller du har ikke tilgang til den.</p>
         </>
       )
     }

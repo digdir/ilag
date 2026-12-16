@@ -62,4 +62,7 @@ export const withDependents = (keys: string[]): string[] => {
 }
 
 export const partCollections = (keys: string[]) =>
-  TEST_DATA_PARTS.filter((p) => keys.includes(p.key)).flatMap((p) => [...(p.collections ?? []), ...(p.alsoCreates ?? [])])
+  TEST_DATA_PARTS.filter((p) => keys.includes(p.key)).flatMap((p) => [
+    ...(p.collections ?? []),
+    ...(p.alsoCreates ?? []),
+  ])

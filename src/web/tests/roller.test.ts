@@ -68,15 +68,8 @@ describe('roles page', () => {
 
     const html = await render()
 
-    const tags = [...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) =>
-      m[1]!.trim(),
-    )
-    expect(tags).toEqual([
-      'Produktteam',
-      'Leveranseteam',
-      'Produktteam',
-      'Støtteteam',
-    ])
+    const tags = [...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]!.trim())
+    expect(tags).toEqual(['Produktteam', 'Leveranseteam', 'Produktteam', 'Støtteteam'])
     expect(html).not.toContain('Samspiller med team')
     expect(html).toContain('Aktuell for')
   })
@@ -86,9 +79,7 @@ describe('roles page', () => {
 
     const html = await render()
 
-    const order = ['Produkteier', 'Teameier', 'Linjeleder'].map((name) =>
-      html.indexOf(`>${name}</h2>`),
-    )
+    const order = ['Produkteier', 'Teameier', 'Linjeleder'].map((name) => html.indexOf(`>${name}</h2>`))
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(order[0]).toBeGreaterThan(-1)
   })

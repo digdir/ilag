@@ -148,7 +148,7 @@ describe('Team editors', () => {
     }
   })
 
-  it('VK-06: lets the teamleder register the tools their own team uses, and no other team\'s', async () => {
+  it("VK-06: lets the teamleder register the tools their own team uses, and no other team's", async () => {
     const tool = await payload.create({
       collection: 'verktoy',
       data: { name: `${prefix} Retrospektiv`, toolType: 'metode', description: 'Fast øvelse.' },
@@ -171,7 +171,7 @@ describe('Team editors', () => {
     ).rejects.toThrow()
   })
 
-  it('TO-18: lets the teamleder add links to their own team, and no other team\'s', async () => {
+  it("TO-18: lets the teamleder add links to their own team, and no other team's", async () => {
     const links = [{ label: '#eget-team på Slack', url: 'https://digdir.slack.com/archives/C0000000' }]
 
     const updated = await payload.update({ collection: 'team', id: ownTeam.id, data: { links }, ...as(leadUser) })
@@ -357,7 +357,7 @@ describe('Team editors', () => {
     expect(renamed.code).toBe(`${prefix}-ki-agent-aeoa`)
   })
 
-  it('RO-07: refuses a code another role has, or one that isn\'t a code', async () => {
+  it("RO-07: refuses a code another role has, or one that isn't a code", async () => {
     await expect(
       payload.create({ collection: 'roller', data: { name: `${prefix} Kopi`, code: 'teamleder' } }),
     ).rejects.toThrow()
@@ -367,13 +367,15 @@ describe('Team editors', () => {
   })
 
   it('TO-08: lets only administrators link a user to a person', async () => {
-    const updated = await payload.update({
-      collection: 'brukere',
-      id: unlinkedUser.id,
-      data: { person: outsider.id },
-      depth: 0,
-      ...as(unlinkedUser),
-    }).catch(() => null)
+    const updated = await payload
+      .update({
+        collection: 'brukere',
+        id: unlinkedUser.id,
+        data: { person: outsider.id },
+        depth: 0,
+        ...as(unlinkedUser),
+      })
+      .catch(() => null)
     // Users can't update themselves at all; the field is admin-only either way.
     expect(updated?.person ?? null).toBeNull()
   })

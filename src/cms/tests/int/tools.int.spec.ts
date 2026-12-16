@@ -89,7 +89,11 @@ describe('Tools', () => {
 
   it('VK-02: only takes the tool types in the list', async () => {
     await expect(
-      payload.create({ collection: 'verktoy', data: toolData('Ukjent type', { toolType: 'app' as 'mal' }), ...as(admin) }),
+      payload.create({
+        collection: 'verktoy',
+        data: toolData('Ukjent type', { toolType: 'app' as 'mal' }),
+        ...as(admin),
+      }),
     ).rejects.toThrow()
   })
 
@@ -102,9 +106,7 @@ describe('Tools', () => {
       )
 
     for (const bad of ['www.figma.com', 'figma', 'javascript:alert(1)', 'mailto:post@digdir.no']) {
-      expect(await messages(toolData(`Lenke ${bad}`, { toolUrl: bad }))).toEqual([
-        expect.stringContaining('https://'),
-      ])
+      expect(await messages(toolData(`Lenke ${bad}`, { toolUrl: bad }))).toEqual([expect.stringContaining('https://')])
       expect(await messages(toolData(`Ressurs ${bad}`, { resources: [{ label: 'Veileder', url: bad }] }))).toEqual([
         expect.stringContaining('https://'),
       ])
@@ -123,7 +125,11 @@ describe('Tools', () => {
   it('VK-06: shows the admin panel which teams use a tool', async () => {
     const team = await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Team`, teamType: projectTeam.id, tools: [tool.id] } as RequiredDataFromCollectionSlug<'team'>,
+      data: {
+        name: `${prefix} Team`,
+        teamType: projectTeam.id,
+        tools: [tool.id],
+      } as RequiredDataFromCollectionSlug<'team'>,
     })
 
     const found = await payload.findByID({ collection: 'verktoy', id: tool.id, depth: 0 })

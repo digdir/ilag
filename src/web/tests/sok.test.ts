@@ -79,7 +79,10 @@ describe('search (FS-01)', () => {
   })
 
   it('leaves out a subtitle that only repeats the type', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ docs: [hit('verktoy', 1, 'Figma', 'Verktøy')] })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ docs: [hit('verktoy', 1, 'Figma', 'Verktøy')] })),
+    )
 
     const { hits } = await get('fig')
     expect(hits[0]).toMatchObject({ title: 'Figma', subtitle: null, kindLabel: 'Verktøy' })

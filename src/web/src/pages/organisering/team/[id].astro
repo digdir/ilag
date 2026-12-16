@@ -39,7 +39,9 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
                 </span>
               )}
             </div>
-            <h1 class="ds-heading" data-size="lg">{team.name}</h1>
+            <h1 class="ds-heading" data-size="lg">
+              {team.name}
+            </h1>
             <div class="lead" data-size="lg">
               <Prose text={team.description} />
             </div>
@@ -47,17 +49,23 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
           <div class="columns">
             <div class="column">
               <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
-                <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
+                <h2 class="ds-heading" data-size="sm" id="mandat">
+                  Mandat
+                </h2>
                 <Mandate mandate={team.mandate} owner="team" />
               </section>
               <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
-                <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
+                <h2 class="ds-heading" data-size="sm" id="lenker">
+                  Lenker
+                </h2>
                 <TeamLinks links={team.links ?? []} />
               </section>
             </div>
             <div class="column">
               <section class="ds-card" data-color="neutral">
-                <h2 class="ds-heading" data-size="sm">Hvem er vi?</h2>
+                <h2 class="ds-heading" data-size="sm">
+                  Hvem er vi?
+                </h2>
                 <MemberList
                   members={team.members.filter((m) => !isOwner(m))}
                   team={{ id: team.id, name: team.name }}
@@ -65,11 +73,15 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
                 />
               </section>
               <section class="ds-card" data-color="neutral">
-                <h2 class="ds-heading" data-size="sm">Teameier</h2>
+                <h2 class="ds-heading" data-size="sm">
+                  Teameier
+                </h2>
                 <TeamOwner owners={owners} />
               </section>
               <section class="ds-card tools" data-color="neutral">
-                <h2 class="ds-heading" data-size="sm">Verktøy teamet bruker</h2>
+                <h2 class="ds-heading" data-size="sm">
+                  Verktøy teamet bruker
+                </h2>
                 <ToolList tools={team.tools} />
               </section>
             </div>
@@ -77,7 +89,9 @@ const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (per
         </>
       ) : (
         <>
-          <h1 class="ds-heading" data-size="lg">Fant ikke teamet</h1>
+          <h1 class="ds-heading" data-size="lg">
+            Fant ikke teamet
+          </h1>
           <p class="ds-paragraph">Teamet finnes ikke, eller du har ikke tilgang til det.</p>
         </>
       )

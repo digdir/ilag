@@ -58,11 +58,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
   data-one={noun.one}
   data-other={noun.other}
 >
-  {
-    label && (
-      <SearchField class="search" id={`${list}-search`} label={label} placeholder={placeholder} />
-    )
-  }
+  {label && <SearchField class="search" id={`${list}-search`} label={label} placeholder={placeholder} />}
   {
     chips.map((row) => (
       <fieldset class="ds-fieldset" data-chip-row={row.key} data-count-suffix={row.countSuffix}>
@@ -89,13 +85,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
       </fieldset>
     ))
   }
-  <p
-    class="ds-paragraph count"
-    data-size="sm"
-    data-color="neutral"
-    aria-live="polite"
-    data-filter-count
-  >
+  <p class="ds-paragraph count" data-size="sm" data-color="neutral" aria-live="polite" data-filter-count>
     {countLabel(count)}
   </p>
 </div>
@@ -127,7 +117,9 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
       }
       const chipNames = chosen
         .filter(({ row }) => row.dataset.countSuffix)
-        .map(({ row, input }) => ` ${row.dataset.countSuffix} ${input.parentElement!.textContent!.trim().toLowerCase()}`)
+        .map(
+          ({ row, input }) => ` ${row.dataset.countSuffix} ${input.parentElement!.textContent!.trim().toLowerCase()}`,
+        )
       count.textContent = `${shown} ${shown === 1 ? one : other}${chipNames.join('')}`
       if (message) message.hidden = shown > 0
     })

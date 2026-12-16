@@ -79,15 +79,13 @@ describe('Units', () => {
   })
 
   it('LO-01: requires a known level', async () => {
-    await expect(
-      payload.create({ collection: 'enheter', data: unit(4, { level: undefined }) }),
-    ).rejects.toThrow()
+    await expect(payload.create({ collection: 'enheter', data: unit(4, { level: undefined }) })).rejects.toThrow()
     await expect(
       payload.create({ collection: 'enheter', data: unit(5, { level: 'team' as Unit['level'] }) }),
     ).rejects.toThrow()
   })
 
-  it('LO-01: builds the hierarchy from parents and lists each unit\'s sub-units', async () => {
+  it("LO-01: builds the hierarchy from parents and lists each unit's sub-units", async () => {
     const directorate = await payload.create({ collection: 'enheter', data: unit(16, { level: 'directorate' }) })
     const division = await payload.create({ collection: 'enheter', data: unit(6, { parent: directorate.id }) })
     const department = await payload.create({
@@ -123,9 +121,7 @@ describe('Units', () => {
   })
 
   it('FO-02: lets a person belong to more than one unit', async () => {
-    const [a, b] = await Promise.all(
-      [11, 12].map((n) => payload.create({ collection: 'enheter', data: unit(n) })),
-    )
+    const [a, b] = await Promise.all([11, 12].map((n) => payload.create({ collection: 'enheter', data: unit(n) })))
     const member = await payload.create({
       collection: 'personer',
       data: person(3, { externalUnitIds: [a!.externalUnitId, b!.externalUnitId], units: [a!.id, b!.id] }),

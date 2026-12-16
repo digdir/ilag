@@ -47,7 +47,10 @@ describe('tool page', () => {
   })
 
   it('puts «Passer for» and «Ressurser» in cards, like the team page', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(prosjektmandat)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(prosjektmandat)),
+    )
 
     const html = await (await render('2')).text()
 
@@ -57,7 +60,10 @@ describe('tool page', () => {
   })
 
   it('VK-07: links to the resources', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(prosjektmandat)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(prosjektmandat)),
+    )
 
     const html = await (await render('2')).text()
 
@@ -65,20 +71,29 @@ describe('tool page', () => {
   })
 
   it('VK-08: links to the tool itself in its own card above «Ressurser», only when it has a link', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...figma, resources: prosjektmandat.resources })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ ...figma, resources: prosjektmandat.resources })),
+    )
     const withLink = await (await render('1')).text()
     const [, toolCard, resources] = withLink.split(/Lenke til verktøyet<\/h2>|Ressurser<\/h2>/)
     expect(toolCard).toMatch(/<a class="ds-link" href="https:\/\/www.figma.com"[^>]*>\s*Åpne Figma/)
     expect(resources).toContain('Mal for prosjektmandat')
     expect(resources).not.toContain('Åpne Figma')
 
-    vi.stubGlobal('fetch', vi.fn(async () => json(prosjektmandat)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(prosjektmandat)),
+    )
     const without = await (await render('2')).text()
     expect(without).not.toContain('Lenke til verktøyet')
   })
 
   it('VK-05: leaves out «Passer for» when the tool is linked to no team type', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(figma)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(figma)),
+    )
 
     const html = await (await render('1')).text()
 
@@ -88,13 +103,19 @@ describe('tool page', () => {
   })
 
   it('says so when the tool has no resources', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(figma)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(figma)),
+    )
 
     expect(await (await render('1')).text()).toContain('Ingen ressurser er lenket opp ennå.')
   })
 
   it('answers 404 when the CMS has no such tool', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Not Found' }] }, 404)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ errors: [{ message: 'Not Found' }] }, 404)),
+    )
 
     const res = await render('99')
 

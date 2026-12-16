@@ -45,7 +45,8 @@ export const runImport = async (payload: Payload, importRunId: number): Promise<
   try {
     await (payload.db as unknown as PostgresAdapter).sessions[transactionID]!.db.execute(LOCK)
 
-    const result = run.kind === 'units' ? await apply(readUnitFile, applyUnits) : await apply(readPeopleFile, applyPeople)
+    const result =
+      run.kind === 'units' ? await apply(readUnitFile, applyUnits) : await apply(readPeopleFile, applyPeople)
 
     await payload.db.commitTransaction(transactionID)
     await setRun(payload, run.id, { status: 'succeeded', result, finishedAt: new Date().toISOString() })

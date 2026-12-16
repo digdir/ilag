@@ -68,8 +68,7 @@ export const roles = [
     name: 'Teameier',
     code: 'teameier',
     role: 'Formelt utpekt som teameier ved etablering av teamet. Teameiere bør ha personalansvar for flere av teammedlemmene og/eller et tyngre fagansvar og risikoeierskap rundt teamets leveranser. For team som hører til et innsatsområde vil teameieren fortsatt måtte sørge for at teamet har de nødvendige rammene til å kunne levere, men teameierens ansvar, myndighet og oppgaver vil være avgrenset til drift/linjeoppgaver som ligger i teamet, mens områdeansvarlig vil styre ny utvikling og samkjøringsaktiviteter som kommer via innsatsområdet. Teameier og områdeansvarlig må formelt avtale kapasitetsfordeling og evt. endringer i mandat seg i mellom når et team går inn i et innsatsområde.',
-    responsibility:
-      'Sikre at teamet leverer i tråd med virksomhetens mål og har de nødvendige rammer.',
+    responsibility: 'Sikre at teamet leverer i tråd med virksomhetens mål og har de nødvendige rammer.',
     authority: 'Fastsette mandat, mål/OKR, budsjett og prioriteringer på overordnet nivå.',
     tasks:
       'Definere mål og forventninger, godkjenne mandat og teamkontrakt, sikre linjeforankring og riktig bemanning i dialog med andre linjeledere, evaluere teamets måloppnåelse og tilrettelegge for samspill med andre team. Tett dialog med teamleder.',
@@ -91,8 +90,7 @@ export const roles = [
     code: 'teammedlem',
     role: 'Formelt utpekt som teammedlem ved etablering av teamet, eller lagt til underveis ved behov.',
     responsibility: 'Levere faglige bidrag av høy kvalitet i tråd med teamets mål og mandat.',
-    authority:
-      'Gi faglige anbefalinger og ta faglige avgjørelser innenfor delegert fagområde og avtalte rammer.',
+    authority: 'Gi faglige anbefalinger og ta faglige avgjørelser innenfor delegert fagområde og avtalte rammer.',
     tasks:
       'Bidra til felles planlegging og vurderinger, utføre oppgaver og sikre faglig kvalitet innenfor eget kompetanseområde: utvikler, designer, jurist og så videre.',
     teamTypes: ['Produktteam', 'Leveranseteam', 'Støtteteam', 'Fagnettverk'],
@@ -112,8 +110,7 @@ export const roles = [
     name: 'Fagkoordinator',
     code: 'fagkoordinator',
     role: 'Utpekt som koordinator for fagnettverket. Et fagnettverk har ikke teamleder, siden det ikke svarer for en felles leveranse. Koordinatoren er registrert i teamoversikten.',
-    responsibility:
-      'Ansvar for at nettverket har et tydelig formål, relevant aktivitet og verdi for deltakerne.',
+    responsibility: 'Ansvar for at nettverket har et tydelig formål, relevant aktivitet og verdi for deltakerne.',
     authority:
       'Beslutter møteform, tema og hvordan kunnskap deles, innenfor formålet nettverket er opprettet for. Kan ikke pålegge deltakerne oppgaver eller leveranser.',
     tasks:
@@ -124,8 +121,7 @@ export const roles = [
     name: 'Prosjekteier',
     code: 'prosjekteier',
     role: 'Formelt utpekt som prosjekteier ved etablering av prosjektet.',
-    responsibility:
-      'Sikre at prosjektet leverer i tråd med virksomhetens mål og har de nødvendige rammer.',
+    responsibility: 'Sikre at prosjektet leverer i tråd med virksomhetens mål og har de nødvendige rammer.',
     authority: 'Fastsette mandat, mål/OKR, budsjett og prioriteringer på overordnet nivå.',
     tasks:
       'Definere mål og forventninger, godkjenne mandat, sikre linjeforankring og riktig bemanning i dialog med andre linjeledere, evaluere prosjektets måloppnåelse og tilrettelegge for samspill med andre prosjekter. Tett dialog med prosjektleder.',
@@ -147,8 +143,7 @@ export const roles = [
     code: 'prosjektdeltaker',
     role: 'Formelt utpekt som prosjektdeltaker ved etablering av prosjektet, eller lagt til underveis ved behov.',
     responsibility: 'Levere faglige bidrag av høy kvalitet i tråd med prosjektets mål og mandat.',
-    authority:
-      'Gi faglige anbefalinger og ta faglige avgjørelser innenfor delegert fagområde og avtalte rammer.',
+    authority: 'Gi faglige anbefalinger og ta faglige avgjørelser innenfor delegert fagområde og avtalte rammer.',
     tasks:
       'Bidra til felles planlegging og vurderinger, utføre oppgaver og sikre faglig kvalitet innenfor eget kompetanseområde: utvikler, designer, jurist og så videre.',
     teamTypes: ['Prosjektteam'],
@@ -195,8 +190,7 @@ export const roles = [
     role: 'Kunstig intelligens som deltar i teamets arbeid som støtte, ikke som medlem. Rollen er aktuell for alle team.',
     responsibility: 'Støtte kunnskapsarbeid og effektivisering',
     authority: 'Ingen formell avgjerdsmynde',
-    tasks:
-      'Analyse, samanfatting, utkast til dokument, idéutvikling, informasjonsinnhenting og automatisert støtte',
+    tasks: 'Analyse, samanfatting, utkast til dokument, idéutvikling, informasjonsinnhenting og automatisert støtte',
     teamTypes: [],
   },
 ]
@@ -271,123 +265,123 @@ export const teamTypes = [
 // hint as advice. Leaves first, so each answer's question exists when it is
 // created.
 export const wizardQuestions = [
-    {
-      key: 'produkt',
-      title: 'Leveranseteam eller produktteam?',
-      intro:
-        'Noen leveranser har egenskaper som gjør det hensiktsmessig å organisere og styre dem som produkter. Produktteam kan derfor ses som en særskilt type leveranseteam.',
-      considerations: lines(
-        'Har leveransen et tydelig problemområde eller behov den løser?',
-        'Har den brukere med målbare behov?',
-        'Er den levende og endres løpende basert på innsikt, data og tilbakemeldinger?',
-        'Har den forretningsmessig betydning, for eksempel gjennom effektivisering, inntekter eller brukeropplevelse?',
-      ),
-      answers: [
-        {
-          label: 'Ja, dette har egenskapene til et produkt',
-          hint: 'Leveransen bør eies og utvikles av et tverrfaglig team med produkteier.',
-          to: { teamType: 'Produktteam' },
-        },
-        {
-          label: 'Nei, men leveransen skaper verdi utenfor Digdir',
-          hint: 'En digital løsning, tjeneste, kunnskap eller sammenhengende brukerreise.',
-          to: { teamType: 'Leveranseteam' },
-        },
-      ],
-    },
-    {
-      key: 'verdi',
-      title: 'Hvem skal teamet først og fremst skape verdi for?',
-      intro: 'Når oppgaven krever et varig team, er neste spørsmål hvem teamet primært skal skape verdi for.',
-      considerations: lines(
-        'Er mottakerne innbyggere, virksomheter eller offentlig sektor utenfor Digdir?',
-        'Eller er de medarbeidere, ledere og andre team i Digdir?',
-      ),
-      answers: [
-        {
-          label: 'Primært utenfor Digdir',
-          hint: 'Arbeidet er rettet mot innbyggere, virksomheter, offentlig sektor eller andre aktører utenfor Digdir.',
-          to: { question: 'produkt' },
-        },
-        {
-          label: 'Primært internt i Digdir',
-          hint: 'Arbeidet er rettet mot medarbeidere, ledere eller andre team og enheter i Digdir.',
-          to: { teamType: 'Støtteteam' },
-        },
-      ],
-    },
-    {
-      key: 'slutt',
-      title: 'Har oppgaven en definert avslutning?',
-      intro: 'Noen oppgaver har et tydelig sluttpunkt, mens andre krever et kontinuerlig ansvar over tid.',
-      considerations: lines(
-        'Skal teamet nå et definert mål eller levere et bestemt resultat?',
-        'Er det mulig å si når oppgaven er ferdig?',
-        'Kan teamet oppløses når målet eller resultatet er nådd?',
-      ),
-      answers: [
-        {
-          label: 'Ja, oppgaven har en definert avslutning',
-          hint: 'Teamet etableres for å løse en avgrenset oppgave og kan oppløses når den er løst.',
-          to: { teamType: 'Prosjektteam' },
-        },
-        {
-          label: 'Nei, oppgaven krever kontinuerlig ansvar',
-          hint: 'Det vil fortsatt være behov for å utvikle, forvalte, forbedre eller levere noe over tid.',
-          to: { question: 'verdi' },
-        },
-      ],
-    },
-    {
-      key: 'fellesskap',
-      title: 'Er formålet å dele kunnskap og utvikle et fagområde?',
-      intro:
-        'Noen behov handler ikke om å levere noe sammen, men om å lære av hverandre og utvikle faget. Da kan et fagnettverk være riktig form.',
-      considerations: lines(
-        'Samler dette personer med felles fagområde, kompetanse, interesse eller profesjonell bakgrunn?',
-        'Er hovedformålet å dele kunnskap, lære av hverandre og utvikle fagområdet?',
-        'Har deltakerne sitt ansvar og sine oppgaver andre steder i organisasjonen?',
-        'Er det ingen felles leveranse eller felles resultat de skal svare for?',
-      ),
-      answers: [
-        {
-          label: 'Ja, dette handler om fag og læring',
-          hint: 'Deltakerne deler fagområde, men har ikke ansvar for en felles leveranse.',
-          to: { teamType: 'Fagnettverk' },
-        },
-        {
-          label: 'Nei, ingen av formene passer',
-          hint: 'Verken team eller fagnettverk treffer behovet. Vurder om oppgaven kan løses gjennom individuelt ansvar eller enklere koordinering i linjen.',
-          to: null,
-        },
-      ],
-    },
-    {
-      key: 'team',
-      isStart: true,
-      title: 'Egner oppgaven seg for teamarbeid?',
-      intro:
-        'Team er en egnet arbeidsform når oppgaven løses bedre gjennom tett samarbeid og felles ansvar enn ved at enkeltpersoner arbeider hver for seg og koordinerer ved behov.',
-      considerations: lines(
-        'Krever oppgaven at flere personer samarbeider tett for å lykkes?',
-        'Er personene gjensidig avhengige av hverandres arbeid, kompetanse eller perspektiver?',
-        'Har de et felles mål eller resultat som de sammen kan ta ansvar for?',
-        'Krever oppgaven løpende koordinering, problemløsning eller prioritering?',
-        'Er det en fordel at de som utfører arbeidet lærer, tilpasser seg og tar beslutninger sammen?',
-      ),
-      answers: [
-        {
-          label: 'Hovedsakelig ja',
-          hint: 'Oppgaven kan egne seg godt for teamarbeid. Gå videre og vurder hva slags team som trengs.',
-          to: { question: 'slutt' },
-        },
-        {
-          label: 'Hovedsakelig nei',
-          hint: 'Det er ikke sikkert team er den mest hensiktsmessige arbeidsformen. Vurder om oppgaven kan løses gjennom individuelt ansvar, enklere koordinering i linjen, eller som et fagnettverk.',
-          to: { question: 'fellesskap' },
-        },
-      ],
-    },
+  {
+    key: 'produkt',
+    title: 'Leveranseteam eller produktteam?',
+    intro:
+      'Noen leveranser har egenskaper som gjør det hensiktsmessig å organisere og styre dem som produkter. Produktteam kan derfor ses som en særskilt type leveranseteam.',
+    considerations: lines(
+      'Har leveransen et tydelig problemområde eller behov den løser?',
+      'Har den brukere med målbare behov?',
+      'Er den levende og endres løpende basert på innsikt, data og tilbakemeldinger?',
+      'Har den forretningsmessig betydning, for eksempel gjennom effektivisering, inntekter eller brukeropplevelse?',
+    ),
+    answers: [
+      {
+        label: 'Ja, dette har egenskapene til et produkt',
+        hint: 'Leveransen bør eies og utvikles av et tverrfaglig team med produkteier.',
+        to: { teamType: 'Produktteam' },
+      },
+      {
+        label: 'Nei, men leveransen skaper verdi utenfor Digdir',
+        hint: 'En digital løsning, tjeneste, kunnskap eller sammenhengende brukerreise.',
+        to: { teamType: 'Leveranseteam' },
+      },
+    ],
+  },
+  {
+    key: 'verdi',
+    title: 'Hvem skal teamet først og fremst skape verdi for?',
+    intro: 'Når oppgaven krever et varig team, er neste spørsmål hvem teamet primært skal skape verdi for.',
+    considerations: lines(
+      'Er mottakerne innbyggere, virksomheter eller offentlig sektor utenfor Digdir?',
+      'Eller er de medarbeidere, ledere og andre team i Digdir?',
+    ),
+    answers: [
+      {
+        label: 'Primært utenfor Digdir',
+        hint: 'Arbeidet er rettet mot innbyggere, virksomheter, offentlig sektor eller andre aktører utenfor Digdir.',
+        to: { question: 'produkt' },
+      },
+      {
+        label: 'Primært internt i Digdir',
+        hint: 'Arbeidet er rettet mot medarbeidere, ledere eller andre team og enheter i Digdir.',
+        to: { teamType: 'Støtteteam' },
+      },
+    ],
+  },
+  {
+    key: 'slutt',
+    title: 'Har oppgaven en definert avslutning?',
+    intro: 'Noen oppgaver har et tydelig sluttpunkt, mens andre krever et kontinuerlig ansvar over tid.',
+    considerations: lines(
+      'Skal teamet nå et definert mål eller levere et bestemt resultat?',
+      'Er det mulig å si når oppgaven er ferdig?',
+      'Kan teamet oppløses når målet eller resultatet er nådd?',
+    ),
+    answers: [
+      {
+        label: 'Ja, oppgaven har en definert avslutning',
+        hint: 'Teamet etableres for å løse en avgrenset oppgave og kan oppløses når den er løst.',
+        to: { teamType: 'Prosjektteam' },
+      },
+      {
+        label: 'Nei, oppgaven krever kontinuerlig ansvar',
+        hint: 'Det vil fortsatt være behov for å utvikle, forvalte, forbedre eller levere noe over tid.',
+        to: { question: 'verdi' },
+      },
+    ],
+  },
+  {
+    key: 'fellesskap',
+    title: 'Er formålet å dele kunnskap og utvikle et fagområde?',
+    intro:
+      'Noen behov handler ikke om å levere noe sammen, men om å lære av hverandre og utvikle faget. Da kan et fagnettverk være riktig form.',
+    considerations: lines(
+      'Samler dette personer med felles fagområde, kompetanse, interesse eller profesjonell bakgrunn?',
+      'Er hovedformålet å dele kunnskap, lære av hverandre og utvikle fagområdet?',
+      'Har deltakerne sitt ansvar og sine oppgaver andre steder i organisasjonen?',
+      'Er det ingen felles leveranse eller felles resultat de skal svare for?',
+    ),
+    answers: [
+      {
+        label: 'Ja, dette handler om fag og læring',
+        hint: 'Deltakerne deler fagområde, men har ikke ansvar for en felles leveranse.',
+        to: { teamType: 'Fagnettverk' },
+      },
+      {
+        label: 'Nei, ingen av formene passer',
+        hint: 'Verken team eller fagnettverk treffer behovet. Vurder om oppgaven kan løses gjennom individuelt ansvar eller enklere koordinering i linjen.',
+        to: null,
+      },
+    ],
+  },
+  {
+    key: 'team',
+    isStart: true,
+    title: 'Egner oppgaven seg for teamarbeid?',
+    intro:
+      'Team er en egnet arbeidsform når oppgaven løses bedre gjennom tett samarbeid og felles ansvar enn ved at enkeltpersoner arbeider hver for seg og koordinerer ved behov.',
+    considerations: lines(
+      'Krever oppgaven at flere personer samarbeider tett for å lykkes?',
+      'Er personene gjensidig avhengige av hverandres arbeid, kompetanse eller perspektiver?',
+      'Har de et felles mål eller resultat som de sammen kan ta ansvar for?',
+      'Krever oppgaven løpende koordinering, problemløsning eller prioritering?',
+      'Er det en fordel at de som utfører arbeidet lærer, tilpasser seg og tar beslutninger sammen?',
+    ),
+    answers: [
+      {
+        label: 'Hovedsakelig ja',
+        hint: 'Oppgaven kan egne seg godt for teamarbeid. Gå videre og vurder hva slags team som trengs.',
+        to: { question: 'slutt' },
+      },
+      {
+        label: 'Hovedsakelig nei',
+        hint: 'Det er ikke sikkert team er den mest hensiktsmessige arbeidsformen. Vurder om oppgaven kan løses gjennom individuelt ansvar, enklere koordinering i linjen, eller som et fagnettverk.',
+        to: { question: 'fellesskap' },
+      },
+    ],
+  },
 ] as const
 
 // Every team type by name, for the tools that suit all of them.
@@ -492,8 +486,7 @@ export const tools = [
     name: 'Teamkontrakt',
     toolType: 'mal',
     teamTypes: allTeamTypes,
-    description:
-      'Avklarer hvordan medlemmene skal samarbeide, kommunisere, ta beslutninger og håndtere uenighet.',
+    description: 'Avklarer hvordan medlemmene skal samarbeide, kommunisere, ta beslutninger og håndtere uenighet.',
     resources: [],
   },
   {
@@ -751,15 +744,13 @@ export const concepts = [
   },
   {
     name: 'Team',
-    definition:
-      'En gruppe Digdir-medarbeidere, og eventuelt eksterne, som arbeider sammen om leveranser.',
+    definition: 'En gruppe Digdir-medarbeidere, og eventuelt eksterne, som arbeider sammen om leveranser.',
     variants: ['teamet', 'teamene'],
     autoLink: false,
   },
   {
     name: 'Enhet',
-    definition:
-      'En gruppe Digdir-medarbeidere i linjeorganisasjonen: divisjon, avdeling eller seksjon.',
+    definition: 'En gruppe Digdir-medarbeidere i linjeorganisasjonen: divisjon, avdeling eller seksjon.',
     variants: ['enheten', 'enheter', 'enhetene'],
     autoLink: false,
   },
@@ -779,8 +770,7 @@ export const concepts = [
   },
   {
     name: 'Teamkontrakt',
-    definition:
-      'Beskriver samarbeidet innad i teamet: hvordan medlemmene skal jobbe sammen for å lykkes med mandatet.',
+    definition: 'Beskriver samarbeidet innad i teamet: hvordan medlemmene skal jobbe sammen for å lykkes med mandatet.',
     variants: ['teamkontrakten', 'teamkontrakter'],
     autoLink: true,
   },
@@ -896,8 +886,17 @@ export const users = [
   { person: '1008', email: 'teamleder@example.com', description: 'teamleder for Team Skjemabygger' },
   { person: '1004', email: 'teameier@example.com', description: 'teameier for Team Innlogging' },
   { person: '1012', email: 'ihaugen@example.com', description: 'teammedlem and fagkoordinator, edits no team' },
-  { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
-  { person: '1015', email: 'redaktor@example.com', description: 'redaktør for shared content, edits no team', roles: ['editor'] },
+  {
+    person: '1003',
+    email: 'enhetsleder@example.com',
+    description: 'enhetsleder for Digital strategi og samordning, edits no team',
+  },
+  {
+    person: '1015',
+    email: 'redaktor@example.com',
+    description: 'redaktør for shared content, edits no team',
+    roles: ['editor'],
+  },
 ] as const
 
 // Reported errors (TB-01) on a team, a unit and a page for all of Digdir, so
@@ -992,18 +991,9 @@ export const governanceFoundation = {
       details: paragraphs(
         'Gjennom året kommer supplerende tildelingsbrev og egne oppdragsbrev.',
         link('Tildelingsbrev 2026 (PDF)', prototypeDoc('tildelingsbrev-2026')),
-        link(
-          'Supplerende tildelingsbrev nr. 1 (PDF)',
-          prototypeDoc('tildelingsbrev-2026-supplerende-1'),
-        ),
-        link(
-          'Supplerende tildelingsbrev nr. 2 (PDF)',
-          prototypeDoc('tildelingsbrev-2026-supplerende-2'),
-        ),
-        link(
-          'Utredningsoppdrag om tungregning for KI (PDF)',
-          prototypeDoc('utredningsoppdrag-tungregning-ki'),
-        ),
+        link('Supplerende tildelingsbrev nr. 1 (PDF)', prototypeDoc('tildelingsbrev-2026-supplerende-1')),
+        link('Supplerende tildelingsbrev nr. 2 (PDF)', prototypeDoc('tildelingsbrev-2026-supplerende-2')),
+        link('Utredningsoppdrag om tungregning for KI (PDF)', prototypeDoc('utredningsoppdrag-tungregning-ki')),
       ),
     },
   ],
@@ -1200,16 +1190,14 @@ export const pageTexts = {
       'Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder informasjonen selv.',
   },
   units: {
-    intro:
-      'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.',
+    intro: 'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.',
   },
   roles: {
     intro:
       'Rollene er beskrevet etter RAMO: rolle, ansvar, myndighet og oppgaver. Når rammene er klare, blir det lettere å samarbeide og enklere å ta gode beslutninger.',
   },
   people: {
-    intro:
-      'Alle ansatte i Digdir, med enhet i linjen og teamene de er med i.',
+    intro: 'Alle ansatte i Digdir, med enhet i linjen og teamene de er med i.',
   },
   tools: {
     intro:

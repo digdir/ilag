@@ -66,8 +66,7 @@ export const teamIdsWithRoles = (req: PayloadRequest, codes: readonly string[]):
 // The teams the request's user may edit.
 export const editableTeamIds = (req: PayloadRequest): Promise<ID[]> => teamIdsWithRoles(req, TEAM_EDITOR_ROLES)
 
-export const isTeamEditor = async (req: PayloadRequest): Promise<boolean> =>
-  (await editableTeamIds(req)).length > 0
+export const isTeamEditor = async (req: PayloadRequest): Promise<boolean> => (await editableTeamIds(req)).length > 0
 
 // Everything for administrators, the user's own teams for team editors, and
 // nothing for everyone else. `field` is the path to the team's ID.

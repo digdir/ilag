@@ -26,7 +26,13 @@ const details =
 -->
 <p class="status">
   <Tag color={tag.color}>{tag.label}</Tag>
-  {details && <span class="ds-paragraph" data-size="sm">{details}</span>}
+  {
+    details && (
+      <span class="ds-paragraph" data-size="sm">
+        {details}
+      </span>
+    )
+  }
 </p>
 
 <style>

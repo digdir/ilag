@@ -1,4 +1,10 @@
-import { getPayload, type CollectionSlug, type Payload, type PayloadRequest, type RequiredDataFromCollectionSlug } from 'payload'
+import {
+  getPayload,
+  type CollectionSlug,
+  type Payload,
+  type PayloadRequest,
+  type RequiredDataFromCollectionSlug,
+} from 'payload'
 import config from '@/payload.config'
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -38,7 +44,9 @@ const person = (n: number, locationCode: string) =>
 
 // Remembers these records as the seed's, as they are now.
 const remember = (docs: [CollectionSlug, { id: number; updatedAt: string }][]) =>
-  payload.kv.set(RECORDS_KEY, { records: docs.map(([collection, { id, updatedAt }]) => ({ collection, id, updatedAt })) })
+  payload.kv.set(RECORDS_KEY, {
+    records: docs.map(([collection, { id, updatedAt }]) => ({ collection, id, updatedAt })),
+  })
 
 const exists = async (collection: CollectionSlug, id: number) =>
   (await payload.count({ collection, where: { id: { equals: id } } })).totalDocs === 1
@@ -121,14 +129,31 @@ describe('Test data', () => {
   })
 
   it('adds a part with what it needs, and removes it with what needs it', () => {
-    expect(withNeeds(['teammedlemskap'])).toEqual(['team', 'teammedlemskap', 'teamtyper', 'verktoy', 'enheter', 'lokasjoner', 'roller'])
+    expect(withNeeds(['teammedlemskap'])).toEqual([
+      'team',
+      'teammedlemskap',
+      'teamtyper',
+      'verktoy',
+      'enheter',
+      'lokasjoner',
+      'roller',
+    ])
     expect(withNeeds(['begreper', 'forside'])).toEqual(['begreper', 'forside'])
-    expect(withDependents(['lokasjoner'])).toEqual(['mandater', 'teammedlemskap', 'enheter', 'lokasjoner', 'tilbakemeldinger'])
+    expect(withDependents(['lokasjoner'])).toEqual([
+      'mandater',
+      'teammedlemskap',
+      'enheter',
+      'lokasjoner',
+      'tilbakemeldinger',
+    ])
     expect(withDependents(['verktoy'])).toEqual(['mandater', 'team', 'teammedlemskap', 'verktoy', 'tilbakemeldinger'])
   })
 
   it('removes only what the seed created and nobody has changed or still uses', async () => {
-    const location = await payload.create({ collection: 'lokasjoner', data: { code: `${prefix}-LEI`, name: 'Leikanger' } })
+    const location = await payload.create({
+      collection: 'lokasjoner',
+      data: { code: `${prefix}-LEI`, name: 'Leikanger' },
+    })
     const usedType = await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Brukt type` } })
     const unusedType = await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Ubrukt type` } })
     const role = await payload.create({ collection: 'roller', data: { name: `${prefix} Teammedlem` } })
@@ -136,7 +161,10 @@ describe('Test data', () => {
     const joined = await person(1, location.code)
     const alone = await person(2, location.code)
     const team = (name: string, teamType: number) =>
-      payload.create({ collection: 'team', data: { name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'> })
+      payload.create({
+        collection: 'team',
+        data: { name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+      })
     const withHandMember = await team('Med håndlagt medlem', usedType.id)
     const seededOnly = await team('Bare fra seed', unusedType.id)
     const membership = await payload.create({
@@ -188,7 +216,9 @@ describe('Test data', () => {
     expect(lines).toContain(`Kept roller ${prefix} Redigert for hånd: edited since it was seeded`)
     // The kept ones are remembered, for a later clear.
     const { records } = (await payload.kv.get<{ records: { id: number }[] }>(RECORDS_KEY))!
-    expect(records.map((r) => r.id).sort()).toEqual([usedType.id, role.id, editedRole.id, joined.id, withHandMember.id].sort())
+    expect(records.map((r) => r.id).sort()).toEqual(
+      [usedType.id, role.id, editedRole.id, joined.id, withHandMember.id].sort(),
+    )
   })
 
   it('refuses to seed where there are people it did not create, before creating anything', async () => {

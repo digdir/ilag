@@ -130,8 +130,7 @@ describe('Redaktører', () => {
     await payload.delete({ collection: 'begreper', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'teamtype-veiviser', where: { title: { like: prefix } } })
     await payload.delete({ collection: 'roller', where: { name: { like: prefix } } })
-    if (createdRoles.length)
-      await payload.delete({ collection: 'roller', where: { id: { in: createdRoles } } })
+    if (createdRoles.length) await payload.delete({ collection: 'roller', where: { id: { in: createdRoles } } })
     await payload.delete({ collection: 'teamtyper', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix } } })
   })
@@ -158,8 +157,7 @@ describe('Redaktører', () => {
   })
 
   it('shows a redaktør the shared content in the menu, and hides what only administrators change', () => {
-    const args = (u: User) =>
-      ({ user: { roles: u.roles } }) as unknown as Parameters<typeof hiddenUnlessAdmin>[0]
+    const args = (u: User) => ({ user: { roles: u.roles } }) as unknown as Parameters<typeof hiddenUnlessAdmin>[0]
     expect(hiddenUnlessSharedContentEditor(args(editor))).toBe(false)
     expect(hiddenUnlessSharedContentEditor(args(admin))).toBe(false)
     expect(hiddenUnlessSharedContentEditor(args(user))).toBe(true)
@@ -170,24 +168,10 @@ describe('Redaktører', () => {
       const rule = payload.collections[slug].config.admin.hidden
       return typeof rule === 'function' ? rule(args(editor)) : Boolean(rule)
     }
-    for (const slug of [
-      'verktoy',
-      'prinsipper',
-      'begreper',
-      'teamtyper',
-      'teamtype-veiviser',
-      'roller',
-    ] as const) {
+    for (const slug of ['verktoy', 'prinsipper', 'begreper', 'teamtyper', 'teamtype-veiviser', 'roller'] as const) {
       expect(hidden(slug), slug).toBe(false)
     }
-    for (const slug of [
-      'personer',
-      'enheter',
-      'lokasjoner',
-      'brukere',
-      'medier',
-      'importkjoringer',
-    ] as const) {
+    for (const slug of ['personer', 'enheter', 'lokasjoner', 'brukere', 'medier', 'importkjoringer'] as const) {
       expect(hidden(slug), slug).toBe(true)
     }
     // In the menu for everyone who uses the admin panel; their lists show only
@@ -217,10 +201,7 @@ describe('Redaktører', () => {
 
   it('refuses shared content to someone who is neither administrator nor redaktør', async () => {
     for (const { collection, data } of sharedContent()) {
-      await expect(
-        payload.create({ collection, data: data as never, ...as(user) }),
-        collection,
-      ).rejects.toThrow()
+      await expect(payload.create({ collection, data: data as never, ...as(user) }), collection).rejects.toThrow()
     }
   })
 
@@ -315,10 +296,9 @@ describe('Redaktører', () => {
   it('lets only an administrator delete the roles that decide who edits a team (RO-07)', async () => {
     for (const code of TEAM_EDITOR_ROLES) {
       const role = await roleWithCode(code)
-      await expect(
-        payload.delete({ collection: 'roller', id: role.id, ...as(editor) }),
-        code,
-      ).rejects.toThrow(/kan bare slettes av en administrator/)
+      await expect(payload.delete({ collection: 'roller', id: role.id, ...as(editor) }), code).rejects.toThrow(
+        /kan bare slettes av en administrator/,
+      )
 
       // The administrator's delete runs in a transaction that is rolled back,
       // so the role is still there for the other tests.
@@ -387,9 +367,7 @@ describe('Redaktører', () => {
             ...as(editor),
           }),
         ).rejects.toThrow()
-        await expect(
-          payload.delete({ collection: 'tilbakemeldinger', id: fb.id, ...as(editor) }),
-        ).rejects.toThrow()
+        await expect(payload.delete({ collection: 'tilbakemeldinger', id: fb.id, ...as(editor) })).rejects.toThrow()
       }
     })
   })

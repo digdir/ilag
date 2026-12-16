@@ -70,7 +70,9 @@ describe('team overview', () => {
     expect(html).toContain('Teamtype</legend>')
     expect(html).toMatch(/name="team-type" value="5"[^>]*>\s*Fagnettverk/)
     expect(html).toMatch(/name="team-type" value="1"[^>]*>\s*Produktteam/)
-    expect(html).toContain('data-search="team skjemabygger utvikler og forvalter verktøyet for å lage digitale skjema." data-filter-type="1"')
+    expect(html).toContain(
+      'data-search="team skjemabygger utvikler og forvalter verktøyet for å lage digitale skjema." data-filter-type="1"',
+    )
     expect(html).toMatch(/data-filter-count[^>]*>\s*2 team\s*</)
     expect(html).toMatch(/id="team-tom" hidden[^>]*>\s*Ingen team passer søket\./)
   })

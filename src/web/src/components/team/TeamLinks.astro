@@ -15,7 +15,9 @@ const groups = groupLinks(Astro.props.links)
     <div class="groups">
       {groups.map((group) => (
         <section aria-label={group.label}>
-          <h3 class="ds-heading" data-size="2xs">{group.label}</h3>
+          <h3 class="ds-heading" data-size="2xs">
+            {group.label}
+          </h3>
           <ul>
             {group.links.map((link) => (
               <li>

@@ -63,7 +63,12 @@ export const readUnitFile = (text: string): { errors: ImportError[] } | UnitFile
     const missing = [
       ['id', id],
       ['name', name],
-      ...(isDirectorate ? [] : [['division', division], ['department', department]]),
+      ...(isDirectorate
+        ? []
+        : [
+            ['division', division],
+            ['department', department],
+          ]),
     ].filter(([, value]) => !value)
     for (const [key] of missing) {
       const column = COLUMNS[key as keyof typeof COLUMNS].name
@@ -120,7 +125,12 @@ export const readUnitFile = (text: string): { errors: ImportError[] } | UnitFile
     if (l.level === 'department') {
       const parent = byLevel.get('division')!.get(l.division)
       if (parent) l.parentId = parent.externalUnitId
-      else errors.push({ line: l.line, column: 'Avdeling', message: `No division in the file has the code «${l.division}»` })
+      else
+        errors.push({
+          line: l.line,
+          column: 'Avdeling',
+          message: `No division in the file has the code «${l.division}»`,
+        })
     }
     if (l.level === 'section') {
       const parent = byLevel.get('department')!.get(`${l.division}/${l.department}`)

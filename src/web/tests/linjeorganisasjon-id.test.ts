@@ -36,9 +36,7 @@ const fel = {
   name: 'Fellesløsninger',
   code: 'FEL',
   level: 'division',
-  description: 'Utvikler og forvalter fellesløsningene.\n\nSamarbeider med hele offentlig sektor.' as
-    | string
-    | null,
+  description: 'Utvikler og forvalter fellesløsningene.\n\nSamarbeider med hele offentlig sektor.' as string | null,
   parent: { id: 1, name: 'Digitaliseringsdirektoratet' },
   leader: kari as unknown,
   advisesAllOfDigdir: false,
@@ -46,11 +44,7 @@ const fel = {
 }
 
 // As the CMS returns them; the leader is in the unit too.
-const people = [
-  person(4, 'Åse Vik', { title: null }),
-  kari,
-  person(3, 'Erik Hansen', { mobile: '911 11 111' }),
-]
+const people = [person(4, 'Åse Vik', { title: null }), kari, person(3, 'Erik Hansen', { mobile: '911 11 111' })]
 
 // The units under FEL, sorted by name as the query asks for.
 const children = [
@@ -222,7 +216,9 @@ describe('unit page', () => {
     const html = await (await render('2')).text()
     const under = html.split('id="enheter-under"')[1]!
 
-    expect(under).toMatch(/href="\/organisering\/linjeorganisasjon\/3"[\s\S]*FUT · Avdeling[\s\S]*FEL - Utvikling[\s\S]*Silje Larsen/)
+    expect(under).toMatch(
+      /href="\/organisering\/linjeorganisasjon\/3"[\s\S]*FUT · Avdeling[\s\S]*FEL - Utvikling[\s\S]*Silje Larsen/,
+    )
     expect(under).toMatch(/href="\/organisering\/linjeorganisasjon\/6"[\s\S]*>\s*Avdeling\s*<[\s\S]*FEL – Marked/)
     expect(under).not.toContain('Ola Sluttet')
     expect(under).toContain('Leder ikke registrert')
@@ -269,11 +265,14 @@ describe('unit page', () => {
   })
 
   it('answers 404 when the CMS has no such unit, or it is closed', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
-      new URL(url).pathname.startsWith('/api/enheter/')
-        ? json({ errors: [{ message: 'Not Found' }] }, 404)
-        : json({ docs: [] }),
-    ))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        new URL(url).pathname.startsWith('/api/enheter/')
+          ? json({ errors: [{ message: 'Not Found' }] }, 404)
+          : json({ docs: [] }),
+      ),
+    )
     let res = await render('99999')
     expect(res.status).toBe(404)
     const html = await res.text()
@@ -300,7 +299,7 @@ describe('unit page', () => {
     expect(mandate).toContain('<strong>gode</strong>')
   })
 
-  it('LO-04: says the unit\'s mandate is incomplete, and what is missing', async () => {
+  it("LO-04: says the unit's mandate is incomplete, and what is missing", async () => {
     vi.stubGlobal('fetch', cms({ ...fel, mandate: joined(approvedMandate({ expectations: '' })) }))
 
     const mandate = mandateSection(await (await render('2')).text())

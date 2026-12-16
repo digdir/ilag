@@ -39,7 +39,13 @@ const teamTypeName: SearchSubtitle = async ({ teamType }, req) => {
   if (teamType == null) return null
   if (typeof teamType === 'object') return teamType.name
   try {
-    const type = await req.payload.findByID({ collection: 'teamtyper', id: teamType, depth: 0, req, select: { name: true } })
+    const type = await req.payload.findByID({
+      collection: 'teamtyper',
+      id: teamType,
+      depth: 0,
+      req,
+      select: { name: true },
+    })
     return type.name
   } catch {
     // The team type is gone.

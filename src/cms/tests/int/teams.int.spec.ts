@@ -62,8 +62,7 @@ describe('Teams', () => {
       data: { code: `${prefix}-LEI`, name: 'Leikanger' },
     })
     // Roles and team types are content that administrators create.
-    const role = (name: string) =>
-      payload.create({ collection: 'roller', data: { name: `${prefix} ${name}` } })
+    const role = (name: string) => payload.create({ collection: 'roller', data: { name: `${prefix} ${name}` } })
     teamLead = await role('Teamleder')
     productOwner = await role('Produkteier')
     teamMember = await role('Teammedlem')
@@ -267,9 +266,7 @@ describe('Teams', () => {
       data: { name: `${prefix} Rolle 2` },
       ...as(admin),
     })
-    await expect(
-      payload.delete({ collection: 'roller', id: created.id, ...as(user) }),
-    ).rejects.toThrow()
+    await expect(payload.delete({ collection: 'roller', id: created.id, ...as(user) })).rejects.toThrow()
     await payload.delete({ collection: 'roller', id: created.id, ...as(admin) })
   })
 })

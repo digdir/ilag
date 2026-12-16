@@ -45,8 +45,7 @@ const people = [
   },
 ]
 
-const cms = (found: unknown[]) =>
-  vi.fn(async (_url: string, _init?: RequestInit) => json({ docs: found }))
+const cms = (found: unknown[]) => vi.fn(async (_url: string, _init?: RequestInit) => json({ docs: found }))
 
 describe('Folk', () => {
   afterEach(() => {
@@ -79,7 +78,7 @@ describe('Folk', () => {
     expect(html).toMatch(/class="ds-avatar"[^>]*>ÅØ</)
   })
 
-  it('FO-02: links each name to the person\'s page', async () => {
+  it("FO-02: links each name to the person's page", async () => {
     vi.stubGlobal('fetch', cms(people))
 
     const html = await render()

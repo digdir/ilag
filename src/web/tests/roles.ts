@@ -4,8 +4,7 @@ export const teameier = {
   id: 1,
   name: 'Teameier',
   role: 'Formelt utpekt som teameier ved etablering av teamet.',
-  responsibility:
-    'Sikre at teamet leverer i tråd med virksomhetens mål og har de nødvendige rammer.',
+  responsibility: 'Sikre at teamet leverer i tråd med virksomhetens mål og har de nødvendige rammer.',
   authority: 'Fastsette mandat, mål/OKR, budsjett og prioriteringer på overordnet nivå.',
   tasks: 'Definere mål og forventninger.\nTett dialog med teamleder.',
   teamTypes: [

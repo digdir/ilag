@@ -23,7 +23,13 @@ const paragraphs = principle.description
     <Tag>{principleAreaLabel(principle.area)}</Tag>
   </div>
   <h2 class="ds-heading" data-size="xs" id={`prinsipp-${principle.id}`}>{principle.title}</h2>
-  {paragraphs.map((p) => <p class="ds-paragraph" data-size="sm">{p}</p>)}
+  {
+    paragraphs.map((p) => (
+      <p class="ds-paragraph" data-size="sm">
+        {p}
+      </p>
+    ))
+  }
 </article>
 
 <style>

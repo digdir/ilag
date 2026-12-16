@@ -13,7 +13,7 @@ const team = { label: 'Team', href: '/organisering/team' }
 const skjema = { label: 'Team Skjemabygger', href: '/organisering/team/7' }
 
 describe('breadcrumbs', () => {
-  it('is Designsystemet\'s breadcrumbs, labelled «Du er her:»', async () => {
+  it("is Designsystemet's breadcrumbs, labelled «Du er her:»", async () => {
     expect(await render([team, skjema])).toMatch(/<nav class="ds-breadcrumbs" aria-label="Du er her:">/)
   })
 

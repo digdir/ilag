@@ -1,10 +1,4 @@
-import {
-  authHeaders,
-  PayloadSDKError,
-  sdk,
-  type Team,
-  type TeamMembership,
-} from '@ilag/shared'
+import { authHeaders, PayloadSDKError, sdk, type Team, type TeamMembership } from '@ilag/shared'
 
 import type { Member, MyTeam, TeamWithMembers } from '../../types/team'
 import { mandateFrom } from './mandates'
@@ -123,12 +117,6 @@ const toMember = ({ id, person, roles }: TeamMembership): Member => ({
   name: typeof person === 'object' ? (person.fullName ?? '') : '',
   roles: roles.flatMap((r) => (typeof r === 'object' ? [r.name] : [])),
   roleCodes: roles.flatMap((r) => (typeof r === 'object' && r.code ? [r.code] : [])),
-  location:
-    typeof person === 'object' && typeof person.location === 'object'
-      ? (person.location?.name ?? null)
-      : null,
-  units:
-    typeof person === 'object'
-      ? (person.units ?? []).flatMap((u) => (typeof u === 'object' ? [u.name] : []))
-      : [],
+  location: typeof person === 'object' && typeof person.location === 'object' ? (person.location?.name ?? null) : null,
+  units: typeof person === 'object' ? (person.units ?? []).flatMap((u) => (typeof u === 'object' ? [u.name] : [])) : [],
 })

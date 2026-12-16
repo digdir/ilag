@@ -29,7 +29,7 @@ describe('renderMarkdown', () => {
     expect(html).not.toContain('href="data:')
   })
 
-  it('leaves headings and images as text, under the page\'s own headings and loading nothing', () => {
+  it("leaves headings and images as text, under the page's own headings and loading nothing", () => {
     const html = renderMarkdown('# Overskrift\n\n![bilde](https://example.com/sporing.png)')
 
     expect(html).not.toMatch(/<h\d/)

@@ -35,7 +35,9 @@ const popoverFor = new Map(popovers.map((popover) => [popover.concepts, popover.
         <p class="ds-paragraph">
           {segments.map((segment) =>
             segment.concepts ? (
-              <button type="button" data-popover="inline" popovertarget={popoverFor.get(segment.concepts)}>{segment.text}</button>
+              <button type="button" data-popover="inline" popovertarget={popoverFor.get(segment.concepts)}>
+                {segment.text}
+              </button>
             ) : (
               segment.text
             ),

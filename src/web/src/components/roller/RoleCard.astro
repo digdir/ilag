@@ -21,8 +21,12 @@ const { role } = Astro.props
     {
       ramo(role).map((field) => (
         <div>
-          <dt class="ds-label" data-size="xs">{field.label}</dt>
-          <dd class="ds-paragraph" data-size="sm">{field.value}</dd>
+          <dt class="ds-label" data-size="xs">
+            {field.label}
+          </dt>
+          <dd class="ds-paragraph" data-size="sm">
+            {field.value}
+          </dd>
         </div>
       ))
     }

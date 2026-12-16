@@ -117,11 +117,7 @@ async function personWithEmail(req: PayloadRequest, email: string): Promise<numb
 // Someone logging in for the first time is matched on email, so an existing
 // account (such as an administrator's) gets the identity added, or a new user
 // is created without roles.
-async function findOrCreateUser(
-  req: PayloadRequest,
-  provider: OidcProvider,
-  identity: Identity,
-): Promise<User> {
+async function findOrCreateUser(req: PayloadRequest, provider: OidcProvider, identity: Identity): Promise<User> {
   const { payload } = req
   const hasIdentity = (user: User) =>
     user.identities?.some((i) => i.provider === provider.id && i.subject === identity.subject)
@@ -236,8 +232,7 @@ export const providersEndpoint = (providers: OidcProvider[]): Endpoint => ({
 })
 
 export function oidcEndpoints(provider: OidcProvider): Endpoint[] {
-  const notConfigured = () =>
-    Response.json({ message: `${provider.label} is not configured` }, { status: 404 })
+  const notConfigured = () => Response.json({ message: `${provider.label} is not configured` }, { status: 404 })
 
   return [
     {

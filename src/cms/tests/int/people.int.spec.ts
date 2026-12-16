@@ -130,7 +130,10 @@ describe('People and locations', () => {
       payload.update({ collection: 'lokasjoner', id: location.id, data: { longitude: null } }),
     ).rejects.toThrow(/Breddegrad|Lengdegrad/)
     await expect(
-      payload.create({ collection: 'lokasjoner', data: { code: `${prefix}-NORTH`, name: 'Nord', latitude: 91, longitude: 0 } }),
+      payload.create({
+        collection: 'lokasjoner',
+        data: { code: `${prefix}-NORTH`, name: 'Nord', latitude: 91, longitude: 0 },
+      }),
     ).rejects.toThrow()
 
     const cleared = await payload.update({

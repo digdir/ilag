@@ -31,7 +31,10 @@ const foundation = {
     },
   ],
   goals: [
-    { title: 'Vi fremmer samordning', details: '- Leverer fellesløysingar.\n\n[Les meir om målet](https://www.digdir.no/mal-1)' },
+    {
+      title: 'Vi fremmer samordning',
+      details: '- Leverer fellesløysingar.\n\n[Les meir om målet](https://www.digdir.no/mal-1)',
+    },
     { title: 'Vi leder an i bruk av data' },
   ],
   plan: {
@@ -100,7 +103,9 @@ describe('styringsfundament page', () => {
 
     const html = await render()
 
-    expect(html).toMatch(/href="http:\/\/localhost:3000\/api\/medier\/file\/tildelingsbrev.pdf" target="_blank"[^>]*>\s*Tildelingsbrev 2026 \(PDF\)/)
+    expect(html).toMatch(
+      /href="http:\/\/localhost:3000\/api\/medier\/file\/tildelingsbrev.pdf" target="_blank"[^>]*>\s*Tildelingsbrev 2026 \(PDF\)/,
+    )
     expect(html.match(/api\/medier\/file/g)).toHaveLength(1)
     expect(html).toContain('<a href="https://example.com/vp.pdf" class="ds-link">Virksomhetsplan 2026 (PDF)</a>')
     expect(html).toContain('<a href="https://example.com/oppdrag.pdf" class="ds-link">Oppdragsbrev</a>')
@@ -108,10 +113,7 @@ describe('styringsfundament page', () => {
   })
 
   it('SF-01: has no button to open the goals when none has sub-goals', async () => {
-    vi.stubGlobal(
-      'fetch',
-      cms({ ...foundation, goals: foundation.goals.map(({ title }) => ({ title })) }),
-    )
+    vi.stubGlobal('fetch', cms({ ...foundation, goals: foundation.goals.map(({ title }) => ({ title })) }))
 
     const html = await render()
 
@@ -142,13 +144,27 @@ describe('styringsfundament page', () => {
   it('leaves out sections whose fields are empty', async () => {
     vi.stubGlobal(
       'fetch',
-      cms({ id: 1, vision: 'ilag for ein enklare digital kvardag', documents: [], goals: [], plan: { title: 'Virksomhetsplanen' }, values: [] }),
+      cms({
+        id: 1,
+        vision: 'ilag for ein enklare digital kvardag',
+        documents: [],
+        goals: [],
+        plan: { title: 'Virksomhetsplanen' },
+        values: [],
+      }),
     )
 
     const html = await render()
 
     expect(html).toContain('Vår visjon')
-    for (const heading of ['Vårt samfunnsoppdrag', 'Vårt målbilde', 'Virksomhetsplanen', 'Våre verdiar', 'Våre brukarar', 'Våre roller']) {
+    for (const heading of [
+      'Vårt samfunnsoppdrag',
+      'Vårt målbilde',
+      'Virksomhetsplanen',
+      'Våre verdiar',
+      'Våre brukarar',
+      'Våre roller',
+    ]) {
       expect(html).not.toContain(heading)
     }
     expect(html).not.toContain('ikke registrert')

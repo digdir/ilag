@@ -47,7 +47,10 @@ describe('team page', () => {
   })
 
   it('puts the mandate and links in one column, and the people and tools in the other, like the design', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const { container } = parse(await (await render('7')).text())
     const columns = [...container.querySelectorAll('.columns > .column')].map((column) =>
@@ -61,7 +64,10 @@ describe('team page', () => {
   })
 
   it('TO-03: shows the team owner in a box of their own, with location and unit', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const html = await (await render('7')).text()
     const [, members, owner] = html.split(/Hvem er vi\?<\/h2>|Teameier<\/h2>/)
@@ -74,7 +80,7 @@ describe('team page', () => {
     expect(html.slice(0, html.indexOf('<h1'))).toMatch(/Teameier: Magnus Johansen/)
   })
 
-  it('TO-03: finds the team owner by the role\'s code, whatever the role is called', async () => {
+  it("TO-03: finds the team owner by the role's code, whatever the role is called", async () => {
     const renamed = {
       ...skjemabygger,
       members: {
@@ -84,7 +90,10 @@ describe('team page', () => {
         ],
       },
     }
-    vi.stubGlobal('fetch', vi.fn(async () => json(renamed)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(renamed)),
+    )
 
     const [, members, owner] = (await (await render('7')).text()).split(/Hvem er vi\?<\/h2>|Teameier<\/h2>/)
 
@@ -106,17 +115,24 @@ describe('team page', () => {
         ],
       },
     }
-    vi.stubGlobal('fetch', vi.fn(async () => json(withOwner)))
-    expect(await (await render('7')).text()).toMatch(
-      /Lokasjon.*Ikke registrert.*Linjetilhørighet.*Ikke registrert/s,
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(withOwner)),
     )
+    expect(await (await render('7')).text()).toMatch(/Lokasjon.*Ikke registrert.*Linjetilhørighet.*Ikke registrert/s)
 
-    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(nettverk)),
+    )
     expect(await (await render('8')).text()).toContain('Teameier ikke registrert.')
   })
 
   it('shows the avatars in the accent colour, as in Folk and on the unit page', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const html = await (await render('7')).text()
     const avatars = html.match(/<span[^>]*class="ds-avatar"[^>]*>/g)!
@@ -126,7 +142,10 @@ describe('team page', () => {
   })
 
   it('links the owner and the members to their pages in Folk, except those who have left', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const html = await (await render('7')).text()
 
@@ -137,7 +156,10 @@ describe('team page', () => {
   })
 
   it('lists the members by name', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const html = await (await render('7')).text()
 
@@ -146,13 +168,19 @@ describe('team page', () => {
   })
 
   it('says so when the team has no members', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(nettverk)),
+    )
 
     expect(await (await render('8')).text()).toContain('Ingen medlemmer registrert ennå.')
   })
 
   it('TO-07: lists the tools the team uses as chips, linking to the toolbox', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const html = await (await render('7')).text()
     const [, tools] = html.split('Verktøy teamet bruker</h2>')
@@ -163,13 +191,19 @@ describe('team page', () => {
   })
 
   it('TO-07: says so when the team has registered no tools', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(nettverk)),
+    )
 
     expect(await (await render('8')).text()).toContain('Ingen verktøy registrert ennå.')
   })
 
   it('TO-18: puts the links in one box per type, in a fixed order, with untyped links last', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const { container } = parse(await (await render('7')).text())
     const groups = [...container.querySelectorAll('[aria-labelledby="lenker"] section')].map((group) => ({
@@ -194,7 +228,10 @@ describe('team page', () => {
   })
 
   it('TO-18: shows the site each link goes to under it', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(skjemabygger)),
+    )
 
     const { container } = parse(await (await render('7')).text())
     const items = [...container.querySelectorAll('[aria-labelledby="lenker"] li')].map((li) =>
@@ -210,13 +247,19 @@ describe('team page', () => {
   })
 
   it('TO-18: says so when the team has no links', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(nettverk)),
+    )
 
     expect(await (await render('8')).text()).toContain('Teamet har ikke lagt inn lenker ennå.')
   })
 
   it('TO-04, TO-16: shows the approved mandate first, with its status and approval date', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(approvedMandate()) })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ ...skjemabygger, mandate: joined(approvedMandate()) })),
+    )
 
     const html = await (await render('7')).text()
     const mandate = mandateSection(html)
@@ -224,7 +267,12 @@ describe('team page', () => {
     expect(html.indexOf('id="mandat"')).toBeLessThan(html.indexOf('Teameier</h2>'))
     expect(mandate).toMatch(/<span class="ds-tag" data-color="success"[^>]*>\s*Gjeldende/)
     expect(mandate).toContain('Godkjent 15. september 2026')
-    for (const label of ['Hva skal vi løse?', 'Hva skal vi oppnå?', 'Hva forventes av oss?', 'Hvordan samarbeider vi med andre?']) {
+    for (const label of [
+      'Hva skal vi løse?',
+      'Hva skal vi oppnå?',
+      'Hva forventes av oss?',
+      'Hvordan samarbeider vi med andre?',
+    ]) {
       expect(mandate).toMatch(new RegExp(`<h3[^>]*>\\s*${label.replace('?', '\\?')}`))
     }
     // TO-09: the fields are markdown.
@@ -235,12 +283,23 @@ describe('team page', () => {
   })
 
   it('TO-10: says the mandate is incomplete, and which fields are missing', async () => {
-    const incomplete = approvedMandate({ status: 'draft', _status: 'draft', approvedAt: null, outcomes: null, collaboration: '  ' })
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(incomplete) })))
+    const incomplete = approvedMandate({
+      status: 'draft',
+      _status: 'draft',
+      approvedAt: null,
+      outcomes: null,
+      collaboration: '  ',
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ ...skjemabygger, mandate: joined(incomplete) })),
+    )
 
     const mandate = mandateSection(await (await render('7')).text())
 
-    expect(mandate).toMatch(/<div class="ds-alert" data-color="warning"[^>]*>[\s\S]*Mandatet er ikke komplett\. Teamet fyller ut resten selv/)
+    expect(mandate).toMatch(
+      /<div class="ds-alert" data-color="warning"[^>]*>[\s\S]*Mandatet er ikke komplett\. Teamet fyller ut resten selv/,
+    )
     expect(mandate).toMatch(/<li[^>]*>Hva skal vi oppnå\?<\/li>\s*<li[^>]*>Hvordan samarbeider vi med andre\?<\/li>/)
     expect(mandate.match(/Ikke registrert ennå/g)).toHaveLength(2)
     // TO-16: a mandate that has never been approved is a draft, which only its editors get.
@@ -249,10 +308,16 @@ describe('team page', () => {
   })
 
   it('says so when the team has no mandate the visitor may see', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined() })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ ...skjemabygger, mandate: joined() })),
+    )
     expect(mandateSection(await (await render('7')).text())).toContain('Mandat ikke registrert.')
 
-    vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(nettverk)),
+    )
     expect(mandateSection(await (await render('8')).text())).toContain('Mandat ikke registrert.')
   })
 
@@ -270,17 +335,27 @@ describe('team page', () => {
     expect(reads).toHaveLength(1)
     expect(new Headers(reads[0]![1]?.headers).get('Authorization')).toBe('JWT visitor-token')
     // The first use only, as a button opening the concept's popover.
-    const buttons = [...html.matchAll(/<button type="button" data-popover="inline" popovertarget="([^"]+)"[^>]*>([^<]+)<\/button>/g)]
+    const buttons = [
+      ...html.matchAll(/<button type="button" data-popover="inline" popovertarget="([^"]+)"[^>]*>([^<]+)<\/button>/g),
+    ]
     expect(buttons.map((m) => m[2])).toEqual(['OKR'])
     const id = buttons[0]![1]
-    expect(html).toMatch(new RegExp(`<div class="ds-popover[^"]*" id="${id}" popover[^>]*>[\\s\\S]*?Objectives and key results`))
+    expect(html).toMatch(
+      new RegExp(`<div class="ds-popover[^"]*" id="${id}" popover[^>]*>[\\s\\S]*?Objectives and key results`),
+    )
     // «Teamet» is a concept that isn't explained automatically, and the text is escaped.
     expect(html).not.toMatch(/<button[^>]*>Teamet<\/button>/)
     expect(html).toContain('&lt;b&gt;OKR&lt;/b&gt;')
   })
 
   it('BG-06: explains both concepts when they share a word, in one popover', async () => {
-    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver hvorfor enheten finnes.', variants: ['mandatet'], autoLink: true }
+    const enhetsmandat = {
+      id: 6,
+      name: 'Enhetsmandat',
+      definition: 'Beskriver hvorfor enheten finnes.',
+      variants: ['mandatet'],
+      autoLink: true,
+    }
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) =>
@@ -296,7 +371,9 @@ describe('team page', () => {
     expect(ids).toHaveLength(1)
     expect(html).toContain(`popovertarget="${ids[0]}"`)
     const popover = html.slice(html.indexOf(`id="${ids[0]}"`))
-    expect(popover).toMatch(/Enhetsmandat[\s\S]*Beskriver hvorfor enheten finnes[\s\S]*Teammandat[\s\S]*Beskriver hvorfor teamet finnes/)
+    expect(popover).toMatch(
+      /Enhetsmandat[\s\S]*Beskriver hvorfor enheten finnes[\s\S]*Teammandat[\s\S]*Beskriver hvorfor teamet finnes/,
+    )
   })
 
   it('BG-06: shows the description unmarked when the concepts can’t be read', async () => {
@@ -319,7 +396,10 @@ describe('team page', () => {
   })
 
   it('answers 404 when the CMS has no such team', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Not Found' }] }, 404)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json({ errors: [{ message: 'Not Found' }] }, 404)),
+    )
 
     const res = await render('99999')
 
@@ -344,11 +424,14 @@ describe('team page', () => {
       ({ user: { id: 1, email: 'v@example.com', person, collection: 'brukere' } }) as unknown as App.Locals
 
     const page = async (locals: App.Locals) => {
-      vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => json(skjemabygger)),
+      )
       return parse(await (await render('7', locals)).text())
     }
 
-    it('shows the button by the visitor\'s own name only', async () => {
+    it("shows the button by the visitor's own name only", async () => {
       const { getAllByRole, getByRole } = await page(visitor(102))
 
       expect(getAllByRole('button', { name: 'Ikke med i teamet?' })).toHaveLength(1)

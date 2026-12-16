@@ -18,7 +18,12 @@ const content = {
   id: 1,
   text: 'Vi samler **kreftene**.\n\n## Hvem leder\n\nEn områdeansvarlig.',
   areas: [
-    { id: 'a', name: 'Innlogging', purpose: 'Alle skal kunne logge inn.', goals: '- Færre avbrudd\n- Færre henvendelser' },
+    {
+      id: 'a',
+      name: 'Innlogging',
+      purpose: 'Alle skal kunne logge inn.',
+      goals: '- Færre avbrudd\n- Færre henvendelser',
+    },
     { id: 'b', name: 'Datadeling', purpose: null, goals: null },
   ],
   updatedAt: '2026-12-16T10:00:00.000Z',
@@ -63,7 +68,10 @@ describe('the innsatsområder page', () => {
     expect(page.getAllByRole('rowheader').map((th) => th.textContent)).toEqual(['Innlogging', 'Datadeling'])
     const [, first, second] = page.getAllByRole('row')
     expect(first.textContent).toContain('Alle skal kunne logge inn.')
-    expect([...first.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Færre avbrudd', 'Færre henvendelser'])
+    expect([...first.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+      'Færre avbrudd',
+      'Færre henvendelser',
+    ])
     expect(second.textContent?.match(/Ikke registrert ennå/g)).toHaveLength(2)
   })
 

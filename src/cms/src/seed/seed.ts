@@ -71,11 +71,18 @@ const importFile = async (
     context: { importInternal: true },
   })
   // What the import creates is the units or people that weren't there before.
-  const before = track && (await payload.find({ collection, pagination: false, depth: 0, select: {} })).docs.map(({ id }) => id)
+  const before =
+    track && (await payload.find({ collection, pagination: false, depth: 0, select: {} })).docs.map(({ id }) => id)
   await runImport(payload, run.id)
   if (track) {
     track('importkjoringer', run.id)
-    const { docs } = await payload.find({ collection, where: { id: { not_in: before } }, pagination: false, depth: 0, select: {} })
+    const { docs } = await payload.find({
+      collection,
+      where: { id: { not_in: before } },
+      pagination: false,
+      depth: 0,
+      select: {},
+    })
     for (const { id } of docs) track(collection, id)
   }
   const done = await payload.findByID({ collection: 'importkjoringer', id: run.id, depth: 0 })
@@ -102,8 +109,15 @@ const saveRecords = async (payload: Payload, previous: SeedRecord[], createdIds:
   const records = [...previous]
   for (const collection of new Set(createdIds.map(([c]) => c))) {
     const ids = createdIds.filter(([c]) => c === collection).map(([, id]) => id)
-    const { docs } = await payload.find({ collection, where: { id: { in: ids } }, pagination: false, depth: 0, draft: true })
-    for (const { id, updatedAt } of docs as { id: number; updatedAt: string }[]) records.push({ collection, id, updatedAt })
+    const { docs } = await payload.find({
+      collection,
+      where: { id: { in: ids } },
+      pagination: false,
+      depth: 0,
+      draft: true,
+    })
+    for (const { id, updatedAt } of docs as { id: number; updatedAt: string }[])
+      records.push({ collection, id, updatedAt })
   }
   await payload.kv.set(RECORDS_KEY, { records })
 }
@@ -137,7 +151,8 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
     for (const collection of ['enheter', 'personer'] as const) {
       const ours = previous.filter((r) => r.collection === collection).map((r) => r.id)
       const { totalDocs: others } = await payload.count({ collection, where: { id: { not_in: ours } } })
-      if (others) throw new Error(`There are ${collection} the seed didn't create, which the import would mark inactive.`)
+      if (others)
+        throw new Error(`There are ${collection} the seed didn't create, which the import would mark inactive.`)
     }
   }
   if (!adminId) {
@@ -157,15 +172,38 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
   const unedited: SeedRecord[] = []
   for (const collection of want('enheter') ? (['enheter', 'personer'] as const) : []) {
     const ours = previous.filter((r) => r.collection === collection)
-    const { docs } = await payload.find({ collection, where: { id: { in: ours.map((r) => r.id) } }, pagination: false, depth: 0 })
+    const { docs } = await payload.find({
+      collection,
+      where: { id: { in: ours.map((r) => r.id) } },
+      pagination: false,
+      depth: 0,
+    })
     for (const record of ours) {
       if (docs.find((d) => d.id === record.id)?.updatedAt === record.updatedAt) unedited.push(record)
     }
   }
   const track = inTestEnvironment ? count : undefined
   if (want('enheter')) {
-    await importFile(payload, 'units', file('enheter.csv'), files.units.rows, files.units.units.length, adminId, log, track)
-    await importFile(payload, 'people', file('personer.csv'), files.people.rows, files.people.people.length, adminId, log, track)
+    await importFile(
+      payload,
+      'units',
+      file('enheter.csv'),
+      files.units.rows,
+      files.units.units.length,
+      adminId,
+      log,
+      track,
+    )
+    await importFile(
+      payload,
+      'people',
+      file('personer.csv'),
+      files.people.rows,
+      files.people.people.length,
+      adminId,
+      log,
+      track,
+    )
   }
 
   const personIds = new Map<string, number>()
@@ -251,7 +289,10 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
   for (const role of want('roller') ? data.roles : []) {
     let id = await findId(payload, 'roller', { code: { equals: role.code } })
     // A role seeded before roles had codes gets its code.
-    const uncoded = !inTestEnvironment && !id && (await findId(payload, 'roller', { name: { equals: role.name }, code: { exists: false } }))
+    const uncoded =
+      !inTestEnvironment &&
+      !id &&
+      (await findId(payload, 'roller', { name: { equals: role.name }, code: { exists: false } }))
     if (uncoded) {
       await payload.update({ collection: 'roller', id: uncoded, data: { code: role.code } })
       id = uncoded
@@ -303,7 +344,10 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
 
   for (const concept of want('begreper') ? data.concepts : []) {
     if (!(await findId(payload, 'begreper', { name: { equals: concept.name } }))) {
-      const { id } = await payload.create({ collection: 'begreper', data: { ...concept, variants: [...concept.variants] } })
+      const { id } = await payload.create({
+        collection: 'begreper',
+        data: { ...concept, variants: [...concept.variants] },
+      })
       count('begreper', id)
     }
   }
@@ -356,7 +400,8 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
       : await findId(payload, 'enheter', { externalUnitId: { equals: unit } })
     if (!ownerId) continue
     const owner = team ? { team: ownerId } : { unit: ownerId }
-    if (await findId(payload, 'mandater', team ? { team: { equals: ownerId } } : { unit: { equals: ownerId } })) continue
+    if (await findId(payload, 'mandater', team ? { team: { equals: ownerId } } : { unit: { equals: ownerId } }))
+      continue
     const mandate = await payload.create({
       collection: 'mandater',
       data: { ...owner, ...fields } as RequiredDataFromCollectionSlug<'mandater'>,
@@ -401,17 +446,32 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
     const team = 'team' in item ? await findId(payload, 'team', { name: { equals: item.team } }) : undefined
     const unit =
       'unit' in item ? await findId(payload, 'enheter', { externalUnitId: { equals: item.unit } }) : undefined
-    const page = team ? `/organisering/team/${team}` : unit ? `/organisering/linjeorganisasjon/${unit}` : 'page' in item ? item.page : undefined
+    const page = team
+      ? `/organisering/team/${team}`
+      : unit
+        ? `/organisering/linjeorganisasjon/${unit}`
+        : 'page' in item
+          ? item.page
+          : undefined
     const reporter =
       'reporter' in item
         ? (await payload.find({ collection: 'brukere', where: { email: { equals: item.reporter } } })).docs[0]
         : undefined
     const { id } = await payload.create({
       collection: 'tilbakemeldinger',
-      data: { category: item.category, text: item.text, status: 'ny', page: page!, team, unit, contactMe: Boolean(reporter) },
+      data: {
+        category: item.category,
+        text: item.text,
+        status: 'ny',
+        page: page!,
+        team,
+        unit,
+        contactMe: Boolean(reporter),
+      },
       user: reporter ? { ...reporter, collection: 'brukere' } : undefined,
     })
-    if (item.status !== 'ny') await payload.update({ collection: 'tilbakemeldinger', id, data: { status: item.status } })
+    if (item.status !== 'ny')
+      await payload.update({ collection: 'tilbakemeldinger', id, data: { status: item.status } })
     count('tilbakemeldinger', id)
   }
 
@@ -426,7 +486,11 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
   }
 
   for (const record of unedited) {
-    const doc = await payload.findByID({ collection: record.collection as 'enheter' | 'personer', id: record.id, depth: 0 })
+    const doc = await payload.findByID({
+      collection: record.collection as 'enheter' | 'personer',
+      id: record.id,
+      depth: 0,
+    })
     record.updatedAt = doc.updatedAt
   }
 
@@ -486,7 +550,10 @@ const publishGlobal = (payload: Payload, slug: GlobalSlug, content: Record<strin
 // Whether a global's latest version, a draft included, is empty, still the
 // seed's, or edited since. Only the fields the seed fills in count.
 const globalState = async (payload: Payload, global: SeededGlobal): Promise<'empty' | 'seed' | 'edited'> => {
-  const stored = { ...(await payload.findGlobal({ slug: global.slug, draft: true, depth: 0 })) } as Record<string, unknown>
+  const stored = { ...(await payload.findGlobal({ slug: global.slug, draft: true, depth: 0 })) } as Record<
+    string,
+    unknown
+  >
   const pick = global.content ?? ((_key: string, value: unknown) => value)
   const content = (source: Record<string, unknown>) =>
     normalize(Object.fromEntries(Object.keys(global.data).map((key) => [key, pick(key, source[key])])))
@@ -541,7 +608,11 @@ const emptyGlobals = async (payload: Payload, log: Log, slugs?: string[]) => {
     const empty = Object.fromEntries(
       Object.entries(global.data).map(([key, value]) => [
         key,
-        Array.isArray(value) ? [] : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).map((k) => [k, null])) : null,
+        Array.isArray(value)
+          ? []
+          : value && typeof value === 'object'
+            ? Object.fromEntries(Object.keys(value).map((k) => [k, null]))
+            : null,
       ]),
     )
     await publishGlobal(payload, global.slug, empty)
@@ -624,7 +695,8 @@ export const clearTestData = async (payload: Payload, log: Log = console.log, ch
       }
       let usedBy: CollectionSlug | undefined
       for (const [other, field] of IN_USE[collection] ?? []) {
-        if ((await payload.count({ collection: other, where: { [field]: { equals: doc.id } } })).totalDocs) usedBy = other
+        if ((await payload.count({ collection: other, where: { [field]: { equals: doc.id } } })).totalDocs)
+          usedBy = other
       }
       if (usedBy) {
         keep(`still used in ${usedBy}`)
@@ -670,4 +742,6 @@ export const countTestData = async (payload: Payload) => {
 
 // Whether each seeded global is empty, still the seed's, or edited since.
 export const testDataGlobals = async (payload: Payload) =>
-  Object.fromEntries(await Promise.all(SEEDED_GLOBALS.map(async (g) => [g.slug, await globalState(payload, g)] as const)))
+  Object.fromEntries(
+    await Promise.all(SEEDED_GLOBALS.map(async (g) => [g.slug, await globalState(payload, g)] as const)),
+  )

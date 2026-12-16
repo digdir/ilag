@@ -34,8 +34,30 @@ const UNITS = [
 
 const PEOPLE_HEADER =
   '0000PERNR;0001BTRTL;0001ORGEH;0001PERSG;0001STELL;0002NACHN;0002VORNA;01050001USRID;01050010USRID_LONG;01059003USRID;01059004USRID;9999BEGDA;9999LEDER_PERNR;9999PLANS_TEKST'
-const line = (p: Partial<Record<'pernr' | 'loc' | 'unit' | 'group' | 'last' | 'first' | 'sap' | 'email' | 'm1' | 'm2' | 'mgr' | 'title', string>>) =>
-  [p.pernr, p.loc ?? 'LEI', p.unit, p.group ?? '1', '50001234', p.last ?? 'Nordmann', p.first ?? 'Kari', p.sap ?? `SAP${p.pernr}`, p.email ?? `${prefix}-${p.pernr}@example.com`, p.m1 ?? '', p.m2 ?? '', '01.03.2019', p.mgr ?? '', p.title ?? 'Seniorrådgiver'].join(';')
+const line = (
+  p: Partial<
+    Record<
+      'pernr' | 'loc' | 'unit' | 'group' | 'last' | 'first' | 'sap' | 'email' | 'm1' | 'm2' | 'mgr' | 'title',
+      string
+    >
+  >,
+) =>
+  [
+    p.pernr,
+    p.loc ?? 'LEI',
+    p.unit,
+    p.group ?? '1',
+    '50001234',
+    p.last ?? 'Nordmann',
+    p.first ?? 'Kari',
+    p.sap ?? `SAP${p.pernr}`,
+    p.email ?? `${prefix}-${p.pernr}@example.com`,
+    p.m1 ?? '',
+    p.m2 ?? '',
+    '01.03.2019',
+    p.mgr ?? '',
+    p.title ?? 'Seniorrådgiver',
+  ].join(';')
 const PEOPLE = [
   PEOPLE_HEADER,
   // 3 is åremålsansatt, appointed for a fixed term, as directors are.
@@ -80,7 +102,7 @@ const personByNumber = async (employeeNumber: string) =>
     .docs[0] as Person | undefined
 
 describe('CSV files', () => {
-  it('reads a byte order mark, a #TYPE line, quotes and semicolons, with the sender\'s line numbers', () => {
+  it("reads a byte order mark, a #TYPE line, quotes and semicolons, with the sender's line numbers", () => {
     const file = parseCsv('﻿#TYPE System.Object\r\n"a";"b"\r\n"1;2";"say ""hi"""\r\n\r\n3;4\r\n')
     expect(file.header).toEqual(['a', 'b'])
     expect(file.headerLine).toBe(2)
@@ -171,13 +193,17 @@ describe('The unit file', () => {
   it('refuses a file without a required column', () => {
     const file = readUnitFile('orgEnhet,Avdeling,Seksjon\n10008925,D,D\n')
     expect('errors' in file && file.errors).toEqual([
-      { line: 1, column: 'Betegnelse på organisasjonsenh', message: 'The column «Betegnelse på organisasjonsenh» is missing' },
+      {
+        line: 1,
+        column: 'Betegnelse på organisasjonsenh',
+        message: 'The column «Betegnelse på organisasjonsenh» is missing',
+      },
     ])
   })
 })
 
 describe('The people file', () => {
-  it('FO-02: gathers a person\'s units from their lines, and takes the rest from the first line', () => {
+  it("FO-02: gathers a person's units from their lines, and takes the rest from the first line", () => {
     const file = readPeopleFile(csv(PEOPLE))
     if ('errors' in file) throw new Error(JSON.stringify(file.errors))
     const byNumber = Object.fromEntries(file.people.map((p) => [p.employeeNumber, p]))
@@ -185,7 +211,11 @@ describe('The people file', () => {
     expect(file.rows).toBe(5)
     expect(file.people).toHaveLength(4)
     expect(byNumber['4711']).toMatchObject({ managerEmployeeNumber: null, isEmployee: true, mobile: '+4791234567' })
-    expect(byNumber['4712']).toMatchObject({ managerEmployeeNumber: '4711', locationCode: 'OSL', mobile: '+4799887766' })
+    expect(byNumber['4712']).toMatchObject({
+      managerEmployeeNumber: '4711',
+      locationCode: 'OSL',
+      mobile: '+4799887766',
+    })
     expect(byNumber['4720']).toMatchObject({
       externalUnitIds: ['10014302', '10014625'],
       isEmployee: false,
@@ -211,7 +241,11 @@ describe('The people file', () => {
       { line: 3, column: '0001ORGEH', message: '«1» is already in unit «10002031» on line 2' },
       { line: 4, column: '0001PERSG', message: '«5» is not 1, 3, 4, 8 or 9' },
       { line: 5, column: '01050010USRID_LONG', message: '«kari.nordmann» is not a valid email' },
-      { line: 6, column: '01050010USRID_LONG', message: `«${prefix}-1@example.com» already belongs to employee number «1»` },
+      {
+        line: 6,
+        column: '01050010USRID_LONG',
+        message: `«${prefix}-1@example.com» already belongs to employee number «1»`,
+      },
     ])
   })
 
@@ -265,16 +299,14 @@ describe('The import endpoints and jobs', () => {
   it('NF-07: lets the integration user in with its API key, and nowhere else', async () => {
     expect(integration?.roles).toEqual(['integration'])
 
-    await expect(
-      payload.find({ collection: 'personer', overrideAccess: false, user: integration }),
-    ).rejects.toThrow()
+    await expect(payload.find({ collection: 'personer', overrideAccess: false, user: integration })).rejects.toThrow()
     await expect(payload.find({ collection: 'enheter', overrideAccess: false, user: integration })).rejects.toThrow()
     await expect(
       payload.login({ collection: 'brukere', data: { email: integration.email, password: 'test-password' } }),
     ).rejects.toThrow()
   })
 
-  it('refuses callers other than the integration user, and bodies that aren\'t CSV', async () => {
+  it("refuses callers other than the integration user, and bodies that aren't CSV", async () => {
     expect((await receiveUnits!.handler(request(csv(UNITS), null))).status).toBe(401)
     expect((await receiveUnits!.handler(request(csv(UNITS), admin))).status).toBe(403)
     expect((await receiveUnits!.handler(request(csv(UNITS), integration, 'application/json'))).status).toBe(415)
@@ -298,8 +330,10 @@ describe('The import endpoints and jobs', () => {
     expect((await findRun(accepted.importRunId)).file).toContain('Åse')
   })
 
-  it('accepts a file longer than Payload\'s default limit for text, as a real people file is', async () => {
-    const many = Array.from({ length: 400 }, (_, i) => line({ pernr: String(10000 + i), unit: '10002031', mgr: '4711' }))
+  it("accepts a file longer than Payload's default limit for text, as a real people file is", async () => {
+    const many = Array.from({ length: 400 }, (_, i) =>
+      line({ pernr: String(10000 + i), unit: '10002031', mgr: '4711' }),
+    )
     const text = csv([PEOPLE_HEADER, ...many])
     expect(text.length).toBeGreaterThan(40000)
     const res = await receivePeople!.handler(request(text, integration))
@@ -328,7 +362,12 @@ describe('The import endpoints and jobs', () => {
       unknownManagers: ['4799'],
       differingLines: ['4720'],
     })
-    expect((run.result as { unknownUnits: string[] }).unknownUnits.sort()).toEqual(['10002031', '10008925', '10014302', '10014625'])
+    expect((run.result as { unknownUnits: string[] }).unknownUnits.sort()).toEqual([
+      '10002031',
+      '10008925',
+      '10014302',
+      '10014625',
+    ])
 
     const kari = await personByNumber('4711')
     const ola = await personByNumber('4712')
@@ -366,12 +405,22 @@ describe('The import endpoints and jobs', () => {
   })
 
   it('reports the status of a run to its sender', async () => {
-    const { docs } = await payload.find({ collection: 'importkjoringer', where: { kind: { equals: 'units' } }, limit: 1 })
+    const { docs } = await payload.find({
+      collection: 'importkjoringer',
+      where: { kind: { equals: 'units' } },
+      limit: 1,
+    })
     const res = await unitStatus!.handler(request('', integration, 'text/plain', { id: String(docs[0]!.id) }))
     expect(await res.json()).toMatchObject({ status: 'succeeded', result: { created: expect.any(Number) } })
 
-    const people = await payload.find({ collection: 'importkjoringer', where: { kind: { equals: 'people' } }, limit: 1 })
-    const wrongKind = await unitStatus!.handler(request('', integration, 'text/plain', { id: String(people.docs[0]!.id) }))
+    const people = await payload.find({
+      collection: 'importkjoringer',
+      where: { kind: { equals: 'people' } },
+      limit: 1,
+    })
+    const wrongKind = await unitStatus!.handler(
+      request('', integration, 'text/plain', { id: String(people.docs[0]!.id) }),
+    )
     expect(wrongKind.status).toBe(404)
   })
 
@@ -381,7 +430,9 @@ describe('The import endpoints and jobs', () => {
     await runJobs()
     expect((await personByNumber('4730'))!.active).toBe(false)
 
-    const back = await receivePeople!.handler(request(csv(PEOPLE.map((l) => l.replace('SAP4730', 'SAP4730-NY'))), integration))
+    const back = await receivePeople!.handler(
+      request(csv(PEOPLE.map((l) => l.replace('SAP4730', 'SAP4730-NY'))), integration),
+    )
     await runJobs()
     const run = await findRun((await back.json()).importRunId)
     expect(run.result).toMatchObject({ created: 0, updated: 4 })
@@ -430,7 +481,7 @@ describe('The import endpoints and jobs', () => {
     expect((await findRun(run.id)).status).toBe('superseded')
   })
 
-  it('LO-06: keeps a unit\'s marking as advising all of Digdir when the units are imported again', async () => {
+  it("LO-06: keeps a unit's marking as advising all of Digdir when the units are imported again", async () => {
     const backend = (await unitByExternalId('10014302'))!
     await payload.update({ collection: 'enheter', id: backend.id, data: { advisesAllOfDigdir: true } })
 
@@ -442,9 +493,13 @@ describe('The import endpoints and jobs', () => {
     expect((await unitByExternalId('10014302'))!.advisesAllOfDigdir).toBe(true)
   })
 
-  it('LO-02: keeps a unit\'s description when the units are imported again', async () => {
+  it("LO-02: keeps a unit's description when the units are imported again", async () => {
     const backend = (await unitByExternalId('10014302'))!
-    await payload.update({ collection: 'enheter', id: backend.id, data: { description: 'Backend for fellesløsningene.' } })
+    await payload.update({
+      collection: 'enheter',
+      id: backend.id,
+      data: { description: 'Backend for fellesløsningene.' },
+    })
 
     const res = await receiveUnits!.handler(request(csv(UNITS), integration))
     const { importRunId } = await res.json()

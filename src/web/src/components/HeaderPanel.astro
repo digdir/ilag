@@ -15,12 +15,14 @@ const { id, label, icon, class: className } = Astro.props
 const Icon = icons[icon]
 ---
 
-{/*
+{
+  /*
   A button in the header with a panel that drops down under it over the
   dimmed page. Both are a native popover: the browser opens and closes it,
   closes it on Escape or a click outside, returns focus to the button, and
   keeps one panel open at a time.
-*/}
+*/
+}
 <div class:list={['header-panel', className]}>
   <button class="toggle" type="button" popovertarget={id}>
     <span class="icons" aria-hidden="true">

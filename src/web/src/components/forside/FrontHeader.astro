@@ -26,7 +26,13 @@ const Heading = `h${level}` as const
     {Icon && <Icon class="icon" aria-hidden="true" />}
     {heading}
   </Heading>
-  {more && <a class="ds-link" data-color="neutral" href={more.href}>{more.label}</a>}
+  {
+    more && (
+      <a class="ds-link" data-color="neutral" href={more.href}>
+        {more.label}
+      </a>
+    )
+  }
 </div>
 
 <style>

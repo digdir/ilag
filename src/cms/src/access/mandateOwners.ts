@@ -29,8 +29,7 @@ export const ownedBy = (owners: { teams: ID[]; units: ID[] }, prefix = ''): Wher
 }
 
 const includes = (owners: { teams: ID[]; units: ID[] }, owner: { team?: ID | null; unit?: ID | null }) =>
-  (owner.team != null && owners.teams.includes(owner.team)) ||
-  (owner.unit != null && owners.units.includes(owner.unit))
+  (owner.team != null && owners.teams.includes(owner.team)) || (owner.unit != null && owners.units.includes(owner.unit))
 
 // Whether the user may approve the mandate of this team or unit.
 export const mayApprove = async (req: PayloadRequest, owner: { team?: ID | null; unit?: ID | null }) =>

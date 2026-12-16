@@ -66,10 +66,7 @@ export const People: CollectionConfig = {
         readOnly: true,
       },
       hooks: {
-        beforeChange: [
-          ({ siblingData }) =>
-            [siblingData.firstName, siblingData.lastName].filter(Boolean).join(' '),
-        ],
+        beforeChange: [({ siblingData }) => [siblingData.firstName, siblingData.lastName].filter(Boolean).join(' ')],
       },
     },
     {

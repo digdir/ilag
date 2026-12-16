@@ -25,7 +25,13 @@ const meta = team.members.length
 <a class="ds-card" data-color="neutral" href={`/organisering/team/${team.id}`}>
   {team.teamType && <Tag>{team.teamType.name}</Tag>}
   <h2 class="ds-heading" data-size="xs">{team.name}</h2>
-  {team.description && <p class="ds-paragraph" data-size="sm">{team.description}</p>}
+  {
+    team.description && (
+      <p class="ds-paragraph" data-size="sm">
+        {team.description}
+      </p>
+    )
+  }
   <p class="ds-paragraph meta" data-size="xs">{meta}</p>
 </a>
 

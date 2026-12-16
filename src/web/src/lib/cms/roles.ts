@@ -27,11 +27,7 @@ export async function getRoles(cookie: string | null): Promise<RoleWithTypes[]> 
   )
   return docs
     .map(withTypes)
-    .sort(
-      (a, b) =>
-        Number(!a.teamTypes.length) - Number(!b.teamTypes.length) ||
-        a.name.localeCompare(b.name, 'nb'),
-    )
+    .sort((a, b) => Number(!a.teamTypes.length) - Number(!b.teamTypes.length) || a.name.localeCompare(b.name, 'nb'))
 }
 
 /** One role, or null if it doesn't exist or the visitor may not see it. */
