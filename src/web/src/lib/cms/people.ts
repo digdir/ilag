@@ -66,6 +66,7 @@ export async function getPerson(id: string, cookie: string | null): Promise<Pers
           location: true,
           units: true,
           teams: true,
+          tools: true,
         },
         populate: {
           lokasjoner: { name: true },
@@ -73,6 +74,7 @@ export async function getPerson(id: string, cookie: string | null): Promise<Pers
           teammedlemskap: { team: true, roles: true },
           team: { name: true, active: true },
           roller: { name: true },
+          verktoy: { name: true, toolType: true },
         },
         depth: 2,
       },
@@ -87,7 +89,7 @@ export async function getPerson(id: string, cookie: string | null): Promise<Pers
 
 type SelectedDetail = Pick<
   Person,
-  'id' | 'fullName' | 'title' | 'email' | 'mobile' | 'location' | 'units' | 'teams'
+  'id' | 'fullName' | 'title' | 'email' | 'mobile' | 'location' | 'units' | 'teams' | 'tools'
 >
 
 const toDetail = (person: SelectedDetail): PersonDetail => ({
@@ -112,5 +114,8 @@ const toDetail = (person: SelectedDetail): PersonDetail => ({
           ]
         : [],
     )
+    .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
+  tools: (person.tools?.docs ?? [])
+    .flatMap((t) => (typeof t === 'object' ? [{ id: t.id, name: t.name, toolType: t.toolType }] : []))
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
 })

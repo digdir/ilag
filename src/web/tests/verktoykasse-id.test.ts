@@ -1,10 +1,12 @@
+import { within } from '@testing-library/dom'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Tool from '../src/pages/verktoy/verktoykasse/[id].astro'
 import { trail } from './breadcrumbs'
+import { parse } from './dom'
 import { cookie, json } from './teams'
-import { figma, prosjektmandat } from './tools'
+import { ansvarlig, figma, prosjektmandat } from './tools'
 
 const render = async (id: string) => {
   const container = await AstroContainer.create()
@@ -14,13 +16,19 @@ const render = async (id: string) => {
   })
 }
 
+// The page asks for the tool and the teams that use it.
+const cms = (tool: unknown, teams: unknown[] = []) =>
+  vi.fn(async (url: string, _init?: RequestInit) =>
+    json(new URL(url).pathname === '/api/team' ? { docs: teams } : tool),
+  )
+
 describe('tool page', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
   it('VK-02, VK-03, VK-05: shows the type, the description and the team types, as the visitor', async () => {
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json(prosjektmandat))
+    const fetchMock = cms(prosjektmandat)
     vi.stubGlobal('fetch', fetchMock)
 
     const res = await render('2')
@@ -47,7 +55,7 @@ describe('tool page', () => {
   })
 
   it('puts «Passer for» and «Ressurser» in cards, like the team page', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(prosjektmandat)))
+    vi.stubGlobal('fetch', cms(prosjektmandat))
 
     const html = await (await render('2')).text()
 
@@ -57,7 +65,7 @@ describe('tool page', () => {
   })
 
   it('VK-07: links to the resources', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(prosjektmandat)))
+    vi.stubGlobal('fetch', cms(prosjektmandat))
 
     const html = await (await render('2')).text()
 
@@ -65,20 +73,20 @@ describe('tool page', () => {
   })
 
   it('VK-08: links to the tool itself in its own card above «Ressurser», only when it has a link', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...figma, resources: prosjektmandat.resources })))
+    vi.stubGlobal('fetch', cms({ ...figma, resources: prosjektmandat.resources }))
     const withLink = await (await render('1')).text()
     const [, toolCard, resources] = withLink.split(/Lenke til verktøyet<\/h2>|Ressurser<\/h2>/)
     expect(toolCard).toMatch(/<a class="ds-link" href="https:\/\/www.figma.com"[^>]*>\s*Åpne Figma/)
     expect(resources).toContain('Mal for prosjektmandat')
     expect(resources).not.toContain('Åpne Figma')
 
-    vi.stubGlobal('fetch', vi.fn(async () => json(prosjektmandat)))
+    vi.stubGlobal('fetch', cms(prosjektmandat))
     const without = await (await render('2')).text()
     expect(without).not.toContain('Lenke til verktøyet')
   })
 
   it('VK-05: leaves out «Passer for» when the tool is linked to no team type', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(figma)))
+    vi.stubGlobal('fetch', cms(figma))
 
     const html = await (await render('1')).text()
 
@@ -88,9 +96,66 @@ describe('tool page', () => {
   })
 
   it('says so when the tool has no resources', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json(figma)))
+    vi.stubGlobal('fetch', cms(figma))
 
     expect(await (await render('1')).text()).toContain('Ingen ressurser er lenket opp ennå.')
+  })
+
+  it('VK-09: shows who is responsible, linked to their page, where their contact details are', async () => {
+    const fetchMock = cms({ ...figma, responsible: ansvarlig })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { getByRole } = parse(await (await render('1')).text())
+
+    const card = within(getByRole('region', { name: 'Ansvarlig' }))
+    expect(card.getByRole('link', { name: 'Kari Nordmann' }).getAttribute('href')).toBe('/folk/102')
+    // Asks for no more about the person than the page shows.
+    const asked = [...new URL(fetchMock.mock.calls[0]![0]).searchParams.keys()].filter((key) => key.startsWith('populate[personer]'))
+    expect(asked.sort()).toEqual(['active', 'fullName'].map((field) => `populate[personer][${field}]`))
+  })
+
+  it('VK-09: says so when nobody is responsible, or the one who was has left', async () => {
+    for (const responsible of [null, { ...ansvarlig, active: false }]) {
+      vi.stubGlobal('fetch', cms({ ...figma, responsible }))
+
+      const { getByRole } = parse(await (await render('1')).text())
+
+      const card = within(getByRole('region', { name: 'Ansvarlig' }))
+      expect(card.getByText('Ingen ansvarlig er registrert ennå.')).toBeTruthy()
+      expect(card.queryByRole('link')).toBeNull()
+    }
+  })
+
+  it('VK-11: shows the active teams that use the tool as small linked cards', async () => {
+    const fetchMock = cms(figma, [
+      { id: 9, name: 'Team Skjemabygger', teamType: { id: 1, name: 'Produktteam' } },
+      { id: 7, name: 'Innplassering Digdir 2.0', teamType: { id: 3, name: 'Prosjektteam' } },
+    ])
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { getByRole } = parse(await (await render('1')).text())
+
+    const card = within(getByRole('region', { name: 'Team som har tatt det i bruk' }))
+    expect(
+      card.getAllByRole('link').map((a) => [a.textContent?.replace(/\s+/g, ' ').trim(), a.getAttribute('href')]),
+    ).toEqual([
+      ['Innplassering Digdir 2.0 Prosjektteam', '/organisering/team/7'],
+      ['Team Skjemabygger Produktteam', '/organisering/team/9'],
+    ])
+    const [url, init] = fetchMock.mock.calls.find(([url]) => new URL(url).pathname === '/api/team')!
+    const { searchParams } = new URL(url)
+    expect(searchParams.get('where[active][equals]')).toBe('true')
+    expect([...searchParams].find(([key]) => key.startsWith('where[tools][in]'))?.[1]).toBe('1')
+    expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
+  })
+
+  it('VK-11: says so when no team uses the tool', async () => {
+    vi.stubGlobal('fetch', cms(figma))
+
+    const { getByRole } = parse(await (await render('1')).text())
+
+    const card = within(getByRole('region', { name: 'Team som har tatt det i bruk' }))
+    expect(card.getByText('Ingen team har registrert dette verktøyet ennå.')).toBeTruthy()
   })
 
   it('answers 404 when the CMS has no such tool', async () => {

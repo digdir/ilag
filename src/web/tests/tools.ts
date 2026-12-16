@@ -10,6 +10,9 @@ export const figma = {
   resources: [],
 }
 
+// Populated with the fields the tool's page asks for.
+export const ansvarlig = { id: 102, fullName: 'Kari Nordmann', active: true }
+
 export const prosjektmandat = {
   id: 2,
   name: 'Prosjektmandat',

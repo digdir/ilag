@@ -82,13 +82,16 @@ const section = { id: 4, name: 'Skjemautvikling', level: 'section', active: true
 // The units the visitor leads: a department beside the one above their own.
 const led = [{ id: 5, name: 'Analyse', level: 'department', active: true, parent: division }]
 
-// The page asks for the global, the visitor's memberships, person and led
-// units, and the newest tools.
+// The tools the visitor is responsible for.
+const responsibleFor = [{ id: 21, name: 'Figma', toolType: 'verktoy' }]
+
+// The page asks for the global, the visitor's memberships, person, led units
+// and own tools, and the newest tools.
 const cms = (
   global: unknown,
   docs: unknown[] = tools,
   mine: unknown[] = memberships,
-  { units = [section], leads = led }: { units?: unknown[]; leads?: unknown[] } = {},
+  { units = [section], leads = led, own = [] }: { units?: unknown[]; leads?: unknown[]; own?: unknown[] } = {},
 ) =>
   vi.fn(async (url: string, _init?: RequestInit) =>
     json(
@@ -100,7 +103,9 @@ const cms = (
             ? { id: 102, units }
             : url.includes('/api/enheter')
               ? { docs: leads }
-              : { docs },
+              : new URL(url).searchParams.has('where[responsible][equals]')
+                ? { docs: own }
+                : { docs },
     ),
   )
 
@@ -270,6 +275,20 @@ describe('front page', () => {
       'Skjemautvikling Seksjon',
     ])
     expect(group.getByRole('link', { name: 'Skjemautvikling Seksjon' }).getAttribute('href')).toBe('/organisering/linjeorganisasjon/4')
+  })
+
+  it('FS-08: shows the tools the visitor is responsible for, linked to the tool page', async () => {
+    const fetchMock = cms(frontPage, tools, [], { units: [], leads: [], own: responsibleFor })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { getByRole } = parse(await render(visitor(102)))
+
+    const asked = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams.get('where[responsible][equals]'))
+    expect(asked).toContain('102')
+    // The area shows with only tools in it.
+    expect(within(getByRole('region', { name: 'Dit område' })).getAllByRole('heading', { level: 3 })).toHaveLength(1)
+    const link = within(getByRole('region', { name: 'Dine verktøy' })).getByRole('link', { name: 'Figma Verktøy' })
+    expect(link.getAttribute('href')).toBe('/verktoy/verktoykasse/21')
   })
 
   it('FS-08: leaves out a group with nothing in it, and the area when both are empty', async () => {

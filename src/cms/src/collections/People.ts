@@ -179,5 +179,17 @@ export const People: CollectionConfig = {
       // asks for it, for Folk; a join stops at the membership by default.
       maxDepth: 2,
     },
+    {
+      // The tools the person is responsible for (VK-09, FO-02).
+      name: 'tools',
+      label: 'Ansvarlig for verktøy',
+      type: 'join',
+      collection: 'verktoy',
+      on: 'responsible',
+      defaultLimit: 0,
+      admin: {
+        defaultColumns: ['name', 'toolType'],
+      },
+    },
   ],
 }

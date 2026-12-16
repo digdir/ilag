@@ -1,23 +1,26 @@
 ---
 import { levelLabels } from '../../lib/cms/units'
 import type { IconName } from '../../lib/icons'
-import type { MyTeam } from '../../types/team'
+import { toolHref, toolTypeLabel } from '../../lib/tools'
+import type { TeamSummary } from '../../types/team'
+import type { ToolSummary } from '../../types/tool'
 import type { MyUnit } from '../../types/unit'
 import LinkTiles from '../LinkTiles.astro'
 import FrontHeader from './FrontHeader.astro'
 
 interface Props {
-  teams: MyTeam[]
+  teams: TeamSummary[]
   units: MyUnit[]
+  /** The tools the visitor is responsible for. */
+  tools: ToolSummary[]
 }
 
 // The visitor's area (FS-08), right under the texts at the top of the front
 // page, with no card around it: a group side by side for each kind of thing
 // that is theirs, with a small linked card for each. Each kind has its own
 // icon in its own colour on its heading, while the cards stay neutral. More
-// kinds, such as what the visitor is responsible for, are added as groups. A
-// group with nothing in it is left out.
-const { teams, units } = Astro.props
+// kinds are added as groups. A group with nothing in it is left out.
+const { teams, units, tools } = Astro.props
 const groups = [
   {
     id: 'dine-team',
@@ -36,6 +39,13 @@ const groups = [
       name,
       meta: leads ? `${levelLabels[level]} · du leder` : levelLabels[level],
     })),
+  },
+  {
+    id: 'dine-verktoy',
+    heading: 'Dine verktøy',
+    color: 'brand1',
+    icon: 'Wrench',
+    tiles: tools.map(({ id, name, toolType }) => ({ href: toolHref(id), name, meta: toolTypeLabel(toolType) })),
   },
 ] satisfies { color: string; icon: IconName; [key: string]: unknown }[]
 const shown = groups.filter((group) => group.tiles.length)

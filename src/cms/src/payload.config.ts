@@ -58,7 +58,8 @@ export default buildConfig({
       },
     },
     // Teameiere and teamledere see only their own teams on the dashboard
-    // (TO-08, RO-06); administrators and redaktører see Payload's cards for the
+    // (TO-08, RO-06), and those responsible for tools their own tools (VK-10);
+    // administrators and redaktører see Payload's cards for the
     // collections they may use.
     // Each user can change their own layout, which Payload then keeps.
     dashboard: {
@@ -67,6 +68,12 @@ export default buildConfig({
           slug: 'my-teams',
           Component: '/components/MyTeams#MyTeams',
           label: { nb: 'Dine team', en: 'Your teams' },
+          minWidth: 'full',
+        },
+        {
+          slug: 'my-tools',
+          Component: '/components/MyTools#MyTools',
+          label: { nb: 'Dine verktøy', en: 'Your tools' },
           minWidth: 'full',
         },
         // A card for the Testdata page, only in a test environment and for
@@ -91,7 +98,10 @@ export default buildConfig({
             { widgetSlug: 'my-teams', width: 'full' },
             { widgetSlug: 'collections', width: 'full' },
           ]
-        return [{ widgetSlug: 'my-teams', width: 'full' }]
+        return [
+          { widgetSlug: 'my-teams', width: 'full' },
+          { widgetSlug: 'my-tools', width: 'full' },
+        ]
       },
     },
     meta: {

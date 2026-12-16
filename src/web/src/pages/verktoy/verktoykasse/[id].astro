@@ -1,7 +1,10 @@
 ---
+import LinkTiles from '../../../components/LinkTiles.astro'
+import PersonLink from '../../../components/PersonLink.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { getTeamsUsingTool } from '../../../lib/cms/teams'
 import { getTool } from '../../../lib/cms/tools'
 import { teamTypeHref } from '../../../lib/teamTypes'
 import { toolTypeLabel } from '../../../lib/tools'
@@ -10,6 +13,7 @@ const cookie = Astro.request.headers.get('cookie')
 const tool = await getTool(Astro.params.id!, cookie)
 if (!tool) Astro.response.status = 404
 const resources = tool?.resources ?? []
+const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
 ---
 
 <Layout title={tool ? `${tool.name} — ilag` : 'Fant ikke verktøyet — ilag'} wide current={tool?.name}>
@@ -55,24 +59,65 @@ const resources = tool?.resources ?? []
                 </p>
               </section>
             )}
-            <section class="ds-card" data-color="neutral">
-              <h2 class="ds-heading" data-size="sm">
-                Ressurser
-              </h2>
-              {resources.length ? (
-                <ul class="resources">
-                  {resources.map((resource) => (
-                    <li>
-                      <a class="ds-link" href={resource.url}>
-                        {resource.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p class="ds-paragraph">Ingen ressurser er lenket opp ennå.</p>
-              )}
-            </section>
+            <div class="columns">
+              <section class="ds-card" data-color="neutral">
+                <h2 class="ds-heading" data-size="sm">
+                  Ressurser
+                </h2>
+                {resources.length ? (
+                  <ul class="resources">
+                    {resources.map((resource) => (
+                      <li>
+                        <a class="ds-link" href={resource.url}>
+                          {resource.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="ds-paragraph">Ingen ressurser er lenket opp ennå.</p>
+                )}
+              </section>
+              {/* Who to ask about the tool (VK-09); how to reach them is on
+                  their own page. */}
+              <section class="ds-card" data-color="neutral" aria-labelledby="ansvarlig">
+                <h2 class="ds-heading" data-size="sm" id="ansvarlig">
+                  Ansvarlig
+                </h2>
+                {tool.responsible ? (
+                  <dl>
+                    <dt class="ds-label" data-size="xs">
+                      Kontaktperson
+                    </dt>
+                    <dd class="ds-paragraph">
+                      <PersonLink id={tool.responsible.id} name={tool.responsible.name} />
+                    </dd>
+                  </dl>
+                ) : (
+                  <p class="ds-paragraph">Ingen ansvarlig er registrert ennå.</p>
+                )}
+              </section>
+            </div>
+            {/* The teams that have registered that they use it (VK-06, VK-11),
+                with no card around their cards. */}
+            {usedBy && (
+              <section class="used-by" data-color="neutral" aria-labelledby="brukt-av">
+                <h2 class="ds-heading" data-size="sm" id="brukt-av">
+                  Team som har tatt det i bruk
+                </h2>
+                {usedBy.length ? (
+                  <LinkTiles
+                    tiles={usedBy.map(({ id, name, teamType }) => ({
+                      href: `/organisering/team/${id}`,
+                      name,
+                      meta: teamType,
+                    }))}
+                  />
+                ) : (
+                  <p class="ds-paragraph">Ingen team har registrert dette verktøyet ennå.</p>
+                )}
+              </section>
+            )}
           </div>
         </>
       ) : (
@@ -91,6 +136,7 @@ const resources = tool?.resources ?? []
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-8);
+    max-width: 56rem;
   }
 
   header {
@@ -107,9 +153,18 @@ const resources = tool?.resources ?? []
     gap: var(--ds-size-6);
   }
 
+  /* Side by side like the design, one on narrow screens. */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+    gap: var(--ds-size-6);
+  }
+
   /* Designsystemet's card isn't a flex container, so it is made one here for
      even space between the heading and what is under it. */
-  .ds-card {
+  .ds-card,
+  .used-by {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
@@ -119,6 +174,20 @@ const resources = tool?.resources ?? []
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  /* A small label over the name, as on the team page. */
+  dt {
+    margin-bottom: var(--ds-size-1);
+    font-size: var(--ds-body-xs-font-size);
+    color: var(--ds-color-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
   .team-types {

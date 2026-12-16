@@ -270,7 +270,11 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
   }
 
   const toolIds = new Map<string, number>()
-  for (const { teamTypes, ...tool } of want('verktoy') ? data.tools : []) {
+  for (const { teamTypes, ...fields } of want('verktoy') ? data.tools : []) {
+    const { responsible: employeeNumber, ...tool } = { responsible: undefined, ...fields }
+    // Nobody when the people aren't there, such as in a test environment
+    // without that part.
+    const responsible = employeeNumber && personIds.get(employeeNumber)
     let id = await findId(payload, 'verktoy', { name: { equals: tool.name } })
     if (!id) {
       id = (
@@ -280,10 +284,19 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
             ...tool,
             resources: tool.resources.map((resource) => ({ ...resource })),
             teamTypes: teamTypes.map((name) => teamTypeIds.get(name)!),
+            responsible,
           },
         })
       ).id
       count('verktoy', id)
+    } else if (!inTestEnvironment && responsible) {
+      // A database seeded before tools had someone responsible gets them;
+      // anyone already chosen is kept.
+      const existing = await payload.findByID({ collection: 'verktoy', id, depth: 0, select: { responsible: true } })
+      if (!existing.responsible) {
+        await payload.update({ collection: 'verktoy', id, data: { responsible } })
+        log(`Added who is responsible for ${tool.name}`)
+      }
     }
     toolIds.set(tool.name, id)
   }
@@ -574,7 +587,10 @@ const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
     ['teammedlemskap', 'team'],
     ['mandater', 'team'],
   ],
-  personer: [['teammedlemskap', 'person']],
+  personer: [
+    ['teammedlemskap', 'person'],
+    ['verktoy', 'responsible'],
+  ],
   roller: [['teammedlemskap', 'roles']],
   teamtyper: [['team', 'teamType']],
   verktoy: [['team', 'tools']],
