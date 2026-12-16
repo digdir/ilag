@@ -15,5 +15,5 @@ const { id, label, text } = Astro.props
 
 <section class="ds-card" aria-labelledby={id}>
   <h2 class="ds-heading" data-size="2xs" id={id}>{label}</h2>
-  <Markdown text={text} headingLevel={3} />
+  <Markdown text={text} />
 </section>

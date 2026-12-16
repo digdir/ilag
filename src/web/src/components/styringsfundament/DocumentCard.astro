@@ -30,7 +30,7 @@ const more = Boolean(document.details || readableFiles(document.files).length)
       <details class="ds-details">
         <summary>Les mer</summary>
         <div class="more">
-          <Markdown text={document.details} headingLevel={4} />
+          <Markdown text={document.details} />
           <FileLinks files={document.files} />
         </div>
       </details>

@@ -32,7 +32,7 @@ const { areas, labelledby } = Astro.props
           </td>
           <td>
             <span class="label">Mål</span>
-            {goals ? <Markdown text={goals} headingLevel={3} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
+            {goals ? <Markdown text={goals} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
           </td>
         </tr>
       ))

@@ -42,7 +42,7 @@ const who = owner === 'team' ? 'Teamet' : 'Enheten'
             {field.label}
           </Heading>
           {field.text ? (
-            <Markdown text={field.text} headingLevel={headingLevel === 4 ? 5 : 4} />
+            <Markdown text={field.text} />
           ) : (
             <p class="ds-paragraph empty">Ikke registrert ennå</p>
           )}

@@ -234,16 +234,6 @@ describe('team page', () => {
     expect(mandate).not.toContain('ikke komplett')
   })
 
-  it('TO-09: puts headings in a field one level below the field’s own', async () => {
-    const mandate = joined(approvedMandate({ problem: '## Bakgrunn\n\nTekst.' }))
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate })))
-
-    const page = parse(await (await render('7')).text())
-
-    expect(page.getByRole('heading', { level: 3, name: 'Hva skal vi løse?' })).toBeTruthy()
-    expect(page.getByRole('heading', { level: 4, name: 'Bakgrunn' })).toBeTruthy()
-  })
-
   it('TO-10: says the mandate is incomplete, and which fields are missing', async () => {
     const incomplete = approvedMandate({ status: 'draft', _status: 'draft', approvedAt: null, outcomes: null, collaboration: '  ' })
     vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(incomplete) })))

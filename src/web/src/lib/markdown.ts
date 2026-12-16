@@ -10,36 +10,42 @@ const CLASSES: Record<string, string> = {
   heading_open: 'ds-heading',
 }
 
-/** The level a text's headings start at: one below the heading the text sits under. */
-export type HeadingLevel = 2 | 3 | 4 | 5
+const HEADING_SIZES: Record<string, string> = { h2: 'sm', h3: 'xs' }
 
 // Text written in markdown in the admin panel, such as a mandate's fields
 // (TO-09), rendered on the server. Raw HTML is off, so nobody can put HTML or
 // scripts on a page, and links are limited to the schemes markdown-it allows
-// (ADR-0007). Images are off, so a page loads nothing from elsewhere, and so
-// are headings made by underlining, which are easy to make by accident.
-const md = new MarkdownIt({ html: false, linkify: false, typographer: false }).disable(['lheading', 'image'])
-
-md.core.ruler.push('designsystemet', (state) => {
-  const start = state.env.headingLevel as HeadingLevel
-  const visit = (tokens: typeof state.tokens) => {
-    for (const token of tokens) {
-      if (token.type === 'heading_open' || token.type === 'heading_close') {
-        // # and ## both give the first level, as the page has the only h1.
-        const level = Math.min(start + Math.max(Number(token.tag.slice(1)) - 2, 0), 6)
-        token.tag = `h${level}`
-        // Under another heading, always the smallest, so it isn't bigger than that one.
-        const size = start > 2 || level > 3 ? '2xs' : level === 2 ? 'sm' : 'xs'
-        if (token.nesting === 1) token.attrSet('data-size', size)
+// (ADR-0007). Headings are off unless the page asks for them, since most
+// texts sit under the page's own headings, and images are off, so a page
+// loads nothing from elsewhere.
+const create = () => {
+  const md = new MarkdownIt({ html: false, linkify: false, typographer: false }).disable([
+    'heading',
+    'lheading',
+    'image',
+  ])
+  md.core.ruler.push('designsystemet_classes', (state) => {
+    const visit = (tokens: typeof state.tokens) => {
+      for (const token of tokens) {
+        // The page has the only h1, so # gives the same heading as ##.
+        if (token.tag === 'h1') token.tag = 'h2'
+        if (token.type === 'heading_open') token.attrSet('data-size', HEADING_SIZES[token.tag] ?? '2xs')
+        const cls = CLASSES[token.type]
+        if (cls) token.attrJoin('class', cls)
+        if (token.children) visit(token.children)
       }
-      const cls = CLASSES[token.type]
-      if (cls) token.attrJoin('class', cls)
-      if (token.children) visit(token.children)
     }
-  }
-  visit(state.tokens)
-})
+    visit(state.tokens)
+  })
+  return md
+}
 
-/** HTML for markdown text, safe to put on a page with `set:html`. */
-export const renderMarkdown = (text: string, { headingLevel = 2 }: { headingLevel?: HeadingLevel } = {}): string =>
-  md.render(text, { headingLevel })
+const plain = create()
+const withHeadings = create().enable('heading')
+
+/**
+ * HTML for markdown text, safe to put on a page with `set:html`. `headings`
+ * is for a text that is the page's main content, and starts at h2.
+ */
+export const renderMarkdown = (text: string, { headings = false } = {}): string =>
+  (headings ? withHeadings : plain).render(text)
