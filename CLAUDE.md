@@ -179,7 +179,8 @@ collection gets test data there too, unless it is filled some other way. Units
 and people come from the CSV files in `src/cms/scripts/seed-files/`, in the
 format of the [import contracts](docs/integrations/), and go through the import:
 change the files, not the collections, and keep them in step with the contracts.
-`enheter.csv` is Ansattmottak's example org file; `personer.csv` is made up.
+`enheter.csv` is Ansattmottak's first example org file, in the current format;
+`personer.csv` is made up.
 
 ## Conventions
 

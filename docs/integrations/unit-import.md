@@ -5,7 +5,10 @@ departments and sections) to ilag. The file is an export from SAP, with SAP's
 field names in the header. The design behind it is in
 [ADR-0003](../adr/0003-imports-from-the-authoritative-source.md).
 
-> **Status:** built. The columns are the ones in Ansattmottak's example file.
+> **Status:** built. The columns are the ones in SAP's export of the
+> organisation as it is from 2026, with divisjon, avdeling and seksjon. The
+> format of Ansattmottak's first example file, with `orgEnhet` and `gruppe`, is
+> no longer accepted.
 
 ## In short
 
@@ -14,6 +17,7 @@ field names in the header. The design behind it is in
   `400` with every error when it isn't.
 - ilag applies an accepted file shortly after, usually within seconds.
 - A unit missing from the file is marked as closed in ilag. It is not deleted.
+- The directorate may be left out; ilag then adds it.
 - A file with fewer than half as many units as ilag has active is held
   until an administrator confirms it, in case it was cut off.
 - The unit file and the [people file](people-import.md) can come in any
@@ -52,48 +56,74 @@ Content-Type: text/csv; charset=utf-8
 
 | Column | Required | Content | Field in ilag |
 | --- | --- | --- | --- |
-| `orgEnhet` | yes | The unit's ID in SAP. Unique in the file. The same ID as `0001ORGEH` in the people file | `externalUnitId` |
-| `Betegnelse på organisasjonsenh` | yes | The unit's full name, not SAP's short text of at most 40 characters | `name` |
-| `Avdeling` | yes | The code of the division the unit is in, such as `FEL` | `code` and `level`, and `parent` |
-| `Seksjon` | yes | The code of the department the unit is in, such as `FUT` | `code` and `level`, and `parent` |
-| `gruppe` | no | The section's code, such as `FBA` | `code` and `level` |
+| `SapKode` | yes | The unit's ID in SAP. Unique in the file. The same ID as `0001ORGEH` in the people file | `externalUnitId` |
+| `Navn` | yes | The unit's name, such as `Avdeling TDID - Data` | `name`, without the level and code |
+| `Divisjon` | yes | The code of the division the unit is, or is in, such as `TDI` | `code`, `level` and `parent` |
+| `Avdeling` | yes | The code of the department the unit is, or is in, such as `TDID`. Empty for a division | `code`, `level` and `parent` |
+| `Seksjon` | yes | The section's code, such as `VIDA`. Empty for a division or department | `code` and `level` |
 
-`Koststed` (cost centre) is in the file but not stored, because no
-requirement needs it. Other columns are ignored as well.
-
-The file still uses the names from before the new organisation structure. Its
-`Avdeling`, `Seksjon` and `gruppe` are what ilag calls divisjon, avdeling and
-seksjon.
+All five columns must be in the header; `Avdeling` and `Seksjon` may be empty
+on a line. Other columns are ignored, as is an empty column after a separator
+at the end of each line, as SAP writes it.
 
 ### Levels and parents
 
-The file has no parent column. ilag works out each unit's level, code and
-parent from the three code columns:
+The file has no level or parent column. ilag works out each unit's level,
+code and parent from the three code columns:
 
 | The line has | Level | Code | Parent |
 | --- | --- | --- | --- |
-| `orgEnhet` `10008925` | Direktorat | none | none |
-| `Avdeling` equal to `Seksjon`, and no `gruppe` | Divisjon | `Avdeling` | the directorate |
-| `Seksjon` different from `Avdeling`, and no `gruppe` | Avdeling | `Seksjon` | the division with that `Avdeling` |
-| a `gruppe` | Seksjon | `gruppe` | the department with that `Avdeling` and `Seksjon` |
+| `SapKode` `10008925` | Direktorat | none | none |
+| only `Divisjon` | Divisjon | `Divisjon` | the directorate |
+| `Divisjon` and `Avdeling` | Avdeling | `Avdeling` | the division with that `Divisjon` |
+| `Divisjon`, `Avdeling` and `Seksjon` | Seksjon | `Seksjon` | the department with that `Divisjon` and `Avdeling` |
 
-The directorate is recognised by its ID, because its `Avdeling` and `Seksjon`
-hold its name instead of a code.
+### The directorate
 
-Two units directly under the directorate aren't divisions, and the file can't
-tell them apart from one. ilag gives them their level by ID, a setting in
-ilag, and finds their departments and sections as under a division:
+The directorate is recognised by its ID, `10008925`, and its code columns may
+be empty. The file may leave it out, as SAP's export does: ilag then adds the
+directorate with that ID and the name `Digitaliseringsdirektoratet`, both
+settings in ilag, and puts the divisions under it. When the file has the
+directorate, ilag takes its name from the file. Either way, `units` in the
+response counts the directorate.
 
-| `orgEnhet` | Unit | Level |
+### Names
+
+SAP's names start with the level, and often the code, which ilag shows on
+their own. ilag stores the name without them:
+
+| `Navn` | Name in ilag |
+| --- | --- |
+| `Divisjon Kommunikasjon` | `Kommunikasjon` |
+| `Divisjon KI Norge` | `KI Norge` |
+| `Avdeling TDID - Data` | `Data` |
+| `Avdeling VØIA - Økonomi, innkjøp og arkiv` | `Økonomi, innkjøp og arkiv` |
+| `Seksjon VITD IT-drift` | `IT-drift` |
+
+- A leading `Divisjon`, `Avdeling` or `Seksjon` is removed.
+- A code is then removed when a dash follows it, such as `TDID - `. A code is
+  capital letters and digits.
+- Without a dash, the first word is removed if it is the unit's code. ilag
+  reads `Ø` as `O`, `Æ` as `AE` and `Å` as `A` when comparing, so `VØIA` in a
+  name is the code `VOIA`.
+- A name that would be left empty is kept as it is.
+
+### Stab and tilsyn
+
+Two units directly under the directorate aren't divisions, though the file has
+them as divisions. ilag gives them their level by ID, a setting in ilag, and
+finds their departments and sections as under a division:
+
+| `SapKode` | Unit | Level |
 | --- | --- | --- |
 | `10003925` | Kommunikasjon (KOM) | Stab |
-| `10004805` | Tilsyn for universell utforming av IKT (TUU) | Tilsyn |
+| `10004805` | Tilsyn for digital inkludering (TDI) | Tilsyn |
 
 ### Lines ilag skips
 
 `10013301` (BOD-ekstern) groups contractors in SAP. It is not a unit in
-Digdir, so ilag skips the line, and people whose `0001ORGEH` is `10013301`
-get no unit. The IDs of skipped units are a setting in ilag. If one of them
+Digdir, so ilag skips the line if it is there, and people whose `0001ORGEH`
+is `10013301` get no unit. The IDs of skipped units are a setting in ilag. If one of them
 should later be shown as a unit, an administrator handles it in ilag.
 
 ### The leader
@@ -110,40 +140,42 @@ admin panel, and the import never changes the marking.
 
 ### Example
 
-From Ansattmottak's example file.
+From SAP's export.
 
 ```csv
-orgEnhet,Betegnelse på organisasjonsenh,Koststed,Avdeling,Seksjon,gruppe
-10008925,Digitaliseringsdirektoratet,1000,Digitaliseringsdirektoratet,Digitaliseringsdirektoratet,
-10002031,Fellesløsninger,7100,FEL,FEL,
-10003276,FEL - Utvikling,7120,FEL,FUT,
-10014302,FEL – Backend,7120,FEL,FUT,FBA
-10013301,BOD-ekstern,7200,BOD-ekstern,BEK,
+SapKode;Divisjon;Avdeling;Seksjon;Navn;
+10002026;VSU;;;Divisjon Virksomhetsstyring og utvikling;
+10010526;VSU;VOIA;;Avdeling VØIA - Økonomi, innkjøp og arkiv;
+10003803;VSU;VOIA;VIDA;Seksjon VIDA - Innkjøp, drift og arkiv;
+10003925;KOM;;;Divisjon Kommunikasjon;
 ```
 
-This gives the directorate, the division FEL under it, the department FUT
-under FEL, and the section FBA under FUT. BOD-ekstern is skipped.
+This gives the division VSU, Virksomhetsstyring og utvikling, under the
+directorate that ilag adds; the department VOIA, Økonomi, innkjøp og arkiv,
+under VSU; and the section VIDA, Innkjøp, drift og arkiv, under VOIA.
+Kommunikasjon becomes a stab under the directorate.
 
 ### What makes ilag refuse a file
 
-The whole file is refused, and nothing changes, if any line that isn't
-skipped:
+The whole file is refused, and nothing changes, if a header lacks a column,
+or if any line that isn't skipped:
 
-- lacks a required column or value
-- repeats an `orgEnhet` already in the file
-- repeats the code of another unit at the same level: two divisions with the
-  same `Avdeling`, two departments with the same `Avdeling` and `Seksjon`, or
-  two sections with the same `gruppe`
-- is a department whose `Avdeling` has no division in the file
-- is a section whose `Avdeling` and `Seksjon` have no department in the file
-
-ilag also refuses a file without the directorate.
+- has an empty `SapKode` or `Navn`
+- has an empty `Divisjon`, unless it is the directorate
+- has a `Seksjon` but an empty `Avdeling`
+- repeats a `SapKode` already in the file
+- repeats the codes of another unit at the same level: two divisions with the
+  same `Divisjon`, two departments with the same `Divisjon` and `Avdeling`, or
+  two sections with the same `Divisjon`, `Avdeling` and `Seksjon`
+- is a department whose `Divisjon` has no division in the file
+- is a section whose `Divisjon` and `Avdeling` have no department in the file
 
 ## Responses
 
 **`202 Accepted`**: the file is valid. `status` is `queued`, or `held` if it
 has fewer than half as many units as ilag has active; an administrator then
-has to confirm it. `units` doesn't count skipped lines.
+has to confirm it. `units` doesn't count skipped lines, and counts the
+directorate whether the file has it or ilag adds it.
 
 ```json
 {
@@ -160,8 +192,8 @@ has to confirm it. `units` doesn't count skipped lines.
 ```json
 {
   "errors": [
-    { "line": 3, "column": "Avdeling", "message": "No division in the file has the code «KOMM»" },
-    { "line": 7, "column": "orgEnhet", "message": "«10003276» is already on line 5" }
+    { "line": 3, "column": "Divisjon", "message": "No division in the file has the code «TDT»" },
+    { "line": 7, "column": "SapKode", "message": "«10003276» is already on line 5" }
   ]
 }
 ```

@@ -1,22 +1,24 @@
 // Settings for the files from the authoritative source. See
 // docs/integrations/unit-import.md.
 
-// The directorate, at the top of the organisation chart. Its code columns
-// hold its name instead of a code, so it is recognised by its ID.
+// The directorate, at the top of the organisation chart, recognised by its
+// ID. The unit file may leave it out; the unit import then adds it with this
+// ID and name.
 export const DIRECTORATE_UNIT_ID = '10008925'
+export const DIRECTORATE_NAME = 'Digitaliseringsdirektoratet'
 
 // Units in SAP that aren't units in Digdir, such as BOD-ekstern, which groups
 // contractors. The unit import skips them, and people in them get no unit.
 export const SKIPPED_UNIT_IDS: readonly string[] = ['10013301']
 
-// Units directly under the directorate that aren't divisions, which the file
-// can't tell apart: a staff unit (stab) such as Kommunikasjon, and a
-// supervisory authority (tilsyn) such as Tilsyn for universell utforming av IKT. The unit
-// import gives them this level instead of «division»; their departments and
-// sections are found as under a division.
+// Units directly under the directorate that aren't divisions, though the
+// file has them as divisions: a staff unit (stab) such as Kommunikasjon, and
+// a supervisory authority (tilsyn) such as Tilsyn for digital inkludering.
+// The unit import gives them this level instead of «division»; their
+// departments and sections are found as under a division.
 export const UNIT_LEVELS: Readonly<Record<string, 'support' | 'authority'>> = {
   '10003925': 'support', // Kommunikasjon (KOM)
-  '10004805': 'authority', // Tilsyn for universell utforming av IKT (TUU)
+  '10004805': 'authority', // Tilsyn for digital inkludering (TDI)
 }
 
 // The largest file the import endpoints accept.

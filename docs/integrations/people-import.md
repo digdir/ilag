@@ -60,7 +60,7 @@ Content-Type: text/csv; charset=utf-8
 | `0002NACHN` | Last name (Etternavn) | yes | `lastName` |
 | `01050010USRID_LONG` | Email (Epost) | yes | `email`, the same address the person signs in with through Entra ID |
 | `9999PLANS_TEKST` | Job title (Stillingstittel) | no | `title` |
-| `0001ORGEH` | Organisational unit (OrgEnhetId) | yes | `externalUnitIds`, then `units`. The same ID as `orgEnhet` in the [unit file](unit-import.md) |
+| `0001ORGEH` | Organisational unit (OrgEnhetId) | yes | `externalUnitIds`, then `units`. The same ID as `SapKode` in the [unit file](unit-import.md) |
 | `0001BTRTL` | Location, as an abbreviation such as `LEI` (Lokasjon) | yes | `locationCode`, then `location`: the location with that `code`. See «Locations» |
 | `9999LEDER_PERNR` | The manager's employee number (LederAnsattNr) | no | `managerEmployeeNumber`, then `manager`: the person with that `employeeNumber` |
 | `0001PERSG` | Employee group (AnsattType) | yes | `isEmployee`: `1`, `3` or `4` is an employee, `8` or `9` a contractor. `3` is åremålsansatt, appointed for a fixed term, typically the director |
