@@ -50,7 +50,6 @@
     "jsdom": "28.1.0",
     "oauth2-mock-server": "9.3.0",
     "pg": "8.23.1",
-    "prettier": "^3.4.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite-tsconfig-paths": "6.1.1",

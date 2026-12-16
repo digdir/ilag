@@ -1,0 +1,13 @@
+# The prototype is a read-only spec
+prototype/
+
+# Wrapped by hand
+*.md
+
+# Generated
+pnpm-lock.yaml
+payload-types.ts
+payload-generated-schema.ts
+importMap.js
+src/cms/src/migrations/
+src/web/src/styles/theme/

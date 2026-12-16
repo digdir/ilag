@@ -32,5 +32,9 @@
     "migrate:create": "pnpm --filter cms migrate:create",
     "generate:theme": "pnpm --filter web generate:theme",
     "make-admin": "pnpm --filter cms payload run scripts/make-admin.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "0.14.1"
   }
 }
