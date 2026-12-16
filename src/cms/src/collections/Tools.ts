@@ -1,8 +1,9 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
-import { sharedContentAccess } from '../access/isEditor'
-import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
+import { canEditSharedContent, sharedContentAccess } from '../access/isEditor'
+import { ownTools } from '../access/toolEditor'
 import type { SearchSubtitle } from '../search/subtitle'
+import { idOf } from '../utils/ids'
 import { validHttpUrl } from '../utils/links'
 import { collectionGroups } from './groups'
 
@@ -16,8 +17,24 @@ export const TOOL_TYPES = [
   { value: 'verktoy', label: 'Verktøy' },
 ] as const
 
+// The person saved as responsible for a tool, to let it keep someone who has
+// left: the choice is validated on every save, so the tool couldn't be changed
+// otherwise. Not the value in the form, which would let anyone be chosen.
+const storedResponsible = async (id: number | string | undefined, req: PayloadRequest) => {
+  if (!id) return null
+  const { docs } = await req.payload.find({
+    collection: 'verktoy',
+    where: { id: { equals: id } },
+    select: { responsible: true },
+    depth: 0,
+    req,
+  })
+  return idOf(docs[0]?.responsible)
+}
+
 // The toolbox (VK-01): recommended methods, templates, guides and tools for
-// working in teams and projects. Administrators and redaktører maintain it; a team's
+// working in teams and projects. Administrators and redaktører maintain it, and
+// the person responsible for a tool may change that tool (VK-10). A team's
 // teameier and teamleder choose the tools the team uses on the team (VK-06).
 export const Tools: CollectionConfig = {
   slug: 'verktoy',
@@ -31,16 +48,21 @@ export const Tools: CollectionConfig = {
   },
   admin: {
     group: collectionGroups.tools,
-    // Team editors pick tools on their team, which reads them; they don't
-    // need the collection in the menu. Redaktører maintain it.
-    hidden: hiddenUnlessSharedContentEditor,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'toolType', 'teamTypes'],
+    defaultColumns: ['name', 'toolType', 'teamTypes', 'responsible'],
+    // Only the list in the admin panel, which shows those responsible for a
+    // tool their own. In the menu for everyone who uses the panel: Payload
+    // refuses the edit page of a hidden collection, and `hidden` can't look up
+    // who is responsible for a tool.
+    baseFilter: ({ req }) => {
+      const own = ownTools(req)
+      return own === true ? null : own || { id: { in: [] } }
+    },
   },
   custom: {
     searchSubtitle: ((doc) => TOOL_TYPES.find((t) => t.value === doc.toolType)?.label) satisfies SearchSubtitle,
   },
-  access: sharedContentAccess,
+  access: { ...sharedContentAccess, update: ({ req }) => ownTools(req) },
   defaultSort: 'name',
   fields: [
     {
@@ -78,6 +100,27 @@ export const Tools: CollectionConfig = {
       hasMany: true,
       admin: {
         description: 'Teamtypene verktøyet passer for. Velg alle hvis det passer for alle team.',
+      },
+    },
+    {
+      // VK-09. Gives the person the right to change the tool (VK-10) and
+      // access to the admin panel, so they can't pass it on themselves.
+      name: 'responsible',
+      label: 'Ansvarlig',
+      type: 'relationship',
+      relationTo: 'personer',
+      index: true,
+      access: {
+        create: ({ req }) => canEditSharedContent(req.user),
+        update: ({ req }) => canEditSharedContent(req.user),
+      },
+      filterOptions: async ({ id, req }) => {
+        const active: Where = { active: { equals: true } }
+        const current = await storedResponsible(id, req)
+        return current ? { or: [active, { id: { equals: current } }] } : active
+      },
+      admin: {
+        description: 'Personen vises på verktøyets side og kan endre verktøyet. Velges av administratorer og redaktører.',
       },
     },
     {

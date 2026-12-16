@@ -103,6 +103,7 @@ export interface Config {
     };
     personer: {
       teams: 'teammedlemskap';
+      tools: 'verktoy';
     };
     enheter: {
       children: 'enheter';
@@ -160,6 +161,7 @@ export interface Config {
   locale: null;
   widgets: {
     'my-teams': MyTeamsWidget;
+    'my-tools': MyToolsWidget;
     'test-data': TestDataWidget;
     collections: CollectionsWidget;
   };
@@ -353,6 +355,10 @@ export interface Tool {
    */
   teamTypes?: (number | TeamType)[] | null;
   /**
+   * Personen vises på verktøyets side og kan endre verktøyet. Velges av administratorer og redaktører.
+   */
+  responsible?: (number | null) | Person;
+  /**
    * Bare for verktøy Digdir har lisens på, som Figma.
    */
   toolUrl?: string | null;
@@ -371,19 +377,6 @@ export interface Tool {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teammedlemskap".
- */
-export interface TeamMembership {
-  id: number;
-  team: number | Team;
-  person: number | Person;
-  personName?: string | null;
-  roles: (number | Role)[];
   updatedAt: string;
   createdAt: string;
 }
@@ -412,6 +405,11 @@ export interface Person {
   photo?: (number | null) | Media;
   teams?: {
     docs?: (number | TeamMembership)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  tools?: {
+    docs?: (number | Tool)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -499,6 +497,19 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teammedlemskap".
+ */
+export interface TeamMembership {
+  id: number;
+  team: number | Team;
+  person: number | Person;
+  personName?: string | null;
+  roles: (number | Role)[];
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1018,6 +1029,7 @@ export interface VerktoySelect<T extends boolean = true> {
   toolType?: T;
   description?: T;
   teamTypes?: T;
+  responsible?: T;
   toolUrl?: T;
   resources?:
     | T
@@ -1085,6 +1097,7 @@ export interface PersonerSelect<T extends boolean = true> {
   mobile?: T;
   photo?: T;
   teams?: T;
+  tools?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1716,6 +1729,16 @@ export interface PayloadJobsStatsSelect<T extends boolean = true> {
  * via the `definition` "my-teams_widget".
  */
 export interface MyTeamsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "my-tools_widget".
+ */
+export interface MyToolsWidget {
   data?: {
     [k: string]: unknown;
   };

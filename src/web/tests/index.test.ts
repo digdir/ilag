@@ -82,13 +82,16 @@ const section = { id: 4, name: 'Skjemautvikling', level: 'section', active: true
 // The units the visitor leads: a department beside the one above their own.
 const led = [{ id: 5, name: 'Analyse', level: 'department', active: true, parent: division }]
 
-// The page asks for the global, the visitor's memberships, person and led
-// units, and the newest tools.
+// The tools the visitor is responsible for.
+const responsibleFor = [{ id: 21, name: 'Figma', toolType: 'verktoy' }]
+
+// The page asks for the global, the visitor's memberships, person, led units
+// and own tools, and the newest tools.
 const cms = (
   global: unknown,
   docs: unknown[] = tools,
   mine: unknown[] = memberships,
-  { units = [section], leads = led }: { units?: unknown[]; leads?: unknown[] } = {},
+  { units = [section], leads = led, own = [] }: { units?: unknown[]; leads?: unknown[]; own?: unknown[] } = {},
 ) =>
   vi.fn(async (url: string, _init?: RequestInit) =>
     json(
@@ -100,7 +103,9 @@ const cms = (
             ? { id: 102, units }
             : url.includes('/api/enheter')
               ? { docs: leads }
-              : { docs },
+              : new URL(url).searchParams.has('where[responsible][equals]')
+                ? { docs: own }
+                : { docs },
     ),
   )
 
@@ -216,8 +221,8 @@ describe('front page', () => {
 
     const { getByRole } = parse(await render(visitor(102)))
 
-    const area = getByRole('region', { name: 'Dit område' })
-    expect(getByRole('heading', { level: 2, name: 'Dit område' })).toBeTruthy()
+    const area = getByRole('region', { name: 'Ditt område' })
+    expect(getByRole('heading', { level: 2, name: 'Ditt område' })).toBeTruthy()
     expect(within(area).getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim())).toEqual(['Dine team', 'Dine enheter'])
     expect(area.classList.contains('ds-card')).toBe(false)
     expect(getByRole('region', { name: 'Dine team' }).classList.contains('ds-card')).toBe(false)
@@ -272,10 +277,50 @@ describe('front page', () => {
     expect(group.getByRole('link', { name: 'Skjemautvikling Seksjon' }).getAttribute('href')).toBe('/organisering/linjeorganisasjon/4')
   })
 
+  it('FS-08: shows the tools the visitor is responsible for, linked to the tool page', async () => {
+    const fetchMock = cms(frontPage, tools, [], { units: [], leads: [], own: responsibleFor })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { getByRole } = parse(await render(visitor(102)))
+
+    const asked = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams.get('where[responsible][equals]'))
+    expect(asked).toContain('102')
+    // The area shows with only tools in it.
+    expect(within(getByRole('region', { name: 'Ditt område' })).getAllByRole('heading', { level: 3 })).toHaveLength(1)
+    const link = within(getByRole('region', { name: 'Dine verktøy' })).getByRole('link', { name: 'Figma Verktøy' })
+    expect(link.getAttribute('href')).toBe('/verktoy/verktoykasse/21')
+  })
+
+  it('FS-08: puts a group with more than 3 below the shorter ones, which share a row', async () => {
+    const teams = (count: number) =>
+      Array.from({ length: count }, (_, i) => ({ id: i + 1, team: { id: i + 1, name: `Team ${i + 1}`, active: true, teamType: null } }))
+    const order = async (count: number) => {
+      vi.stubGlobal('fetch', cms(frontPage, tools, teams(count), { own: responsibleFor }))
+      const area = within(parse(await render(visitor(102))).getByRole('region', { name: 'Ditt område' }))
+      return area.getAllByRole('heading', { level: 3 }).map((h) => h.textContent?.trim())
+    }
+
+    expect(await order(3)).toEqual(['Dine team', 'Dine enheter', 'Dine verktøy'])
+    expect(await order(4)).toEqual(['Dine enheter', 'Dine verktøy', 'Dine team'])
+  })
+  it('FS-08: shows the first 8 in a group, with a button for the rest only when there are more', async () => {
+    const own = (count: number) => Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Verktøy ${i + 1}`, toolType: 'verktoy' }))
+
+    vi.stubGlobal('fetch', cms(frontPage, tools, [], { units: [], leads: [], own: own(8) }))
+    let group = within(parse(await render(visitor(102))).getByRole('region', { name: 'Dine verktøy' }))
+    expect(group.getAllByRole('link')).toHaveLength(8)
+    expect(group.queryByRole('button')).toBeNull()
+
+    vi.stubGlobal('fetch', cms(frontPage, tools, [], { units: [], leads: [], own: own(9) }))
+    group = within(parse(await render(visitor(102))).getByRole('region', { name: 'Dine verktøy' }))
+    expect(group.getAllByRole('link')).toHaveLength(8)
+    expect(group.getAllByRole('link', { hidden: true })).toHaveLength(9)
+    expect(group.getByRole('button', { name: 'Vis alle 9', expanded: false })).toBeTruthy()
+  })
   it('FS-08: leaves out a group with nothing in it, and the area when both are empty', async () => {
     const fetchMock = cms(frontPage)
     vi.stubGlobal('fetch', fetchMock)
-    expect(parse(await render(visitor(null))).queryByRole('region', { name: 'Dit område' })).toBeNull()
+    expect(parse(await render(visitor(null))).queryByRole('region', { name: 'Ditt område' })).toBeNull()
     expect(fetchMock.mock.calls.some(([url]) => /\/api\/(teammedlemskap|personer|enheter)/.test(url))).toBe(false)
 
     vi.stubGlobal('fetch', cms(frontPage, tools, [memberships[1]]))
@@ -289,7 +334,7 @@ describe('front page', () => {
     expect(page.queryByRole('region', { name: 'Dine enheter' })).toBeNull()
 
     vi.stubGlobal('fetch', cms(frontPage, tools, [], { units: [], leads: [] }))
-    expect(parse(await render(visitor(102))).queryByRole('region', { name: 'Dit område' })).toBeNull()
+    expect(parse(await render(visitor(102))).queryByRole('region', { name: 'Ditt område' })).toBeNull()
   })
 
   it('leaves out what has no content, and says so when nothing is filled in', async () => {

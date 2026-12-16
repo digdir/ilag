@@ -2,19 +2,24 @@
 interface Props {
   /** The tiles, in the order to show them, each with a short line below its name. */
   tiles: { href: string; name: string; meta?: string | null }[]
+  /** How many tiles to show before a button that shows the rest. All of them when left out. */
+  limit?: number
+  /** The id of the list, which the button refers to. Needed with `limit`. */
+  id?: string
 }
 
 // Small linked cards in a grid, used for the visitor's teams and units on the
-// front page (FS-08) and a person's teams on their page (FO-02). Still a list
-// for screen readers, but laid out as tiles. A tile is at least
-// `--tile-min-width` wide, 11rem unless the parent sets it.
-const { tiles } = Astro.props
+// front page (FS-08), a person's teams and tools on their page (FO-02) and the
+// teams that use a tool (VK-11). Still a list for screen readers, but laid out
+// as tiles. A tile is at least `--tile-min-width` wide, 11rem unless the parent
+// sets it.
+const { tiles, limit = Infinity, id } = Astro.props
 ---
 
-<ul class="tiles">
+<ul class="tiles" id={id}>
   {
-    tiles.map((tile) => (
-      <li>
+    tiles.map((tile, index) => (
+      <li hidden={index >= limit}>
         <a class="ds-card" data-color="neutral" href={tile.href}>
           <span class="ds-heading" data-size="2xs">
             {tile.name}
@@ -27,6 +32,37 @@ const { tiles } = Astro.props
     ))
   }
 </ul>
+{
+  tiles.length > limit && (
+    <button
+      class="ds-button"
+      type="button"
+      data-variant="secondary"
+      data-color="neutral"
+      data-size="sm"
+      data-show-all={`Vis alle ${tiles.length}`}
+      aria-expanded="false"
+      aria-controls={id}
+    >
+      Vis alle {tiles.length}
+    </button>
+  )
+}
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-show-all]')) {
+    const list = document.getElementById(button.getAttribute('aria-controls')!)!
+    const rest = [...list.querySelectorAll<HTMLElement>('li[hidden]')]
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true'
+      for (const item of rest) item.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+      button.textContent = open ? 'Vis færre' : button.dataset.showAll!
+      // The new tiles come before the button, so go to the first of them.
+      if (open) rest[0].querySelector('a')!.focus()
+    })
+  }
+</script>
 
 <style>
   .tiles {
@@ -38,8 +74,23 @@ const { tiles } = Astro.props
     list-style: none;
   }
 
-  li {
+  li:not([hidden]) {
     display: flex;
+  }
+
+  button {
+    align-self: start;
+  }
+
+  /* Without JavaScript the button can't show the rest, so all are shown. */
+  @media (scripting: none) {
+    li[hidden] {
+      display: flex;
+    }
+
+    button {
+      display: none;
+    }
   }
 
   li > .ds-card {

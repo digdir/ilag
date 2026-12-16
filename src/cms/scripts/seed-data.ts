@@ -472,11 +472,13 @@ export const principles = [
 
 // The toolbox in the prototype (TOOLS), with team types by name from its «For
 // hvem». A tool every team can use is linked to every team type, as the roles
-// are. Links only where the prototype names a real site.
+// are. Links only where the prototype names a real site. `responsible` is an
+// employee number (VK-09); two tools have nobody.
 export const tools = [
   {
     name: 'Teammandat',
     toolType: 'mal',
+    responsible: '1014',
     teamTypes: ['Produktteam', 'Leveranseteam', 'Støtteteam', 'Fagnettverk'],
     description:
       'Sier hvorfor teamet finnes, hva det har ansvar for, hvilket handlingsrom det har og hvordan det skal skape verdi over tid.',
@@ -485,6 +487,7 @@ export const tools = [
   {
     name: 'Prosjektmandat',
     toolType: 'mal',
+    responsible: '1003',
     teamTypes: ['Prosjektteam'],
     description: 'Beskriver formål, mål, rammer og myndighet for et prosjekt med definert start og slutt.',
     resources: [],
@@ -492,6 +495,7 @@ export const tools = [
   {
     name: 'Teamkontrakt',
     toolType: 'mal',
+    responsible: '1014',
     teamTypes: allTeamTypes,
     description:
       'Avklarer hvordan medlemmene skal samarbeide, kommunisere, ta beslutninger og håndtere uenighet.',
@@ -500,6 +504,7 @@ export const tools = [
   {
     name: 'OKR',
     toolType: 'metode',
+    responsible: '1006',
     teamTypes: allTeamTypes,
     description:
       'Målstyring som holder fokus på hva teamet vil oppnå og hvordan suksess måles. Fungerer best når strategisk retning ovenfra møter operativt eierskap i teamene.',
@@ -508,6 +513,7 @@ export const tools = [
   {
     name: 'Prosjektveiviseren',
     toolType: 'veileder',
+    responsible: '1003',
     teamTypes: ['Prosjektteam'],
     description:
       'Digdirs støtte for planlegging, organisering og gjennomføring av større eller mer komplekse prosjekter.',
@@ -517,6 +523,7 @@ export const tools = [
   {
     name: 'Produktorganisering i offentlig sektor',
     toolType: 'veileder',
+    responsible: '1005',
     teamTypes: ['Produktteam'],
     description:
       'Anbefaling som gir veiledning om produktorganisering, og som bør brukes ved etablering og videreutvikling av produktteam.',
@@ -525,6 +532,7 @@ export const tools = [
   {
     name: 'Retrospektiv',
     toolType: 'metode',
+    responsible: '1014',
     teamTypes: allTeamTypes,
     description: 'Fast øvelse der teamet ser tilbake på perioden og blir enige om hva som skal endres.',
     resources: [],
@@ -532,6 +540,7 @@ export const tools = [
   {
     name: 'DevOps',
     toolType: 'metode',
+    responsible: '1009',
     teamTypes: ['Produktteam'],
     description:
       'Arbeidsmåte der utvikling og drift er samlet i samme team, med små og hyppige endringer, automatisert testing og utrulling, og tett oppfølging av løsningen i bruk.',
@@ -540,6 +549,7 @@ export const tools = [
   {
     name: 'Helsesjekk for team',
     toolType: 'metode',
+    responsible: '1014',
     teamTypes: allTeamTypes,
     description: 'Jevnlig pulsmåling av samarbeid, mestring og retning i teamet.',
     resources: [],
@@ -547,6 +557,7 @@ export const tools = [
   {
     name: 'Produktstrategi',
     toolType: 'mal',
+    responsible: '1008',
     teamTypes: ['Produktteam'],
     description: 'Beskriver produktets retning, hvem brukerne er og hvilket problem produktet løser for dem.',
     resources: [],
@@ -569,6 +580,7 @@ export const tools = [
   {
     name: 'Begrepskatalogen',
     toolType: 'verktoy',
+    responsible: '1016',
     teamTypes: allTeamTypes,
     description: 'Nasjonal katalog for begrepsdefinisjoner. Begreper i ilag kan kobles til definisjoner her.',
     toolUrl: 'https://data.norge.no/concepts',
@@ -577,6 +589,7 @@ export const tools = [
   {
     name: 'Figma',
     toolType: 'verktoy',
+    responsible: '1018',
     teamTypes: allTeamTypes,
     description: 'Digdir har lisens. Brukes til design, skisser og samarbeid om grensesnitt.',
     toolUrl: 'https://www.figma.com',
@@ -898,6 +911,7 @@ export const users = [
   { person: '1004', email: 'teameier@example.com', description: 'teameier for Team Innlogging' },
   { person: '1012', email: 'ihaugen@example.com', description: 'teammedlem and fagkoordinator, edits no team' },
   { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
+  { person: '1014', email: 'verktoyansvarlig@example.com', description: 'responsible for Teammandat and three more tools, edits no team' },
   { person: '1015', email: 'redaktor@example.com', description: 'redaktør for shared content, edits no team', roles: ['editor'] },
 ] as const
 

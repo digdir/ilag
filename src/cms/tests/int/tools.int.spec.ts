@@ -1,13 +1,13 @@
-import { getPayload, Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { createLocalReq, getPayload, Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { TeamType, Tool, User } from '@/payload-types'
+import type { Person, TeamType, Tool, User } from '@/payload-types'
 import { isHttpUrl } from '@/utils/links'
 
-// The toolbox (VK-01–VK-08): everyone signed in reads it, administrators
-// maintain it.
+// The toolbox (VK-01–VK-10): everyone signed in reads it, administrators
+// maintain it, and the person responsible for a tool may change that tool.
 
 let payload: Payload
 let admin: User
@@ -61,6 +61,7 @@ describe('Tools', () => {
     await payload.delete({ collection: 'verktoy', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'teamtyper', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix } } })
+    await payload.delete({ collection: 'personer', where: { employeeNumber: { like: prefix } } })
   })
 
   it('VK-01–VK-03, VK-05, VK-07, VK-08: lets everyone signed in read a tool with all its parts', async () => {
@@ -129,5 +130,105 @@ describe('Tools', () => {
     const found = await payload.findByID({ collection: 'verktoy', id: tool.id, depth: 0 })
 
     expect(found.teams?.docs).toEqual([team.id])
+  })
+
+  describe('the person responsible (VK-09, VK-10)', () => {
+    let person: Person
+    let other: Person
+    let responsible: User
+    let bystander: User
+    let editor: User
+    let own: Tool
+
+    const makePerson = (n: string) =>
+      payload.create({
+        collection: 'personer',
+        data: {
+          firstName: 'Kari',
+          lastName: n,
+          email: `${prefix}-${n}@example.com`,
+          employeeNumber: `${prefix}-${n}`,
+          locationCode: 'LEIK',
+        } as RequiredDataFromCollectionSlug<'personer'>,
+      })
+    const makeUser = (n: string, p?: Person, roles?: User['roles']) =>
+      payload.create({
+        collection: 'brukere',
+        data: { email: `${prefix}-user-${n}@example.com`, password: 'test-password', person: p?.id, roles },
+      })
+    const reqFor = (u: User) => createLocalReq({ user: { ...u, collection: 'brukere' } }, payload)
+    const mayUseAdminPanel = async (u: User) =>
+      payload.collections.brukere.config.access.admin!({ req: await reqFor(u) })
+    const change = (u: User, id: number, data: Partial<Tool>) =>
+      payload.update({ collection: 'verktoy', id, data, depth: 0, ...as(u) })
+
+    beforeAll(async () => {
+      person = await makePerson('ansvarlig')
+      other = await makePerson('annen')
+      responsible = await makeUser('ansvarlig', person)
+      bystander = await makeUser('annen', other)
+      editor = await makeUser('redaktor', undefined, ['editor'])
+      own = await payload.create({ collection: 'verktoy', data: toolData('Eget', { responsible: person.id }), ...as(editor) })
+    })
+
+    it('VK-09, FO-02: is on the tool, and the tool on the person, for everyone signed in', async () => {
+      const found = await payload.findByID({ collection: 'verktoy', id: own.id, depth: 1, ...as(user) })
+      expect(found.responsible).toMatchObject({ id: person.id, fullName: 'Kari ansvarlig' })
+
+      const onPerson = await payload.findByID({ collection: 'personer', id: person.id, depth: 0, ...as(user) })
+      expect(onPerson.tools?.docs).toEqual([own.id])
+    })
+
+    it('VK-10: may change their own tool, and no other', async () => {
+      expect((await change(responsible, own.id, { description: 'Ny tekst.' })).description).toBe('Ny tekst.')
+      await expect(change(responsible, tool.id, { description: 'Nei' })).rejects.toThrow()
+      await expect(change(bystander, own.id, { description: 'Nei' })).rejects.toThrow()
+      // Without a linked person, a tool with nobody responsible isn't theirs.
+      await expect(change(user, tool.id, { description: 'Nei' })).rejects.toThrow()
+    })
+
+    it('VK-10: may not create or delete tools', async () => {
+      await expect(
+        payload.create({ collection: 'verktoy', data: toolData('Nytt', { responsible: person.id }), ...as(responsible) }),
+      ).rejects.toThrow()
+      await expect(payload.delete({ collection: 'verktoy', id: own.id, ...as(responsible) })).rejects.toThrow()
+    })
+
+    it('VK-10: is chosen by administrators and redaktører, not by the person themselves', async () => {
+      const unchanged = await change(responsible, own.id, { responsible: other.id })
+      expect(unchanged.responsible).toBe(person.id)
+    })
+
+    it('VK-10: uses the admin panel, with only their own tools in the list, until someone else takes over', async () => {
+      const { baseFilter } = payload.collections.verktoy.config.admin
+      const filter = async (u: User) => baseFilter!({ req: await reqFor(u), limit: 10, page: 1, sort: 'name' })
+
+      expect(await mayUseAdminPanel(responsible)).toBe(true)
+      expect(await mayUseAdminPanel(bystander)).toBe(false)
+      expect(await mayUseAdminPanel(user)).toBe(false)
+      expect(await filter(responsible)).toEqual({ responsible: { equals: person.id } })
+      expect(await filter(user)).toEqual({ id: { in: [] } })
+      expect(await filter(editor)).toBeNull()
+
+      await change(editor, own.id, { responsible: other.id })
+      expect(await mayUseAdminPanel(responsible)).toBe(false)
+      expect(await mayUseAdminPanel(bystander)).toBe(true)
+      await expect(change(responsible, own.id, { description: 'Nei' })).rejects.toThrow()
+      await change(admin, own.id, { responsible: person.id })
+    })
+
+    it('VK-09: is someone who works in Digdir, and doesn’t block saving the tool after they leave', async () => {
+      await payload.update({ collection: 'personer', id: person.id, data: { active: false } })
+      try {
+        const saved = await change(editor, own.id, { description: 'Etter at Kari sluttet.' })
+        expect(saved).toMatchObject({ description: 'Etter at Kari sluttet.', responsible: person.id })
+        // Someone who has left can't be chosen anew.
+        await change(editor, own.id, { responsible: null })
+        await expect(change(editor, tool.id, { responsible: person.id })).rejects.toThrow()
+      } finally {
+        await payload.update({ collection: 'personer', id: person.id, data: { active: true } })
+        await change(editor, own.id, { responsible: person.id })
+      }
+    })
   })
 })

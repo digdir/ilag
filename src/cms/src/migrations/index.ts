@@ -5,6 +5,7 @@ import * as migration_20261215_151459_principle_area_team from './20261215_15145
 import * as migration_20261215_161548_add_page_texts from './20261215_161548_add_page_texts';
 import * as migration_20261216_091723_add_portfolio_management from './20261216_091723_add_portfolio_management';
 import * as migration_20261216_093224_add_focus_areas from './20261216_093224_add_focus_areas';
+import * as migration_20261216_111830_add_tool_responsible from './20261216_111830_add_tool_responsible';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261216_093224_add_focus_areas.up,
     down: migration_20261216_093224_add_focus_areas.down,
-    name: '20261216_093224_add_focus_areas'
+    name: '20261216_093224_add_focus_areas',
+  },
+  {
+    up: migration_20261216_111830_add_tool_responsible.up,
+    down: migration_20261216_111830_add_tool_responsible.down,
+    name: '20261216_111830_add_tool_responsible'
   },
 ];

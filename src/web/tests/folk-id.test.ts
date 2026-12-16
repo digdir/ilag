@@ -38,6 +38,12 @@ const ase = {
       { id: 3, team: team(11, 'Team Altinn'), roles: [role(2, 'Utvikler')] },
     ],
   },
+  tools: {
+    docs: [
+      { id: 5, name: 'Retrospektiv', toolType: 'metode' },
+      { id: 1, name: 'Figma', toolType: 'verktoy' },
+    ],
+  },
 }
 
 const emma = {
@@ -50,6 +56,7 @@ const emma = {
   location: null,
   units: [],
   teams: { docs: [] },
+  tools: { docs: [] },
 }
 
 const cms = (person: unknown) => vi.fn(async (_url: string, _init?: RequestInit) => json(person))
@@ -118,6 +125,24 @@ describe('person page', () => {
       '/organisering/team/9',
     )
     expect(section.queryByText('Team Nedlagt')).toBeNull()
+  })
+
+  it('FO-02, VK-09: shows the tools the person is responsible for, linked to their pages', async () => {
+    vi.stubGlobal('fetch', cms(ase))
+
+    const { getByRole } = parse(await (await render('1')).text())
+
+    const links = within(getByRole('region', { name: 'Ansvarlig for' })).getAllByRole('link')
+    expect(links.map((a) => [a.textContent?.replace(/\s+/g, ' ').trim(), a.getAttribute('href')])).toEqual([
+      ['Figma Verktøy', '/verktoy/verktoykasse/1'],
+      ['Retrospektiv Metode', '/verktoy/verktoykasse/5'],
+    ])
+  })
+
+  it('FO-02: leaves out «Ansvarlig for» for someone responsible for no tool', async () => {
+    vi.stubGlobal('fetch', cms(emma))
+
+    expect(parse(await (await render('3')).text()).queryByRole('region', { name: 'Ansvarlig for' })).toBeNull()
   })
 
   it('AL-04: shows no allocation', async () => {

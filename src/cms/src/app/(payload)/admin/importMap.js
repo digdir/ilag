@@ -6,6 +6,7 @@ import { ProviderLoginButtons as ProviderLoginButtons_fe01cfecefec857dee7584713e
 import { TestDataNav as TestDataNav_c3a45e4110ec775fe27a5a4235946544 } from '../../../components/TestData'
 import { TestDataView as TestDataView_c3a45e4110ec775fe27a5a4235946544 } from '../../../components/TestData'
 import { MyTeams as MyTeams_d3f4d8132fa6b9e0fd6b9703df109fae } from '../../../components/MyTeams'
+import { MyTools as MyTools_f4163900376887393cf5430b08ed67ab } from '../../../components/MyTools'
 import { TestData as TestData_c3a45e4110ec775fe27a5a4235946544 } from '../../../components/TestData'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -19,6 +20,7 @@ export const importMap = {
   "/components/TestData#TestDataNav": TestDataNav_c3a45e4110ec775fe27a5a4235946544,
   "/components/TestData#TestDataView": TestDataView_c3a45e4110ec775fe27a5a4235946544,
   "/components/MyTeams#MyTeams": MyTeams_d3f4d8132fa6b9e0fd6b9703df109fae,
+  "/components/MyTools#MyTools": MyTools_f4163900376887393cf5430b08ed67ab,
   "/components/TestData#TestData": TestData_c3a45e4110ec775fe27a5a4235946544,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -1,35 +1,40 @@
 ---
 import { levelLabels } from '../../lib/cms/units'
 import type { IconName } from '../../lib/icons'
-import type { MyTeam } from '../../types/team'
+import { teamTile } from '../../lib/teams'
+import { toolTile } from '../../lib/tools'
+import type { TeamSummary } from '../../types/team'
+import type { ToolSummary } from '../../types/tool'
 import type { MyUnit } from '../../types/unit'
 import LinkTiles from '../LinkTiles.astro'
 import FrontHeader from './FrontHeader.astro'
 
 interface Props {
-  teams: MyTeam[]
+  teams: TeamSummary[]
   units: MyUnit[]
+  /** The tools the visitor is responsible for. */
+  tools: ToolSummary[]
 }
 
 // The visitor's area (FS-08), right under the texts at the top of the front
-// page, with no card around it: a group side by side for each kind of thing
-// that is theirs, with a small linked card for each. Each kind has its own
-// icon in its own colour on its heading, while the cards stay neutral. More
-// kinds, such as what the visitor is responsible for, are added as groups. A
-// group with nothing in it is left out.
-const { teams, units } = Astro.props
+// page, with no card around it: a group for each kind of thing that is theirs,
+// with a small linked card for each. Short groups share a row, and longer ones
+// follow below with a row each. Each kind has its own icon in its own colour on
+// its heading, while the heading and the cards stay neutral. More kinds are
+// added as groups. A group with nothing in it is left out.
+const { teams, units, tools } = Astro.props
 const groups = [
   {
     id: 'dine-team',
     heading: 'Dine team',
-    color: 'brand2',
+    color: 'danger', // The theme's only red.
     icon: 'PersonGroup',
-    tiles: teams.map(({ id, name, teamType }) => ({ href: `/organisering/team/${id}`, name, meta: teamType })),
+    tiles: teams.map(teamTile),
   },
   {
     id: 'dine-enheter',
     heading: 'Dine enheter',
-    color: 'brand3',
+    color: 'brand2',
     icon: 'Buildings3',
     tiles: units.map(({ id, name, level, leads }) => ({
       href: `/organisering/linjeorganisasjon/${id}`,
@@ -37,22 +42,34 @@ const groups = [
       meta: leads ? `${levelLabels[level]} · du leder` : levelLabels[level],
     })),
   },
+  {
+    id: 'dine-verktoy',
+    heading: 'Dine verktøy',
+    color: 'brand3',
+    icon: 'Wrench',
+    tiles: tools.map(toolTile),
+  },
 ] satisfies { color: string; icon: IconName; [key: string]: unknown }[]
-const shown = groups.filter((group) => group.tiles.length)
+const MAX_SHORT = 3
+const short = groups.filter(({ tiles }) => tiles.length > 0 && tiles.length <= MAX_SHORT)
+const long = groups.filter(({ tiles }) => tiles.length > MAX_SHORT)
+const rows = [short, ...long.map((group) => [group])].filter((row) => row.length)
 ---
 
-<section class="my-area" aria-labelledby="dit-omrade">
-  <FrontHeader id="dit-omrade" heading="Dit område" />
-  <div class="groups">
-    {
-      shown.map((group) => (
-        <section class="group" data-color={group.color} aria-labelledby={group.id}>
-          <FrontHeader id={group.id} heading={group.heading} level={3} icon={group.icon} />
-          <LinkTiles tiles={group.tiles} />
-        </section>
-      ))
-    }
-  </div>
+<section class="my-area" aria-labelledby="ditt-omrade">
+  <FrontHeader id="ditt-omrade" heading="Ditt område" />
+  {
+    rows.map((row) => (
+      <div class="row">
+        {row.map((group) => (
+          <section class="group" aria-labelledby={group.id}>
+            <FrontHeader id={group.id} heading={group.heading} level={3} icon={group.icon} iconColor={group.color} />
+            <LinkTiles tiles={group.tiles} limit={8} id={`${group.id}-liste`} />
+          </section>
+        ))}
+      </div>
+    ))
+  }
 </section>
 
 <style>
@@ -65,11 +82,15 @@ const shown = groups.filter((group) => group.tiles.length)
     margin-block-end: var(--ds-size-4);
   }
 
-  .groups {
+  .row {
     display: grid;
-    /* Side by side down to one tile wide each, such as beside the module panels. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min-width)), 1fr));
-    gap: var(--ds-size-5);
+    /* The same columns as the tiles have, so groups that share a row are one tile wide. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min-width)), 1fr));
+    gap: var(--ds-size-5) var(--ds-size-3);
+  }
+
+  .group:only-child {
+    grid-column: 1 / -1;
   }
 
   .group {

@@ -6,7 +6,7 @@ import {
   type TeamMembership,
 } from '@ilag/shared'
 
-import type { Member, MyTeam, TeamWithMembers } from '../../types/team'
+import type { Member, TeamSummary, TeamWithMembers } from '../../types/team'
 import { mandateFrom } from './mandates'
 
 // The team queries the pages use. Reads as the visitor, so Payload's access
@@ -72,7 +72,7 @@ export async function getTeam(id: string, cookie: string | null): Promise<TeamWi
  * The active teams the visitor's person is a member of, by name, for the
  * front page (FS-08). Empty when the visitor has no person.
  */
-export async function getMyTeams(personId: number | null, cookie: string | null): Promise<MyTeam[]> {
+export async function getMyTeams(personId: number | null, cookie: string | null): Promise<TeamSummary[]> {
   if (personId === null) return []
   // Depth 2 reaches the team type (membership → team → team type); `populate`
   // keeps only what the card shows.
@@ -89,13 +89,31 @@ export async function getMyTeams(personId: number | null, cookie: string | null)
   )
   return docs
     .flatMap((m) => (typeof m.team === 'object' && m.team.active ? [m.team] : []))
-    .map(({ id, name, teamType }) => ({
-      id,
-      name,
-      teamType: typeof teamType === 'object' ? (teamType?.name ?? null) : null,
-    }))
+    .map(toSummary)
     .sort((a, b) => a.name.localeCompare(b.name, 'nb'))
 }
+
+/** The active teams that use a tool, by name (VK-11). */
+export async function getTeamsUsingTool(toolId: number, cookie: string | null): Promise<TeamSummary[]> {
+  const { docs } = await sdk.find(
+    {
+      collection: 'team',
+      where: { active: { equals: true }, tools: { in: [toolId] } },
+      select: { name: true, teamType: true },
+      populate: { teamtyper: { name: true } },
+      depth: 1,
+      pagination: false,
+    },
+    { headers: authHeaders(cookie) },
+  )
+  return docs.map(toSummary).sort((a, b) => a.name.localeCompare(b.name, 'nb'))
+}
+
+const toSummary = ({ id, name, teamType }: Pick<Team, 'id' | 'name' | 'teamType'>): TeamSummary => ({
+  id,
+  name,
+  teamType: typeof teamType === 'object' ? (teamType?.name ?? null) : null,
+})
 
 /** The names of the members with a role, by its code (ROLE_CODES). */
 export const withRole = (members: Member[], code: string) =>

@@ -2,8 +2,10 @@
 import PersonFacts from '../../components/folk/PersonFacts.astro'
 import PersonTeams from '../../components/folk/PersonTeams.astro'
 import Avatar from '../../components/Avatar.astro'
+import LinkTiles from '../../components/LinkTiles.astro'
 import Layout from '../../layouts/Layout.astro'
 import { getPerson } from '../../lib/cms/people'
+import { toolTile } from '../../lib/tools'
 
 const person = await getPerson(Astro.params.id!, Astro.request.headers.get('cookie'))
 if (!person) Astro.response.status = 404
@@ -11,7 +13,8 @@ if (!person) Astro.response.status = 404
 
 <!--
   A person's page: their title, how to reach them, their units in the line and
-  their teams with their roles (FO-01, FO-02). Allocation (AL-01) is not shown:
+  their teams with their roles, and the tools they are responsible for (FO-01,
+  FO-02). Allocation (AL-01) is not shown:
   only the person, their team leads and owners and their manager may see it
   (AL-04), and it awaits a privacy assessment.
 -->
@@ -46,6 +49,15 @@ if (!person) Astro.response.status = 404
               </h2>
               <PersonTeams teams={person.teams} />
             </section>
+            {/* Most people are responsible for no tool, so it is left out then. */}
+            {person.tools.length > 0 && (
+              <section class="ds-card" data-color="neutral" aria-labelledby="ansvarlig-for">
+                <h2 class="ds-heading" data-size="sm" id="ansvarlig-for">
+                  Ansvarlig for
+                </h2>
+                <LinkTiles tiles={person.tools.map(toolTile)} />
+              </section>
+            )}
           </div>
         </>
       ) : (

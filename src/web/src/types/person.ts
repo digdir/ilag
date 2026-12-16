@@ -1,6 +1,8 @@
 // The shape the Folk page works with. src/lib/cms/people.ts builds it from
 // Payload's generated types.
 
+import type { ToolSummary } from './tool'
+
 /** A person in the Folk list (FO-01, FO-02). */
 export type PersonRow = {
   id: number
@@ -26,4 +28,6 @@ export type PersonDetail = {
   units: { id: number; name: string }[]
   /** The active teams the person is a member of, with their roles there. */
   teams: { id: number; name: string; roles: string[] }[]
+  /** The tools the person is responsible for (VK-09), by name. */
+  tools: ToolSummary[]
 }
