@@ -36,4 +36,16 @@ describe('renderMarkdown', () => {
     expect(html).not.toContain('<img')
     expect(html).toContain('# Overskrift')
   })
+
+  it('PS-01: makes headings from h2 when the page asks for them, still without raw HTML and images', () => {
+    const html = renderMarkdown('# En\n\n## To\n\n### Tre <b>fet</b>\n\n![bilde](https://example.com/sporing.png)', {
+      headings: true,
+    })
+
+    expect(html).not.toContain('<h1')
+    expect(html).toMatch(/<h2[^>]*>En<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>To<\/h2>/)
+    expect(html).toMatch(/<h3[^>]*>Tre &lt;b&gt;fet&lt;\/b&gt;<\/h3>/)
+    expect(html).not.toContain('<img')
+  })
 })

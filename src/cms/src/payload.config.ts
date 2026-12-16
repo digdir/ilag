@@ -26,6 +26,7 @@ import { Feedback } from './collections/Feedback'
 import { GovernanceFoundation } from './globals/GovernanceFoundation'
 import { FrontPage } from './globals/FrontPage'
 import { PageTexts } from './globals/PageTexts'
+import { PortfolioManagement } from './globals/PortfolioManagement'
 import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
 import { importTasks } from './imports/tasks'
@@ -124,7 +125,7 @@ export default buildConfig({
     ImportRuns,
     Media,
   ],
-  globals: [GovernanceFoundation, FrontPage, PageTexts],
+  globals: [GovernanceFoundation, PortfolioManagement, FrontPage, PageTexts],
   // The imports from the authoritative source (ADR-0003). Only administrators
   // may queue, run or cancel jobs through the API; the import endpoints queue
   // them through the Local API.

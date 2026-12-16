@@ -1,0 +1,65 @@
+---
+import Markdown from '../../../components/Markdown.astro'
+import Layout from '../../../layouts/Layout.astro'
+import { getPortfolioManagement } from '../../../lib/cms/portfolioManagement'
+import { formatDate } from '../../../lib/dates'
+
+// The text and links about porteføljestyring (PS-01), as administrators and
+// redaktører fill them in.
+const { text, links, updatedAt } = await getPortfolioManagement(Astro.request.headers.get('cookie'))
+const empty = !text?.trim() && !links?.length
+---
+
+<Layout title="Porteføljestyring — ilag">
+  <div class="page">
+    <h1 class="ds-heading" data-size="lg">Porteføljestyring</h1>
+    {empty && <p class="ds-paragraph">Innholdet om porteføljestyring er ikke klart ennå.</p>}
+    <Markdown text={text} headings />
+    {
+      links?.length ? (
+        <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
+          <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
+          <ul>
+            {links.map((link) => (
+              <li>
+                <a class="ds-link" href={link.href}>{link.label}</a>
+                {link.description && <p class="ds-paragraph">{link.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null
+    }
+    {!empty && updatedAt && <p class="ds-paragraph updated" data-size="sm">Sist oppdatert {formatDate(updatedAt)}</p>}
+  </div>
+</Layout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+  }
+
+  .ds-card,
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li > p {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .updated {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

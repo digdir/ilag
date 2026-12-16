@@ -4,13 +4,15 @@ import { renderMarkdown } from '../lib/markdown'
 interface Props {
   /** Markdown from the admin panel. */
   text: string | null | undefined
+  /** Let the text have headings, from h2. */
+  headings?: boolean
 }
 
 // Markdown text from the CMS, rendered without raw HTML (ADR-0007).
-const { text } = Astro.props
+const { text, headings } = Astro.props
 ---
 
-{text && <div class="markdown" set:html={renderMarkdown(text)} />}
+{text && <div class="markdown" set:html={renderMarkdown(text, { headings })} />}
 
 <style>
   /* Room between the paragraphs and lists that markdown makes, which have no margins of their own. */
@@ -18,5 +20,10 @@ const { text } = Astro.props
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
+  }
+
+  /* More room above a heading than below it, so it belongs to what follows. */
+  .markdown > :global(.ds-heading:not(:first-child)) {
+    margin-top: var(--ds-size-4);
   }
 </style>
