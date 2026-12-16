@@ -1,8 +1,9 @@
 ---
-import LinkTiles from '../../../components/LinkTiles.astro'
-import PersonLink from '../../../components/PersonLink.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
+import ToolResources from '../../../components/verktoy/ToolResources.astro'
+import ToolResponsible from '../../../components/verktoy/ToolResponsible.astro'
+import ToolTeams from '../../../components/verktoy/ToolTeams.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getTeamsUsingTool } from '../../../lib/cms/teams'
 import { getTool } from '../../../lib/cms/tools'
@@ -12,7 +13,6 @@ import { toolTypeLabel } from '../../../lib/tools'
 const cookie = Astro.request.headers.get('cookie')
 const tool = await getTool(Astro.params.id!, cookie)
 if (!tool) Astro.response.status = 404
-const resources = tool?.resources ?? []
 const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
 ---
 
@@ -64,58 +64,22 @@ const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
                 <h2 class="ds-heading" data-size="sm">
                   Ressurser
                 </h2>
-                {resources.length ? (
-                  <ul class="resources">
-                    {resources.map((resource) => (
-                      <li>
-                        <a class="ds-link" href={resource.url}>
-                          {resource.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p class="ds-paragraph">Ingen ressurser er lenket opp ennå.</p>
-                )}
+                <ToolResources resources={tool.resources ?? []} />
               </section>
-              {/* Who to ask about the tool (VK-09); how to reach them is on
-                  their own page. */}
               <section class="ds-card" data-color="neutral" aria-labelledby="ansvarlig">
                 <h2 class="ds-heading" data-size="sm" id="ansvarlig">
                   Ansvarlig
                 </h2>
-                {tool.responsible ? (
-                  <dl>
-                    <dt class="ds-label" data-size="xs">
-                      Kontaktperson
-                    </dt>
-                    <dd class="ds-paragraph">
-                      <PersonLink id={tool.responsible.id} name={tool.responsible.name} />
-                    </dd>
-                  </dl>
-                ) : (
-                  <p class="ds-paragraph">Ingen ansvarlig er registrert ennå.</p>
-                )}
+                <ToolResponsible responsible={tool.responsible} />
               </section>
             </div>
-            {/* The teams that have registered that they use it (VK-06, VK-11),
-                with no card around their cards. */}
+            {/* No card around this one, since the teams are cards. */}
             {usedBy && (
               <section class="used-by" data-color="neutral" aria-labelledby="brukt-av">
                 <h2 class="ds-heading" data-size="sm" id="brukt-av">
                   Team som har tatt det i bruk
                 </h2>
-                {usedBy.length ? (
-                  <LinkTiles
-                    tiles={usedBy.map(({ id, name, teamType }) => ({
-                      href: `/organisering/team/${id}`,
-                      name,
-                      meta: teamType,
-                    }))}
-                  />
-                ) : (
-                  <p class="ds-paragraph">Ingen team har registrert dette verktøyet ennå.</p>
-                )}
+                <ToolTeams teams={usedBy} />
               </section>
             )}
           </div>
@@ -170,35 +134,12 @@ const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
     gap: var(--ds-size-3);
   }
 
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  dl,
-  dd {
-    margin: 0;
-  }
-
-  /* A small label over the name, as on the team page. */
-  dt {
-    margin-bottom: var(--ds-size-1);
-    font-size: var(--ds-body-xs-font-size);
-    color: var(--ds-color-text-subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
   .team-types {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ds-size-2);
-  }
-
-  .resources {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 </style>

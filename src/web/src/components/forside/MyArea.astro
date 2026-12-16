@@ -1,7 +1,8 @@
 ---
 import { levelLabels } from '../../lib/cms/units'
 import type { IconName } from '../../lib/icons'
-import { toolHref, toolTypeLabel } from '../../lib/tools'
+import { teamTile } from '../../lib/teams'
+import { toolTile } from '../../lib/tools'
 import type { TeamSummary } from '../../types/team'
 import type { ToolSummary } from '../../types/tool'
 import type { MyUnit } from '../../types/unit'
@@ -28,7 +29,7 @@ const groups = [
     heading: 'Dine team',
     color: 'danger', // The theme's only red.
     icon: 'PersonGroup',
-    tiles: teams.map(({ id, name, teamType }) => ({ href: `/organisering/team/${id}`, name, meta: teamType })),
+    tiles: teams.map(teamTile),
   },
   {
     id: 'dine-enheter',
@@ -46,7 +47,7 @@ const groups = [
     heading: 'Dine verktøy',
     color: 'brand3',
     icon: 'Wrench',
-    tiles: tools.map(({ id, name, toolType }) => ({ href: toolHref(id), name, meta: toolTypeLabel(toolType) })),
+    tiles: tools.map(toolTile),
   },
 ] satisfies { color: string; icon: IconName; [key: string]: unknown }[]
 const MAX_SHORT = 3

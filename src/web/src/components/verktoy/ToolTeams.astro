@@ -1,0 +1,20 @@
+---
+import type { TeamSummary } from '../../types/team'
+import { teamTile } from '../../lib/teams'
+import LinkTiles from '../LinkTiles.astro'
+
+interface Props {
+  teams: TeamSummary[]
+}
+
+// The teams that have registered that they use a tool (VK-06, VK-11).
+const { teams } = Astro.props
+---
+
+{
+  teams.length ? (
+    <LinkTiles tiles={teams.map(teamTile)} />
+  ) : (
+    <p class="ds-paragraph">Ingen team har registrert dette verktøyet ennå.</p>
+  )
+}

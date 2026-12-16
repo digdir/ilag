@@ -5,7 +5,7 @@ import Avatar from '../../components/Avatar.astro'
 import LinkTiles from '../../components/LinkTiles.astro'
 import Layout from '../../layouts/Layout.astro'
 import { getPerson } from '../../lib/cms/people'
-import { toolHref, toolTypeLabel } from '../../lib/tools'
+import { toolTile } from '../../lib/tools'
 
 const person = await getPerson(Astro.params.id!, Astro.request.headers.get('cookie'))
 if (!person) Astro.response.status = 404
@@ -55,13 +55,7 @@ if (!person) Astro.response.status = 404
                 <h2 class="ds-heading" data-size="sm" id="ansvarlig-for">
                   Ansvarlig for
                 </h2>
-                <LinkTiles
-                  tiles={person.tools.map(({ id, name, toolType }) => ({
-                    href: toolHref(id),
-                    name,
-                    meta: toolTypeLabel(toolType),
-                  }))}
-                />
+                <LinkTiles tiles={person.tools.map(toolTile)} />
               </section>
             )}
           </div>
