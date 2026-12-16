@@ -298,6 +298,18 @@ describe('The import endpoints and jobs', () => {
     expect((await findRun(accepted.importRunId)).file).toContain('Åse')
   })
 
+  it('accepts a file longer than Payload\'s default limit for text, as a real people file is', async () => {
+    const many = Array.from({ length: 400 }, (_, i) => line({ pernr: String(10000 + i), unit: '10002031', mgr: '4711' }))
+    const text = csv([PEOPLE_HEADER, ...many])
+    expect(text.length).toBeGreaterThan(40000)
+    const res = await receivePeople!.handler(request(text, integration))
+    expect(res.status).toBe(202)
+    const accepted = await res.json()
+    expect(accepted).toMatchObject({ status: 'queued', rows: 400, people: 400 })
+    // The next test's file replaces this run before it is applied.
+    expect((await findRun(accepted.importRunId)).file).toBe(text)
+  })
+
   it('ADR-0003: applies people before units, and links them when the units arrive', async () => {
     const res = await receivePeople!.handler(request(csv(PEOPLE), integration))
     expect(res.status).toBe(202)

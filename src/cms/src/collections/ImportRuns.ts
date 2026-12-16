@@ -3,6 +3,7 @@ import { APIError, type CollectionConfig } from 'payload'
 import { importOnly } from '../access/fields'
 import { isAdmin } from '../access/isAdmin'
 import { hiddenUnlessAdmin } from '../access/adminMenu'
+import { MAX_FILE_BYTES } from '../imports/settings'
 import { collectionGroups } from './groups'
 
 // One file from the authoritative source, from the time it arrived until it
@@ -153,9 +154,14 @@ export const ImportRuns: CollectionConfig = {
     },
     {
       // The file as it came. People files are removed after 90 days, since
-      // they contain personal data; unit files are kept.
+      // they contain personal data; unit files are kept. Payload limits text
+      // to 40,000 characters unless a field says otherwise, which a people
+      // file passes at a few hundred people. The endpoints take files up to
+      // MAX_FILE_BYTES, and the text of a file has no more characters than
+      // the file has bytes.
       name: 'file',
       type: 'textarea',
+      maxLength: MAX_FILE_BYTES,
       access: { update: importOnly },
     },
     {
