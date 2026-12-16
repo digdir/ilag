@@ -78,6 +78,7 @@ Follow the specification here, not the prototype, unless the specification is ch
 | Team contract | Personal user manual visible to everyone | Visible only to team members (`TO-13`) |
 | Analytics | Sends names of viewed colleagues; tracks after the user declines | No personal data about others (`NF-09`); anonymous without identifiers after decline (`NF-10`) |
 | Innsatsområde | Status page about an ongoing decision | Overview of focus areas, owner and linked teams (`IO-01`–`IO-06`) |
+| Tools | «Ansvarlig» shows a unit and a contact person | One responsible person, who may edit the tool (`VK-09`, `VK-10`) |
 | Team data | Imported from Baksia | Baksia is not a data source; the data in the prototype is test data |
 | Employees and units | Built from team members; units mostly missing | Fetched automatically from the HR system or Entra ID (`NF-07`, open question 6) |
 | Tilbakemeldinger | Sent to an overview visible to everyone, with the sender's name | Visible only to the content owner, administrators and the reporter (`TB-02`); no overview (`TB-04` removed); anonymous unless the reporter may be contacted (`TB-05`) |

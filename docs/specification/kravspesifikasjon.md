@@ -156,6 +156,8 @@ ilag inngår i og må sees i sammenheng med følgende:
 
 Teamets mandat er et unntak: det kan bare redigeres av teameier og teamleder, og bare godkjennes av teameier (jf. TO-09, TO-16).
 
+- **Verktøyansvarlig** — kan redigere verktøyene vedkommende er ansvarlig for, men ikke opprette eller slette verktøy eller velge hvem som er ansvarlig (jf. VK-10).
+
 - **Administrator** — kan opprette og vedlikeholde felles innhold som gjelder på tvers av Digdir (f.eks. teamtyper, verktøytyper, roller, begreper og prinsippområder). Rollen innehas av Organisasjonslæring (VSU).
 
 - **Ekstern bruker** — har lesetilgang til innhold som er gjort tilgjengelig eksternt, uten redigeringsrettigheter. Rollen er ikke med i første versjon (jf. NF-03 og NF-11).
@@ -267,6 +269,9 @@ Verktøykasse skal gi et samlet og filtrerbart bibliotek over anbefalte metoder,
 | VK-06 | Systemet skal la en teamleder registrere hvilke verktøy teamet bruker.                                            | Må        |
 | VK-07 | Systemet skal lenke til eksterne ressurser for verktøyet for mer detaljerte beskrivelser og anbefalinger om bruk. | Bør       |
 | VK-08 | Systemet skal lenke til faktiske verktøy der Digdir har lisens.                                                   | Må        |
+| VK-09 | Systemet skal for hvert verktøy vise hvem som er ansvarlig for det, med lenke til personens side.                       | Bør       |
+| VK-10 | Systemet skal la den som er ansvarlig for et verktøy, redigere det. Administrator og redaktør velger hvem som er ansvarlig. | Bør       |
+| VK-11 | Systemet skal for hvert verktøy vise hvilke team som bruker det, der dette er registrert (jf. VK-06).             | Kan       |
 
 ### 3.5 Begreper
 Med felles begreper mener vi en forståelse av sentrale roller, konsepter og uttrykk knyttet til team, styring, ansvar og leveranser. Målet er ikke at alle skal bruke identisk språk, men at organisasjonen har et felles referansepunkt/ ordbok som tydeliggjør hva vi legger i de viktigste begrepene.
@@ -337,7 +342,7 @@ Folk skal gi en samlet oversikt over alle ansatte og deres tilhørighet i linjen
 | ID    | Beskrivelse                                                                                              | Prioritet |
 |-------|----------------------------------------------------------------------------------------------------------|-----------|
 | FO-01 | Systemet skal vise en liste over alle ansatte i Digdir med navn og rolle.                                | Må        |
-| FO-02 | Systemet skal for hver ansatt vise enheten eller enhetene i linjen og hvilke team og prosjekter vedkommende er medlem av. | Må        |
+| FO-02 | Systemet skal for hver ansatt vise enheten eller enhetene i linjen og hvilke team og prosjekter vedkommende er medlem av, og hvilke verktøy vedkommende er ansvarlig for. | Må        |
 | FO-03 | Systemet skal la brukeren søke etter ansatte på navn, rolle, enhet eller team.                           | Bør       |
 
 ### 3.9 Allokering
@@ -449,7 +454,7 @@ Forsiden skal gi en enkel inngang til ilag, med samlet søk og snarveier til det
 | FS-05 | Systemet skal vise verktøy som nylig er lagt til i verktøykassen.                                                | Kan       |
 | FS-06 | Systemet skal vise en oversikt over de siste endringene i funksjonaliteten i ilag.                               | Kan       |
 | FS-07 | Systemet skal minne team og enheter om å oppdatere confidence og sette nye OKR når tertialet nærmer seg slutten. | Kan       |
-| FS-08 | Forsiden skal vise den innloggedes område: teamene den innloggede er medlem av og enhetene den innloggede tilhører eller leder, med lenke til hver. | Bør       |
+| FS-08 | Forsiden skal vise den innloggedes område: teamene den innloggede er medlem av, enhetene den innloggede tilhører eller leder, og verktøyene den innloggede er ansvarlig for, med lenke til hver. | Bør       |
 
 ### 3.16 Tilbakemeldinger
 Rammeverket skal utvikles sammen med dem som bruker det. Når noe er feil, utdatert eller uklart, eller når rammeverket ikke fungerer etter hensikten, må læringen gå tilbake til dem som eier innholdet (jf. Omfang og avgrensning).
@@ -490,7 +495,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Leveranse** – det som skapes av et team eller prosjekt
 
-- **Verktøy** – metode, mal eller verktøy fra verktøykassen
+- **Verktøy** – metode, mal eller verktøy fra verktøykassen. Et verktøy har høyst én ansvarlig person (jf. VK-09).
 
 - **Prinsipp** – kan knyttes til et område (generell kategori, f.eks. arkitektur eller ledelse) og/eller til en spesifikk enhet, et prosjekt eller et team
 
@@ -541,6 +546,7 @@ erDiagram
     Enhet }o--o{ Verktoy : "bruker"
     Team }o--o{ Verktoy : "bruker"
     Verktoy }o--o{ Teamtype : "passer for"
+    Person |o--o{ Verktoy : "er ansvarlig for"
     Team ||--o{ Tilbakemelding : "får"
     Enhet ||--o{ Tilbakemelding : "får"
 ```

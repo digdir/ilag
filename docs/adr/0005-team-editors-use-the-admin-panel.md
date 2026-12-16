@@ -129,6 +129,15 @@ don't read feedback, can't choose a role's code, and can't delete the roles
 in `TEAM_EDITOR_ROLES`; those stay with administrators. This doesn't settle
 who else gets access.
 
+**Those responsible for a tool** (VK-10) get in the same way as team editors:
+because a tool names them, not through a role. They may change the tools they
+are responsible for, but not create or delete tools, or choose who is
+responsible, since that gives access. Their dashboard has «Dine verktøy», and
+the list of tools shows only their own. Verktøy is in the menu for everyone
+who uses the admin panel, with an empty list for those responsible for none:
+Payload refuses the edit page of a hidden collection, and the rule for hiding
+one can't look up who is responsible for a tool.
+
 ## Consequences
 
 - When accepted, ADR-0001's status gets "Decision 7 superseded by ADR-0005".
