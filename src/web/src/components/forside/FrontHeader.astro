@@ -7,23 +7,25 @@ interface Props {
   heading: string
   /** The heading's level: 3, a size smaller, for a group within a section. */
   level?: 2 | 3
-  /** An icon before the heading, in the colour of the section's `data-color`. */
+  /** An icon before the heading. */
   icon?: IconName
+  /** The icon's colour in the theme, such as `brand2`. The heading keeps its own. */
+  iconColor?: string
   /** A link to everything the section shows a part of, at the top right. */
   more?: { label: string; href: string }
 }
 
 // The heading of a section on the front page, with an optional link to all
-// of it on the right, used by the cards (FrontCard) and «Dit område». The link
+// of it on the right, used by the cards (FrontCard) and «Ditt område». The link
 // is black (`data-color="neutral"`) and keeps its underline.
-const { id, heading, level = 2, icon, more } = Astro.props
+const { id, heading, level = 2, icon, iconColor, more } = Astro.props
 const Icon = icon && icons[icon]
 const Heading = `h${level}` as const
 ---
 
 <div class="header">
   <Heading class="ds-heading" data-size={level === 2 ? 'xs' : '2xs'} id={id}>
-    {Icon && <Icon class="icon" aria-hidden="true" />}
+    {Icon && <Icon class="icon" data-color={iconColor} aria-hidden="true" />}
     {heading}
   </Heading>
   {more && <a class="ds-link" data-color="neutral" href={more.href}>{more.label}</a>}
