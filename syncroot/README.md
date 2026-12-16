@@ -65,8 +65,7 @@ builds it from `NEXT_PUBLIC_SERVER_URL`, so the Host rewrite doesn't affect it.
   images tagged with the commit sha and calls `publish-syncroot.yml` for tt02
   with that sha. It publishes only `syncroot/`.
 - **prod** deploys when someone runs **Publish syncroots** with `prod` and
-  a commit on `main` as the image tag: a version tag, such as `v1.0.0`, or the
-  full sha.
+  the full sha of a commit on `main` as the image tag.
 - **A hotfix** goes on a `hotfix/<name>` branch from the commit in prod. Run
   **Build images** from that branch, then **Publish syncroots** from it for
   tt02 first if you want, then for prod. Merge the fix into `main` too.

@@ -2,9 +2,8 @@
 # oci://altinncr.azurecr.io/ilag/syncroot:<environment> for dis-core, which Flux
 # in the cluster pulls. build-images.yml calls it for tt02. An empty image tag
 # deploys the head of the branch, main or hotfix/*, except in prod, which needs
-# a commit on that branch, as a sha or a version tag. Only
-# a manual run with publish-edge pushes
-# edge-syncroot/ as oci://altinncr.azurecr.io/ilag/edge-syncroot:<environment>
+# the full sha of a commit on that branch. Only a manual run with publish-edge
+# pushes edge-syncroot/ as oci://altinncr.azurecr.io/ilag/edge-syncroot:<environment>
 # for dis-edge, which makes ilag public.
 name: Publish syncroots
 
@@ -21,7 +20,7 @@ on:
           - tt02
           - prod
       image-tag:
-        description: Image tag (a commit sha built by build-images.yml). Empty deploys the head of the branch. prod needs a commit on the branch, as a sha or a version tag such as v1.0.0.
+        description: Image tag (a commit sha built by build-images.yml). Empty deploys the head of the branch. prod needs the full sha of a commit on the branch.
         type: string
         required: false
       publish-edge:
@@ -56,31 +55,25 @@ jobs:
           fetch-depth: ${{ inputs.environment == 'prod' && 0 || 1 }}
 
       # prod gets only commits on the branch the run is from, main or hotfix/*.
-      - name: Find the commit to deploy
-        id: prod
+      - name: Check that the commit is on the branch
         if: inputs.environment == 'prod'
         env:
-          VERSION: ${{ inputs.image-tag }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
         run: |
           set -euo pipefail
-          if [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then
-            sha=$VERSION
-          elif [ -n "$VERSION" ] && sha=$(git rev-parse --verify --quiet "refs/tags/$VERSION^{commit}"); then
-            :
-          else
-            echo "::error::prod needs a version tag, such as v1.0.0, or the full sha of a commit on $GITHUB_REF_NAME, got: '$VERSION'"
+          if ! [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::prod needs the full sha of a commit on $GITHUB_REF_NAME, got: '$IMAGE_TAG'"
             exit 1
           fi
-          if ! git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
-            echo "::error::$VERSION is not a commit on $GITHUB_REF_NAME."
+          if ! git merge-base --is-ancestor "$IMAGE_TAG" HEAD 2>/dev/null; then
+            echo "::error::$IMAGE_TAG is not a commit on $GITHUB_REF_NAME."
             exit 1
           fi
-          echo "image-tag=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Stamp image tags
         env:
           ENVIRONMENT: ${{ inputs.environment }}
-          IMAGE_TAG: ${{ steps.prod.outputs.image-tag || inputs.image-tag || github.sha }}
+          IMAGE_TAG: ${{ inputs.image-tag || github.sha }}
         run: |
           set -euo pipefail
           OVERLAY="syncroot/$ENVIRONMENT/kustomization.yaml"
