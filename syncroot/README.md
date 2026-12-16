@@ -1,6 +1,6 @@
 # Deploying ilag to DIS
 
-ilag runs on DIS Core (Digdir Infrastructure Services) in `tt02`, in the
+ilag runs on DIS Core (Digdir Infrastructure Services) in `tt02` and `prod`, in the
 namespace `product-ilag`. Deployment is pull-based: GitHub Actions publish the
 manifests in this folder as an OCI artifact, and Flux in the cluster applies
 them. Nothing in this repository talks to the cluster.
@@ -36,14 +36,14 @@ edge-syncroot/         dis-edge, oci://altinncr.azurecr.io/ilag/edge-syncroot:tt
 ```
 
 The overlay folder name is the OCI tag, and Flux reads the folder of the same
-name. Prod is added later as a `prod/` overlay next to each `tt02/`, and as an
-environment in the workflows.
+name.
 
 ## Hostnames and paths
 
 | Public (dis-edge) | Core (dis-core) |
 | --- | --- |
 | `ilag.tt02.dis.altinn.cloud` | `ilag.tt02.dis-core.altinn.cloud` |
+| `ilag.prod.dis.altinn.cloud` | `ilag.prod.dis-core.altinn.cloud` |
 
 The edge forwards everything on the public name to the core name, rewriting
 the Host header. On dis-core the CMS and the frontend share the hostname:
@@ -64,6 +64,11 @@ builds it from `NEXT_PUBLIC_SERVER_URL`, so the Host rewrite doesn't affect it.
 - **tt02** deploys on every push to `main`: `build-images.yml` builds both
   images tagged with the commit sha and calls `publish-syncroot.yml` for tt02
   with that sha. It publishes only `syncroot/`.
+- **prod** deploys when someone runs **Publish syncroots** with `prod` and
+  the full sha of a commit on `main` as the image tag.
+- **A hotfix** goes on a `hotfix/<name>` branch from the commit in prod. Run
+  **Build images** from that branch, then **Publish syncroots** from it for
+  tt02 first if you want, then for prod. Merge the fix into `main` too.
 - **The edge route** (`edge-syncroot/`) is published only when someone runs
   **Publish syncroots** by hand with **publish-edge** ticked. That makes ilag
   public; see «Before the first deploy».

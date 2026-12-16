@@ -1,10 +1,11 @@
 # Builds the CMS and frontend images for every push to main and deploys them
-# to tt02.
+# to tt02. A hotfix/ branch is built only when someone runs this by hand.
 name: Build images
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,6 +46,7 @@ jobs:
 
   deploy-tt02:
     needs: build
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       id-token: write

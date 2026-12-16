@@ -1,8 +1,9 @@
 # Deploys ilag: stamps the image tag into the overlay and pushes syncroot/ as
 # oci://altinncr.azurecr.io/ilag/syncroot:<environment> for dis-core, which Flux
 # in the cluster pulls. build-images.yml calls it for tt02. An empty image tag
-# deploys the head of main. Only a manual run with publish-edge pushes
-# edge-syncroot/ as oci://altinncr.azurecr.io/ilag/edge-syncroot:<environment>
+# deploys the head of the branch, main or hotfix/*, except in prod, which needs
+# the full sha of a commit on that branch. Only a manual run with publish-edge
+# pushes edge-syncroot/ as oci://altinncr.azurecr.io/ilag/edge-syncroot:<environment>
 # for dis-edge, which makes ilag public.
 name: Publish syncroots
 
@@ -17,8 +18,9 @@ on:
         required: true
         options:
           - tt02
+          - prod
       image-tag:
-        description: Image tag (a commit sha built by build-images.yml). Empty deploys the head of main.
+        description: Image tag (a commit sha built by build-images.yml). Empty deploys the head of the branch. prod needs the full sha of a commit on the branch.
         type: string
         required: false
       publish-edge:
@@ -44,11 +46,29 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/')
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: ${{ inputs.environment == 'prod' && 0 || 1 }}
+
+      # prod gets only commits on the branch the run is from, main or hotfix/*.
+      - name: Check that the commit is on the branch
+        if: inputs.environment == 'prod'
+        env:
+          IMAGE_TAG: ${{ inputs.image-tag }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::prod needs the full sha of a commit on $GITHUB_REF_NAME, got: '$IMAGE_TAG'"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$IMAGE_TAG" HEAD 2>/dev/null; then
+            echo "::error::$IMAGE_TAG is not a commit on $GITHUB_REF_NAME."
+            exit 1
+          fi
 
       - name: Stamp image tags
         env:
