@@ -1,0 +1,103 @@
+---
+import type { FocusAreas } from '@ilag/shared'
+
+import Markdown from '../Markdown.astro'
+
+interface Props {
+  areas: NonNullable<FocusAreas['areas']>
+  /** The id of the heading that names the table. */
+  labelledby: string
+}
+
+// The innsatsområder with their purpose and goals (IO-01).
+const { areas, labelledby } = Astro.props
+---
+
+<table class="ds-table" aria-labelledby={labelledby}>
+  <thead>
+    <tr>
+      <th scope="col">Innsatsområde</th>
+      <th scope="col">Formål</th>
+      <th scope="col">Mål</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      areas.map(({ name, purpose, goals }) => (
+        <tr>
+          <th scope="row">{name}</th>
+          <td>
+            <span class="label">Formål</span>
+            {purpose ? <p class="ds-paragraph">{purpose}</p> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
+          </td>
+          <td>
+            <span class="label">Mål</span>
+            {goals ? <Markdown text={goals} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  thead th:first-child {
+    width: 25%;
+  }
+
+  tbody :is(th, td) {
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .empty {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .label {
+    display: none;
+    font-weight: 600;
+  }
+
+  /* On a narrow screen each area is a block, with a label over each text and
+     the column headings hidden but still read out, as in PeopleTable. */
+  @media (max-width: 40rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    table,
+    tbody,
+    tbody :is(th, td),
+    .label {
+      display: block;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ds-size-3);
+      padding-block: var(--ds-size-4);
+      border-bottom: var(--ds-border-width-default) solid var(--ds-color-border-subtle);
+    }
+
+    tbody :is(th, td) {
+      padding: 0;
+      border: none;
+    }
+  }
+</style>

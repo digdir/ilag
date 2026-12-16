@@ -1160,6 +1160,35 @@ Modellen for porteføljestyring er under utarbeidelse. Siden blir oppdatert når
   ],
 }
 
+// The page about innsatsområder. The text (IO-07) is shortened from the
+// prototype; the areas (IO-01) are made up.
+export const focusAreas = {
+  text: `Et innsatsområde samler mål, virkemidler og prioriteringer når flere team og fagmiljøer må dra i samme retning.
+
+## Når oppretter vi et innsatsområde?
+
+- **Dokumentert behov og målbar effekt:** det finnes et dokumentert brukerbehov, og effekten kan følges opp over tid.
+- **Felles prioritering:** dagens linjestyring og samarbeid er ikke nok til at flere team prioriterer i samme retning.
+- **Strategisk forankring:** Digdir har et strategisk viktig ansvar for å løse behovet.
+- **Flere team og virkemidler:** team som vanligvis ikke jobber tett sammen, må bruke flere virkemidler samtidig.
+
+## Hvem leder et innsatsområde?
+
+Hvert innsatsområde ledes av en områdeansvarlig, som setter retningen for utviklingsarbeidet. Teamene bestemmer hvordan oppgavene skal løses, og eier leveransene.`,
+  areas: [
+    {
+      name: 'Eksempel: Enklere innlogging',
+      purpose: 'Innbyggere skal kunne logge inn på offentlige tjenester uten å måtte be om hjelp.',
+      goals: '- Færre avbrutte innlogginger\n- Færre henvendelser til brukerstøtte',
+    },
+    {
+      name: 'Eksempel: Deling av data',
+      purpose: 'Offentlige virksomheter skal kunne gjenbruke opplysninger i stedet for å spørre på nytt.',
+      goals: '- Flere datasett er beskrevet og tilgjengelige\n- Flere virksomheter gjenbruker data',
+    },
+  ],
+}
+
 // The intros of the pages that list a collection (NF-06), in the global «Sidetekster».
 export const pageTexts = {
   principles: {

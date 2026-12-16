@@ -98,8 +98,8 @@ describe('site header', () => {
     it('shows pages not built yet without a link', async () => {
       const page = await render({ user: kari, pathname: '/' })
 
-      expect(page.getByText('Innsatsområde').textContent).toBe('Innsatsområde (kommer snart)')
-      expect(page.queryByRole('link', { name: /Innsatsområde/ })).toBeNull()
+      expect(page.getByText('Tilgjengelighetserklæring').textContent).toBe('Tilgjengelighetserklæring (kommer snart)')
+      expect(page.queryByRole('link', { name: /Tilgjengelighetserklæring/ })).toBeNull()
     })
 
     it("opens the footer's «Meld fra om feil» dialog", async () => {

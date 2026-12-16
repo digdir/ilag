@@ -4,6 +4,7 @@ import * as migration_20261215_095221_make_sap_user_id_optional from './20261215
 import * as migration_20261215_151459_principle_area_team from './20261215_151459_principle_area_team';
 import * as migration_20261215_161548_add_page_texts from './20261215_161548_add_page_texts';
 import * as migration_20261216_091723_add_portfolio_management from './20261216_091723_add_portfolio_management';
+import * as migration_20261216_093224_add_focus_areas from './20261216_093224_add_focus_areas';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261216_091723_add_portfolio_management.up,
     down: migration_20261216_091723_add_portfolio_management.down,
-    name: '20261216_091723_add_portfolio_management'
+    name: '20261216_091723_add_portfolio_management',
+  },
+  {
+    up: migration_20261216_093224_add_focus_areas.up,
+    down: migration_20261216_093224_add_focus_areas.down,
+    name: '20261216_093224_add_focus_areas'
   },
 ];
