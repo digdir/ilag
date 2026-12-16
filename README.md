@@ -111,7 +111,7 @@ The e2e tests seed and then delete a `dev@payloadcms.com` user in whatever
 database `DATABASE_URL` points at, so don't run them against anything but a
 local database.
 
-CI (`.github/workflows/ci.yml`) runs `pnpm check:format`, `pnpm lint`, `pnpm check:web`, `pnpm check:cms`, `pnpm test` and `pnpm test:e2e`
+CI (`.github/workflows/ci.yml`) runs `pnpm lint`, `pnpm check:web`, `pnpm check:cms`, `pnpm test` and `pnpm test:e2e`
 on every pull request to `main`, each against its own throwaway PostgreSQL.
 
 ## Login

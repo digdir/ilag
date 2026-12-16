@@ -15,5 +15,5 @@ while (!fs.existsSync(path.join(root, '.prettierrc.json'))) {
 
 const prettier = path.join(root, 'node_modules/prettier/bin/prettier.cjs')
 if (!fs.existsSync(prettier)) process.exit(0)
-// A file that can't be parsed yet is left as it is; CI checks the result.
+// A file that can't be parsed yet is left as it is.
 spawnSync(process.execPath, [prettier, '--write', '--ignore-unknown', file], { cwd: root })
