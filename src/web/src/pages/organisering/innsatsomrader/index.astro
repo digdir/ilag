@@ -1,0 +1,59 @@
+---
+import FocusAreaTable from '../../../components/innsatsomrader/FocusAreaTable.astro'
+import Markdown from '../../../components/Markdown.astro'
+import Layout from '../../../layouts/Layout.astro'
+import { getFocusAreas } from '../../../lib/cms/focusAreas'
+import { formatDate } from '../../../lib/dates'
+
+// A text about innsatsområder (IO-07) and a table of them (IO-01), as
+// administrators and redaktører fill them in.
+const { text, areas, updatedAt } = await getFocusAreas(Astro.request.headers.get('cookie'))
+const empty = !text?.trim() && !areas?.length
+---
+
+<Layout title="Innsatsområder — ilag" wide>
+  <div class="page">
+    <h1 class="ds-heading" data-size="lg">Innsatsområder</h1>
+    {
+      text?.trim() && (
+        <div class="text">
+          <Markdown text={text} />
+        </div>
+      )
+    }
+    <section aria-labelledby="innsatsomrader">
+      <h2 class="ds-heading" data-size="sm" id="innsatsomrader">Digdirs innsatsområder</h2>
+      {
+        areas?.length ? (
+          <FocusAreaTable areas={areas} labelledby="innsatsomrader" />
+        ) : (
+          <p class="ds-paragraph">Ingen innsatsområder er registrert ennå.</p>
+        )
+      }
+    </section>
+    {!empty && updatedAt && <p class="ds-paragraph updated" data-size="sm">Sist oppdatert {formatDate(updatedAt)}</p>}
+  </div>
+</Layout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+  }
+
+  /* The table uses the wide layout's full width; the text stays readable. */
+  .text {
+    max-width: 45rem;
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+  }
+
+  .updated {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

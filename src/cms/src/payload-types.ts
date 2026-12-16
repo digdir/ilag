@@ -144,6 +144,7 @@ export interface Config {
   globals: {
     styringsfundament: GovernanceFoundation;
     portefoljestyring: PortfolioManagement;
+    innsatsomrader: FocusAreas;
     forside: FrontPage;
     sidetekster: PageTexts;
     'payload-jobs-stats': PayloadJobsStat;
@@ -151,6 +152,7 @@ export interface Config {
   globalsSelect: {
     styringsfundament: StyringsfundamentSelect<false> | StyringsfundamentSelect<true>;
     portefoljestyring: PortefoljestyringSelect<false> | PortefoljestyringSelect<true>;
+    innsatsomrader: InnsatsomraderSelect<false> | InnsatsomraderSelect<true>;
     forside: ForsideSelect<false> | ForsideSelect<true>;
     sidetekster: SideteksterSelect<false> | SideteksterSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -1335,7 +1337,7 @@ export interface GovernanceFoundation {
         tag?: string | null;
         summary?: string | null;
         /**
-         * Vises bak «Les mer». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         * Vises bak «Les mer». Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
          */
         details?: string | null;
         /**
@@ -1349,7 +1351,7 @@ export interface GovernanceFoundation {
     | {
         title: string;
         /**
-         * Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         * Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet». Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
          */
         details?: string | null;
         id?: string | null;
@@ -1358,7 +1360,7 @@ export interface GovernanceFoundation {
   plan?: {
     title?: string | null;
     /**
-     * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+     * Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
      */
     text?: string | null;
     /**
@@ -1374,11 +1376,11 @@ export interface GovernanceFoundation {
       }[]
     | null;
   /**
-   * For eksempel én brukargruppe per punkt, og en tekst under. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   * For eksempel én brukargruppe per punkt, og en tekst under. Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
    */
   audiences?: string | null;
   /**
-   * For eksempel én rolle per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   * For eksempel én rolle per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
    */
   roles?: string | null;
   /**
@@ -1396,7 +1398,7 @@ export interface GovernanceFoundation {
 export interface PortfolioManagement {
   id: number;
   /**
-   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   * Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
    */
   text?: string | null;
   /**
@@ -1413,6 +1415,37 @@ export interface PortfolioManagement {
          * Kort om hva leseren finner der. Vises under lenken.
          */
         description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "innsatsomrader".
+ */
+export interface FocusAreas {
+  id: number;
+  /**
+   * Vises over tabellen med innsatsområdene. Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
+   */
+  text?: string | null;
+  /**
+   * Vises i en tabell under teksten, i samme rekkefølge som her.
+   */
+  areas?:
+    | {
+        name: string;
+        /**
+         * Kort om hvorfor innsatsområdet finnes.
+         */
+        purpose?: string | null;
+        /**
+         * Hva innsatsområdet skal oppnå, for eksempel ett mål per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…), lister med - eller 1., og overskrifter med ## først på linjen.
+         */
+        goals?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1570,6 +1603,25 @@ export interface PortefoljestyringSelect<T extends boolean = true> {
         label?: T;
         href?: T;
         description?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "innsatsomrader_select".
+ */
+export interface InnsatsomraderSelect<T extends boolean = true> {
+  text?: T;
+  areas?:
+    | T
+    | {
+        name?: T;
+        purpose?: T;
+        goals?: T;
         id?: T;
       };
   _status?: T;
