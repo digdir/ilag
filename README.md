@@ -188,6 +188,32 @@ pnpm --filter cms payload migrate:create
 
 and run `pnpm --filter cms payload migrate` on deploy with push disabled.
 
+## Telemetry
+
+Both apps send traces, metrics and logs with OpenTelemetry when
+`OTEL_EXPORTER_OTLP_ENDPOINT` is set, and nothing otherwise
+(`src/shared/src/telemetry.ts`). [`syncroot/README.md`](syncroot/README.md)
+describes it in tt02 and prod.
+
+Telemetry must not contain personal data. `src/shared/src/redact.ts` removes
+query strings, who a page is about, IP addresses, browsers, email addresses and
+values from the database before anything is sent. It can't recognise names in
+free text, so never log them. A new page or endpoint about a person needs a
+rule there.
+
+To see it locally, start Grafana with a collector, on
+<http://localhost:3001>:
+
+```bash
+podman run --rm -p 3001:3000 -p 4318:4318 docker.io/grafana/otel-lgtm
+```
+
+Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` and
+`OTEL_SERVICE_NAME=ilag-cms` to `src/cms/.env` and restart the CMS. The frontend
+sends only from its build: run
+`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 OTEL_SERVICE_NAME=ilag-web node --import ./telemetry.ts dist/server/entry.mjs`
+in `src/web` after `pnpm --filter web build`.
+
 ## Environment variables
 
 `pnpm setup` creates both `.env` files from the committed `.env.example`

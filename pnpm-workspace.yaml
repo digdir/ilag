@@ -3,6 +3,8 @@ packages:
 
 allowBuilds:
   esbuild: true
+  # Only prints a warning about version ranges. Comes with OpenTelemetry.
+  protobufjs: false
   sharp: true
   unrs-resolver: true
 

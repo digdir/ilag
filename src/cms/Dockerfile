@@ -6,7 +6,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY src/cms/package.json src/cms/
 COPY src/shared/package.json src/shared/
 COPY src/web/package.json src/web/
-RUN pnpm install --frozen-lockfile --filter cms
+RUN pnpm install --frozen-lockfile --filter cms...
+COPY src/shared src/shared
 COPY src/cms src/cms
 # NEXT_PUBLIC_SERVER_URL must not be set here: Next would bake it into the
 # build, and the URL differs per environment.

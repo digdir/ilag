@@ -23,10 +23,15 @@ configMapGenerator:
       - ENTRA_CLIENT_ID=c4827b3d-e778-4f2d-ae3c-9822f917f893
       # Administrators can add and remove the test data in the admin panel.
       - TEST_DATA=on
+      # To turn on telemetry, add OTEL_EXPORTER_OTLP_ENDPOINT with the address
+      # of the collector, here and in ilag-web-config (syncroot/README.md).
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
   - name: ilag-web-config
     literals:
       # Where the frontend's server reaches the CMS: the public name, through the edge.
       - CMS_URL=https://ilag.tt02.dis.altinn.cloud
+      # To turn on telemetry, add OTEL_EXPORTER_OTLP_ENDPOINT, as above.
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 patches:
   - target:

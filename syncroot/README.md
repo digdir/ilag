@@ -125,6 +125,37 @@ info.altinn.no, and reuses a result for 15 seconds. The frontend's probes
 open a TCP connection instead of reading it: otherwise a CMS that is down
 would take the frontend's pod out too, and with it the message to visitors.
 
+## Telemetry
+
+The CMS and the frontend send traces, metrics and logs with OpenTelemetry, as
+`ilag-cms` and `ilag-web`. It is off until `OTEL_EXPORTER_OTLP_ENDPOINT` is
+set. Add it to `ilag-cms-config` and `ilag-web-config` in the overlay, with the
+address of the collector to use:
+
+```yaml
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector>:4317
+```
+
+`OTEL_EXPORTER_OTLP_PROTOCOL` beside it is `grpc`; change it to
+`http/protobuf` for a collector that takes HTTP.
+`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` set to
+`none` turns one of them off. An export that fails is written to the pod's log
+and doesn't affect ilag.
+
+For a dashboard:
+
+| Metric | Shows |
+| --- | --- |
+| `http.server.request.duration` | Requests, errors and response time, by `http.route` and `http.response.status_code` |
+| `http.client.request.duration` | The frontend's calls to the CMS |
+| `db.client.operation.duration` | Queries to the database |
+| `db.client.connection.count`, `db.client.connection.pending_requests` | The CMS's connections to the database |
+| `nodejs.eventloop.utilization`, `nodejs.eventloop.delay.p99` | How busy the process is |
+| `v8js.memory.heap.used` | Memory |
+
+Health checks and static files are left out, and only warnings and errors are
+sent as logs. What is removed first, as personal data, is in the root README.
+
 ## Secrets
 
 The `ExternalSecret` in `platform.yaml` copies these from the Key Vault the

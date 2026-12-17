@@ -39,6 +39,17 @@ spec:
           envFrom:
             - configMapRef:
                 name: ilag-web-config
+          env:
+            # Telemetry (syncroot/README.md). Off until the overlay sets
+            # OTEL_EXPORTER_OTLP_ENDPOINT.
+            - name: OTEL_SERVICE_NAME
+              value: ilag-web
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: k8s.pod.uid=$(POD_UID)
           resources:
             requests:
               cpu: 100m
