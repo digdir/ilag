@@ -1,0 +1,33 @@
+---
+import { formatDate } from '../../lib/dates'
+import Markdown from '../Markdown.astro'
+
+interface Props {
+  title: string
+  /** Markdown from the admin panel; none until it is published. */
+  text: string | null | undefined
+  updatedAt?: string | null
+}
+
+// The content of a page with a statement about ilag (NF-14).
+const { title, text, updatedAt } = Astro.props
+const empty = !text?.trim()
+---
+
+<div class="page">
+  <h1 class="ds-heading" data-size="lg">{title}</h1>
+  {empty ? <p class="ds-paragraph">{title}en er ikke klar ennå.</p> : <Markdown text={text} headings />}
+  {!empty && updatedAt && <p class="ds-paragraph updated" data-size="sm">Sist oppdatert {formatDate(updatedAt)}</p>}
+</div>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+  }
+
+  .updated {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { describe, expect, it } from 'vitest'
 
+import MenuItem from '../src/components/MenuItem.astro'
 import SiteHeader from '../src/components/SiteHeader.astro'
 import { parse } from './dom'
 
@@ -96,10 +97,19 @@ describe('site header', () => {
     })
 
     it('shows pages not built yet without a link', async () => {
+      const container = await AstroContainer.create()
+      const page = parse(await container.renderToString(MenuItem, { props: { label: 'Ny side', soon: true } }))
+
+      expect(page.getByText('Ny side').textContent).toBe('Ny side (kommer snart)')
+      expect(page.queryByRole('link')).toBeNull()
+    })
+
+    it('NF-14: links to the statements about ilag under Om tjenesten', async () => {
       const page = await render({ user: kari, pathname: '/' })
 
-      expect(page.getByText('Tilgjengelighetserklæring').textContent).toBe('Tilgjengelighetserklæring (kommer snart)')
-      expect(page.queryByRole('link', { name: /Tilgjengelighetserklæring/ })).toBeNull()
+      const about = page.getByRole('heading', { name: 'Om tjenesten' }).closest('section')!
+      const links = [...about.querySelectorAll('a')].map((link) => link.getAttribute('href'))
+      expect(links).toEqual(['/personvernerklaering', '/tilgjengelighetserklaering'])
     })
 
     it("opens the footer's «Meld fra om feil» dialog", async () => {

@@ -1,5 +1,5 @@
 ---
-import { isWithin, mainMenu } from '../lib/navigation'
+import { isWithin, mainMenu, STATEMENTS } from '../lib/navigation'
 import MenuItem from './MenuItem.astro'
 
 interface Props {
@@ -34,7 +34,11 @@ const { pathname } = Astro.props
       <h3>Om tjenesten</h3>
       <ul>
         <MenuItem label="Meld fra om feil" opens="meld-fra" />
-        <MenuItem label="Tilgjengelighetserklæring" soon />
+        {
+          STATEMENTS.map(({ label, href }) => (
+            <MenuItem label={label} href={href} current={isWithin(pathname, href)} />
+          ))
+        }
       </ul>
     </section>
   </div>

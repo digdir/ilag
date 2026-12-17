@@ -9,6 +9,7 @@ import * as migration_20261216_111830_add_tool_responsible from './20261216_1118
 import * as migration_20261217_072025_add_hr_role from './20261217_072025_add_hr_role';
 import * as migration_20261217_095003_add_concept_source from './20261217_095003_add_concept_source';
 import * as migration_20261217_113637_add_new_team_feedback from './20261217_113637_add_new_team_feedback';
+import * as migration_20261217_123238_add_statements from './20261217_123238_add_statements';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261217_113637_add_new_team_feedback.up,
     down: migration_20261217_113637_add_new_team_feedback.down,
-    name: '20261217_113637_add_new_team_feedback'
+    name: '20261217_113637_add_new_team_feedback',
+  },
+  {
+    up: migration_20261217_123238_add_statements.up,
+    down: migration_20261217_123238_add_statements.down,
+    name: '20261217_123238_add_statements'
   },
 ];

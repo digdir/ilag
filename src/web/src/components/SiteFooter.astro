@@ -3,9 +3,10 @@ import FeedbackFailed from './feedback/FeedbackFailed.astro'
 import FeedbackForm from './feedback/FeedbackForm.astro'
 import FeedbackThanks from './feedback/FeedbackThanks.astro'
 import { FEEDBACK_SENT, feedbackOwner } from '../lib/feedback'
+import { STATEMENTS } from '../lib/navigation'
 
 interface Props {
-  /** Without a logged-in user (the login page) there is nothing to report from. */
+  /** Without a logged-in user (the login page) there is nothing to report from, and no page to link to (NF-11). */
   signedIn: boolean
   url: URL
   /** The page's title, so the report says what it is about. */
@@ -37,6 +38,14 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
           Meld fra om feil
         </button>
       )
+    }
+    {
+      signedIn &&
+        STATEMENTS.map(({ label, href }) => (
+          <a class="ds-link" data-size="sm" href={href}>
+            {label}
+          </a>
+        ))
     }
   </div>
   {

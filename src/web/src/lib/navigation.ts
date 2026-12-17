@@ -43,6 +43,12 @@ export const NAV: NavGroup[] = [
   },
 ]
 
+/** The statements about ilag (NF-14), under «Om tjenesten» in the menu and the palette, and in the footer. */
+export const STATEMENTS = [
+  { label: 'Personvernerklæring', href: '/personvernerklaering' },
+  { label: 'Tilgjengelighetserklæring', href: '/tilgjengelighetserklaering' },
+]
+
 /** Whether `pathname` is `path` or a page below it. */
 export const isWithin = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`)

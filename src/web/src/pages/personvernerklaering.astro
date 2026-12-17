@@ -1,0 +1,11 @@
+---
+import StatementPage from '../components/erklaering/StatementPage.astro'
+import Layout from '../layouts/Layout.astro'
+import { getPrivacyStatement } from '../lib/cms/statements'
+
+const { text, updatedAt } = await getPrivacyStatement(Astro.request.headers.get('cookie'))
+---
+
+<Layout title="Personvernerklæring — ilag">
+  <StatementPage title="Personvernerklæring" text={text} updatedAt={updatedAt} />
+</Layout>

@@ -1,4 +1,5 @@
 ---
+import { STATEMENTS } from '../lib/navigation'
 import { paletteGroups } from '../lib/palette'
 
 const ID = 'hurtignavigering'
@@ -57,6 +58,13 @@ const groups = paletteGroups()
       <a class="option" role="option" aria-selected="false" id={`${ID}-meld-fra`} href="/meld-fra" tabindex="-1" data-opens="meld-fra">
         <span class="title">Meld fra om feil</span>
       </a>
+      {
+        STATEMENTS.map((page, p) => (
+          <a class="option" role="option" aria-selected="false" id={`${ID}-om-${p}`} href={page.href} tabindex="-1">
+            <span class="title">{page.label}</span>
+          </a>
+        ))
+      }
     </div>
     <div class="group" role="group" aria-labelledby={`${ID}-treff`} data-hits hidden>
       <div class="group-label" role="presentation" id={`${ID}-treff`}>Team, enheter, folk og mer</div>

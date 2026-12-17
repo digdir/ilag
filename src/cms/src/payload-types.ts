@@ -148,6 +148,8 @@ export interface Config {
     innsatsomrader: FocusAreas;
     forside: FrontPage;
     sidetekster: PageTexts;
+    personvernerklaering: PrivacyStatement;
+    tilgjengelighetserklaering: AccessibilityStatement;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -156,6 +158,8 @@ export interface Config {
     innsatsomrader: InnsatsomraderSelect<false> | InnsatsomraderSelect<true>;
     forside: ForsideSelect<false> | ForsideSelect<true>;
     sidetekster: SideteksterSelect<false> | SideteksterSelect<true>;
+    personvernerklaering: PersonvernerklaeringSelect<false> | PersonvernerklaeringSelect<true>;
+    tilgjengelighetserklaering: TilgjengelighetserklaeringSelect<false> | TilgjengelighetserklaeringSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -1564,6 +1568,34 @@ export interface PageTexts {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personvernerklaering".
+ */
+export interface PrivacyStatement {
+  id: number;
+  /**
+   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   */
+  text?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tilgjengelighetserklaering".
+ */
+export interface AccessibilityStatement {
+  id: number;
+  /**
+   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   */
+  text?: string | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -1733,6 +1765,28 @@ export interface SideteksterSelect<T extends boolean = true> {
     | {
         intro?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personvernerklaering_select".
+ */
+export interface PersonvernerklaeringSelect<T extends boolean = true> {
+  text?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tilgjengelighetserklaering_select".
+ */
+export interface TilgjengelighetserklaeringSelect<T extends boolean = true> {
+  text?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
