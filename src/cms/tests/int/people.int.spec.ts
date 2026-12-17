@@ -172,7 +172,7 @@ describe('People and locations', () => {
     await expect(payload.find({ collection: 'lokasjoner', overrideAccess: false })).rejects.toThrow()
   })
 
-  it('NF-07: only the import can change people', async () => {
+  it('NF-07: never lets an employee create, change or delete people (HR: hr.int.spec.ts)', async () => {
     const created = await payload.create({ collection: 'personer', data: person(9) })
 
     await expect(

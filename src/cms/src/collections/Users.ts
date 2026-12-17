@@ -103,6 +103,9 @@ export const Users: CollectionConfig = {
         { label: 'Administrator', value: 'admin' },
         // Maintains shared content, such as tools, principles and concepts.
         { label: 'Redaktør', value: 'editor' },
+        // Maintains what ilag registers about units and people beside the
+        // import, such as a unit's leader and a person's photo.
+        { label: 'HR', value: 'hr' },
         // May call the import endpoints and nothing else (ADR-0003).
         { label: 'Integrasjon', value: 'integration' },
       ],

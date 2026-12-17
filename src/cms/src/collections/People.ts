@@ -1,15 +1,20 @@
 import type { CollectionConfig } from 'payload'
 
+import { importOnly } from '../access/fields'
+import { canEditOrganisation } from '../access/isHr'
 import { isSignedIn } from '../access/isSignedIn'
-import { hiddenUnlessAdmin } from '../access/adminMenu'
+import { hiddenUnlessOrganisationEditor } from '../access/adminMenu'
 import { importEndpoints } from '../imports/endpoints'
 import type { SearchSubtitle } from '../search/subtitle'
 import { collectionGroups } from './groups'
 
 // Employees and contractors, imported from Digdir's authoritative source
 // (NF-07). The import writes through the Local API, which bypasses access
-// control, so nobody can change people through the admin panel or the
-// REST/GraphQL API.
+// control. Nobody can create or delete people through the admin panel or the
+// REST/GraphQL API, or change what the import sets: those fields are
+// `importOnly`. Administrators and HR set what the file doesn't have, such as
+// the photo. A new field the import sets needs `importOnly` too; one without
+// it is one they may change.
 //
 // The import matches people on employeeNumber. It stores the manager's employee
 // number, the location's code and the units' IDs as they come from the
@@ -30,8 +35,8 @@ export const People: CollectionConfig = {
   },
   admin: {
     group: collectionGroups.organisation,
-    // Only administrators see it in the admin panel's menu.
-    hidden: hiddenUnlessAdmin,
+    // Only administrators and HR see it in the admin panel's menu.
+    hidden: hiddenUnlessOrganisationEditor,
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'title', 'units', 'location', 'isEmployee', 'active'],
   },
@@ -42,7 +47,7 @@ export const People: CollectionConfig = {
   access: {
     read: ({ req }) => isSignedIn(req.user),
     create: () => false,
-    update: () => false,
+    update: ({ req }) => canEditOrganisation(req.user),
     delete: () => false,
   },
   defaultSort: ['lastName', 'firstName'],
@@ -50,11 +55,13 @@ export const People: CollectionConfig = {
     {
       name: 'firstName',
       type: 'text',
+      access: { update: importOnly },
       required: true,
     },
     {
       name: 'lastName',
       type: 'text',
+      access: { update: importOnly },
       required: true,
     },
     {
@@ -78,6 +85,7 @@ export const People: CollectionConfig = {
       // the address, and comes back as a new person beside the old one.
       name: 'email',
       type: 'email',
+      access: { update: importOnly },
       required: true,
       index: true,
     },
@@ -86,6 +94,7 @@ export const People: CollectionConfig = {
       // project belong to the membership, not to the person.
       name: 'title',
       type: 'text',
+      access: { update: importOnly },
     },
     {
       // The employee number in SAP (PERNR); the import matches on it. It stays
@@ -93,6 +102,7 @@ export const People: CollectionConfig = {
       // contractor becomes an employee. Managers refer to it.
       name: 'employeeNumber',
       type: 'text',
+      access: { update: importOnly },
       required: true,
       unique: true,
     },
@@ -104,23 +114,27 @@ export const People: CollectionConfig = {
       // matched on employeeNumber.
       name: 'externalId',
       type: 'text',
+      access: { update: importOnly },
     },
     {
       // The manager's employeeNumber, as it comes from the source.
       name: 'managerEmployeeNumber',
       type: 'text',
+      access: { update: importOnly },
       index: true,
     },
     {
       // Personalleder, set from managerEmployeeNumber.
       name: 'manager',
       type: 'relationship',
+      access: { update: importOnly },
       relationTo: 'personer',
     },
     {
       // The location's code, such as «LEI», as it comes from the source.
       name: 'locationCode',
       type: 'text',
+      access: { update: importOnly },
       required: true,
       index: true,
     },
@@ -128,6 +142,7 @@ export const People: CollectionConfig = {
       // Set from locationCode, matched on the location's code.
       name: 'location',
       type: 'relationship',
+      access: { update: importOnly },
       relationTo: 'lokasjoner',
     },
     {
@@ -135,12 +150,14 @@ export const People: CollectionConfig = {
       // belong to more than one unit (FO-02).
       name: 'externalUnitIds',
       type: 'text',
+      access: { update: importOnly },
       hasMany: true,
     },
     {
       // Set from externalUnitIds.
       name: 'units',
       type: 'relationship',
+      access: { update: importOnly },
       relationTo: 'enheter',
       hasMany: true,
     },
@@ -148,6 +165,7 @@ export const People: CollectionConfig = {
       // Employee or contractor.
       name: 'isEmployee',
       type: 'checkbox',
+      access: { update: importOnly },
       required: true,
       defaultValue: false,
     },
@@ -156,14 +174,18 @@ export const People: CollectionConfig = {
       // deleted, so their history in teams survives.
       name: 'active',
       type: 'checkbox',
+      access: { update: importOnly },
       required: true,
       defaultValue: true,
     },
     {
       name: 'mobile',
       type: 'text',
+      access: { update: importOnly },
     },
     {
+      // Not in the file. Set by an administrator or HR; the import never
+      // changes it.
       name: 'photo',
       type: 'upload',
       relationTo: 'medier',
