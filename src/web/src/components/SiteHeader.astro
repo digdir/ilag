@@ -30,7 +30,7 @@ const { user, pathname, colorScheme = 'auto' } = Astro.props
         <>
           {/* Wide screens; narrow ones have it in the Søk panel. */}
           <div class="inline-search">
-            <SiteSearch id="site-search" />
+            <SiteSearch id="site-search" shortcutHint />
           </div>
           <div class="actions">
             {/* For checking pages in dark and light mode while developing, not

@@ -5,9 +5,11 @@ interface Props {
   /** The field's id; the header has one search for wide screens and one in a panel. */
   id: string
   autofocus?: boolean
+  /** Show «Ctrl K» in the empty field, the shortcut for the palette (FS-09). */
+  shortcutHint?: boolean
 }
 
-const { id, autofocus } = Astro.props
+const { id, autofocus, shortcutHint } = Astro.props
 const listId = `${id}-treff`
 ---
 
@@ -33,15 +35,15 @@ const listId = `${id}-treff`
     />
     <u-datalist id={listId} data-nofilter data-sr-singular="%d treff" data-sr-plural="%d treff" data-sr-of="av"
     ></u-datalist>
+    {/* For sight only; the palette's script makes it «⌘ K» on a Mac. */}
+    {shortcutHint && <kbd class="shortcut" aria-hidden="true" title="Gå til med tastaturet" data-shortcut>Ctrl K</kbd>}
   </div>
   <button class="ds-button" data-color="neutral" type="submit">Søk</button>
 </form>
 
 <script>
+  import { fetchHits, SEARCH_DELAY_MS } from '../lib/siteSearch'
   import type { SearchHit } from '../types/search'
-
-  // A short pause after the last key, so a fast typist sends one search.
-  const DELAY_MS = 200
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-site-search]')) {
     const input = form.querySelector('input')!
@@ -76,9 +78,7 @@ const listId = `${id}-treff`
 
     const search = async (query: string, signal: AbortSignal): Promise<SearchHit[]> => {
       try {
-        const response = await fetch(`/sok.json?q=${encodeURIComponent(query)}`, { signal })
-        if (!response.ok) throw new Error(String(response.status))
-        const found: SearchHit[] = await response.json()
+        const found = await fetchHits(query, signal)
         if (found.length) list.replaceChildren(...found.map(option))
         else status('Ingen treff')
         return found
@@ -99,7 +99,7 @@ const listId = `${id}-treff`
       if (query.length < min) return status(`Skriv minst ${min} tegn`)
       status('Søker …')
       const { signal } = (pending = new AbortController())
-      hits = new Promise((done) => (timer = setTimeout(() => done(search(query, signal)), DELAY_MS)))
+      hits = new Promise((done) => (timer = setTimeout(() => done(search(query, signal)), SEARCH_DELAY_MS)))
     })
 
     // A click on a hit, or Enter on a highlighted one, goes to its page.
@@ -147,6 +147,30 @@ const listId = `${id}-treff`
   .ds-button {
     padding-inline: var(--ds-size-5);
     border-radius: 0 9999px 9999px 0;
+  }
+
+  /* At the end of the empty field, gone once you type or focus it. */
+  .shortcut {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--ds-size-4);
+    translate: 0 -50%;
+    padding: 0 var(--ds-size-1);
+    border: 1px solid var(--ds-color-neutral-border-subtle);
+    border-radius: var(--ds-border-radius-sm);
+    color: var(--ds-color-neutral-text-subtle);
+    font: inherit;
+    font-size: 0.75rem;
+    pointer-events: none;
+  }
+
+  /* Room for it, so the placeholder doesn't run under it. */
+  .ds-input:has(~ .shortcut) {
+    padding-inline-end: var(--ds-size-15);
+  }
+
+  .ds-input:is(:focus, :not(:placeholder-shown)) ~ .shortcut {
+    display: none;
   }
 
   u-datalist {
