@@ -78,9 +78,13 @@ test.describe('Full stack', () => {
     await expect(page).toHaveURL('http://localhost:4321/verktoy/verktoykasse')
     await page.waitForLoadState('load')
 
-    // Esc closes it again, without going anywhere.
+    // It says so when nothing matches, rather than showing an empty list.
     await page.keyboard.press('Control+k')
     await expect(palette).toBeVisible()
+    await page.keyboard.type('xyzzy')
+    await expect(palette.getByText('Ingen treff', { exact: true })).toBeVisible()
+
+    // Esc closes it again, without going anywhere.
     await page.keyboard.press('Escape')
     await expect(palette).toBeHidden()
     await expect(page).toHaveURL('http://localhost:4321/verktoy/verktoykasse')

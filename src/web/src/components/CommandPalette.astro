@@ -64,8 +64,9 @@ const groups = paletteGroups()
       <div class="group-label" role="presentation" id={`${ID}-treff`}>Team, enheter, folk og mer</div>
     </div>
   </div>
-  <p class="status" data-status hidden></p>
-  {/* What screen readers hear as the list changes. */}
+  {/* What the search is doing, or that nothing matched; screen readers hear it too. */}
+  <p class="status" role="status" data-status hidden></p>
+  {/* The number of hits, for screen readers, as the list changes. */}
   <p class="ds-sr-only" role="status" data-live></p>
   <p class="keys" aria-hidden="true">
     <span><kbd>↑</kbd><kbd>↓</kbd> velg</span>
@@ -111,12 +112,13 @@ const groups = paletteGroups()
     }
 
     // After the list changes: keep the picked option if it is still there,
-    // or else pick the first, so Enter goes to the best match.
-    const settle = () => {
+    // or else pick the first, so Enter goes to the best match. Screen readers
+    // hear the count once the search has answered, not while it is pending.
+    const settle = (searching = false) => {
       const shown = visible()
       const current = active()
       setActive(input.value.trim() ? (current && shown.includes(current) ? current : shown[0]) : undefined)
-      live.textContent = input.value.trim() ? (shown.length ? `${shown.length} treff` : 'Ingen treff') : ''
+      if (!searching) live.textContent = input.value.trim() && shown.length ? `${shown.length} treff` : ''
     }
 
     const hitOption = (hit: SearchHit, index: number) => {
@@ -152,7 +154,9 @@ const groups = paletteGroups()
       clearTimeout(timer)
       pending?.abort()
       showHits([])
-      showStatus('')
+      // Says what the search is doing, as the header search does, so an empty
+      // search doesn't look like no search.
+      showStatus(query && query.length < min ? `Skriv minst ${min} tegn for å søke etter team, enheter og folk` : '')
       if (query.length >= min) {
         showStatus('Søker …')
         const { signal } = (pending = new AbortController())
@@ -160,14 +164,15 @@ const groups = paletteGroups()
           try {
             const hits = await fetchHits(query, signal)
             showHits(hits)
-            showStatus('')
+            const pagesShown = visible().length > hits.length
+            showStatus(hits.length ? '' : pagesShown ? 'Ingen team, enheter, folk eller verktøy passer' : 'Ingen treff')
           } catch {
             if (!signal.aborted) showStatus('Søket virker ikke akkurat nå')
           }
           if (!signal.aborted) settle()
         }, SEARCH_DELAY_MS)
       }
-      settle()
+      settle(query.length >= min)
     }
 
     const open = () => {
