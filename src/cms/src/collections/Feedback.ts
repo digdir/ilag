@@ -15,8 +15,12 @@ export const FEEDBACK_CATEGORIES = [
   // Only on a team's page (TB-06): from the icon by the visitor's own name,
   // and in the general form there, so these are easy to find.
   { value: 'medlemskap', label: 'Medlemskap' },
+  // Only from the button on Teamoversikt (TB-07), with the team in `newTeam`.
+  { value: 'nytt-team', label: 'Nytt team' },
   { value: 'annet', label: 'Annet' },
 ] as const
+
+const NEW_TEAM = 'nytt-team'
 
 // The owner of the content (TB-02): teameier and teamleder for a team,
 // enhetsleder for a unit, administrators for everything else.
@@ -39,10 +43,20 @@ const ownedOrReported: Access = async (args) => {
 }
 
 // Whoever sends it can't choose the reporter or the status. The reporter is
-// stored only when they may be contacted (TB-05).
+// stored only when they may be contacted (TB-05), which whoever reports a new
+// team always may (TB-07). A new team is never about a team or unit in ilag, so
+// only the administrators get it (TB-02).
 const setReporterAndStatus: CollectionBeforeChangeHook = ({ data, operation, req }) => {
   if (operation !== 'create') return data
-  return { ...data, reporter: data.contactMe ? req.user?.id : null, status: 'ny' }
+  const isNewTeam = data.category === NEW_TEAM
+  const contactMe = isNewTeam || Boolean(data.contactMe)
+  return {
+    ...data,
+    ...(isNewTeam ? { team: null, unit: null } : { newTeam: undefined }),
+    contactMe,
+    reporter: contactMe ? req.user?.id : null,
+    status: 'ny',
+  }
 }
 
 // Errors and gaps reported from a page in the frontend (TB-01). Read by the
@@ -89,6 +103,56 @@ export const Feedback: CollectionConfig = {
       required: true,
       maxLength: 5000,
       access: { update: adminOnly },
+    },
+    {
+      // The team to create, reported from Teamoversikt (TB-07). An
+      // administrator creates it; nothing here does.
+      name: 'newTeam',
+      label: 'Nytt team',
+      type: 'group',
+      access: { update: adminOnly },
+      admin: { condition: (data) => data?.category === NEW_TEAM },
+      fields: [
+        {
+          name: 'name',
+          label: 'Navn på teamet',
+          type: 'text',
+          required: true,
+          maxLength: 200,
+        },
+        {
+          name: 'owner',
+          label: 'Teameier',
+          type: 'relationship',
+          relationTo: 'personer',
+          required: true,
+        },
+        {
+          name: 'lead',
+          label: 'Teamleder',
+          type: 'relationship',
+          relationTo: 'personer',
+        },
+        {
+          name: 'members',
+          label: 'Teammedlemmer',
+          type: 'relationship',
+          relationTo: 'personer',
+          hasMany: true,
+        },
+        {
+          name: 'teamType',
+          label: 'Teamtype',
+          type: 'relationship',
+          relationTo: 'teamtyper',
+        },
+        {
+          name: 'description',
+          label: 'Kort beskrivelse',
+          type: 'textarea',
+          maxLength: 5000,
+        },
+      ],
     },
     {
       // TB-03: the owner of the content and administrators set it.

@@ -7,6 +7,7 @@ import * as migration_20261216_091723_add_portfolio_management from './20261216_
 import * as migration_20261216_093224_add_focus_areas from './20261216_093224_add_focus_areas';
 import * as migration_20261216_111830_add_tool_responsible from './20261216_111830_add_tool_responsible';
 import * as migration_20261217_072025_add_hr_role from './20261217_072025_add_hr_role';
+import * as migration_20261217_094856_add_new_team_feedback from './20261217_094856_add_new_team_feedback';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261217_072025_add_hr_role.up,
     down: migration_20261217_072025_add_hr_role.down,
-    name: '20261217_072025_add_hr_role'
+    name: '20261217_072025_add_hr_role',
+  },
+  {
+    up: migration_20261217_094856_add_new_team_feedback.up,
+    down: migration_20261217_094856_add_new_team_feedback.down,
+    name: '20261217_094856_add_new_team_feedback'
   },
 ];

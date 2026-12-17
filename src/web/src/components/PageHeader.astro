@@ -11,20 +11,32 @@ interface Props {
 const { title, intro } = Astro.props
 ---
 
+<!-- A button for the page goes in the slot, beside the heading. -->
 <header>
-  <h1 class="ds-heading" data-size="lg">{title}</h1>
-  {intro?.trim() && <p class="ds-paragraph">{intro.trim()}</p>}
+  <div class="text">
+    <h1 class="ds-heading" data-size="lg">{title}</h1>
+    {intro?.trim() && <p class="ds-paragraph">{intro.trim()}</p>}
+  </div>
+  <slot />
 </header>
 
 <style>
   header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-4) var(--ds-size-6);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .text {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
     max-width: 45rem;
   }
 
-  header > * {
+  .text > * {
     margin: 0;
   }
 

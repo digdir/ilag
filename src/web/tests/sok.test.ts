@@ -5,9 +5,10 @@ import { GET } from '../src/pages/sok.json'
 import { cookie, json } from './teams'
 
 // The search in the header asks /sok.json, which asks the CMS's search index.
-const get = async (q: string | null) => {
+const get = async (q: string | null, type?: string) => {
   const url = new URL('http://localhost/sok.json')
   if (q !== null) url.searchParams.set('q', q)
+  if (type) url.searchParams.set('type', type)
   const request = new Request(url, { headers: { cookie } })
   const response = await GET({ url, request } as unknown as APIContext)
   return { response, hits: await response.json() }
@@ -64,18 +65,30 @@ describe('search (FS-01)', () => {
 
     const { hits: found } = await get('te')
     expect(found).toEqual([
-      { title: 'Team Skjemabygger', subtitle: 'Produktteam', kindLabel: 'Team', url: '/organisering/team/7' },
-      { title: 'Produktteam', subtitle: null, kindLabel: 'Teamtype', url: '/organisering/team/typer/1' },
+      { id: 7, title: 'Team Skjemabygger', subtitle: 'Produktteam', kindLabel: 'Team', url: '/organisering/team/7' },
+      { id: 1, title: 'Produktteam', subtitle: null, kindLabel: 'Teamtype', url: '/organisering/team/typer/1' },
       {
+        id: 3,
         title: 'Fellesløsninger',
         subtitle: 'Divisjon',
         kindLabel: 'Enhet',
         url: '/organisering/linjeorganisasjon/3',
       },
-      { title: 'Kari Nordmann', subtitle: 'Seniorrådgiver', kindLabel: 'Person', url: '/folk/12' },
-      { title: 'Teamleder', subtitle: null, kindLabel: 'Rolle', url: '/organisering/roller/2' },
-      { title: 'OKR', subtitle: 'Metode', kindLabel: 'Verktøy', url: '/verktoy/verktoykasse/4' },
+      { id: 12, title: 'Kari Nordmann', subtitle: 'Seniorrådgiver', kindLabel: 'Person', url: '/folk/12' },
+      { id: 2, title: 'Teamleder', subtitle: null, kindLabel: 'Rolle', url: '/organisering/roller/2' },
+      { id: 4, title: 'OKR', subtitle: 'Metode', kindLabel: 'Verktøy', url: '/verktoy/verktoykasse/4' },
     ])
+  })
+
+  it('TB-07: asks for one type only, and ignores a type that does not exist', async () => {
+    const fetchMock = vi.fn(async (_url: string) => json({ docs: [] }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await get('kari', 'personer')
+    await get('kari', 'tull')
+
+    const types = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams.get('where[doc.relationTo][equals]'))
+    expect(types).toEqual(['personer', null])
   })
 
   it('leaves out a subtitle that only repeats the type', async () => {

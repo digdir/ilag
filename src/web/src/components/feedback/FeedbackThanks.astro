@@ -1,0 +1,32 @@
+---
+interface Props {
+  dialogId: string
+  /** Who got it, as in «sendt til administratorene i ilag». */
+  recipient: string
+}
+
+const { dialogId, recipient } = Astro.props
+---
+
+<!-- Shown by sendInDialog once the form is sent, until the visitor closes the dialog. -->
+<div class="thanks" data-step="thanks" hidden>
+  <div class="ds-alert" data-color="success" role="status">
+    <p class="ds-paragraph">Takk! Tilbakemeldingen er sendt til {recipient}.</p>
+  </div>
+  <button class="ds-button" type="button" command="close" commandfor={dialogId}>
+    Lukk
+  </button>
+</div>
+
+<style>
+  .thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-size-6);
+  }
+
+  .thanks[hidden] {
+    display: none;
+  }
+</style>

@@ -620,8 +620,16 @@ export interface User {
  */
 export interface Feedback {
   id: number;
-  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'medlemskap' | 'annet';
+  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'medlemskap' | 'nytt-team' | 'annet';
   text: string;
+  newTeam?: {
+    name: string;
+    owner: number | Person;
+    lead?: (number | null) | Person;
+    members?: (number | Person)[] | null;
+    teamType?: (number | null) | TeamType;
+    description?: string | null;
+  };
   status: 'ny' | 'under-arbeid' | 'rettet' | 'avvist';
   page: string;
   team?: (number | null) | Team;
@@ -1195,6 +1203,16 @@ export interface BrukereSelect<T extends boolean = true> {
 export interface TilbakemeldingerSelect<T extends boolean = true> {
   category?: T;
   text?: T;
+  newTeam?:
+    | T
+    | {
+        name?: T;
+        owner?: T;
+        lead?: T;
+        members?: T;
+        teamType?: T;
+        description?: T;
+      };
   status?: T;
   page?: T;
   team?: T;

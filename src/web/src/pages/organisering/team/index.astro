@@ -1,5 +1,6 @@
 ---
 import ListFilter from '../../../components/ListFilter.astro'
+import NewTeamDialog from '../../../components/team/NewTeamDialog.astro'
 import TeamCard from '../../../components/team/TeamCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
@@ -24,7 +25,9 @@ const chips = [
 
 <Layout title="Teamoversikt — ilag" wide>
   <div class="page">
-    <PageHeader title="Teamoversikt" intro={texts.teams?.intro} />
+    <PageHeader title="Teamoversikt" intro={texts.teams?.intro}>
+      <NewTeamDialog teamTypes={types} />
+    </PageHeader>
     {
       teams.length ? (
         <>

@@ -1,0 +1,75 @@
+---
+import { PayloadSDKError } from '@ilag/shared'
+
+import NewTeamForm from '../../../components/team/NewTeamForm.astro'
+import Layout from '../../../layouts/Layout.astro'
+import { sendNewTeam } from '../../../lib/cms/feedback'
+import { getPeopleByIds } from '../../../lib/cms/people'
+import { getTeamTypes } from '../../../lib/cms/teamTypes'
+import { FEEDBACK_SENT } from '../../../lib/feedback'
+
+// Receives the form in the dialog on Teamoversikt (TB-07). The CMS stores who
+// sent it and gives it to the administrators. Shown as a page of its own when
+// sending fails, with what was filled in, or when opened directly.
+const cookie = Astro.request.headers.get('cookie')
+const overview = '/organisering/team'
+
+let error: string | null = null
+let name = ''
+let description = ''
+let owner: number | undefined
+let lead: number | undefined
+let members: number[] = []
+let teamType: number | undefined
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  const text = (field: string) => String(form.get(field) ?? '').trim()
+  const ids = (field: string) =>
+    form.getAll(field).flatMap((value) => (/^\d+$/.test(String(value)) ? [Number(value)] : []))
+  name = text('name')
+  description = text('description')
+  owner = ids('owner')[0]
+  lead = ids('lead')[0]
+  members = [...new Set(ids('members'))]
+  teamType = ids('teamType')[0]
+  if (!name || owner === undefined) {
+    Astro.response.status = 400
+    error = 'Skriv navnet på teamet, og velg hvem som er eier.'
+  } else {
+    try {
+      const newTeam = { name, owner, lead, members, teamType, description: description || undefined }
+      await sendNewTeam(newTeam, overview, cookie)
+      // Back to the overview, where the footer thanks for it.
+      return Astro.redirect(`${overview}?${FEEDBACK_SENT}`, 303)
+    } catch (e) {
+      if (!(e instanceof PayloadSDKError)) throw e
+      Astro.response.status = e.status >= 500 ? 502 : 400
+      error = 'Meldingen ble ikke sendt. Prøv igjen om litt.'
+    }
+  }
+}
+
+const picked = [owner, lead, ...members].filter((id) => id !== undefined)
+const [teamTypes, people] = await Promise.all([getTeamTypes(cookie), getPeopleByIds([...new Set(picked)], cookie)])
+const named = (ids: (number | undefined)[]) => people.filter((p) => ids.includes(p.id))
+---
+
+<Layout title="Meld fra om nytt team — ilag" current="Meld fra om nytt team">
+  <h1 class="ds-heading" data-size="xl">Meld fra om nytt team</h1>
+  {
+    error && (
+      <div class="ds-alert" data-color="danger" role="alert">
+        <p class="ds-paragraph">{error}</p>
+      </div>
+    )
+  }
+  <NewTeamForm
+    teamTypes={teamTypes}
+    name={name}
+    owner={named([owner])}
+    lead={named([lead])}
+    members={named(members)}
+    teamType={teamType}
+    description={description}
+  />
+</Layout>

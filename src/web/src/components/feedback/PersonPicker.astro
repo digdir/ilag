@@ -1,0 +1,201 @@
+---
+import { MIN_QUERY_LENGTH } from '../../lib/cms/search'
+import type { PersonOption } from '../../types/person'
+
+interface Props {
+  /** The field's id. */
+  id: string
+  /** The form posts the picked people's IDs under this name. */
+  name: string
+  label: string
+  placeholder: string
+  required?: boolean
+  /** More than one person. */
+  multiple?: boolean
+  /** Already picked, when the form is shown again. */
+  people?: PersonOption[]
+}
+
+const { id, name, label, placeholder, required = false, multiple = false, people = [] } = Astro.props
+---
+
+<!--
+  Type part of a name and pick people who work in Digdir. A ds-suggestion,
+  which keeps the hidden select in step with who is picked; the script below
+  fills the list from /sok.json. Without JavaScript nobody can be picked.
+-->
+<ds-field class="ds-field" data-person-picker data-min={MIN_QUERY_LENGTH}>
+  <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
+  <ds-suggestion class="ds-suggestion" data-multiple={multiple ? '' : undefined}>
+    {people.map((p) => <data value={p.id}>{p.name}</data>)}
+    <input
+      class="ds-input"
+      id={id}
+      type="text"
+      placeholder={placeholder}
+      autocomplete="off"
+      value={multiple ? undefined : people[0]?.name}
+      required={required}
+    />
+    <button type="reset" aria-label="Tøm" hidden></button>
+    <u-datalist data-nofilter data-sr-singular="%d treff" data-sr-plural="%d treff"></u-datalist>
+    <select name={name} multiple={multiple} hidden>
+      {people.map((p) => <option value={p.id} selected>{p.name}</option>)}
+    </select>
+  </ds-suggestion>
+  <p class="ds-validation-message" data-field="validation" data-not-picked hidden>Velg en person fra listen</p>
+</ds-field>
+
+<script>
+  import { fetchHits, SEARCH_DELAY_MS } from '../../lib/siteSearch'
+  import type { SearchHit } from '../../types/search'
+
+  for (const field of document.querySelectorAll<HTMLElement>('[data-person-picker]')) {
+    const picker = field.querySelector('ds-suggestion')!
+    const input = field.querySelector('input')!
+    const list = field.querySelector('u-datalist')!
+    const notPicked = field.querySelector<HTMLElement>('[data-not-picked]')!
+    const min = Number(field.dataset.min)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let pending: AbortController | undefined
+    // Something is typed that nobody has been picked for yet.
+    let unpicked = false
+
+    const option = (hit: SearchHit, hits: SearchHit[]) => {
+      const el = document.createElement('u-option')
+      // People who share a name are told apart by their title once picked too.
+      const shared = hits.some((h) => h !== hit && h.title === hit.title)
+      el.setAttribute('value', String(hit.id))
+      el.setAttribute('label', shared && hit.subtitle ? `${hit.title} (${hit.subtitle})` : hit.title)
+      el.append(hit.title)
+      if (hit.subtitle) {
+        const title = document.createElement('div')
+        title.textContent = hit.subtitle
+        el.append(title)
+      }
+      return el
+    }
+
+    // A line of text instead of people, which the list reads out.
+    const status = (text: string) => {
+      const p = document.createElement('p')
+      p.textContent = text
+      list.replaceChildren(p)
+    }
+
+    const stop = () => {
+      clearTimeout(timer)
+      pending?.abort()
+    }
+
+    const setNotPicked = (on: boolean) => {
+      notPicked.hidden = !on
+      input.setCustomValidity(on ? notPicked.textContent! : '')
+    }
+
+    input.addEventListener('input', (event) => {
+      // The component changes the field too, when someone is picked.
+      if (!event.isTrusted) return
+      stop()
+      setNotPicked(false)
+      const query = input.value.trim()
+      unpicked = Boolean(query)
+      // Enter sends the form without leaving the field.
+      if (unpicked) input.setCustomValidity(notPicked.textContent!)
+      if (!query) return list.replaceChildren()
+      if (query.length < min) return status(`Skriv minst ${min} tegn`)
+      status('Søker …')
+      const { signal } = (pending = new AbortController())
+      timer = setTimeout(async () => {
+        try {
+          const hits = await fetchHits(query, signal, 'personer')
+          if (hits.length) list.replaceChildren(...hits.map((hit) => option(hit, hits)))
+          else status('Ingen treff')
+        } catch {
+          if (!signal.aborted) status('Søket virker ikke akkurat nå')
+        }
+      }, SEARCH_DELAY_MS)
+    })
+
+    picker.addEventListener('comboboxafterselect', () => {
+      stop()
+      unpicked = false
+      setNotPicked(false)
+      // Ready for the next name.
+      if (picker.hasAttribute('data-multiple')) input.value = ''
+      list.replaceChildren()
+    })
+
+    // Say so when a name was typed but nobody picked, instead of sending the
+    // form without them. Returning to the field is enough to send it anyway, but
+    // the message stays until something is typed or the visitor moves on.
+    input.addEventListener('focus', () => input.setCustomValidity(''))
+    picker.addEventListener('focusout', () => {
+      const typed = input.value.trim()
+      // After the component has picked someone, if this is why the field lost focus.
+      setTimeout(() => {
+        if (picker.contains(document.activeElement)) return
+        if (!unpicked) return setNotPicked(false)
+        stop()
+        unpicked = false
+        const picked = [...picker.querySelectorAll('data')].map((d) => d.textContent)
+        input.value = picker.hasAttribute('data-multiple') ? '' : (picked[0] ?? '')
+        setNotPicked(!picked.includes(typed))
+      })
+    })
+
+    // Enter on a name that matches nobody makes the component empty the field.
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return
+      setTimeout(() => {
+        if (!unpicked || input.value) return
+        stop()
+        unpicked = false
+        setNotPicked(true)
+        input.setCustomValidity('')
+      })
+    })
+
+    field.closest('form')?.addEventListener('reset', () => {
+      stop()
+      unpicked = false
+      setNotPicked(false)
+      for (const item of picker.querySelectorAll('data')) item.remove()
+      list.replaceChildren()
+    })
+  }
+</script>
+
+<style>
+  .required {
+    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* No arrow: the list is empty until something is typed. */
+  .ds-suggestion > .ds-input {
+    background-image: none;
+    text-overflow: ellipsis;
+  }
+
+  /* Room between the chosen people and the field below them. */
+  .ds-suggestion[data-multiple]:has(> data)::part(items) {
+    gap: var(--ds-size-2);
+    margin-block-end: var(--ds-size-3);
+  }
+
+  .ds-validation-message[hidden] {
+    display: none;
+  }
+
+  /* The options and lines come from the script. */
+  u-datalist :global(:is(p, div)) {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: 0.875rem;
+  }
+
+  u-datalist > :global(p) {
+    padding: var(--ds-size-3);
+  }
+</style>

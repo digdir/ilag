@@ -107,6 +107,17 @@ describe('report an error page', () => {
     expect(await res.text()).toMatch(/value="medlemskap"[^>]*checked/)
   })
 
+  it('TB-07: leaves new teams to the form on Teamoversikt', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect(await footer('/organisering/team')).not.toContain('nytt-team')
+    const res = await post('/organisering/team', { category: 'nytt-team', text: 'Hei' })
+
+    expect(res.status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('refuses a category that does not exist without asking the CMS', async () => {
     const fetchMock = vi.fn<typeof fetch>()
     vi.stubGlobal('fetch', fetchMock)
