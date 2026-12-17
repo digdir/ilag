@@ -1,8 +1,10 @@
 ---
+import { linkHost } from '../../lib/teamLinks'
 import type { ConceptSummary } from '../../types/concept'
 
 // A concept in the list (BG-01): its name beside its definition (BG-02), as
-// in the prototype. Lists don't explain concepts in the text (ADR-0009).
+// in the prototype, with a link to the definition's source (BG-04).
+// Lists don't explain concepts in the text (ADR-0009).
 
 interface Props {
   concept: ConceptSummary
@@ -13,7 +15,19 @@ const { concept } = Astro.props
 
 <div class="row">
   <h2 class="ds-heading" data-size="xs">{concept.name}</h2>
-  <p class="ds-paragraph">{concept.definition}</p>
+  <div class="text">
+    <p class="ds-paragraph">{concept.definition}</p>
+    {
+      concept.sourceUrl && (
+        <p class="ds-paragraph" data-size="sm">
+          Kilde:{' '}
+          <a class="ds-link" href={concept.sourceUrl}>
+            {linkHost(concept.sourceUrl)}
+          </a>
+        </p>
+      )
+    }
+  </div>
 </div>
 
 <style>
@@ -25,8 +39,13 @@ const { concept } = Astro.props
     border-block-start: var(--ds-border-width-default) solid var(--ds-color-border-subtle);
   }
 
-  .row > * {
+  .row > *,
+  .text > * {
     margin: 0;
+  }
+
+  .text > * + * {
+    margin-block-start: var(--ds-size-2);
   }
 
   /* On the wide page, short enough lines to read. */

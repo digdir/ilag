@@ -879,6 +879,8 @@ export const concepts = [
     name: 'Produktorganisering',
     definition:
       'Tverrfaglig organisering av utvikling og forvaltning rundt et produkt, eller tjeneste, istedenfor funksjonelle avdelinger eller midlertidige strukturer som prosjekter. Produktorganisering skifter fokus fra funksjonelle siloer og midlertidige prosjekter til varige, autonome produktteam som trinnvis forbedrer helhetlige produkter basert på brukernes tilbakemeldinger.',
+    sourceUrl:
+      'https://www.digdir.no/digitalisering-og-samordning/anbefaling-produktorganisering-i-offentlig-sektor/7742',
     variants: [],
     autoLink: true,
   },
