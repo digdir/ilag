@@ -126,7 +126,8 @@ describe('The unit file', () => {
     expect(byId['10002031']).toMatchObject({ level: 'division', code: 'FEL', name: 'Fellesløsninger', parentId: '10008925' })
     expect(byId['10003276']).toMatchObject({ level: 'department', code: 'FUT', name: 'Utvikling', parentId: '10002031' })
     expect(byId['10014302']).toMatchObject({ level: 'section', code: 'FBA', name: 'Backend', parentId: '10003276' })
-    expect(byId['10014625']).toMatchObject({ level: 'department', code: 'KNI', parentId: '10003925' })
+    // KOM is a department under the directorate (UNIT_LEVELS), so its units are sections.
+    expect(byId['10014625']).toMatchObject({ level: 'section', code: 'KNI', parentId: '10003925' })
     expect(byId['10013301']).toBeUndefined()
     expect(file.skipped).toEqual(['10013301'])
     expect(file.rows).toBe(6)
@@ -165,7 +166,7 @@ describe('The unit file', () => {
     expect(unitName('Seksjon', 'X')).toBe('Seksjon')
   })
 
-  it('LO-01: gives KOM the level support and TDI the level authority, with their units under them as under a division', () => {
+  it('LO-01: makes KOM a department under the directorate, with its units as sections, and TDI an authority with its units as under a division', () => {
     const file = readUnitFile(
       csv([
         ...UNITS,
@@ -176,10 +177,22 @@ describe('The unit file', () => {
     if ('errors' in file) throw new Error(JSON.stringify(file.errors))
     const byId = Object.fromEntries(file.units.map((u) => [u.externalUnitId, u]))
 
-    expect(byId['10003925']).toMatchObject({ level: 'support', code: 'KOM', parentId: '10008925' })
-    expect(byId['10014625']).toMatchObject({ level: 'department', parentId: '10003925' })
+    expect(byId['10003925']).toMatchObject({ level: 'department', code: 'KOM', parentId: '10008925' })
+    expect(byId['10014625']).toMatchObject({ level: 'section', code: 'KNI', parentId: '10003925' })
     expect(byId['10004805']).toMatchObject({ level: 'authority', code: 'TDI', parentId: '10008925' })
     expect(byId['10011800']).toMatchObject({ level: 'department', code: 'TDIT', parentId: '10004805' })
+  })
+
+  it('LO-01: refuses units under a section of a department under the directorate', () => {
+    const file = readUnitFile(csv([...UNITS, '10014626;KOM;KNI;KNX;Seksjon KNX - Under en seksjon;']))
+
+    expect('errors' in file && file.errors).toEqual([
+      {
+        line: 8,
+        column: 'Seksjon',
+        message: '«KOM» is a department in ilag, so «KNI» is a section, which can have no units under it',
+      },
+    ])
   })
 
   it('refuses a file with errors, listing all of them with their lines', () => {

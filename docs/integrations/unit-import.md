@@ -108,16 +108,18 @@ their own. ilag stores the name without them:
   name is the code `VOIA`.
 - A name that would be left empty is kept as it is.
 
-### Stab and tilsyn
+### Units directly under the directorate that aren't divisions
 
 Two units directly under the directorate aren't divisions, though the file has
-them as divisions. ilag gives them their level by ID, a setting in ilag, and
-finds their departments and sections as under a division:
+them as divisions. ilag gives them their level by ID, a setting in ilag:
 
-| `SapKode` | Unit | Level |
-| --- | --- | --- |
-| `10003925` | Kommunikasjon (KOM) | Stab |
-| `10004805` | Tilsyn for digital inkludering (TDI) | Tilsyn |
+| `SapKode` | Unit | Level | The units under it in the file |
+| --- | --- | --- | --- |
+| `10003925` | Kommunikasjon (KOM) | Avdeling | Sections. A line with a `Seksjon` under KOM is refused, since a section has nothing under it |
+| `10004805` | Tilsyn for digital inkludering (TDI) | Tilsyn | Departments and sections, as under a division |
+
+The setting can also give a unit the level Stab, whose units are found as
+under a division.
 
 ### Lines ilag skips
 
@@ -128,15 +130,15 @@ should later be shown as a unit, an administrator handles it in ilag.
 
 ### The leader
 
-The file has no leader. An administrator sets each unit's leader in ilag's
-admin panel, and the import never changes it. The leader may later come from
+The file has no leader. An administrator or HR sets each unit's leader in
+ilag's admin panel, and the import never changes it. The leader may later come from
 the people file or a new column in this file.
 
 ### Units that advise all of Digdir
 
 The file doesn't say which units advise and support all of Digdir rather
-than just their own division (LO-06). An administrator marks them in ilag's
-admin panel, and the import never changes the marking.
+than just their own division (LO-06). An administrator or HR marks them in
+ilag's admin panel, and the import never changes the marking.
 
 ### Example
 
@@ -148,12 +150,14 @@ SapKode;Divisjon;Avdeling;Seksjon;Navn;
 10010526;VSU;VOIA;;Avdeling VØIA - Økonomi, innkjøp og arkiv;
 10003803;VSU;VOIA;VIDA;Seksjon VIDA - Innkjøp, drift og arkiv;
 10003925;KOM;;;Divisjon Kommunikasjon;
+10014625;KOM;KAOP;;Seksjon KAOP - Arrangement og produksjon;
 ```
 
 This gives the division VSU, Virksomhetsstyring og utvikling, under the
 directorate that ilag adds; the department VOIA, Økonomi, innkjøp og arkiv,
 under VSU; and the section VIDA, Innkjøp, drift og arkiv, under VOIA.
-Kommunikasjon becomes a stab under the directorate.
+Kommunikasjon becomes a department directly under the directorate, and
+KAOP, Arrangement og produksjon, a section under it.
 
 ### What makes ilag refuse a file
 
@@ -169,6 +173,8 @@ or if any line that isn't skipped:
   two sections with the same `Divisjon`, `Avdeling` and `Seksjon`
 - is a department whose `Divisjon` has no division in the file
 - is a section whose `Divisjon` and `Avdeling` have no department in the file
+- is under a section of a department directly under the directorate, such as
+  a line with a `Seksjon` under KOM
 
 ## Responses
 

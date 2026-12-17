@@ -8,9 +8,12 @@ interface Props {
 }
 
 const { directorate } = Astro.props
+// Beside the director: the supervisory authority, and the staff, which is a
+// staff unit or a department directly under the director, such as Kommunikasjon.
+const isStaff = (u: OrgUnit) => u.level === 'support' || u.level === 'department'
 const authorities = directorate.children.filter((u) => u.level === 'authority')
-const staff = directorate.children.filter((u) => u.level === 'support')
-const divisions = directorate.children.filter((u) => u.level !== 'authority' && u.level !== 'support')
+const staff = directorate.children.filter(isStaff)
+const divisions = directorate.children.filter((u) => u.level !== 'authority' && !isStaff(u))
 ---
 
 <!--

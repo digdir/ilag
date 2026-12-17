@@ -12,12 +12,16 @@ export const DIRECTORATE_NAME = 'Digitaliseringsdirektoratet'
 export const SKIPPED_UNIT_IDS: readonly string[] = ['10013301']
 
 // Units directly under the directorate that aren't divisions, though the
-// file has them as divisions: a staff unit (stab) such as Kommunikasjon, and
-// a supervisory authority (tilsyn) such as Tilsyn for digital inkludering.
-// The unit import gives them this level instead of «division»; their
-// departments and sections are found as under a division.
-export const UNIT_LEVELS: Readonly<Record<string, 'support' | 'authority'>> = {
-  '10003925': 'support', // Kommunikasjon (KOM)
+// file has them as divisions. The unit import gives them this level instead
+// of «division»:
+// - `authority`, a supervisory authority (tilsyn) such as Tilsyn for digital
+//   inkludering, or `support`, a staff unit (stab). Their departments and
+//   sections are found as under a division.
+// - `department`, a department directly under the director, such as
+//   Kommunikasjon. What the file has as its departments are its sections, and
+//   nothing may be under them.
+export const UNIT_LEVELS: Readonly<Record<string, 'support' | 'authority' | 'department'>> = {
+  '10003925': 'department', // Kommunikasjon (KOM)
   '10004805': 'authority', // Tilsyn for digital inkludering (TDI)
 }
 

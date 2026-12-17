@@ -48,8 +48,10 @@ const units = [
     code: 'FEL',
     leader: { id: 2, fullName: 'Kari Nordmann' },
   }),
-  unit(6, 'Kommunikasjon', 'support', 1, { code: 'KOM' }),
+  // A department directly under the director, with a section.
+  unit(6, 'Kommunikasjon', 'department', 1, { code: 'KOM' }),
   unit(7, 'Tilsyn for universell utforming av IKT', 'authority', 1, { code: 'TUU' }),
+  unit(8, 'Arrangement og produksjon', 'section', 6, { code: 'KAOP' }),
 ]
 
 // Kari leads FEL, Silje is in FUT, Åse in the section under it, and Erik in
@@ -134,7 +136,7 @@ describe('organisation chart', () => {
     expect(sections.getByRole('link', { name: 'FEL – Backend' })).toBeTruthy()
   })
 
-  it('LO-01: places the tilsyn to the left of the director and the stab to the right, as in the prototype', async () => {
+  it('LO-01: places the tilsyn to the left of the director and the stab, such as a department under the director, to the right, as in the prototype', async () => {
     vi.stubGlobal('fetch', cms({ units, people }))
 
     const page = await render()
@@ -151,6 +153,7 @@ describe('organisation chart', () => {
     expect(within(tilsyn).getByRole('link', { name: 'Tilsyn for universell utforming av IKT' })).toBeTruthy()
     const kommunikasjon = within(stab).getByRole('link', { name: 'Kommunikasjon' })
     expect(kommunikasjon.closest('[data-variant]')!.getAttribute('data-variant')).toBe('light')
+    expect(within(stab).getByRole('link', { name: 'Arrangement og produksjon' })).toBeTruthy()
     expect(within(divisions).queryByRole('link', { name: 'Kommunikasjon' })).toBeNull()
     expect(within(divisions).queryByRole('link', { name: /Tilsyn for universell/ })).toBeNull()
   })
@@ -161,7 +164,7 @@ describe('organisation chart', () => {
     const page = await render()
 
     const hrefs = page.getAllByRole('link').map((link) => link.getAttribute('href'))
-    for (const id of [2, 3, 5, 6, 7]) {
+    for (const id of [2, 3, 5, 6, 7, 8]) {
       expect(hrefs).toContain(`/organisering/linjeorganisasjon/${id}`)
     }
   })

@@ -173,15 +173,38 @@ export const readUnitFile = (text: string): { errors: ImportError[] } | UnitFile
     }
   }
 
+  // A department directly under the director (UNIT_LEVELS) is a division in
+  // the file, so what the file has as its departments are its sections, which
+  // can have nothing under them.
+  const asDepartment = new Set(
+    lines.filter((l) => l.level === 'division' && UNIT_LEVELS[l.externalUnitId] === 'department').map((l) => l.externalUnitId),
+  )
+  const byId = new Map(lines.map((l) => [l.externalUnitId, l]))
+  for (const l of lines) {
+    const parent = l.level === 'section' && l.parentId ? byId.get(l.parentId) : undefined
+    if (parent?.parentId && asDepartment.has(parent.parentId))
+      errors.push({
+        line: l.line,
+        column: COLUMNS.section.name,
+        message: `«${l.key.split('/')[0]}» is a department in ilag, so «${parent.code}» is a section, which can have no units under it`,
+      })
+  }
+
   if (errors.length > 0) return { errors: errors.sort((a, b) => a.line - b.line) }
   return {
     units: lines.map(({ externalUnitId, name, code, level, parentId }) => ({
       externalUnitId,
       name,
       code,
-      // The structure above uses the level from the file; support units and
-      // authorities only get theirs here.
-      level: level === 'division' ? (UNIT_LEVELS[externalUnitId] ?? level) : level,
+      // The structure above uses the levels from the file; units directly
+      // under the directorate that aren't divisions, and the sections of a
+      // department there, only get theirs here.
+      level:
+        level === 'division'
+          ? (UNIT_LEVELS[externalUnitId] ?? level)
+          : level === 'department' && parentId && asDepartment.has(parentId)
+            ? 'section'
+            : level,
       parentId,
     })),
     skipped,
