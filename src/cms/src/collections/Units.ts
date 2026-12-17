@@ -82,9 +82,10 @@ export const Units: CollectionConfig = {
     },
     {
       // The levels of the organisation chart (LO-01), with the directorate
-      // at the top. A staff unit (stab) and a supervisory authority (tilsyn) sit
-      // directly under the directorate like a division; the import sets them from UNIT_LEVELS
-      // in imports/settings.ts, since the file can't tell them apart.
+      // at the top. A supervisory authority (tilsyn), a staff unit (stab) and a
+      // department such as Kommunikasjon may sit directly under the
+      // directorate like a division; the import sets them from UNIT_LEVELS in
+      // imports/settings.ts, since the file can't tell them apart.
       name: 'level',
       type: 'select',
       required: true,
