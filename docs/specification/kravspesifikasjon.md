@@ -158,6 +158,10 @@ Teamets mandat er et unntak: det kan bare redigeres av teameier og teamleder, og
 
 - **Verktøyansvarlig** — kan redigere verktøyene vedkommende er ansvarlig for, men ikke opprette eller slette verktøy eller velge hvem som er ansvarlig (jf. VK-10).
 
+- **Redaktør** — kan opprette og vedlikeholde felles innhold som ikke har en egen eier, som verktøy, prinsipper, begreper, teamtyper, roller, innsatsområder og porteføljestyring, sammen med administrator (jf. VK-10, IO-06, IO-07, PS-01). Rollen gis av en administrator.
+
+- **HR** — kan registrere det ilag har om enheter og personer i tillegg til det som hentes fra Digdirs autoritative kilde: enhetens leder og beskrivelse, markeringen av enheter som bistår og rådgir hele Digdir (jf. LO-02, LO-06), og bildet av personen. Det som hentes fra kilden, som navn, tittel, enhet og personalleder, kan ikke endres i ilag (jf. NF-07). Rollen gis av en administrator.
+
 - **Administrator** — kan opprette og vedlikeholde felles innhold som gjelder på tvers av Digdir (f.eks. teamtyper, verktøytyper, roller, begreper og prinsippområder). Rollen innehas av Organisasjonslæring (VSU).
 
 - **Ekstern bruker** — har lesetilgang til innhold som er gjort tilgjengelig eksternt, uten redigeringsrettigheter. Rollen er ikke med i første versjon (jf. NF-03 og NF-11).
@@ -493,9 +497,9 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Teammedlemskap** – at en person er med i et team, og hvilke roller personen har i teamet. En person har høyst ett medlemskap per team, med én eller flere roller.
 
-- **Enhet** – gruppe i linjeorganisasjonen (direktorat/divisjon/stab/tilsyn/avdeling/seksjon). Øverst er direktoratet selv. Rett under direktoratet ligger divisjonene, staben (f.eks. Kommunikasjon) og tilsynene (f.eks. Tilsynet for universell utforming av IKT), med avdelinger og seksjoner under seg. En enhet hører til høyst én overordnet enhet og kan ha ingen, én eller flere underenheter. Navn, nivå og overordnet enhet hentes fra Digdirs autoritative kilde (jf. NF-07). Kilden skiller ikke stab og tilsyn fra divisjoner, så hvilke enheter det gjelder, er en innstilling i ilag. Lederen registreres foreløpig i ilag av en administrator, og det samme gjør en kort beskrivelse av hva enheten gjør, og markeringen av enheter som bistår og rådgir hele Digdir (jf. LO-06).
+- **Enhet** – gruppe i linjeorganisasjonen (direktorat/divisjon/stab/tilsyn/avdeling/seksjon). Øverst er direktoratet selv. Rett under direktoratet ligger divisjonene, staben (f.eks. Kommunikasjon) og tilsynene (f.eks. Tilsynet for universell utforming av IKT), med avdelinger og seksjoner under seg. En enhet hører til høyst én overordnet enhet og kan ha ingen, én eller flere underenheter. Navn, nivå og overordnet enhet hentes fra Digdirs autoritative kilde (jf. NF-07). Kilden skiller ikke stab og tilsyn fra divisjoner, så hvilke enheter det gjelder, er en innstilling i ilag. Lederen registreres foreløpig i ilag av en administrator eller HR, og det samme gjør en kort beskrivelse av hva enheten gjør, og markeringen av enheter som bistår og rådgir hele Digdir (jf. LO-06).
 
-- **Person** – ansatt eller innleid i Digdir som inngår i ett eller flere team, prosjekter eller enheter, tilknyttet én lokasjon. Personen er merket som ansatt eller innleid, og som aktiv eller sluttet. Opplysningene hentes fra Digdirs autoritative kilde (jf. NF-07).
+- **Person** – ansatt eller innleid i Digdir som inngår i ett eller flere team, prosjekter eller enheter, tilknyttet én lokasjon. Personen er merket som ansatt eller innleid, og som aktiv eller sluttet. Opplysningene hentes fra Digdirs autoritative kilde (jf. NF-07), bortsett fra bildet av personen, som registreres i ilag av en administrator eller HR.
 
 - **Rolle** – funksjon en person har, inkludert navn og beskrivelse (f.eks. teamleder, produkteier, prosjektleder, prosjektdeltager). Knyttes til teamtypene rollen er relevant for (jf. RO-03).
 
