@@ -913,6 +913,7 @@ export const users = [
   { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
   { person: '1014', email: 'verktoyansvarlig@example.com', description: 'responsible for Teammandat and three more tools, edits no team' },
   { person: '1015', email: 'redaktor@example.com', description: 'redaktør for shared content, edits no team', roles: ['editor'] },
+  { person: '1020', email: 'hr@example.com', description: 'HR, sets unit leaders and people\'s photos, edits no team', roles: ['hr'] },
 ] as const
 
 // Reported errors (TB-01) on a team, a unit and a page for all of Digdir, so

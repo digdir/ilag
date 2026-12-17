@@ -1,8 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { importOnly } from '../access/fields'
-import { isAdmin } from '../access/isAdmin'
-import { hiddenUnlessAdmin } from '../access/adminMenu'
+import { canEditOrganisation } from '../access/isHr'
+import { hiddenUnlessOrganisationEditor } from '../access/adminMenu'
 import { isSignedIn } from '../access/isSignedIn'
 import { importEndpoints } from '../imports/endpoints'
 import type { SearchSubtitle } from '../search/subtitle'
@@ -12,8 +12,8 @@ import { collectionGroups } from './groups'
 // their own file from Digdir's authoritative source (NF-07). The import writes
 // through the Local API, which bypasses access control. Nobody can create or
 // delete units through the admin panel or the REST/GraphQL API, or change what
-// the import sets. Administrators set the leader and the description, which
-// the file doesn't have.
+// the import sets. Administrators and HR set the leader, the description and
+// whether the unit advises all of Digdir, which the file doesn't have.
 // What a unit leader maintains in ilag (LO-03) lives elsewhere, such as the
 // unit's mandate in Mandates.
 //
@@ -42,8 +42,8 @@ export const Units: CollectionConfig = {
   },
   admin: {
     group: collectionGroups.organisation,
-    // Only administrators see it in the admin panel's menu.
-    hidden: hiddenUnlessAdmin,
+    // Only administrators and HR see it in the admin panel's menu.
+    hidden: hiddenUnlessOrganisationEditor,
     useAsTitle: 'name',
     defaultColumns: ['name', 'level', 'parent', 'leader', 'active'],
   },
@@ -54,7 +54,7 @@ export const Units: CollectionConfig = {
   access: {
     read: ({ req }) => isSignedIn(req.user),
     create: () => false,
-    update: ({ req }) => isAdmin(req.user),
+    update: ({ req }) => canEditOrganisation(req.user),
     delete: () => false,
   },
   defaultSort: 'name',
@@ -93,8 +93,8 @@ export const Units: CollectionConfig = {
     },
     {
       // What the unit does, in a few sentences, shown under the unit's name on
-      // its page (LO-02). Set by an administrator; the import never changes
-      // it. The mandate (LO-02, LO-03) is in Mandates.
+      // its page (LO-02). Set by an administrator or HR; the import never
+      // changes it. The mandate (LO-02, LO-03) is in Mandates.
       name: 'description',
       type: 'textarea',
       label: 'Beskrivelse',
@@ -110,7 +110,7 @@ export const Units: CollectionConfig = {
       access: { update: importOnly },
     },
     {
-      // Enhetsleder (LO-02), set by an administrator. The import never
+      // Enhetsleder (LO-02), set by an administrator or HR. The import never
       // changes it.
       name: 'leader',
       type: 'relationship',
@@ -119,7 +119,8 @@ export const Units: CollectionConfig = {
     {
       // The unit advises and supports all of Digdir, not just its own
       // division (LO-06), such as a section for user experience that every
-      // division uses. Set by an administrator; the import never changes it.
+      // division uses. Set by an administrator or HR; the import never changes
+      // it.
       name: 'advisesAllOfDigdir',
       type: 'checkbox',
       label: 'Bistår og rådgir hele Digdir',

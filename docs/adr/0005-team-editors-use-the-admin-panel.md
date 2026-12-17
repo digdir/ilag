@@ -129,6 +129,14 @@ don't read feedback, can't choose a role's code, and can't delete the roles
 in `TEAM_EDITOR_ROLES`; those stay with administrators. This doesn't settle
 who else gets access.
 
+**HR** is a user role like redaktør, given by administrators under Brukere,
+for those who maintain what ilag registers about units and people beside the
+import: a unit's leader, description and whether it advises all of Digdir
+(LO-02, LO-06), and a person's photo. They see Enheter and Personer, with
+Payload's collection cards on the dashboard as redaktører have. What the
+import sets stays locked for them, as for administrators (NF-07). They may
+upload media, for the photo, but not change or delete it.
+
 **Those responsible for a tool** (VK-10) get in the same way as team editors:
 because a tool names them, not through a role. They may change the tools they
 are responsible for, but not create or delete tools, or choose who is

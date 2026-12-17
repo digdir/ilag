@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
+import { canEditOrganisation } from '../access/isHr'
 import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isSignedIn } from '../access/isSignedIn'
 import { collectionGroups } from './groups'
@@ -17,7 +18,8 @@ export const Media: CollectionConfig = {
   },
   // Media includes photos of employees (people.photo), so documents and files
   // are only for signed-in users. Everyone who works in Digdir can log in, so
-  // only administrators change them.
+  // only administrators change them. HR may upload, to give a person a photo,
+  // but not change or delete what others use.
   admin: {
     group: collectionGroups.system,
     // Only administrators see it in the admin panel's menu.
@@ -25,7 +27,7 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: ({ req }) => isSignedIn(req.user),
-    create: ({ req }) => isAdmin(req.user),
+    create: ({ req }) => canEditOrganisation(req.user),
     update: ({ req }) => isAdmin(req.user),
     delete: ({ req }) => isAdmin(req.user),
   },

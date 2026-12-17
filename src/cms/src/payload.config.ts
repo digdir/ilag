@@ -30,6 +30,7 @@ import { PageTexts } from './globals/PageTexts'
 import { PortfolioManagement } from './globals/PortfolioManagement'
 import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
+import { isHr } from './access/isHr'
 import { importTasks } from './imports/tasks'
 import { health } from './endpoints/health'
 import { testDataEnabled, testDataEndpoints } from './seed/endpoints'
@@ -61,7 +62,7 @@ export default buildConfig({
     },
     // Teameiere and teamledere see only their own teams on the dashboard
     // (TO-08, RO-06), and those responsible for tools their own tools (VK-10);
-    // administrators and redaktører see Payload's cards for the
+    // administrators, redaktører and HR see Payload's cards for the
     // collections they may use.
     // Each user can change their own layout, which Payload then keeps.
     dashboard: {
@@ -87,15 +88,16 @@ export default buildConfig({
           minWidth: 'full',
         },
       ],
-      // Redaktører get the cards for the collections they maintain, and their
-      // teams if they also edit teams; MyTeams shows nothing when they don't.
+      // Redaktører and HR get the cards for the collections they maintain, and
+      // their teams if they also edit teams; MyTeams shows nothing when they
+      // don't.
       defaultLayout: ({ req }) => {
         if (isAdmin(req.user))
           return [
             { widgetSlug: 'collections', width: 'full' },
             ...(testDataEnabled() ? [{ widgetSlug: 'test-data', width: 'full' } as const] : []),
           ]
-        if (isEditor(req.user))
+        if (isEditor(req.user) || isHr(req.user))
           return [
             { widgetSlug: 'my-teams', width: 'full' },
             { widgetSlug: 'collections', width: 'full' },

@@ -112,7 +112,7 @@ describe('Users', () => {
     ).rejects.toThrow()
   })
 
-  it('lets only administrators change media', async () => {
+  it('lets only administrators change media (HR may upload: hr.int.spec.ts)', async () => {
     const { access } = payload.collections.medier.config
     const req = (user: User) => ({ req: { user: { ...user, collection: 'brukere' } } }) as never
 

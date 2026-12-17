@@ -177,7 +177,7 @@ describe('Units', () => {
     expect(created.advisesAllOfDigdir).toBe(false)
   })
 
-  it('LO-06: lets administrators mark a unit as advising all of Digdir, and nobody else', async () => {
+  it('LO-06: lets administrators mark a unit as advising all of Digdir, but not employees (HR: hr.int.spec.ts)', async () => {
     const created = await payload.create({ collection: 'enheter', data: unit(19) })
 
     const updated = await payload.update({
@@ -200,7 +200,7 @@ describe('Units', () => {
     ).rejects.toThrow()
   })
 
-  it('LO-02: lets administrators set the leader, and nobody else', async () => {
+  it('LO-02: lets administrators set the leader, but not employees', async () => {
     const leader = await payload.create({ collection: 'personer', data: person(4) })
     const created = await payload.create({ collection: 'enheter', data: unit(17) })
 
@@ -224,7 +224,7 @@ describe('Units', () => {
     ).rejects.toThrow()
   })
 
-  it('LO-02: lets administrators set the description, and nobody else', async () => {
+  it('LO-02: lets administrators set the description, but not employees', async () => {
     const created = await payload.create({ collection: 'enheter', data: unit(20) })
     expect(created.description ?? null).toBeNull()
 
