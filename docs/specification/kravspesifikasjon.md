@@ -467,6 +467,7 @@ Forsiden skal gi en enkel inngang til ilag, med samlet søk og snarveier til det
 | FS-06 | Systemet skal vise en oversikt over de siste endringene i funksjonaliteten i ilag.                               | Kan       |
 | FS-07 | Systemet skal minne team og enheter om å oppdatere confidence og sette nye OKR når tertialet nærmer seg slutten. | Kan       |
 | FS-08 | Forsiden skal vise den innloggedes område: teamene den innloggede er medlem av, enhetene den innloggede tilhører eller leder, og verktøyene den innloggede er ansvarlig for, med lenke til hver. | Bør       |
+| FS-09 | Systemet skal ha en hurtignavigering som åpnes med tastaturet fra alle sider (Ctrl+K, eller Cmd+K på Mac). Den viser sidene i menyen, og når man skriver, også personer, team, enheter, roller og verktøy fra det samlede søket (FS-01), slik at man kan gå dit uten mus. | Kan       |
 
 ### 3.16 Tilbakemeldinger
 Rammeverket skal utvikles sammen med dem som bruker det. Når noe er feil, utdatert eller uklart, eller når rammeverket ikke fungerer etter hensikten, må læringen gå tilbake til dem som eier innholdet (jf. Omfang og avgrensning).

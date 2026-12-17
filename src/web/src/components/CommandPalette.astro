@@ -1,0 +1,325 @@
+---
+import { MIN_QUERY_LENGTH } from '../lib/cms/search'
+import { paletteGroups } from '../lib/palette'
+
+const ID = 'hurtignavigering'
+const groups = paletteGroups()
+---
+
+<!--
+  The palette for going anywhere in ilag without the mouse (FS-09). Ctrl+K,
+  or Command+K on a Mac, opens it on every page. It lists the pages in the
+  menu, by group; typing filters them and, from two letters, adds hits from
+  the search (FS-01). The arrow keys pick, Enter goes there and Esc closes.
+  A combobox whose list is always open, not a u-datalist, which only opens
+  once you type and closes on the first Esc.
+-->
+<dialog class="ds-dialog palette" id={ID} data-modal="true" closedby="any" aria-labelledby={`${ID}-tittel`} data-palette>
+  <button
+    class="ds-button"
+    data-icon="true"
+    data-variant="tertiary"
+    data-color="neutral"
+    type="button"
+    aria-label="Lukk dialogvindu"
+    command="close"
+    commandfor={ID}></button>
+  <h2 class="ds-heading" data-size="xs" id={`${ID}-tittel`}>Gå til</h2>
+  <input
+    class="ds-input"
+    type="text"
+    role="combobox"
+    aria-labelledby={`${ID}-tittel`}
+    aria-expanded="true"
+    aria-controls={`${ID}-liste`}
+    aria-autocomplete="list"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="Skriv navnet på en side, et team, en person …"
+    data-min={MIN_QUERY_LENGTH}
+  />
+  <div class="list" id={`${ID}-liste`} role="listbox" aria-label="Sider og treff">
+    {
+      groups.map((group, g) => (
+        <div class="group" role="group" aria-labelledby={`${ID}-gruppe-${g}`}>
+          <div class="group-label" role="presentation" id={`${ID}-gruppe-${g}`}>
+            {group.label}
+          </div>
+          {group.pages.map((page, p) => (
+            <a class="option" role="option" aria-selected="false" id={`${ID}-${g}-${p}`} href={page.href} tabindex="-1">
+              <span class="title">{page.label}</span>
+            </a>
+          ))}
+        </div>
+      ))
+    }
+    <div class="group" role="group" aria-labelledby={`${ID}-om`}>
+      <div class="group-label" role="presentation" id={`${ID}-om`}>Om tjenesten</div>
+      {/* Opens the footer's dialog where there is one, or else goes to its page. */}
+      <a class="option" role="option" aria-selected="false" id={`${ID}-meld-fra`} href="/meld-fra" tabindex="-1" data-opens="meld-fra">
+        <span class="title">Meld fra om feil</span>
+      </a>
+    </div>
+    <div class="group" role="group" aria-labelledby={`${ID}-treff`} data-hits hidden>
+      <div class="group-label" role="presentation" id={`${ID}-treff`}>Team, enheter, folk og mer</div>
+    </div>
+  </div>
+  {/* What the search is doing, or that nothing matched; screen readers hear it too. */}
+  <p class="status" role="status" data-status hidden></p>
+  {/* The number of hits, for screen readers, as the list changes. */}
+  <p class="ds-sr-only" role="status" data-live></p>
+  <p class="keys" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> velg</span>
+    <span><kbd>Enter</kbd> gå til</span>
+    <span><kbd>Esc</kbd> lukk</span>
+  </p>
+</dialog>
+
+<script>
+  import { isShortcut, matches, shortcutLabel } from '../lib/palette'
+  import { fetchHits, SEARCH_DELAY_MS } from '../lib/siteSearch'
+  import type { SearchHit } from '../types/search'
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[data-palette]')
+  if (dialog) {
+    const input = dialog.querySelector('input')!
+    const hitsGroup = dialog.querySelector<HTMLElement>('[data-hits]')!
+    const status = dialog.querySelector<HTMLElement>('[data-status]')!
+    const live = dialog.querySelector<HTMLElement>('[data-live]')!
+    const pages = [...dialog.querySelectorAll<HTMLAnchorElement>('.option')]
+    const min = Number(input.dataset.min)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let pending: AbortController | undefined
+
+    // «⌘ K» on a Mac, in the header's search.
+    const platform = (navigator as { userAgentData?: { platform: string } }).userAgentData?.platform ?? navigator.userAgent
+    for (const el of document.querySelectorAll('[data-shortcut]')) el.textContent = shortcutLabel(platform)
+
+    const visible = () => [...dialog.querySelectorAll<HTMLAnchorElement>('.option')].filter((o) => !o.closest('[hidden]'))
+    const active = () => dialog.querySelector<HTMLAnchorElement>('.option[aria-selected="true"]')
+
+    const setActive = (option: HTMLAnchorElement | undefined) => {
+      for (const o of dialog.querySelectorAll('.option')) o.setAttribute('aria-selected', String(o === option))
+      if (option) {
+        input.setAttribute('aria-activedescendant', option.id)
+        option.scrollIntoView({ block: 'nearest' })
+      } else input.removeAttribute('aria-activedescendant')
+    }
+
+    const showStatus = (text: string) => {
+      status.textContent = text
+      status.hidden = !text
+    }
+
+    // After the list changes: keep the picked option if it is still there,
+    // or else pick the first, so Enter goes to the best match. Screen readers
+    // hear the count once the search has answered, not while it is pending.
+    const settle = (searching = false) => {
+      const shown = visible()
+      const current = active()
+      setActive(input.value.trim() ? (current && shown.includes(current) ? current : shown[0]) : undefined)
+      if (!searching) live.textContent = input.value.trim() && shown.length ? `${shown.length} treff` : ''
+    }
+
+    const hitOption = (hit: SearchHit, index: number) => {
+      const a = document.createElement('a')
+      a.className = 'option'
+      a.setAttribute('role', 'option')
+      a.setAttribute('aria-selected', 'false')
+      a.id = `hurtignavigering-treff-${index}`
+      a.href = hit.url
+      a.tabIndex = -1
+      const title = document.createElement('span')
+      title.className = 'title'
+      title.textContent = hit.title
+      const meta = document.createElement('span')
+      meta.className = 'meta'
+      meta.textContent = [hit.kindLabel, hit.subtitle].filter(Boolean).join(' · ')
+      a.append(title, meta)
+      return a
+    }
+
+    const showHits = (hits: SearchHit[]) => {
+      hitsGroup.querySelectorAll('.option').forEach((o) => o.remove())
+      hitsGroup.append(...hits.map(hitOption))
+      hitsGroup.hidden = !hits.length
+    }
+
+    const update = () => {
+      const query = input.value.trim()
+      for (const page of pages) page.hidden = !matches(page.textContent ?? '', query)
+      for (const group of dialog.querySelectorAll<HTMLElement>('.group:not([data-hits])'))
+        group.hidden = !group.querySelector('.option:not([hidden])')
+
+      clearTimeout(timer)
+      pending?.abort()
+      showHits([])
+      // Says what the search is doing, as the header search does, so an empty
+      // search doesn't look like no search.
+      showStatus(query && query.length < min ? `Skriv minst ${min} tegn for å søke etter team, enheter og folk` : '')
+      if (query.length >= min) {
+        showStatus('Søker …')
+        const { signal } = (pending = new AbortController())
+        timer = setTimeout(async () => {
+          try {
+            const hits = await fetchHits(query, signal)
+            showHits(hits)
+            const pagesShown = visible().length > hits.length
+            showStatus(hits.length ? '' : pagesShown ? 'Ingen team, enheter, folk eller verktøy passer' : 'Ingen treff')
+          } catch {
+            if (!signal.aborted) showStatus('Søket virker ikke akkurat nå')
+          }
+          if (!signal.aborted) settle()
+        }, SEARCH_DELAY_MS)
+      }
+      settle(query.length >= min)
+    }
+
+    const open = () => {
+      if (!dialog.open) {
+        input.value = ''
+        update()
+        dialog.showModal()
+      }
+      input.focus()
+      input.select()
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (!isShortcut(event)) return
+      event.preventDefault()
+      open()
+    })
+
+    input.addEventListener('input', update)
+
+    input.addEventListener('keydown', (event) => {
+      const shown = visible()
+      const index = shown.indexOf(active()!)
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        if (!shown.length) return
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        const next = index === -1 ? (step === 1 ? 0 : shown.length - 1) : (index + step + shown.length) % shown.length
+        setActive(shown[next])
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        active()?.click()
+      }
+    })
+
+    // «Meld fra om feil» opens the footer's dialog, which most pages have.
+    dialog.addEventListener('click', (event) => {
+      const option = (event.target as Element).closest<HTMLAnchorElement>('[data-opens]')
+      const target = option && document.getElementById(option.dataset.opens!)
+      if (!(target instanceof HTMLDialogElement)) return
+      event.preventDefault()
+      dialog.close()
+      target.showModal()
+    })
+
+    // The pointer picks too, so Enter and a click agree.
+    dialog.addEventListener('pointermove', (event) => {
+      const option = (event.target as Element).closest<HTMLAnchorElement>('.option')
+      if (option && option !== active()) setActive(option)
+    })
+
+    dialog.addEventListener('close', () => {
+      clearTimeout(timer)
+      pending?.abort()
+    })
+  }
+</script>
+
+<style>
+  /* Near the top, like the header it replaces, and wide enough for long names. */
+  .palette {
+    width: min(40rem, calc(100% - 2 * var(--ds-size-4)));
+    margin-block-start: min(12vh, var(--ds-size-18));
+  }
+
+  .ds-heading {
+    margin-block-end: var(--ds-size-3);
+  }
+
+  .ds-input {
+    width: 100%;
+  }
+
+  .list {
+    display: grid;
+    gap: var(--ds-size-3);
+    max-height: min(26rem, 55vh);
+    margin-block-start: var(--ds-size-3);
+    overflow-y: auto;
+  }
+
+  .group {
+    display: grid;
+    gap: var(--ds-size-1);
+  }
+
+  .group[hidden],
+  .list :global(.option[hidden]) {
+    display: none;
+  }
+
+  .group-label {
+    padding-inline: var(--ds-size-3);
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* Like the header search's hits: the row greys, with no underline. Global,
+     since the script makes the search's hits. */
+  .list :global(.option) {
+    display: grid;
+    gap: var(--ds-size-1);
+    padding: var(--ds-size-2) var(--ds-size-3);
+    border-radius: var(--ds-border-radius-md);
+    color: var(--ds-color-neutral-text-default);
+    text-decoration: none;
+  }
+
+  .list :global(.option[aria-selected='true']) {
+    background: var(--ds-color-neutral-surface-hover);
+  }
+
+  .list :global(.meta),
+  .status,
+  .keys {
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: 0.875rem;
+  }
+
+  .status {
+    margin: var(--ds-size-3) 0 0;
+    padding-inline: var(--ds-size-3);
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2) var(--ds-size-5);
+    margin: var(--ds-size-4) 0 0;
+    padding-block-start: var(--ds-size-3);
+    border-block-start: 1px solid var(--ds-color-neutral-border-subtle);
+  }
+
+  kbd {
+    margin-inline-end: var(--ds-size-1);
+    padding: 0 var(--ds-size-1);
+    border: 1px solid var(--ds-color-neutral-border-subtle);
+    border-radius: var(--ds-border-radius-sm);
+    font: inherit;
+    font-size: 0.75rem;
+  }
+
+  /* No keyboard, no use for the key hints. */
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+  }
+</style>
