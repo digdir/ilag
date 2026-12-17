@@ -4,7 +4,7 @@ import type { Concept } from '@ilag/shared'
 // builds them from Payload's generated types.
 
 /** A concept as the list, its page and the popovers show it (BG-01, BG-02). */
-export type ConceptSummary = Pick<Concept, 'id' | 'name' | 'definition' | 'autoLink'> & {
+export type ConceptSummary = Pick<Concept, 'id' | 'name' | 'definition' | 'sourceUrl' | 'autoLink'> & {
   /** The forms matched besides the name (BG-06), never null. */
   variants: string[]
 }

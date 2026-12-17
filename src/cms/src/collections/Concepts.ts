@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
+import { validHttpUrl } from '../utils/links'
 import { collectionGroups } from './groups'
 
 // The concept list (BG-01, BG-02). Administrators and redaktører maintain it. The frontend
@@ -43,6 +44,16 @@ export const Concepts: CollectionConfig = {
       required: true,
       admin: {
         description: 'Kort og tydelig, i noen få setninger. Vises også når begrepet forklares i teksten.',
+      },
+    },
+    {
+      // BG-04.
+      name: 'sourceUrl',
+      label: 'Lenke til kilden',
+      type: 'text',
+      validate: validHttpUrl,
+      admin: {
+        description: 'Kildehenvisning, hvis definisjonen bygger på en kilde. Vises under definisjonen i begrepslisten.',
       },
     },
     {

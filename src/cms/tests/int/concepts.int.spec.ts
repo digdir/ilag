@@ -77,6 +77,16 @@ describe('Concepts', () => {
     await payload.delete({ collection: 'begreper', id: created.id, ...as(admin) })
   })
 
+  it('BG-04: takes an optional link to the source, absolute http(s) only', async () => {
+    const setSource = (sourceUrl: string | null) =>
+      payload.update({ collection: 'begreper', id: concept.id, data: { sourceUrl }, ...as(admin) })
+
+    expect((await setSource('https://data.norge.no/concepts')).sourceUrl).toBe('https://data.norge.no/concepts')
+    await expect(setSource('data.norge.no')).rejects.toThrow()
+    await expect(setSource('javascript:alert(1)')).rejects.toThrow()
+    expect((await setSource(null)).sourceUrl).toBeNull()
+  })
+
   it('BG-06: lets two concepts share a form, which the popover then explains both', async () => {
     const other = await payload.create({
       collection: 'begreper',
