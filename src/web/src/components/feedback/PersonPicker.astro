@@ -1,6 +1,4 @@
 ---
-import { MIN_QUERY_LENGTH } from '../../lib/cms/search'
-
 interface Props {
   /** The field's id. */
   id: string
@@ -21,7 +19,7 @@ const { id, name, label, placeholder, required = false, multiple = false } = Ast
   which keeps the hidden select in step with who is picked; the script below
   fills the list from /sok.json. Without JavaScript nobody can be picked.
 -->
-<ds-field class="ds-field" data-person-picker data-min={MIN_QUERY_LENGTH}>
+<ds-field class="ds-field" data-person-picker>
   <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
   <ds-suggestion class="ds-suggestion" data-multiple={multiple ? '' : undefined}>
     <input
@@ -40,55 +38,33 @@ const { id, name, label, placeholder, required = false, multiple = false } = Ast
 </ds-field>
 
 <script>
-  import { fetchHits, SEARCH_DELAY_MS } from '../../lib/siteSearch'
-  import type { SearchHit } from '../../types/search'
+  import { searchList } from '../../lib/siteSearch'
 
   for (const field of document.querySelectorAll<HTMLElement>('[data-person-picker]')) {
     const picker = field.querySelector('ds-suggestion')!
     const input = field.querySelector('input')!
     const list = field.querySelector('u-datalist')!
-    const min = Number(field.dataset.min)
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let pending: AbortController | undefined
 
-    const option = (hit: SearchHit) => {
-      const el = document.createElement('u-option')
-      const title = document.createElement('div')
-      title.textContent = hit.subtitle
-      el.append(hit.title, title)
-      el.setAttribute('value', String(hit.id))
-      el.setAttribute('label', hit.title)
-      return el
-    }
-
-    // A line of text instead of people, which the list reads out.
-    const status = (text: string) => {
-      const p = document.createElement('p')
-      p.textContent = text
-      list.replaceChildren(p)
-    }
+    const { search, stop } = searchList(
+      list,
+      (hit) => {
+        const el = document.createElement('u-option')
+        const title = document.createElement('div')
+        title.textContent = hit.subtitle
+        el.append(hit.title, title)
+        el.setAttribute('value', String(hit.id))
+        el.setAttribute('label', hit.title)
+        return el
+      },
+      'personer',
+    )
 
     input.addEventListener('input', (event) => {
-      clearTimeout(timer)
-      pending?.abort()
       // A typed name stops the form until someone is picked. The component then
       // changes the field itself, which needs no new search.
       input.setCustomValidity(event.isTrusted && input.value ? 'Velg en person fra listen' : '')
-      if (!event.isTrusted) return
-      const query = input.value.trim()
-      if (!query) return list.replaceChildren()
-      if (query.length < min) return status(`Skriv minst ${min} tegn`)
-      status('Søker …')
-      const { signal } = (pending = new AbortController())
-      timer = setTimeout(async () => {
-        try {
-          const hits = await fetchHits(query, signal, 'personer')
-          if (hits.length) list.replaceChildren(...hits.map(option))
-          else status('Ingen treff')
-        } catch {
-          if (!signal.aborted) status('Søket virker ikke akkurat nå')
-        }
-      }, SEARCH_DELAY_MS)
+      if (event.isTrusted) search(input.value)
+      else stop()
     })
 
     picker.addEventListener('comboboxafterselect', () => {

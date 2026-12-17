@@ -1,6 +1,7 @@
 import { authHeaders, sdk } from '@ilag/shared'
 
 import type { SearchHit, SearchKind } from '../../types/search'
+import { MIN_QUERY_LENGTH } from '../siteSearch'
 import { teamTypeHref } from '../teamTypes'
 import { toolHref } from '../tools'
 
@@ -19,9 +20,6 @@ const KINDS: Record<SearchKind, { label: string; href: (id: number) => string }>
 }
 
 export const isSearchKind = (value: unknown): value is SearchKind => typeof value === 'string' && Object.hasOwn(KINDS, value)
-
-/** The shortest search that is sent, so one letter doesn't list everything. */
-export const MIN_QUERY_LENGTH = 2
 
 /**
  * The active teams, team types, units, people, roles and tools whose names

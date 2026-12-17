@@ -1,5 +1,4 @@
 ---
-import { MIN_QUERY_LENGTH } from '../lib/cms/search'
 import { paletteGroups } from '../lib/palette'
 
 const ID = 'hurtignavigering'
@@ -36,7 +35,6 @@ const groups = paletteGroups()
     autocomplete="off"
     spellcheck="false"
     placeholder="Skriv navnet på en side, et team, en person …"
-    data-min={MIN_QUERY_LENGTH}
   />
   <div class="list" id={`${ID}-liste`} role="listbox" aria-label="Sider og treff">
     {
@@ -77,7 +75,7 @@ const groups = paletteGroups()
 
 <script>
   import { isShortcut, matches, shortcutLabel } from '../lib/palette'
-  import { fetchHits, SEARCH_DELAY_MS } from '../lib/siteSearch'
+  import { hitText, SEARCH_STATUS, searchAsYouType } from '../lib/siteSearch'
   import type { SearchHit } from '../types/search'
 
   const dialog = document.querySelector<HTMLDialogElement>('dialog[data-palette]')
@@ -87,9 +85,6 @@ const groups = paletteGroups()
     const status = dialog.querySelector<HTMLElement>('[data-status]')!
     const live = dialog.querySelector<HTMLElement>('[data-live]')!
     const pages = [...dialog.querySelectorAll<HTMLAnchorElement>('.option')]
-    const min = Number(input.dataset.min)
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let pending: AbortController | undefined
 
     // «⌘ K» on a Mac, in the header's search.
     const platform = (navigator as { userAgentData?: { platform: string } }).userAgentData?.platform ?? navigator.userAgent
@@ -129,13 +124,7 @@ const groups = paletteGroups()
       a.id = `hurtignavigering-treff-${index}`
       a.href = hit.url
       a.tabIndex = -1
-      const title = document.createElement('span')
-      title.className = 'title'
-      title.textContent = hit.title
-      const meta = document.createElement('span')
-      meta.className = 'meta'
-      meta.textContent = [hit.kindLabel, hit.subtitle].filter(Boolean).join(' · ')
-      a.append(title, meta)
+      a.append(...hitText(hit))
       return a
     }
 
@@ -145,34 +134,22 @@ const groups = paletteGroups()
       hitsGroup.hidden = !hits.length
     }
 
+    const { search, stop } = searchAsYouType((state, hits) => {
+      showHits(hits)
+      // Says what the search is doing, as the header search does, so an empty
+      // search doesn't look like no search.
+      if (state === 'short') showStatus(`${SEARCH_STATUS.short} for å søke etter team, enheter og folk`)
+      else if (state === 'none' && visible().length) showStatus('Ingen team, enheter, folk eller verktøy passer')
+      else showStatus(SEARCH_STATUS[state])
+      settle(state === 'searching')
+    })
+
     const update = () => {
       const query = input.value.trim()
       for (const page of pages) page.hidden = !matches(page.textContent ?? '', query)
       for (const group of dialog.querySelectorAll<HTMLElement>('.group:not([data-hits])'))
         group.hidden = !group.querySelector('.option:not([hidden])')
-
-      clearTimeout(timer)
-      pending?.abort()
-      showHits([])
-      // Says what the search is doing, as the header search does, so an empty
-      // search doesn't look like no search.
-      showStatus(query && query.length < min ? `Skriv minst ${min} tegn for å søke etter team, enheter og folk` : '')
-      if (query.length >= min) {
-        showStatus('Søker …')
-        const { signal } = (pending = new AbortController())
-        timer = setTimeout(async () => {
-          try {
-            const hits = await fetchHits(query, signal)
-            showHits(hits)
-            const pagesShown = visible().length > hits.length
-            showStatus(hits.length ? '' : pagesShown ? 'Ingen team, enheter, folk eller verktøy passer' : 'Ingen treff')
-          } catch {
-            if (!signal.aborted) showStatus('Søket virker ikke akkurat nå')
-          }
-          if (!signal.aborted) settle()
-        }, SEARCH_DELAY_MS)
-      }
-      settle(query.length >= min)
+      search(query)
     }
 
     const open = () => {
@@ -224,10 +201,7 @@ const groups = paletteGroups()
       if (option && option !== active()) setActive(option)
     })
 
-    dialog.addEventListener('close', () => {
-      clearTimeout(timer)
-      pending?.abort()
-    })
+    dialog.addEventListener('close', stop)
   }
 </script>
 
