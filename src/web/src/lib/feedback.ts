@@ -2,6 +2,7 @@ import type { Feedback } from '@ilag/shared'
 
 // The categories the form offers, as in FEEDBACK_CATEGORIES in the CMS's
 // Feedback collection (TB-01). Medlemskap only on a team's page (TB-06).
+// «Nytt team» has a form of its own on Teamoversikt (TB-07).
 export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string; teamOnly?: boolean }[] = [
   { value: 'faktafeil', label: 'Faktafeil' },
   { value: 'utdatert', label: 'Utdatert' },

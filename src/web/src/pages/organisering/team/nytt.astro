@@ -1,0 +1,52 @@
+---
+import { PayloadSDKError } from '@ilag/shared'
+
+import Layout from '../../../layouts/Layout.astro'
+import { sendNewTeam } from '../../../lib/cms/feedback'
+import { FEEDBACK_SENT } from '../../../lib/feedback'
+
+// Receives the form in the dialog on Teamoversikt (TB-07). The CMS stores who
+// sent it and gives it to the administrators. The dialog shows the error here
+// when sending fails, and keeps what was filled in.
+const overview = '/organisering/team'
+if (Astro.request.method !== 'POST') return Astro.redirect(overview)
+
+const form = await Astro.request.formData()
+const text = (field: string) => String(form.get(field) ?? '').trim()
+const ids = (field: string) =>
+  form.getAll(field).flatMap((value) => (/^\d+$/.test(String(value)) ? [Number(value)] : []))
+const name = text('name')
+const owner = ids('owner')[0]
+
+let error: string
+if (!name || owner === undefined) {
+  Astro.response.status = 400
+  error = 'Skriv navnet på teamet, og velg hvem som er eier.'
+} else {
+  try {
+    const newTeam = {
+      name,
+      owner,
+      lead: ids('lead')[0],
+      members: [...new Set(ids('members'))],
+      teamType: ids('teamType')[0],
+      description: text('description') || undefined,
+    }
+    await sendNewTeam(newTeam, overview, Astro.request.headers.get('cookie'))
+    // Back to the overview, where the footer thanks for it.
+    return Astro.redirect(`${overview}?${FEEDBACK_SENT}`, 303)
+  } catch (e) {
+    if (!(e instanceof PayloadSDKError)) throw e
+    Astro.response.status = e.status >= 500 ? 502 : 400
+    error = 'Meldingen ble ikke sendt. Prøv igjen om litt.'
+  }
+}
+---
+
+<Layout title="Meld fra om nytt team — ilag" current="Meld fra om nytt team">
+  <h1 class="ds-heading" data-size="xl">Meld fra om nytt team</h1>
+  <div class="ds-alert" data-color="danger" role="alert">
+    <p class="ds-paragraph">{error}</p>
+  </div>
+  <p class="ds-paragraph"><a class="ds-link" href={overview}>Tilbake til teamoversikten</a></p>
+</Layout>

@@ -950,6 +950,22 @@ export const feedback = [
     status: 'ny',
     text: 'Verktøykassen mangler en mal for retrospektiv.',
   },
+  {
+    // As the form on Teamoversikt sends it (TB-07). People by employee number.
+    page: '/organisering/team',
+    reporter: 'ihaugen@example.com',
+    category: 'nytt-team',
+    status: 'ny',
+    text: 'Nytt team: Team Datadeling',
+    newTeam: {
+      name: 'Team Datadeling',
+      owner: '1004',
+      lead: '1016',
+      members: ['1012', '1017'],
+      teamType: 'Produktteam',
+      description: 'Skal gjøre det enklere å dele data mellom offentlige virksomheter.',
+    },
+  },
 ] as const
 
 // The styringsfundament (SF-01), with the prototype's texts. The prototype's

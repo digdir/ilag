@@ -1,0 +1,49 @@
+---
+import type { TeamType } from '@ilag/shared'
+
+import FeedbackFailed from '../feedback/FeedbackFailed.astro'
+import FeedbackThanks from '../feedback/FeedbackThanks.astro'
+import NewTeamForm from './NewTeamForm.astro'
+
+interface Props {
+  teamTypes: Pick<TeamType, 'id' | 'name'>[]
+}
+
+const { teamTypes } = Astro.props
+---
+
+<!-- Tells the administrators about a team that isn't in ilag yet (TB-07). It doesn't create the team. -->
+<button class="ds-button" type="button" command="show-modal" commandfor="nytt-team">Meld fra om nytt team</button>
+<dialog class="ds-dialog" id="nytt-team" data-modal="true" closedby="any" aria-labelledby="nytt-team-tittel">
+  <h2 class="ds-heading" data-size="md" id="nytt-team-tittel">Nytt team</h2>
+  <div data-step="form">
+    <NewTeamForm teamTypes={teamTypes} dialogId="nytt-team" />
+    <FeedbackFailed />
+  </div>
+  <FeedbackThanks dialogId="nytt-team" recipient="administratorene i ilag" />
+</dialog>
+
+<script>
+  import { sendInDialog } from '../../lib/feedbackDialog'
+
+  sendInDialog(document.querySelector<HTMLDialogElement>('dialog#nytt-team'))
+</script>
+
+<style>
+  .ds-button {
+    flex: none;
+  }
+
+  /* Near the top, with room for the whole form on a laptop screen. */
+  dialog {
+    --dsc-dialog-max-width: 35rem;
+    --dsc-dialog-max-height: calc(100dvh - 4rem);
+    --dsc-dialog-spacing: var(--ds-size-7);
+    width: calc(100% - 2rem);
+    margin-block-start: 3rem;
+  }
+
+  h2 {
+    margin-block-end: var(--ds-size-2);
+  }
+</style>

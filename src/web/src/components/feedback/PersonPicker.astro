@@ -1,0 +1,139 @@
+---
+import { MIN_QUERY_LENGTH } from '../../lib/cms/search'
+
+interface Props {
+  /** The field's id. */
+  id: string
+  /** The form posts the picked people's IDs under this name. */
+  name: string
+  label: string
+  placeholder: string
+  required?: boolean
+  /** More than one person. */
+  multiple?: boolean
+}
+
+const { id, name, label, placeholder, required = false, multiple = false } = Astro.props
+---
+
+<!--
+  Type part of a name and pick people who work in Digdir. A ds-suggestion,
+  which keeps the hidden select in step with who is picked; the script below
+  fills the list from /sok.json. Without JavaScript nobody can be picked.
+-->
+<ds-field class="ds-field" data-person-picker data-min={MIN_QUERY_LENGTH}>
+  <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
+  <ds-suggestion class="ds-suggestion" data-multiple={multiple ? '' : undefined}>
+    <input
+      class="ds-input"
+      id={id}
+      type="text"
+      placeholder={placeholder}
+      autocomplete="off"
+      required={required}
+    />
+    <button type="reset" aria-label="Tøm" hidden></button>
+    <u-datalist data-nofilter data-sr-singular="%d treff" data-sr-plural="%d treff"></u-datalist>
+    <select name={name} multiple={multiple} hidden></select>
+  </ds-suggestion>
+  <p class="ds-validation-message" data-field="validation" hidden>Velg en person fra listen</p>
+</ds-field>
+
+<script>
+  import { fetchHits, SEARCH_DELAY_MS } from '../../lib/siteSearch'
+  import type { SearchHit } from '../../types/search'
+
+  for (const field of document.querySelectorAll<HTMLElement>('[data-person-picker]')) {
+    const picker = field.querySelector('ds-suggestion')!
+    const input = field.querySelector('input')!
+    const list = field.querySelector('u-datalist')!
+    const min = Number(field.dataset.min)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let pending: AbortController | undefined
+
+    const option = (hit: SearchHit) => {
+      const el = document.createElement('u-option')
+      const title = document.createElement('div')
+      title.textContent = hit.subtitle
+      el.append(hit.title, title)
+      el.setAttribute('value', String(hit.id))
+      el.setAttribute('label', hit.title)
+      return el
+    }
+
+    // A line of text instead of people, which the list reads out.
+    const status = (text: string) => {
+      const p = document.createElement('p')
+      p.textContent = text
+      list.replaceChildren(p)
+    }
+
+    input.addEventListener('input', (event) => {
+      clearTimeout(timer)
+      pending?.abort()
+      // A typed name stops the form until someone is picked. The component then
+      // changes the field itself, which needs no new search.
+      input.setCustomValidity(event.isTrusted && input.value ? 'Velg en person fra listen' : '')
+      if (!event.isTrusted) return
+      const query = input.value.trim()
+      if (!query) return list.replaceChildren()
+      if (query.length < min) return status(`Skriv minst ${min} tegn`)
+      status('Søker …')
+      const { signal } = (pending = new AbortController())
+      timer = setTimeout(async () => {
+        try {
+          const hits = await fetchHits(query, signal, 'personer')
+          if (hits.length) list.replaceChildren(...hits.map(option))
+          else status('Ingen treff')
+        } catch {
+          if (!signal.aborted) status('Søket virker ikke akkurat nå')
+        }
+      }, SEARCH_DELAY_MS)
+    })
+
+    picker.addEventListener('comboboxafterselect', () => {
+      input.setCustomValidity('')
+      list.replaceChildren()
+      // Ready for the next name.
+      if (picker.hasAttribute('data-multiple')) input.value = ''
+    })
+
+    field.closest('form')?.addEventListener('reset', () => {
+      for (const person of picker.querySelectorAll('data')) person.remove()
+    })
+  }
+</script>
+
+<style>
+  .required {
+    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* No arrow: the list is empty until something is typed. */
+  .ds-suggestion > .ds-input {
+    background-image: none;
+    text-overflow: ellipsis;
+  }
+
+  /* Room between the chosen people and the field below them. */
+  .ds-suggestion[data-multiple]:has(> data)::part(items) {
+    gap: var(--ds-size-2);
+    margin-block-end: var(--ds-size-3);
+  }
+
+  .ds-validation-message[hidden] {
+    display: none;
+  }
+
+  /* The options and lines come from the script. */
+  u-datalist :global(:is(p, div)) {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+    font-size: 0.875rem;
+  }
+
+  u-datalist > :global(p) {
+    padding: var(--ds-size-3);
+  }
+</style>

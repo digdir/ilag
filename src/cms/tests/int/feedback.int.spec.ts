@@ -19,6 +19,8 @@ let integration: User
 let team: Team
 let otherTeam: Team
 let unit: Unit
+let teamOwnerPerson: Person
+let teamLeadPerson: Person
 const createdRoles: number[] = []
 
 const prefix = `int-feedback-${Date.now()}`
@@ -112,6 +114,8 @@ describe('Feedback', () => {
     otherTeam = await newTeam('Annet')
 
     const [ownerP, leadP, unitLeaderP] = await Promise.all([person(), person(), person()])
+    teamOwnerPerson = ownerP
+    teamLeadPerson = leadP
     const [ownerRole, leadRole] = await Promise.all([
       roleWithCode('teameier'),
       roleWithCode('teamleder'),
@@ -237,6 +241,54 @@ describe('Feedback', () => {
     await expect(
       payload.delete({ collection: 'tilbakemeldinger', id: onTeam.id, ...as(teamLead) }),
     ).rejects.toThrow()
+  })
+
+  it('TB-07: gives a new team to the administrators and the sender, whom it always stores', async () => {
+    const newTeam = {
+      name: `${prefix} Nytt`,
+      owner: teamOwnerPerson.id,
+      lead: teamLeadPerson.id,
+      members: [teamLeadPerson.id],
+    }
+    const created = await report(reporter, {
+      category: 'nytt-team',
+      newTeam,
+      // Neither may decide who gets it, or leave out the sender.
+      team: team.id,
+      unit: unit.id,
+      contactMe: false,
+    })
+    expect(created).toMatchObject({ newTeam, contactMe: true, reporter: reporter.id, status: 'ny' })
+    expect(created.team).toBeFalsy()
+    expect(created.unit).toBeFalsy()
+
+    expect(await readable(admin)).toContain(created.id)
+    expect(await readable(reporter)).toContain(created.id)
+    // Being named as teameier or teamleder gives no access.
+    for (const u of [teamOwner, teamLead, unitLeader, otherUser]) {
+      expect(await readable(u)).not.toContain(created.id)
+    }
+  })
+
+  it('TB-07: refuses a new team without a name or a teameier', async () => {
+    const newTeam = { name: `${prefix} Nytt`, owner: teamOwnerPerson.id }
+    for (const incomplete of [
+      undefined,
+      { ...newTeam, name: '' },
+      { ...newTeam, owner: undefined as unknown as number },
+    ]) {
+      await expect(
+        report(reporter, { category: 'nytt-team', newTeam: incomplete }),
+      ).rejects.toThrow()
+    }
+  })
+
+  it('TB-07: stores no new team with other feedback', async () => {
+    const created = await report(reporter, {
+      newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id },
+    })
+    expect(created.newTeam?.name).toBeFalsy()
+    expect(created.newTeam?.owner).toBeFalsy()
   })
 
   it('TB-02: lets unit leaders into the admin panel, and not everyone', async () => {
