@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import CommandPalette from '../src/components/CommandPalette.astro'
 import Layout from '../src/layouts/Layout.astro'
-import { NAV, type NavGroup } from '../src/lib/navigation'
+import { NAV, STATEMENTS, type NavGroup } from '../src/lib/navigation'
 import { isShortcut, matches, paletteGroups, shortcutLabel } from '../src/lib/palette'
 import { parse } from './dom'
 
@@ -121,7 +121,7 @@ describe('palette (FS-09)', () => {
         'Om tjenesten',
         'Team, enheter, folk og mer',
       ])
-      for (const navPage of NAV.flatMap((group) => group.pages)) {
+      for (const navPage of [...NAV.flatMap((group) => group.pages), ...STATEMENTS]) {
         const option = page.getByRole('option', { name: navPage.label, ...hidden })
         expect(option.getAttribute('href')).toBe(navPage.href)
       }

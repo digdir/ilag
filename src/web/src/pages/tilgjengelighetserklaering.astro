@@ -1,0 +1,11 @@
+---
+import StatementPage from '../components/erklaering/StatementPage.astro'
+import Layout from '../layouts/Layout.astro'
+import { getAccessibilityStatement } from '../lib/cms/statements'
+
+const { text, updatedAt } = await getAccessibilityStatement(Astro.request.headers.get('cookie'))
+---
+
+<Layout title="Tilgjengelighetserklæring — ilag">
+  <StatementPage title="Tilgjengelighetserklæring" text={text} updatedAt={updatedAt} />
+</Layout>

@@ -28,6 +28,7 @@ import { FocusAreas } from './globals/FocusAreas'
 import { FrontPage } from './globals/FrontPage'
 import { PageTexts } from './globals/PageTexts'
 import { PortfolioManagement } from './globals/PortfolioManagement'
+import { AccessibilityStatement, PrivacyStatement } from './globals/Statements'
 import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
 import { isHr } from './access/isHr'
@@ -138,7 +139,15 @@ export default buildConfig({
     ImportRuns,
     Media,
   ],
-  globals: [GovernanceFoundation, PortfolioManagement, FocusAreas, FrontPage, PageTexts],
+  globals: [
+    GovernanceFoundation,
+    PortfolioManagement,
+    FocusAreas,
+    FrontPage,
+    PageTexts,
+    PrivacyStatement,
+    AccessibilityStatement,
+  ],
   // The imports from the authoritative source (ADR-0003). Only administrators
   // may queue, run or cancel jobs through the API; the import endpoints queue
   // them through the Local API.

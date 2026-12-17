@@ -1194,6 +1194,33 @@ Modellen for porteføljestyring er under utarbeidelse. Siden blir oppdatert når
   ],
 }
 
+// The statements about ilag (NF-14). Placeholders that say so, since the real
+// texts must come from those responsible for them.
+export const privacyStatement = {
+  text: `Dette er en **eksempeltekst**, ikke ilags personvernerklæring.
+
+## Hvilke opplysninger vi behandler
+
+- Navn, tittel og enhet
+- Team og roller
+
+## Kontakt
+
+Les mer om personvern hos [Datatilsynet](https://www.datatilsynet.no).`,
+}
+
+export const accessibilityStatement = {
+  text: `Dette er en **eksempeltekst**, ikke ilags tilgjengelighetserklæring.
+
+## Kjente feil og mangler
+
+- Her står det som ikke oppfyller kravene, og når det blir rettet.
+
+## Kontakt
+
+Les mer om kravene hos [Tilsynet for universell utforming av ikt](https://www.uutilsynet.no).`,
+}
+
 // The page about innsatsområder. The text (IO-07) is shortened from the
 // prototype; the areas (IO-01) are made up.
 export const focusAreas = {

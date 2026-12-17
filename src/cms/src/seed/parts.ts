@@ -32,6 +32,8 @@ export const TEST_DATA_PARTS: TestDataPart[] = [
   { key: 'tilbakemeldinger', collections: ['tilbakemeldinger'], needs: ['team', 'enheter'] },
   { key: 'forside', global: 'forside', needs: [] },
   { key: 'sidetekster', global: 'sidetekster', needs: [] },
+  { key: 'personvernerklaering', global: 'personvernerklaering', needs: [] },
+  { key: 'tilgjengelighetserklaering', global: 'tilgjengelighetserklaering', needs: [] },
 ]
 
 const partKeys = new Set(TEST_DATA_PARTS.map((p) => p.key))
