@@ -31,9 +31,3 @@ export type PersonDetail = {
   /** The tools the person is responsible for (VK-09), by name. */
   tools: ToolSummary[]
 }
-
-/** A person picked in a form (TB-07). */
-export interface PersonOption {
-  id: number
-  name: string
-}

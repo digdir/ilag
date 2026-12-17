@@ -8,15 +8,12 @@ import { cookie, json, teamTypes } from './teams'
 
 // Reporting a new team from Teamoversikt (TB-07).
 
-const people = { docs: [{ id: 12, fullName: 'Ida Haugen' }, { id: 4, fullName: 'Silje Larsen' }] }
-
 /** A CMS that answers what the pages ask for, and `created` to a new report. */
 const stubCms = (created = () => json({ doc: { id: 1 } }, 201)) => {
   const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
     if (init?.method === 'POST') return created()
     const { pathname } = new URL(input)
     if (pathname === '/api/teamtyper') return json(teamTypes)
-    if (pathname === '/api/personer') return json(people)
     return json({ docs: [] })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -62,7 +59,8 @@ describe('report a new team (TB-07)', () => {
 
   it('requires a name and a teameier, and nothing else', async () => {
     stubCms()
-    const { getByLabelText, getByRole } = parse(await (await render(Nytt, '/organisering/team/nytt')).text())
+    const { container } = parse(await (await render(Teamoversikt, '/organisering/team')).text())
+    const { getByLabelText, getByRole } = parse(container.querySelector('dialog#nytt-team')!.innerHTML)
 
     for (const label of ['Navn på teamet (må fylles ut)', 'Eier (må fylles ut)']) {
       expect(getByLabelText(label).hasAttribute('required')).toBe(true)
@@ -105,19 +103,21 @@ describe('report a new team (TB-07)', () => {
     expect(posted()).toEqual([])
   })
 
-  it('keeps what was filled in when the CMS refuses it', async () => {
+  it('says so when the CMS refuses it', async () => {
     stubCms(() => json({ errors: [{ message: 'Nei' }] }, 400))
 
     const res = await post(filledIn)
 
     expect(res.status).toBe(400)
-    const { container, getByLabelText, getByRole } = parse(await res.text())
-    expect(getByRole('alert').textContent).toContain('ble ikke sendt')
-    expect(getByLabelText(/^Navn på teamet/).getAttribute('value')).toBe('Team Datadeling')
-    expect(getByLabelText(/^Eier/).getAttribute('value')).toBe('Silje Larsen')
-    const members = [...container.querySelectorAll('select[name="members"] option')].map((o) => o.textContent)
-    expect(members.sort()).toEqual(['Ida Haugen', 'Silje Larsen'])
-    expect(getByRole('radio', { name: 'Produktteam' }).hasAttribute('checked')).toBe(true)
-    expect(getByLabelText('Kort beskrivelse').textContent).toBe('Deler data')
+    expect(parse(await res.text()).getByRole('alert').textContent).toContain('ble ikke sendt')
+  })
+
+  it('has no page of its own', async () => {
+    stubCms()
+
+    const res = await render(Nytt, '/organisering/team/nytt')
+
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/organisering/team')
   })
 })
