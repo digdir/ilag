@@ -19,5 +19,12 @@ overrides:
   undici@<7.30.1: ^7.30.1
   dompurify@<3.4.17: ^3.4.17
   happy-dom@<21.0.4: ^21.0.4
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
   esbuild@<0.28.1: ^0.28.1
+  semver@>=6.0.0 <6.3.2: ^6.3.2
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  # svgo, through Astro, wants css-what 7; 8 only drops CommonJS, and svgo is ESM.
+  css-what@<8.1.0: ^8.1.0
+  # style-dictionary, through Designsystemet, via @bundled-es-modules/glob 13,
+  # which only re-exports `glob/raw`, as glob 14 still has.
+  glob@>=13.0.0 <14.0.6: ^14.0.6
