@@ -43,6 +43,13 @@ const { eyebrow, title, intro, image } = Astro.props
     margin-block-end: var(--ds-size-6);
   }
 
+  /* Keeps the illustration clear of the header when it is beside the texts. */
+  @media (min-width: 900px) {
+    img {
+      margin-block-start: var(--ds-size-12);
+    }
+  }
+
   /* Hides the illustration's white background in light mode. */
   :global([data-color-scheme='light']) img {
     mix-blend-mode: multiply;
