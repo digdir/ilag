@@ -3,11 +3,12 @@ import { currentUser } from '@ilag/shared'
 
 import { conceptsFor } from './lib/cms/concepts'
 
-// Every page needs a logged-in user (NF-11), except the login page itself.
+// Every page needs a logged-in user (NF-11), except the login page itself and
+// the health check, which monitoring reads and which only answers with a status.
 // Payload owns the session: this only asks it who the cookie belongs to.
 // Content is still protected in Payload, whose access control decides what
 // each user may read.
-const PUBLIC_PATHS = ['/logg-inn', '/logg-inn/']
+const PUBLIC_PATHS = ['/logg-inn', '/logg-inn/', '/health', '/health/']
 
 // Endpoints that answer with data, not a page, and need no concepts to explain.
 const DATA_PATHS = ['/sok.json']

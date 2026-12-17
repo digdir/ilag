@@ -104,4 +104,13 @@ describe('middleware', () => {
     expect(next).toHaveBeenCalledOnce()
     expect(fetchMock).not.toHaveBeenCalled()
   })
+
+  it('leaves the health check open, and nothing that looks like it', async () => {
+    vi.stubGlobal('fetch', me({ user: null }))
+
+    expect((await run('/health')).next).toHaveBeenCalledOnce()
+    expect((await run('/health/')).next).toHaveBeenCalledOnce()
+    expect((await run('/healthy')).response.status).toBe(302)
+    expect((await run('/health/folk')).response.status).toBe(302)
+  })
 })

@@ -112,6 +112,19 @@ server is `serverType: dev`. The database is kept if the resource is deleted
 test data in the admin panel; see «Test data in a test
 environment» in the root README. Never set it in prod.
 
+## Health checks
+
+| Address | Checks | Used by |
+| --- | --- | --- |
+| `/health` | The frontend, and the CMS through `/api/health` | Monitoring |
+| `/api/health` | The CMS and its database | The CMS's probes, and `/health` |
+
+Both are open without a login and answer with a status only. `/health` answers
+503 when the CMS is down, in the same format as ki.norge.no and
+info.altinn.no, and reuses a result for 15 seconds. The frontend's probes
+open a TCP connection instead of reading it: otherwise a CMS that is down
+would take the frontend's pod out too, and with it the message to visitors.
+
 ## Secrets
 
 The `ExternalSecret` in `platform.yaml` copies these from the Key Vault the
@@ -151,8 +164,6 @@ only email and password work.
   it, then allow more than one CMS replica.
 - **Separate hostnames** for the frontend and the CMS, if wanted. That needs a
   new allowed host in the platform's edge tenant.
-- **Health endpoint for the frontend.** Its probes only open a TCP
-  connection, because every page needs a login or the CMS.
 - **Ansattmottak.** The import endpoints are reachable through the public
   edge, protected by the integration user's API key. Decide whether the edge
   should restrict them.
