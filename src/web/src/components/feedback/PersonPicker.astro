@@ -1,6 +1,5 @@
 ---
 import { MIN_QUERY_LENGTH } from '../../lib/cms/search'
-import type { PersonOption } from '../../types/person'
 
 interface Props {
   /** The field's id. */
@@ -12,11 +11,9 @@ interface Props {
   required?: boolean
   /** More than one person. */
   multiple?: boolean
-  /** Already picked, when the form is shown again. */
-  people?: PersonOption[]
 }
 
-const { id, name, label, placeholder, required = false, multiple = false, people = [] } = Astro.props
+const { id, name, label, placeholder, required = false, multiple = false } = Astro.props
 ---
 
 <!--
@@ -27,21 +24,17 @@ const { id, name, label, placeholder, required = false, multiple = false, people
 <ds-field class="ds-field" data-person-picker data-min={MIN_QUERY_LENGTH}>
   <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
   <ds-suggestion class="ds-suggestion" data-multiple={multiple ? '' : undefined}>
-    {people.map((p) => <data value={p.id}>{p.name}</data>)}
     <input
       class="ds-input"
       id={id}
       type="text"
       placeholder={placeholder}
       autocomplete="off"
-      value={multiple ? undefined : people[0]?.name}
       required={required}
     />
     <button type="reset" aria-label="Tøm" hidden></button>
     <u-datalist data-nofilter data-sr-singular="%d treff" data-sr-plural="%d treff"></u-datalist>
-    <select name={name} multiple={multiple} hidden>
-      {people.map((p) => <option value={p.id} selected>{p.name}</option>)}
-    </select>
+    <select name={name} multiple={multiple} hidden></select>
   </ds-suggestion>
   <p class="ds-validation-message" data-field="validation" hidden>Velg en person fra listen</p>
 </ds-field>

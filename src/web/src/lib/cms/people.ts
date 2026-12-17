@@ -1,6 +1,6 @@
 import { authHeaders, PayloadSDKError, sdk, type Person } from '@ilag/shared'
 
-import type { PersonDetail, PersonOption, PersonRow } from '../../types/person'
+import type { PersonDetail, PersonRow } from '../../types/person'
 
 // The queries the Folk pages use. Reads as the visitor, so Payload's access
 // control decides what comes back.
@@ -42,25 +42,6 @@ const toRow = ({ id, fullName, title, units, teams }: SelectedPerson): PersonRow
     .map((team) => ({ id: team.id, name: team.name }))
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
 })
-
-/** The names of these people, in the order of `ids`. Leaves out anyone the visitor may not see. */
-export async function getPeopleByIds(ids: number[], cookie: string | null): Promise<PersonOption[]> {
-  if (!ids.length) return []
-  const { docs } = await sdk.find(
-    {
-      collection: 'personer',
-      where: { id: { in: ids } },
-      select: { fullName: true },
-      depth: 0,
-      pagination: false,
-    },
-    { headers: authHeaders(cookie) },
-  )
-  return ids.flatMap((id) => {
-    const person = docs.find((d) => d.id === id)
-    return person ? [{ id, name: person.fullName ?? '' }] : []
-  })
-}
 
 /**
  * One person, for their own page (FO-02), or null if they don't exist, have

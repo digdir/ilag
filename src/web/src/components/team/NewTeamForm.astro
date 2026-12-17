@@ -1,24 +1,15 @@
 ---
 import type { TeamType } from '@ilag/shared'
 
-import type { PersonOption } from '../../types/person'
 import PersonPicker from '../feedback/PersonPicker.astro'
 
 interface Props {
   teamTypes: Pick<TeamType, 'id' | 'name'>[]
-  /** In a dialog, «Avbryt» closes it; on its own page, it goes back to Teamoversikt. */
-  dialogId?: string
-  /** What was filled in, shown again when sending failed. */
-  name?: string
-  owner?: PersonOption[]
-  lead?: PersonOption[]
-  members?: PersonOption[]
-  teamType?: number
-  description?: string
+  /** The dialog it is in, which «Avbryt» closes. */
+  dialogId: string
 }
 
-const { teamTypes, dialogId, name = '', owner, lead, members, teamType, description = '' } = Astro.props
-const id = dialogId ?? 'nytt-team'
+const { teamTypes, dialogId } = Astro.props
 ---
 
 <p class="ds-paragraph intro">
@@ -31,7 +22,7 @@ const id = dialogId ?? 'nytt-team'
       {
         [{ id: undefined, name: 'Vet ikke' }, ...teamTypes].map((type) => (
           <label class="ds-chip">
-            <input class="ds-input" type="radio" name="teamType" value={type.id ?? ''} checked={type.id === teamType} />
+            <input class="ds-input" type="radio" name="teamType" value={type.id ?? ''} checked={type.id === undefined} />
             {type.name}
           </label>
         ))
@@ -39,59 +30,48 @@ const id = dialogId ?? 'nytt-team'
     </div>
   </fieldset>
   <ds-field class="ds-field">
-    <label class="ds-label" for={`${id}-navn`}>Navn på teamet<span class="required"> (må fylles ut)</span></label>
+    <label class="ds-label" for={`${dialogId}-navn`}>Navn på teamet<span class="required"> (må fylles ut)</span></label>
     <input
       class="ds-input"
-      id={`${id}-navn`}
+      id={`${dialogId}-navn`}
       name="name"
       type="text"
       maxlength="200"
       placeholder="For eksempel Datadeling"
       autocomplete="off"
-      value={name}
       required
     />
     <p class="ds-validation-message" data-field="validation" hidden>Skriv inn navn på teamet</p>
   </ds-field>
-  <PersonPicker id={`${id}-eier`} name="owner" label="Eier" placeholder="Navn på teameier" people={owner} required />
+  <PersonPicker id={`${dialogId}-eier`} name="owner" label="Eier" placeholder="Navn på teameier" required />
   <PersonPicker
-    id={`${id}-leder`}
+    id={`${dialogId}-leder`}
     name="lead"
     label="Leder"
     placeholder="Navn på teamleder eller koordinator"
-    people={lead}
   />
   <PersonPicker
-    id={`${id}-medlemmer`}
+    id={`${dialogId}-medlemmer`}
     name="members"
     label="Medlemmer"
     placeholder="Navn på teammedlemmer"
-    people={members}
     multiple
   />
   <ds-field class="ds-field">
-    <label class="ds-label" for={`${id}-beskrivelse`}>Kort beskrivelse</label>
+    <label class="ds-label" for={`${dialogId}-beskrivelse`}>Kort beskrivelse</label>
     <textarea
       class="ds-input"
-      id={`${id}-beskrivelse`}
+      id={`${dialogId}-beskrivelse`}
       name="description"
       rows="3"
       maxlength="5000"
-      placeholder="Hva teamet skal levere og hvorfor det finnes">{description}</textarea>
+      placeholder="Hva teamet skal levere og hvorfor det finnes"></textarea>
   </ds-field>
   <div class="buttons">
     <button class="ds-button" type="submit">Send</button>
-    {
-      dialogId ? (
-        <button class="ds-button" data-variant="secondary" type="button" command="close" commandfor={dialogId}>
-          Avbryt
-        </button>
-      ) : (
-        <a class="ds-button" data-variant="secondary" href="/organisering/team">
-          Avbryt
-        </a>
-      )
-    }
+    <button class="ds-button" data-variant="secondary" type="button" command="close" commandfor={dialogId}>
+      Avbryt
+    </button>
   </div>
 </form>
 

@@ -1,4 +1,5 @@
 ---
+import FeedbackFailed from './feedback/FeedbackFailed.astro'
 import FeedbackForm from './feedback/FeedbackForm.astro'
 import FeedbackThanks from './feedback/FeedbackThanks.astro'
 import { FEEDBACK_SENT, feedbackOwner } from '../lib/feedback'
@@ -56,6 +57,7 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
         </h2>
         <div data-step="form">
           <FeedbackForm page={page} pageTitle={pageTitle} dialogId="meld-fra" />
+          <FeedbackFailed />
         </div>
         <FeedbackThanks dialogId="meld-fra" recipient={feedbackOwner(page).label} />
       </dialog>

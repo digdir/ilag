@@ -1,6 +1,7 @@
 ---
 import type { TeamType } from '@ilag/shared'
 
+import FeedbackFailed from '../feedback/FeedbackFailed.astro'
 import FeedbackThanks from '../feedback/FeedbackThanks.astro'
 import NewTeamForm from './NewTeamForm.astro'
 
@@ -17,6 +18,7 @@ const { teamTypes } = Astro.props
   <h2 class="ds-heading" data-size="md" id="nytt-team-tittel">Nytt team</h2>
   <div data-step="form">
     <NewTeamForm teamTypes={teamTypes} dialogId="nytt-team" />
+    <FeedbackFailed />
   </div>
   <FeedbackThanks dialogId="nytt-team" recipient="administratorene i ilag" />
 </dialog>
