@@ -2,6 +2,7 @@
 import '../styles/global.css'
 
 import Breadcrumbs from '../components/Breadcrumbs.astro'
+import CommandPalette from '../components/CommandPalette.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import { colorSchemeFrom } from '../lib/colorScheme'
@@ -51,6 +52,8 @@ const colorScheme = colorSchemeFrom(Astro.cookies)
       <slot />
     </main>
     <SiteFooter signedIn={Boolean(Astro.locals.user)} url={Astro.url} title={title} />
+    {/* Ctrl+K anywhere, for those logged in, as the search in the header (FS-09). */}
+    {Astro.locals.user && <CommandPalette />}
     <script>
       // Behaviour for Designsystemet's components, such as ds-field.
       import '@digdir/designsystemet-web'

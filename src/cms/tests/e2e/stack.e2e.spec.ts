@@ -53,4 +53,40 @@ test.describe('Full stack', () => {
     await page.goto('http://localhost:4321/')
     await expect(page).toHaveURL('http://localhost:4321/logg-inn?redirect=%2F')
   })
+
+  test('goes to a page from the keyboard with the palette (FS-09)', async ({ page }) => {
+    await page.goto('http://localhost:4321/')
+    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    await page.getByLabel('E-post').fill(testUser.email)
+    await page.getByLabel('Passord').fill(testUser.password)
+    await page.getByRole('button', { name: 'Logg inn' }).click()
+    await expect(page).toHaveURL('http://localhost:4321/')
+    // The shortcut needs the page's scripts.
+    await page.waitForLoadState('load')
+
+    await page.keyboard.press('Control+k')
+    const palette = page.getByRole('dialog', { name: 'Gå til' })
+    await expect(palette).toBeVisible()
+    await expect(palette.getByRole('combobox', { name: 'Gå til' })).toBeFocused()
+
+    await page.keyboard.type('verktøykasse')
+    await expect(
+      palette.getByRole('option', { name: 'Verktøykasse', selected: true }),
+    ).toBeVisible()
+    await page.keyboard.press('Enter')
+
+    await expect(page).toHaveURL('http://localhost:4321/verktoy/verktoykasse')
+    await page.waitForLoadState('load')
+
+    // It says so when nothing matches, rather than showing an empty list.
+    await page.keyboard.press('Control+k')
+    await expect(palette).toBeVisible()
+    await page.keyboard.type('xyzzy')
+    await expect(palette.getByText('Ingen treff', { exact: true })).toBeVisible()
+
+    // Esc closes it again, without going anywhere.
+    await page.keyboard.press('Escape')
+    await expect(palette).toBeHidden()
+    await expect(page).toHaveURL('http://localhost:4321/verktoy/verktoykasse')
+  })
 })
