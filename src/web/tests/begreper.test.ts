@@ -2,7 +2,8 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Concepts from '../src/pages/verktoy/begreper/index.astro'
-import { concepts } from './concepts'
+import { concepts, okr, teammandat } from './concepts'
+import { parse } from './dom'
 import { cookie, json } from './teams'
 
 const render = async () => {
@@ -43,6 +44,15 @@ describe('concept list page', () => {
     expect(html).toMatch(/<h2[^>]*>Teammandat<\/h2>/)
     expect(html).not.toContain('href="/verktoy/begreper/')
     expect(html).toContain('Beskriver hvorfor teamet finnes, teamets ansvar og handlingsrom.')
+  })
+
+  it('BG-04: links to the source of a concept that has one', async () => {
+    vi.stubGlobal('fetch', cms([{ ...okr, sourceUrl: 'https://www.digdir.no/okr/1' }, { ...teammandat, sourceUrl: null }]))
+
+    const { getByRole, getAllByText } = parse(await render())
+
+    expect(getByRole('link', { name: 'digdir.no' }).getAttribute('href')).toBe('https://www.digdir.no/okr/1')
+    expect(getAllByText(/Kilde:/)).toHaveLength(1)
   })
 
   it('BG-03: searches the name, the other forms and the definition', async () => {

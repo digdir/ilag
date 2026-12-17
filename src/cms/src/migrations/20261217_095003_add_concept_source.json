@@ -1804,6 +1804,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "source_url": {
+          "name": "source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "auto_link": {
           "name": "auto_link",
           "type": "boolean",
@@ -3909,36 +3915,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "new_team_name": {
-          "name": "new_team_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_team_owner_id": {
-          "name": "new_team_owner_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_team_lead_id": {
-          "name": "new_team_lead_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_team_team_type_id": {
-          "name": "new_team_team_type_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_team_description": {
-          "name": "new_team_description",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "status": {
           "name": "status",
           "type": "enum_feedback_status",
@@ -3994,51 +3970,6 @@
         }
       },
       "indexes": {
-        "feedback_new_team_new_team_owner_idx": {
-          "name": "feedback_new_team_new_team_owner_idx",
-          "columns": [
-            {
-              "expression": "new_team_owner_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "feedback_new_team_new_team_lead_idx": {
-          "name": "feedback_new_team_new_team_lead_idx",
-          "columns": [
-            {
-              "expression": "new_team_lead_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "feedback_new_team_new_team_team_type_idx": {
-          "name": "feedback_new_team_new_team_team_type_idx",
-          "columns": [
-            {
-              "expression": "new_team_team_type_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "feedback_team_idx": {
           "name": "feedback_team_idx",
           "columns": [
@@ -4116,48 +4047,6 @@
         }
       },
       "foreignKeys": {
-        "feedback_new_team_owner_id_people_id_fk": {
-          "name": "feedback_new_team_owner_id_people_id_fk",
-          "tableFrom": "feedback",
-          "tableTo": "people",
-          "schemaTo": "ilag",
-          "columnsFrom": [
-            "new_team_owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "feedback_new_team_lead_id_people_id_fk": {
-          "name": "feedback_new_team_lead_id_people_id_fk",
-          "tableFrom": "feedback",
-          "tableTo": "people",
-          "schemaTo": "ilag",
-          "columnsFrom": [
-            "new_team_lead_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "feedback_new_team_team_type_id_team_types_id_fk": {
-          "name": "feedback_new_team_team_type_id_team_types_id_fk",
-          "tableFrom": "feedback",
-          "tableTo": "team_types",
-          "schemaTo": "ilag",
-          "columnsFrom": [
-            "new_team_team_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
         "feedback_team_id_teams_id_fk": {
           "name": "feedback_team_id_teams_id_fk",
           "tableFrom": "feedback",
@@ -4198,139 +4087,6 @@
             "id"
           ],
           "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "ilag.feedback_rels": {
-      "name": "feedback_rels",
-      "schema": "ilag",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "people_id": {
-          "name": "people_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "feedback_rels_order_idx": {
-          "name": "feedback_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "feedback_rels_parent_idx": {
-          "name": "feedback_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "feedback_rels_path_idx": {
-          "name": "feedback_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "feedback_rels_people_id_idx": {
-          "name": "feedback_rels_people_id_idx",
-          "columns": [
-            {
-              "expression": "people_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "feedback_rels_parent_fk": {
-          "name": "feedback_rels_parent_fk",
-          "tableFrom": "feedback_rels",
-          "tableTo": "feedback",
-          "schemaTo": "ilag",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "feedback_rels_personer_fk": {
-          "name": "feedback_rels_personer_fk",
-          "tableFrom": "feedback_rels",
-          "tableTo": "people",
-          "schemaTo": "ilag",
-          "columnsFrom": [
-            "people_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -9289,7 +9045,6 @@
         "uklart",
         "mangler",
         "medlemskap",
-        "nytt-team",
         "annet"
       ]
     },
@@ -9452,6 +9207,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7c8a9583-5897-4ab2-8560-666c2b8af20f",
+  "id": "bbdd54fc-464b-4934-8e36-2b63da2e89a7",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

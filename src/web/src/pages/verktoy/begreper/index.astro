@@ -6,8 +6,8 @@ import Layout from '../../../layouts/Layout.astro'
 import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { getConcepts } from '../../../lib/cms/concepts'
 
-// The concept list (BG-01): each concept's name and definition (BG-02),
-// searchable by name, other forms and definition (BG-03).
+// The concept list (BG-01): each concept's name, definition (BG-02)
+// and source (BG-04), searchable by name, other forms and definition (BG-03).
 const cookie = Astro.request.headers.get('cookie')
 const [concepts, texts] = await Promise.all([getConcepts(cookie), getPageTexts(cookie)])
 ---
