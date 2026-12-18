@@ -1,6 +1,5 @@
 import { defineMiddleware } from 'astro:middleware'
 import { currentUser } from '@ilag/shared'
-import { setRoute } from '@ilag/shared/route'
 
 import { conceptsFor } from './lib/cms/concepts'
 
@@ -15,7 +14,6 @@ const PUBLIC_PATHS = ['/logg-inn', '/logg-inn/', '/health', '/health/']
 const DATA_PATHS = ['/sok.json']
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  setRoute(context.routePattern)
   if (PUBLIC_PATHS.includes(context.url.pathname)) return next()
 
   let user

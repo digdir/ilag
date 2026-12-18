@@ -6,17 +6,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./payload-types": "./src/payload-types.ts",
-    "./route": "./src/route.ts",
     "./telemetry": "./src/telemetry.ts"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",
-    "@opentelemetry/core": "^3.1.2",
-    "@opentelemetry/exporter-logs-otlp-grpc": "^0.302.0",
     "@opentelemetry/exporter-logs-otlp-proto": "^0.302.0",
-    "@opentelemetry/exporter-metrics-otlp-grpc": "^0.302.0",
     "@opentelemetry/exporter-metrics-otlp-proto": "^0.302.0",
-    "@opentelemetry/exporter-trace-otlp-grpc": "^0.302.0",
     "@opentelemetry/exporter-trace-otlp-proto": "^0.302.0",
     "@opentelemetry/instrumentation-http": "^0.302.0",
     "@opentelemetry/instrumentation-pg": "^0.79.1",

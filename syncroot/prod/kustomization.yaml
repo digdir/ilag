@@ -24,13 +24,11 @@ configMapGenerator:
       # Never TEST_DATA here; syncroot-validate.yml fails if it appears.
       # To turn on telemetry, add OTEL_EXPORTER_OTLP_ENDPOINT with the address
       # of the collector, here and in ilag-web-config (syncroot/README.md).
-      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
   - name: ilag-web-config
     literals:
       # Where the frontend's server reaches the CMS: the public name, through the edge.
       - CMS_URL=https://ilag.prod.dis.altinn.cloud
       # To turn on telemetry, add OTEL_EXPORTER_OTLP_ENDPOINT, as above.
-      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 
 patches:
   - target:

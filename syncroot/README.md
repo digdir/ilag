@@ -133,20 +133,19 @@ set. Add it to `ilag-cms-config` and `ilag-web-config` in the overlay, with the
 address of the collector to use:
 
 ```yaml
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector>:4317
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector>:4318
 ```
 
-`OTEL_EXPORTER_OTLP_PROTOCOL` beside it is `grpc`; change it to
-`http/protobuf` for a collector that takes HTTP.
-`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` set to
-`none` turns one of them off. An export that fails is written to the pod's log
+They send over OTLP/HTTP, usually on port 4318. `OTEL_TRACES_EXPORTER`,
+`OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` set to `none` turns one of
+them off. An export that fails is written to the pod's log
 and doesn't affect ilag.
 
 For a dashboard:
 
 | Metric | Shows |
 | --- | --- |
-| `http.server.request.duration` | Requests, errors and response time, by `http.route` and `http.response.status_code` |
+| `http.server.request.duration` | Requests, errors and response time, by `http.response.status_code` |
 | `http.client.request.duration` | The frontend's calls to the CMS |
 | `db.client.operation.duration` | Queries to the database |
 | `db.client.connection.count`, `db.client.connection.pending_requests` | The CMS's connections to the database |
