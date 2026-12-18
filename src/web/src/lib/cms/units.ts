@@ -1,7 +1,7 @@
-import { authHeaders, PayloadSDKError, sdk, type Person, type Unit } from '@ilag/shared'
+import { authHeaders, PayloadSDKError, sdk, type Mandate, type Person, type Unit } from '@ilag/shared'
 
 import type { MyUnit, OrgUnit, SubUnit, UnitDetail, UnitPerson } from '../../types/unit'
-import { mandateFrom } from './mandates'
+import { getMandateDraft, mandateFrom } from './mandates'
 
 // The queries the line organisation pages use. Reads as the visitor, so
 // Payload's access control decides what comes back.
@@ -121,7 +121,7 @@ export async function getUnit(id: string, cookie: string | null): Promise<UnitDe
   if (!/^\d+$/.test(id)) return null
   const headers = authHeaders(cookie)
   try {
-    const [unit, { docs: people }, { docs: children }] = await Promise.all([
+    const [unit, { docs: people }, { docs: children }, draft] = await Promise.all([
       sdk.findByID(
         {
           collection: 'enheter',
@@ -167,8 +167,10 @@ export async function getUnit(id: string, cookie: string | null): Promise<UnitDe
         },
         { headers },
       ),
+      // The latest draft of the mandate (TO-19), beside the approved one.
+      getMandateDraft({ unit: Number(id) }, cookie),
     ])
-    return unit.active ? toDetail(unit, people, children) : null
+    return unit.active ? toDetail(unit, people, children, draft) : null
   } catch (err) {
     if (err instanceof PayloadSDKError && err.status === 404) return null
     throw err
@@ -205,6 +207,7 @@ export function toDetail(
   unit: SelectedDetail,
   people: SelectedContact[],
   children: SelectedChild[] = [],
+  draft: Mandate | null = null,
 ): UnitDetail {
   const leader =
     typeof unit.leader === 'object' && unit.leader?.active ? toPerson(unit.leader) : null
@@ -226,7 +229,7 @@ export function toDetail(
     description: unit.description ?? null,
     ancestors,
     advisesAllOfDigdir: unit.advisesAllOfDigdir,
-    mandate: mandateFrom(unit.mandate),
+    mandate: mandateFrom(unit.mandate, draft),
     leader,
     employees: people
       .filter((p) => p.id !== leader?.id)

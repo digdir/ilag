@@ -221,7 +221,7 @@ export interface Principle {
   createdAt: string;
 }
 /**
- * Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres).
+ * Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres). Kryss av for «Vis utkastet i ilag» for å vise et utkast før det er godkjent.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mandater".
@@ -257,6 +257,10 @@ export interface Mandate {
    * Dagens dato hvis tomt når mandatet godkjennes. Kan ikke være frem i tid.
    */
   approvedAt?: string | null;
+  /**
+   * Alle som er logget inn, ser da utkastet, tydelig merket som utkast. Finnes det et godkjent mandat, vises det godkjente, og utkastet kan sammenlignes med det. Slås av når mandatet godkjennes.
+   */
+  publishDraft?: boolean | null;
   approvedBy?: (number | null) | Person;
   status?: ('draft' | 'current') | null;
   complete?: boolean | null;
@@ -989,6 +993,7 @@ export interface MandaterSelect<T extends boolean = true> {
   expectations?: T;
   collaboration?: T;
   approvedAt?: T;
+  publishDraft?: T;
   approvedBy?: T;
   status?: T;
   complete?: T;

@@ -708,9 +708,13 @@ export const teams = [
 ] as const
 
 // Mandates (TO-09, LO-02), made up. Each in a different state: approved,
-// approved with a new draft on top, never approved and incomplete, and a
-// unit's. `approvedAt` publishes the mandate; `draft` is saved after it.
-type MandateText = Partial<Record<'problem' | 'outcomes' | 'expectations' | 'collaboration', string>>
+// approved with a new draft on top that is shown beside it, never approved,
+// incomplete and shown as a draft, and a unit's. `approvedAt` publishes the
+// mandate; `draft` is saved after it. `publishDraft` shows the draft to
+// readers (ADR-0013).
+type MandateText = Partial<Record<'problem' | 'outcomes' | 'expectations' | 'collaboration', string>> & {
+  publishDraft?: boolean
+}
 
 export const mandates: (MandateText & {
   team?: string
@@ -740,11 +744,13 @@ export const mandates: (MandateText & {
     draft: {
       outcomes:
         'Innloggingen er tilgjengelig 99,95 % av tiden, færre brukere trenger hjelp, og alle tjenester har tatt i bruk den nye påloggingsflyten.',
+      publishDraft: true,
     },
   },
   {
     team: 'Støtteteam Arbeidsflate',
     problem: 'Teamene i Digdir bruker ulike verktøy for det samme, og bruker tid på å sette dem opp.',
+    publishDraft: true,
   },
   {
     unit: '10003276', // Utvikling (FUT)

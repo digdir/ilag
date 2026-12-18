@@ -7,7 +7,7 @@ import {
 } from '@ilag/shared'
 
 import type { Member, TeamSummary, TeamWithMembers } from '../../types/team'
-import { mandateFrom } from './mandates'
+import { getMandateDraft, mandateFrom } from './mandates'
 
 // The team queries the pages use. Reads as the visitor, so Payload's access
 // control decides what comes back. The members join on Team brings each
@@ -64,24 +64,28 @@ export async function getTeam(id: string, cookie: string | null): Promise<TeamWi
     // person → location), for the team owner. It would also fill in each
     // person's manager and teams and each unit's people, so `populate` keeps
     // only the fields the page shows from each collection.
-    const team = await sdk.findByID(
-      {
-        collection: 'team',
-        id: Number(id),
-        depth: 3,
-        populate: {
-          team: { name: true },
-          teamtyper: { name: true },
-          personer: { fullName: true, active: true, location: true, units: true },
-          roller: { name: true, code: true },
-          lokasjoner: { name: true },
-          enheter: { name: true },
-          verktoy: { name: true, toolType: true },
+    const [team, draft] = await Promise.all([
+      sdk.findByID(
+        {
+          collection: 'team',
+          id: Number(id),
+          depth: 3,
+          populate: {
+            team: { name: true },
+            teamtyper: { name: true },
+            personer: { fullName: true, active: true, location: true, units: true },
+            roller: { name: true, code: true },
+            lokasjoner: { name: true },
+            enheter: { name: true },
+            verktoy: { name: true, toolType: true },
+          },
         },
-      },
-      { headers: authHeaders(cookie) },
-    )
-    return withMembers(team)
+        { headers: authHeaders(cookie) },
+      ),
+      // The latest draft of the mandate (TO-19), beside the approved one.
+      getMandateDraft({ team: Number(id) }, cookie),
+    ])
+    return { ...withMembers(team), mandate: mandateFrom(team.mandate, draft) }
   } catch (err) {
     if (err instanceof PayloadSDKError && err.status === 404) return null
     throw err

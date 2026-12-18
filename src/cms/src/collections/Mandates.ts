@@ -28,6 +28,10 @@ import { collectionGroups } from './groups'
 // and changes nothing that readers see until someone who may approve
 // publishes it. Payload stores the published version in the collection's
 // table and every save, drafts included, in the versions table.
+//
+// A draft can be shown to everyone signed in, marked as a draft, when the
+// latest version has `publishDraft` (ADR-0013): on its own when there is no
+// approved version, and beside the approved one when there is.
 
 
 // The template's fields, in its order. Plain text in markdown; the frontend
@@ -179,6 +183,15 @@ const approvalFollowsPublishing: CollectionBeforeChangeHook<Mandate> = ({ data, 
   return data
 }
 
+// Showing a draft is chosen for each draft (ADR-0013). Approving it leaves no
+// draft to show, so the choice is cleared, and the next draft is hidden until
+// someone ticks it again. A restored version is a new draft, hidden like any
+// other, whatever the old version had.
+const draftShownOnlyByChoice: CollectionBeforeChangeHook<Mandate> = ({ data, req }) => {
+  if (data._status === 'published' || req.context.isRestoringVersion) data.publishDraft = false
+  return data
+}
+
 // The name of the mandate's team or unit, whether the owner is populated or
 // only its ID.
 const ownerName = async (doc: Partial<Mandate>, req: PayloadRequest): Promise<string> => {
@@ -223,7 +236,7 @@ export const Mandates: CollectionConfig = {
       return ownedBy((await mandateOwners(req)).edit) || { id: { in: [] } }
     },
     description:
-      'Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres).',
+      'Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres). Kryss av for «Vis utkastet i ilag» for å vise et utkast før det er godkjent.',
     components: {
       // Shows the description above, and titles a mandate by its owner.
       Description: '/components/MandateTitle#MandateTitle',
@@ -260,14 +273,23 @@ export const Mandates: CollectionConfig = {
       const own = ownedBy((await mandateOwners(req)).edit)
       return own ? { or: [published, own] } : published
     },
-    // The history: approved versions to everyone signed in, drafts only to
-    // those who may edit the mandate.
+    // The history: approved versions to everyone signed in, and the latest
+    // draft when it is shown (ADR-0013). Every other draft only to those who
+    // may edit the mandate. Only the latest: an older draft that was shown
+    // once isn't the draft any more.
     readVersions: async ({ req }) => {
       if (isAdmin(req.user)) return true
       if (!isSignedIn(req.user)) return false
-      const published = { 'version._status': { equals: 'published' } }
+      const published: Where = { 'version._status': { equals: 'published' } }
+      const shownDraft: Where = {
+        and: [
+          { latest: { equals: true } },
+          { 'version._status': { equals: 'draft' } },
+          { 'version.publishDraft': { equals: true } },
+        ],
+      }
       const own = ownedBy((await mandateOwners(req)).edit, 'version.')
-      return own ? { or: [published, own] } : published
+      return { or: [published, shownDraft, ...(own ? [own] : [])] }
     },
     create: async ({ req, data }) => {
       if (!isSignedIn(req.user)) return false
@@ -290,7 +312,7 @@ export const Mandates: CollectionConfig = {
   hooks: {
     beforeOperation: [onlyDraftsOrPublish, noSortOnCalculated],
     beforeValidate: [oneOwner],
-    beforeChange: [ownerNeverChanges, approvalFollowsPublishing],
+    beforeChange: [ownerNeverChanges, approvalFollowsPublishing, draftShownOnlyByChoice],
   },
   fields: [
     {
@@ -365,6 +387,20 @@ export const Mandates: CollectionConfig = {
         position: 'sidebar',
         date: { pickerAppearance: 'dayOnly', displayFormat: 'd. MMMM yyyy' },
         description: 'Dagens dato hvis tomt når mandatet godkjennes. Kan ikke være frem i tid.',
+      },
+    },
+    {
+      // Whether the draft is shown to everyone signed in, marked as a draft
+      // (ADR-0013). Cleared when the mandate is approved
+      // (draftShownOnlyByChoice). Those who save drafts choose it.
+      name: 'publishDraft',
+      type: 'checkbox',
+      label: 'Vis utkastet i ilag',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Alle som er logget inn, ser da utkastet, tydelig merket som utkast. Finnes det et godkjent mandat, vises det godkjente, og utkastet kan sammenlignes med det. Slås av når mandatet godkjennes.',
       },
     },
     {
