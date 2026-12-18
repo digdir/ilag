@@ -5,17 +5,23 @@
 // or identifiers.
 ---
 
-<section class="ds-card" id="maling-av-bruk" popover="manual" aria-labelledby="maling-av-bruk-tittel">
-  <h2 class="ds-heading" data-size="xs" id="maling-av-bruk-tittel">Kan vi bruke informasjonskapsler?</h2>
-  <p class="ds-paragraph" data-size="sm">
-    Vi teller sidevisninger anonymt og uten informasjonskapsler for å forbedre ilag. Godtar du informasjonskapsler,
-    kan vi også se hvordan du beveger deg mellom sider over tid. Dataene lagres hos PostHog i EU. Du kan endre valget
-    når som helst under «Måling av bruk» nederst på siden.
-  </p>
-  <p class="ds-paragraph" data-size="sm" data-choice-status hidden></p>
-  <div class="choices">
-    <button class="ds-button" data-variant="primary" type="button" data-choice="ja">Godta</button>
-    <button class="ds-button" data-variant="primary" type="button" data-choice="nei">Avslå</button>
+{/*
+  The card is inside the popover, not the popover itself: ds-card sets its own
+  display, which would keep a closed popover on the screen.
+*/}
+<section id="maling-av-bruk" popover="manual" aria-labelledby="maling-av-bruk-tittel">
+  <div class="ds-card">
+    <h2 class="ds-heading" data-size="xs" id="maling-av-bruk-tittel">Kan vi bruke informasjonskapsler?</h2>
+    <p class="ds-paragraph" data-size="sm">
+      Vi teller sidevisninger anonymt og uten informasjonskapsler for å forbedre ilag. Godtar du informasjonskapsler,
+      kan vi også se hvordan du beveger deg mellom sider over tid. Dataene lagres hos PostHog i EU. Du kan endre valget
+      når som helst under «Måling av bruk» nederst på siden.
+    </p>
+    <p class="ds-paragraph" data-size="sm" data-choice-status hidden></p>
+    <div class="choices">
+      <button class="ds-button" data-variant="primary" type="button" data-choice="ja">Godta</button>
+      <button class="ds-button" data-variant="primary" type="button" data-choice="nei">Avslå</button>
+    </div>
   </div>
 </section>
 
@@ -41,13 +47,13 @@
 
     for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-choice]')) {
       button.addEventListener('click', () => {
-        const choice = button.dataset.choice as AnalyticsChoice
-        if (choice !== analyticsChoice()) {
-          saveAnalyticsChoice(choice)
-          if (choice === 'ja') window.posthog?.opt_in_capturing()
-          else window.posthog?.opt_out_capturing()
-        }
+        // First, so that nothing PostHog does can keep the panel open.
         panel.hidePopover()
+        const choice = button.dataset.choice as AnalyticsChoice
+        if (choice === analyticsChoice()) return
+        saveAnalyticsChoice(choice)
+        if (choice === 'ja') window.posthog?.opt_in_capturing()
+        else window.posthog?.opt_out_capturing()
       })
     }
 
@@ -61,13 +67,18 @@
     inset: auto auto var(--ds-size-6) var(--ds-size-6);
     margin: 0;
     width: min(30rem, calc(100vw - 2 * var(--ds-size-6)));
-    box-shadow: var(--ds-shadow-md);
+    /* Without the browser's own frame around popovers; the card is the frame. */
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
   }
 
-  section[popover]:popover-open {
+  .ds-card {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
+    box-shadow: var(--ds-shadow-md);
   }
 
   .choices {
