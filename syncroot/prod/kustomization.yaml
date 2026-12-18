@@ -26,6 +26,10 @@ configMapGenerator:
     literals:
       # Where the frontend's server reaches the CMS: the public name, through the edge.
       - CMS_URL=https://ilag.prod.dis.altinn.cloud
+      # Usage analytics in PostHog's EU region (NF-08): the key of the production
+      # project, which is public, since every browser gets it. Empty turns it off.
+      - POSTHOG_KEY=phc_qDWADWrPDUiSaA9RfEYDP3mSxcaZicdDmynx6gkKV7rZ
+      - POSTHOG_HOST=https://eu.i.posthog.com
 
 patches:
   - target:

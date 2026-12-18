@@ -29,7 +29,7 @@ const { title, wide = false, current, trail } = Astro.props
 const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
 // Dark or light mode chosen with the switch in development; `auto` follows the device.
 const colorScheme = colorSchemeFrom(Astro.cookies)
-// Measuring use where PostHog is configured, such as tt02 (NF-08).
+// Measuring use where PostHog is configured, in tt02 and production (NF-08).
 const analytics = analyticsConfig()
 ---
 
