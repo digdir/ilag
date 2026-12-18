@@ -6,13 +6,18 @@ interface Props {
   unit: OrgUnit
   /** Light for the staff, like the prototype; dark for the rest. */
   variant?: 'dark' | 'light'
-  /** The units under it as small tiles, two to a row, as for the tilsyn in the prototype. */
+  /** The units under it as tiles, two to a row, as for the tilsyn in the prototype. */
   tiles?: boolean
 }
 
 const { unit, variant = 'dark', tiles = false } = Astro.props
 // Each unit links to its page (LO-05).
 const href = (u: OrgUnit) => `/organisering/linjeorganisasjon/${u.id}`
+// Each box looks like its level, wherever it sits: a department as a white
+// box, a section as a small grey one. Under Kommunikasjon, a department
+// directly under the director, the units are sections; under the tilsyn,
+// departments.
+const boxClass = (u: OrgUnit) => (u.level === 'section' ? 'section' : 'department')
 ---
 
 <!-- A unit under the director with its departments, and their sections under them (LO-01). -->
@@ -39,7 +44,7 @@ const href = (u: OrgUnit) => `/organisering/linjeorganisasjon/${u.id}`
       <ul class:list={['departments', { tiles }]} aria-label={`Enheter i ${unit.name}`}>
         {unit.children.map((department) => (
           <li>
-            <a class="department" href={href(department)}>
+            <a class={boxClass(department)} href={href(department)}>
               {department.name}
             </a>
             {department.children.length > 0 && (
@@ -180,8 +185,7 @@ const href = (u: OrgUnit) => `/organisering/linjeorganisasjon/${u.id}`
     border-inline-start: calc(2 * var(--ds-border-width-default)) solid var(--ds-color-neutral-border-subtle);
   }
 
-  .section,
-  .tiles .department {
+  .section {
     display: block;
     padding: var(--ds-size-1) var(--ds-size-2);
     border: none;
@@ -193,16 +197,15 @@ const href = (u: OrgUnit) => `/organisering/linjeorganisasjon/${u.id}`
     line-height: 1.5;
   }
 
-  /* The tilsyn's units: two small tiles to a row, the names centred. */
+  /* The tilsyn's units: two tiles to a row, the names centred. */
   .tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--ds-size-1);
   }
 
-  .tiles .department {
-    padding-block: var(--ds-size-2);
-    font-size: var(--ds-body-sm-font-size);
+  .tiles :is(.department, .section) {
+    padding-inline: var(--ds-size-2);
     text-align: center;
   }
 

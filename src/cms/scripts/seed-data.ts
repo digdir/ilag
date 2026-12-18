@@ -583,8 +583,7 @@ export const tools = [
     responsible: '1016',
     teamTypes: allTeamTypes,
     description: 'Nasjonal katalog for begrepsdefinisjoner. Begreper i ilag kan kobles til definisjoner her.',
-    toolUrl: 'https://data.norge.no/concepts',
-    resources: [],
+    resources: [{ label: 'Begrepskatalogen på data.norge.no', url: 'https://data.norge.no/concepts' }],
   },
   {
     name: 'Figma',
@@ -592,8 +591,7 @@ export const tools = [
     responsible: '1018',
     teamTypes: allTeamTypes,
     description: 'Digdir har lisens. Brukes til design, skisser og samarbeid om grensesnitt.',
-    toolUrl: 'https://www.figma.com',
-    resources: [],
+    resources: [{ label: 'Åpne Figma', url: 'https://www.figma.com' }],
   },
 ] as const
 
