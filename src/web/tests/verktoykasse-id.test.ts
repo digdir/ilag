@@ -54,12 +54,12 @@ describe('tool page', () => {
     ])
   })
 
-  it('puts «Passer for» and «Ressurser» in cards, like the team page', async () => {
+  it('puts «Passer for» and «Ressurser og maler» in cards, like the team page', async () => {
     vi.stubGlobal('fetch', cms(prosjektmandat))
 
     const html = await (await render('2')).text()
 
-    for (const heading of ['Passer for', 'Ressurser']) {
+    for (const heading of ['Passer for', 'Ressurser og maler']) {
       expect(html).toMatch(new RegExp(`<section class="ds-card"[^>]*>\\s*<h2[^>]*>\\s*${heading}`))
     }
   })
@@ -72,17 +72,14 @@ describe('tool page', () => {
     expect(html).toMatch(/href="https:\/\/example.org\/mal"[^>]*>\s*Mal for prosjektmandat/)
   })
 
-  it('VK-08: links to the tool itself in its own card above «Ressurser», only when it has a link', async () => {
-    vi.stubGlobal('fetch', cms({ ...figma, resources: prosjektmandat.resources }))
-    const withLink = await (await render('1')).text()
-    const [, toolCard, resources] = withLink.split(/Lenke til verktøyet<\/h2>|Ressurser<\/h2>/)
-    expect(toolCard).toMatch(/<a class="ds-link" href="https:\/\/www.figma.com"[^>]*>\s*Åpne Figma/)
-    expect(resources).toContain('Mal for prosjektmandat')
-    expect(resources).not.toContain('Åpne Figma')
+  it('VK-07, VK-08: lists the links, the tool itself among them, with where each one goes', async () => {
+    vi.stubGlobal('fetch', cms({ ...figma, resources: [{ id: 'a', label: 'Åpne Figma', url: 'https://www.figma.com' }] }))
 
-    vi.stubGlobal('fetch', cms(prosjektmandat))
-    const without = await (await render('2')).text()
-    expect(without).not.toContain('Lenke til verktøyet')
+    const html = await (await render('1')).text()
+
+    expect(html).toMatch(/Ressurser og maler<\/h2>/)
+    expect(html).toMatch(/href="https:\/\/www.figma.com"[^>]*>\s*Åpne Figma\s*<\/a>\s*<span[^>]*>figma.com</)
+    expect(html).not.toContain('Lenke til verktøyet')
   })
 
   it('VK-05: leaves out «Passer for» when the tool is linked to no team type', async () => {

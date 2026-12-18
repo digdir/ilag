@@ -272,7 +272,7 @@ Verktøykasse skal gi et samlet og filtrerbart bibliotek over anbefalte metoder,
 | VK-05 | Systemet skal vise hvilke verktøy som passer for en teamtype på teamtypens side.                                  | Kan       |
 | VK-06 | Systemet skal la en teamleder registrere hvilke verktøy teamet bruker.                                            | Må        |
 | VK-07 | Systemet skal lenke til eksterne ressurser for verktøyet for mer detaljerte beskrivelser og anbefalinger om bruk. | Bør       |
-| VK-08 | Systemet skal lenke til faktiske verktøy der Digdir har lisens.                                                   | Må        |
+| VK-08 | Systemet skal lenke til faktiske verktøy der Digdir har lisens, som én av lenkene i ressursene og malene for verktøyet (jf. VK-07). | Må        |
 | VK-09 | Systemet skal for hvert verktøy vise hvem som er ansvarlig for det, med lenke til personens side.                       | Bør       |
 | VK-10 | Systemet skal la den som er ansvarlig for et verktøy, redigere det. Administrator og redaktør velger hvem som er ansvarlig. | Bør       |
 | VK-11 | Systemet skal for hvert verktøy vise hvilke team som bruker det, der dette er registrert (jf. VK-06).             | Kan       |
