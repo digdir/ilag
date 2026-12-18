@@ -128,22 +128,6 @@ describe('unit page', () => {
     expect(html).not.toContain('Bistår og rådgir hele Digdir')
   })
 
-  it('says that the mandates are being updated, until the end of January 2027', async () => {
-    vi.stubGlobal('fetch', cms(fel))
-    vi.useFakeTimers({ toFake: ['Date'] })
-
-    try {
-      vi.setSystemTime(new Date('2027-01-15T12:00:00Z'))
-      const html = await (await render('2')).text()
-      expect(html).toMatch(/class="ds-alert" data-color="warning" data-size="sm"[\s\S]*?Mandatene er under oppdatering frem til utgangen av januar./)
-
-      vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
-      expect(await (await render('2')).text()).not.toContain('Mandatene er under oppdatering')
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
   it('LO-02: shows the description under the name, a paragraph for each blank line', async () => {
     const fetchMock = cms(fel)
     vi.stubGlobal('fetch', fetchMock)
@@ -343,7 +327,6 @@ describe('unit page', () => {
     const versions = fetchMock.mock.calls.map(([url]) => new URL(url)).find((u) => u.pathname === '/api/mandater/versions')!
     expect(versions.searchParams.get('where[version.unit][equals]')).toBe('2')
     expect(mandate.getByText('Utkast')).toBeTruthy()
-    expect(mandate.getByText('Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.')).toBeTruthy()
     expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
   })
 

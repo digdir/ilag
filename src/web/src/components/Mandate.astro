@@ -26,8 +26,8 @@ const href = (on: boolean) => comparisonHref(Astro.url, on)
 <!--
   A team's or a unit's mandate (TO-04, LO-02): its status (TO-16, LO-04), what
   is missing (TO-10), and the four fields from the template (TO-09). A draft
-  the visitor may see (TO-19) is shown on its own, clearly marked, when
-  nothing is approved yet; otherwise the approved mandate is shown, with a
+  the visitor may see (TO-19) is shown on its own when nothing is approved
+  yet, marked by its status and an edge along it; otherwise the approved mandate is shown, with a
   link to compare it with the draft side by side. The page gives the section
   and its heading.
 -->
@@ -55,9 +55,6 @@ const href = (on: boolean) => comparisonHref(Astro.url, on)
   ) : draft ? (
     <div class="mandate draft">
       <MandateStatus mandate={draft} />
-      <Notice>
-        <p class="ds-paragraph">Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.</p>
-      </Notice>
       <MandateFields mandate={draft} owner={owner} headingLevel={headingLevel} />
     </div>
   ) : (
