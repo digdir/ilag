@@ -1,10 +1,15 @@
 ---
 import { logout } from '@ilag/shared'
 
+import { flagCookie, LOGGED_OUT_COOKIE } from '../lib/login'
+
 // A form post, so a link or an image elsewhere can't log people out.
 if (Astro.request.method !== 'POST') return Astro.redirect('/')
 
 const headers = new Headers({ Location: '/logg-inn' })
+// Stay logged out until choosing to log in again, rather than being logged
+// straight back in with Entra ID.
+headers.append('Set-Cookie', flagCookie(LOGGED_OUT_COOKIE, Astro.url, { path: '/' }))
 for (const cookie of await logout(Astro.request.headers.get('cookie'))) {
   headers.append('Set-Cookie', cookie)
 }

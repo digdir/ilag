@@ -2,6 +2,7 @@ import { defineMiddleware } from 'astro:middleware'
 import { currentUser } from '@ilag/shared'
 
 import { conceptsFor } from './lib/cms/concepts'
+import { LOGGED_OUT_COOKIE } from './lib/login'
 
 // Every page needs a logged-in user (NF-11), except the login page itself and
 // the health check, which monitoring reads and which only answers with a status.
@@ -28,11 +29,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (!user) {
+    // The browser's scripts fetch these, and can't follow a redirect to log in.
+    if (DATA_PATHS.includes(context.url.pathname)) return new Response(null, { status: 401 })
     const target = context.url.pathname + context.url.search
     return context.redirect(`/logg-inn?redirect=${encodeURIComponent(target)}`)
   }
 
   context.locals.user = user
+  // Logged in again, so a later visit without a session may log in silently.
+  if (context.cookies.has(LOGGED_OUT_COOKIE)) context.cookies.delete(LOGGED_OUT_COOKIE, { path: '/' })
   if (DATA_PATHS.includes(context.url.pathname)) return next()
   // Start reading the concepts Prose explains (BG-06) now, alongside the
   // page's own reads, instead of after them. The read never fails.

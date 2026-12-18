@@ -13,11 +13,25 @@ import type { Identity, OidcProvider, OidcSettings } from './providers'
 // user, the callback issues the same payload-token cookie as a password login,
 // so access control works the same whichever way someone logged in.
 //
-//   GET /api/brukere/oauth/<provider>/login?redirect=<url>
+//   GET /api/brukere/oauth/<provider>/login?redirect=<url>[&silent]
 //   GET /api/brukere/oauth/<provider>/callback
+//
+// With `silent`, the provider is asked not to show anything (`prompt=none`).
+// Someone already signed in with it comes straight back logged in; anyone else
+// is sent to the login page to choose how to log in.
 
 const COLLECTION = 'brukere'
 const STATE_MAX_AGE = 10 * 60
+
+// What a provider answers to `prompt=none` when it would have to ask the user
+// something first (OpenID Connect Core 1.0, 3.1.2.6). Not failures: the user
+// just has to log in the usual way.
+const NEEDS_INTERACTION = new Set([
+  'login_required',
+  'interaction_required',
+  'consent_required',
+  'account_selection_required',
+])
 
 const configurations = new Map<string, Promise<client.Configuration>>()
 
@@ -46,7 +60,7 @@ const stateCookieName = (provider: OidcProvider) => `ilag-oauth-${provider.id}`
 const callbackURL = (payload: Payload, provider: OidcProvider) =>
   new URL(`/api/${COLLECTION}/oauth/${provider.id}/callback`, payload.config.serverURL)
 
-type PendingLogin = { state: string; nonce: string; verifier: string; redirect: string }
+type PendingLogin = { state: string; nonce: string; verifier: string; redirect: string; silent: boolean }
 
 // The values the callback must check, kept in a short-lived cookie that is
 // signed so it can't be swapped for another login's.
@@ -98,6 +112,10 @@ const redirect = (location: string, cookies: string[] = []) => {
 
 const loginFailed = (provider: OidcProvider, cookies: string[] = []) =>
   redirect(`${webURL}/logg-inn?feil=${encodeURIComponent(provider.id)}`, cookies)
+
+// The login page, without an error, still on the way to where the user was going.
+const loginPage = (target: string, cookies: string[] = []) =>
+  redirect(`${webURL}/logg-inn?redirect=${encodeURIComponent(target)}`, cookies)
 
 // The active person with the user's email, if there is exactly one. Email
 // isn't unique among people: a contractor who becomes an employee keeps the
@@ -231,7 +249,7 @@ export const providersEndpoint = (providers: OidcProvider[]): Endpoint => ({
   method: 'get',
   handler: () =>
     Response.json({
-      providers: providers.filter((p) => p.settings()).map(({ id, label }) => ({ id, label })),
+      providers: providers.filter((p) => p.settings()).map(({ id, label, silent }) => ({ id, label, silent })),
     }),
 })
 
@@ -255,11 +273,13 @@ export function oidcEndpoints(provider: OidcProvider): Endpoint[] {
           return loginFailed(provider)
         }
 
+        const params = new URL(req.url!).searchParams
         const pending: PendingLogin = {
           state: client.randomState(),
           nonce: client.randomNonce(),
           verifier: client.randomPKCECodeVerifier(),
-          redirect: safeRedirect(new URL(req.url!).searchParams.get('redirect'), req.payload),
+          redirect: safeRedirect(params.get('redirect'), req.payload),
+          silent: provider.silent && params.has('silent'),
         }
         const authorizationURL = client.buildAuthorizationUrl(config, {
           redirect_uri: callbackURL(req.payload, provider).href,
@@ -268,6 +288,7 @@ export function oidcEndpoints(provider: OidcProvider): Endpoint[] {
           nonce: pending.nonce,
           code_challenge: await client.calculatePKCECodeChallenge(pending.verifier),
           code_challenge_method: 'S256',
+          ...(pending.silent && { prompt: 'none' }),
         })
         return redirect(authorizationURL.href, [
           stateCookie(req.payload, provider, sign(req.payload, pending), STATE_MAX_AGE),
@@ -284,6 +305,15 @@ export function oidcEndpoints(provider: OidcProvider): Endpoint[] {
         const pending = unsign(req.payload, parseCookies(req.headers).get(stateCookieName(provider)))
         const clearState = stateCookie(req.payload, provider, '', 0)
         if (!pending) return loginFailed(provider)
+
+        const answer = new URL(req.url!).searchParams
+        if (
+          pending.silent &&
+          answer.get('state') === pending.state &&
+          NEEDS_INTERACTION.has(answer.get('error') ?? '')
+        ) {
+          return loginPage(pending.redirect, [clearState])
+        }
 
         // Built from serverURL, not req.url, so it matches the registered
         // redirect URI behind a proxy too.

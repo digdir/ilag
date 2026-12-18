@@ -4,7 +4,7 @@ import config from '@/payload.config'
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { oidcEndpoints, safeRedirect } from '@/auth/oidc'
+import { oidcEndpoints, providersEndpoint, safeRedirect } from '@/auth/oidc'
 import { entra } from '@/auth/providers'
 import { webURL } from '@/urls'
 
@@ -31,11 +31,16 @@ const request = (url: string, cookie?: string) =>
 
 const cookiesOf = (res: Response) => res.headers.getSetCookie().map((c) => c.split(';')[0]!)
 
-// Runs the whole flow and returns the callback's response.
-async function logIn(redirect = `${webURL}/team`, tamper?: (cookie: string) => string) {
-  const start = await loginEndpoint!.handler(
-    request(`${payload.config.serverURL}/api/brukere/oauth/entra/login?redirect=${encodeURIComponent(redirect)}`),
+const startLogin = (redirect: string, query = '') =>
+  loginEndpoint!.handler(
+    request(
+      `${payload.config.serverURL}/api/brukere/oauth/entra/login?redirect=${encodeURIComponent(redirect)}${query}`,
+    ),
   )
+
+// Runs the whole flow and returns the callback's response.
+async function logIn(redirect = `${webURL}/team`, tamper?: (cookie: string) => string, query = '') {
+  const start = await startLogin(redirect, query)
   expect(start.status).toBe(302)
   const stateCookie = cookiesOf(start)[0]!
 
@@ -192,6 +197,68 @@ describe('Login with Entra ID', () => {
 
     expect(res.headers.get('Location')).toBe(`${webURL}/logg-inn?feil=entra`)
     expect(await sessionUser(res)).toBeNull()
+  })
+
+  describe('silent login (NF-02)', () => {
+    it('tells the login page to try Entra ID without asking', async () => {
+      const res = await providersEndpoint([entra]).handler(request(`${payload.config.serverURL}/api/brukere/oauth/providers`))
+
+      expect(await res.json()).toEqual({ providers: [{ id: 'entra', label: 'Entra ID', silent: true }] })
+    })
+
+    it('asks Entra ID not to show anything, and only when asked to', async () => {
+      const silent = new URL((await startLogin(`${webURL}/team`, '&silent')).headers.get('Location')!)
+      const normal = new URL((await startLogin(`${webURL}/team`)).headers.get('Location')!)
+
+      expect(silent.searchParams.get('prompt')).toBe('none')
+      expect(normal.searchParams.has('prompt')).toBe(false)
+    })
+
+    it('logs in someone already signed in with Entra ID, as usual', async () => {
+      const res = await logIn(`${webURL}/team`, undefined, '&silent')
+
+      expect(res.headers.get('Location')).toBe(`${webURL}/team`)
+      expect(await sessionUser(res)).toMatchObject({ email: email(1) })
+    })
+
+    // Entra ID answers to the callback with an error instead of a code.
+    const answer = async (error: string, { silent = true, state }: { silent?: boolean; state?: string } = {}) => {
+      const start = await startLogin(`${webURL}/team?vis=alle`, silent ? '&silent' : '')
+      const sent = new URL(start.headers.get('Location')!).searchParams.get('state')!
+      const params = new URLSearchParams({ error, state: state ?? sent })
+      return callbackEndpoint!.handler(
+        request(`${payload.config.serverURL}/api/brukere/oauth/entra/callback?${params}`, cookiesOf(start)[0]),
+      )
+    }
+
+    it('sends someone who has to sign in to the login page, without an error, on the way to their page', async () => {
+      for (const error of ['login_required', 'interaction_required', 'consent_required', 'account_selection_required']) {
+        const res = await answer(error)
+
+        expect(res.headers.get('Location'), error).toBe(
+          `${webURL}/logg-inn?redirect=${encodeURIComponent(`${webURL}/team?vis=alle`)}`,
+        )
+        expect(cookiesOf(res)).toEqual(['ilag-oauth-entra='])
+      }
+    })
+
+    it('reports other errors as a failed login', async () => {
+      const res = await answer('server_error')
+
+      expect(res.headers.get('Location')).toBe(`${webURL}/logg-inn?feil=entra`)
+    })
+
+    it('reports a login that was not silent as failed, whatever the error', async () => {
+      const res = await answer('login_required', { silent: false })
+
+      expect(res.headers.get('Location')).toBe(`${webURL}/logg-inn?feil=entra`)
+    })
+
+    it('reports an answer for another login as failed', async () => {
+      const res = await answer('login_required', { state: 'someone-elses' })
+
+      expect(res.headers.get('Location')).toBe(`${webURL}/logg-inn?feil=entra`)
+    })
   })
 
   it('only redirects to the CMS or the web frontend after login', () => {
