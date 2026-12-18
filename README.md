@@ -2,7 +2,7 @@
 
 Prototype of the ilag application.
 
-- `prototype/` — the original clickable HTML prototype. Reference/spec only; not part of the build. Published to <https://digdir.github.io/ilag/> on every change.
+- `prototype/` — the original clickable HTML prototype. Reference/spec only; not part of the build.
 - `src/cms/` — Payload 3 (on Next.js 16), admin UI and REST/GraphQL API.
 - `src/web/` — Astro 7 frontend (SSR via `@astrojs/node`).
 - `src/shared/` — generated Payload types + the REST client (`@payloadcms/sdk`) shared by the frontend.
