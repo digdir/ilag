@@ -240,6 +240,10 @@ export const Mandates: CollectionConfig = {
     components: {
       // Shows the description above, and titles a mandate by its owner.
       Description: '/components/MandateTitle#MandateTitle',
+      edit: {
+        // «Publiser som gjeldende» instead of Payload's «Publiser endringer».
+        PublishButton: '/components/MandatePublishButton#MandatePublishButton',
+      },
     },
   },
   versions: {
