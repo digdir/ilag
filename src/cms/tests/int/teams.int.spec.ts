@@ -1,8 +1,9 @@
-import { getPayload, Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { createLocalReq, getPayload, Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { contributionsEndpoint } from '@/collections/TeamMemberships'
 import type { Location, Role, Team, TeamType, User } from '@/payload-types'
 
 
@@ -265,6 +266,57 @@ describe('Teams', () => {
       ...as(admin),
     })
     expect(ids(membership.roles)).toEqual([teamLead.id])
+  })
+
+  it('RO-08: records what a member contributes to the team with, without surrounding spaces', async () => {
+    const t = await team(8)
+    const filled = await payload.create({
+      collection: 'teammedlemskap',
+      data: {
+        team: t.id,
+        person: (await person(80)).id,
+        roles: [teamMember.id],
+        contributesToTeamWith: `  ${prefix} Frontendutvikler `,
+      },
+    })
+    expect(filled.contributesToTeamWith).toBe(`${prefix} Frontendutvikler`)
+
+    const blank = await payload.create({
+      collection: 'teammedlemskap',
+      data: { team: t.id, person: (await person(81)).id, roles: [teamMember.id], contributesToTeamWith: '   ' },
+    })
+    expect(blank.contributesToTeamWith ?? null).toBeNull()
+  })
+
+  it('RO-08: suggests each text used on a membership once, sorted, to signed-in users only', async () => {
+    const t = await team(9)
+    for (const [n, text] of [
+      [90, `${prefix} QA`],
+      [91, `${prefix} Backendutvikler`],
+      [92, `${prefix} QA`],
+      [93, null],
+    ] as const) {
+      await payload.create({
+        collection: 'teammedlemskap',
+        data: { team: t.id, person: (await person(n)).id, roles: [teamMember.id], contributesToTeamWith: text },
+      })
+    }
+
+    const suggestions = async (u?: User) => {
+      const req = await createLocalReq(u ? { user: { ...u, collection: 'brukere' } } : {}, payload)
+      return contributionsEndpoint.handler(req)
+    }
+
+    const response = await suggestions(user)
+    expect(response.status).toBe(200)
+    const { values } = (await response.json()) as { values: string[] }
+    expect(values).not.toContain(null)
+    expect(values.filter((v) => v.startsWith(`${prefix} `) && !v.includes('Frontend'))).toEqual([
+      `${prefix} Backendutvikler`,
+      `${prefix} QA`,
+    ])
+
+    expect((await suggestions()).status).toBe(401)
   })
 
   it('RO-02: describes a role after RAMO, with parts that can be filled in later', async () => {

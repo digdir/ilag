@@ -17,6 +17,8 @@ export type Member = {
   roles: string[]
   /** The roles' fixed codes, to pick out roles such as teamleder (ROLE_CODES). */
   roleCodes: string[]
+  /** What the member contributes to the team with, in free text (RO-08), or null. */
+  contributesWith: string | null
   /** Only filled in by getTeam, which asks for one level more. */
   location: string | null
   units: string[]

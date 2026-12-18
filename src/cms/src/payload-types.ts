@@ -516,6 +516,10 @@ export interface TeamMembership {
   person: number | Person;
   personName?: string | null;
   roles: (number | Role)[];
+  /**
+   * Hva personen gjør i teamet, utover rollene, som «Frontendutvikler», «QA» eller «Security Champion». Velg gjerne ett av forslagene, så de samme oppgavene får samme navn.
+   */
+  contributesToTeamWith?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1035,6 +1039,7 @@ export interface TeammedlemskapSelect<T extends boolean = true> {
   person?: T;
   personName?: T;
   roles?: T;
+  contributesToTeamWith?: T;
   updatedAt?: T;
   createdAt?: T;
 }

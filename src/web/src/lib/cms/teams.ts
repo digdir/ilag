@@ -158,13 +158,14 @@ const withMembers = ({ members, teamType, tools, mandate, ...team }: Team): Team
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
 })
 
-const toMember = ({ id, person, roles }: TeamMembership): Member => ({
+const toMember = ({ id, person, roles, contributesToTeamWith }: TeamMembership): Member => ({
   id,
   // Only a person who still works in Digdir has a page to link to.
   personId: typeof person === 'object' && person.active ? person.id : null,
   name: typeof person === 'object' ? (person.fullName ?? '') : '',
   roles: roles.flatMap((r) => (typeof r === 'object' ? [r.name] : [])),
   roleCodes: roles.flatMap((r) => (typeof r === 'object' && r.code ? [r.code] : [])),
+  contributesWith: contributesToTeamWith || null,
   location:
     typeof person === 'object' && typeof person.location === 'object'
       ? (person.location?.name ?? null)

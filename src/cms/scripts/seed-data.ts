@@ -596,7 +596,8 @@ export const tools = [
 ] as const
 
 // Team types by name, the user groups the team delivers to (TO-14),
-// members by employeeNumber with their roles by name,
+// members by employeeNumber with their roles by name and, for some, what
+// they contribute to the team with (RO-08),
 // following the roles recommended for each team type (RO-03), and the tools
 // the team uses by name (VK-06), and links to the team's own resources (TO-18):
 // made-up names, at the front pages of the services they would be on.
@@ -620,9 +621,9 @@ export const teams = [
     members: [
       { person: '1005', roles: ['Teameier'] },
       { person: '1008', roles: ['Teamleder', 'Produkteier'] },
-      { person: '1012', roles: ['Teammedlem'] },
-      { person: '1013', roles: ['Teammedlem'] },
-      { person: '1018', roles: ['Teammedlem'] },
+      { person: '1012', roles: ['Teammedlem'], contributesToTeamWith: 'Frontendutvikler' },
+      { person: '1013', roles: ['Teammedlem'], contributesToTeamWith: 'Backendutvikler' },
+      { person: '1018', roles: ['Teammedlem'], contributesToTeamWith: 'QA' },
     ],
   },
   {
@@ -642,9 +643,9 @@ export const teams = [
     members: [
       { person: '1004', roles: ['Teameier'] },
       { person: '1007', roles: ['Teamleder'] },
-      { person: '1009', roles: ['Teammedlem'] },
-      { person: '1010', roles: ['Teammedlem'] },
-      { person: '1017', roles: ['Teammedlem'] },
+      { person: '1009', roles: ['Teammedlem'], contributesToTeamWith: 'Backendutvikler' },
+      { person: '1010', roles: ['Teammedlem'], contributesToTeamWith: 'Security Champion' },
+      { person: '1017', roles: ['Teammedlem'], contributesToTeamWith: 'Databaseansvarlig' },
       { person: '1019', roles: ['Teammedlem'] },
     ],
   },

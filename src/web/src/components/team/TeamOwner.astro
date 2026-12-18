@@ -22,6 +22,12 @@ const { owners } = Astro.props
           </p>
           <p class="ds-paragraph role" data-size="sm">Teameier</p>
           <dl>
+            {owner.contributesWith && (
+              <>
+                <dt class="ds-label" data-size="xs">Bidrar med</dt>
+                <dd class="ds-paragraph" data-size="sm">{owner.contributesWith}</dd>
+              </>
+            )}
             <dt class="ds-label" data-size="xs">Lokasjon</dt>
             <dd class="ds-paragraph" data-size="sm">{owner.location ?? 'Ikke registrert'}</dd>
             <dt class="ds-label" data-size="xs">Linjetilhørighet</dt>
