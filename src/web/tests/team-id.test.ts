@@ -56,8 +56,31 @@ describe('team page', () => {
 
     expect(columns).toEqual([
       ['Mandat', 'Lenker'],
-      ['Hvem er vi?', 'Teameier', 'Verktøy teamet bruker'],
+      ['Hvem er vi?', 'Teameier', 'Våre brukergrupper', 'Verktøy teamet bruker'],
     ])
+  })
+
+  it('TO-14: shows the user groups the team delivers to, in the styringsfundament\'s order', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json(skjemabygger))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const html = await (await render('7')).text()
+
+    const url = new URL(fetchMock.mock.calls[0]![0])
+    expect(url.searchParams.get('populate[brukergrupper][name]')).toBe('true')
+    expect(url.searchParams.get('populate[brukergrupper][_order]')).toBe('true')
+    const section = html.match(/id="brukergrupper"[\s\S]*?<\/section>/)![0]
+    const tags = [...section.matchAll(/class="ds-tag"[^>]*>\s*([^<]+?)\s*</g)].map((m) => m[1])
+    expect(tags).toEqual(['Innbyggarar', 'Næringslivet'])
+    expect(section).toMatch(/href="\/styring\/styringsfundament#brukarar"[^>]*>Om brukergruppene i styringsfundamentet/)
+  })
+
+  it('TO-14: says when a team has no user groups yet', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, userGroups: [] })))
+
+    const html = await (await render('7')).text()
+
+    expect(html.match(/id="brukergrupper"[\s\S]*?<\/section>/)![0]).toContain('Brukergrupper ikke registrert.')
   })
 
   it('TO-03: shows the team owner in a box of their own, with location and unit', async () => {

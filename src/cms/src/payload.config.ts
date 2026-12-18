@@ -23,6 +23,7 @@ import { Tools } from './collections/Tools'
 import { Concepts } from './collections/Concepts'
 import { ImportRuns } from './collections/ImportRuns'
 import { Feedback } from './collections/Feedback'
+import { UserGroups } from './collections/UserGroups'
 import { GovernanceFoundation } from './globals/GovernanceFoundation'
 import { FocusAreas } from './globals/FocusAreas'
 import { FrontPage } from './globals/FrontPage'
@@ -123,6 +124,7 @@ export default buildConfig({
   // In the order of their groups in the admin panel's navigation (collections/groups.ts).
   collections: [
     Principles,
+    UserGroups,
     Mandates,
     Teams,
     TeamMemberships,

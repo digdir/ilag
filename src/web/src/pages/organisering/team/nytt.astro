@@ -9,13 +9,17 @@ const overview = '/organisering/team'
 const result = await receiveReport(Astro.request, overview, async ({ text, ids }) => {
   const name = text('name')
   const owner = ids('owner')[0]
-  if (!name || owner === undefined) return 'Skriv navnet på teamet, og velg hvem som er eier.'
+  const userGroups = [...new Set(ids('userGroups'))]
+  if (!name || owner === undefined || !userGroups.length) {
+    return 'Skriv navnet på teamet, velg minst én brukergruppe, og velg hvem som er eier.'
+  }
   const newTeam = {
     name,
     owner,
     lead: ids('lead')[0],
     members: [...new Set(ids('members'))],
     teamType: ids('teamType')[0],
+    userGroups,
     description: text('description') || undefined,
   }
   await sendNewTeam(newTeam, overview, Astro.request.headers.get('cookie'))

@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Location, SearchResult, TeamType, User } from '@/payload-types'
 import { SEARCH_SLUG, SEARCHED_COLLECTIONS } from '@/search'
 
+import { testUserGroups } from '../helpers/userGroups'
+
 let payload: Payload
 let user: User
 let admin: User
@@ -78,7 +80,7 @@ describe('Search (FS-01)', () => {
   it('indexes a team with its team type, and follows a rename', async () => {
     const team = await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Plattform`, teamType: productTeam.id } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: await testUserGroups(payload), name: `${prefix} Plattform`, teamType: productTeam.id } as RequiredDataFromCollectionSlug<'team'>,
     })
     expect(await indexOf('team', team.id)).toMatchObject([
       { title: `${prefix} Plattform`, subtitle: `${prefix} Produktteam`, active: true },
@@ -91,7 +93,7 @@ describe('Search (FS-01)', () => {
   it('keeps an inactive team in the index, marked inactive', async () => {
     const team = await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Nedlagt`, teamType: productTeam.id } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: await testUserGroups(payload), name: `${prefix} Nedlagt`, teamType: productTeam.id } as RequiredDataFromCollectionSlug<'team'>,
     })
     await payload.update({ collection: 'team', id: team.id, data: { active: false } })
     const [doc] = await indexOf('team', team.id)
@@ -101,7 +103,7 @@ describe('Search (FS-01)', () => {
   it('removes the search document when its source is deleted', async () => {
     const team = await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Kortvarig`, teamType: productTeam.id } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: await testUserGroups(payload), name: `${prefix} Kortvarig`, teamType: productTeam.id } as RequiredDataFromCollectionSlug<'team'>,
     })
     expect(await indexOf('team', team.id)).toHaveLength(1)
     await payload.delete({ collection: 'team', id: team.id })

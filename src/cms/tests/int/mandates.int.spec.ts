@@ -12,6 +12,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Mandate, Person, Role, Team, Unit, User } from '@/payload-types'
 
+import { testUserGroups } from '../helpers/userGroups'
+
 // Who is teamleder and teameier of which team comes from the team's
 // memberships, through the user's person (ADR-0005).
 
@@ -88,7 +90,7 @@ const newTeam = async (n: string) => {
   const teamType = await payload.find({ collection: 'teamtyper', where: { name: { like: prefix } }, limit: 1 })
   return payload.create({
     collection: 'team',
-    data: { name: `${prefix} Team ${n}`, teamType: teamType.docs[0].id } as RequiredDataFromCollectionSlug<'team'>,
+    data: { userGroups: await testUserGroups(payload), name: `${prefix} Team ${n}`, teamType: teamType.docs[0].id } as RequiredDataFromCollectionSlug<'team'>,
   })
 }
 

@@ -17,6 +17,8 @@ import { canEditSharedContent, isEditor } from '@/access/isEditor'
 import { TEAM_EDITOR_ROLES } from '@/access/teamEditor'
 import { codeFromName } from '@/utils/codes'
 
+import { testUserGroups } from '../helpers/userGroups'
+
 // Redaktører maintain the shared content (tools, principles, concepts, team
 // types, the wizard and roles) alongside the administrators, and see only those
 // collections in the admin panel. Feedback stays with the administrators and
@@ -116,6 +118,7 @@ describe('Redaktører', () => {
     team = await payload.create({
       collection: 'team',
       data: {
+        userGroups: await testUserGroups(payload),
         name: `${prefix} Team`,
         teamType: teamType.id,
       } as RequiredDataFromCollectionSlug<'team'>,
@@ -229,6 +232,7 @@ describe('Redaktører', () => {
       payload.create({
         collection: 'team',
         data: {
+          userGroups: await testUserGroups(payload),
           name: `${prefix} Nytt team`,
           teamType: teamType.id,
         } as RequiredDataFromCollectionSlug<'team'>,

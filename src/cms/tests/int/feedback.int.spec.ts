@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Feedback, Person, Team, Unit, User } from '@/payload-types'
 
+import { testUserGroups } from '../helpers/userGroups'
+
 // Feedback goes to whoever owns the content and the reporter, never to
 // everyone (TB-01–TB-05).
 
@@ -106,10 +108,10 @@ describe('Feedback', () => {
     const teamType = (
       await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Produktteam` } })
     ).id
-    const newTeam = (name: string) =>
+    const newTeam = async (name: string) =>
       payload.create({
         collection: 'team',
-        data: { name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+        data: { userGroups: await testUserGroups(payload), name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
       })
     team = await newTeam('Eget')
     otherTeam = await newTeam('Annet')
@@ -251,6 +253,7 @@ describe('Feedback', () => {
       owner: teamOwnerPerson.id,
       lead: teamLeadPerson.id,
       members: [teamLeadPerson.id],
+      userGroups: await testUserGroups(payload),
     }
     const created = await report(reporter, {
       category: 'nytt-team',
@@ -272,17 +275,37 @@ describe('Feedback', () => {
     }
   })
 
-  it('TB-07: refuses a new team without a name or a teameier', async () => {
-    const newTeam = { name: `${prefix} Nytt`, owner: teamOwnerPerson.id }
+  it('TB-07, TO-14: refuses a new team without a name, a teameier or a user group', async () => {
+    const newTeam = { name: `${prefix} Nytt`, owner: teamOwnerPerson.id, userGroups: await testUserGroups(payload) }
     for (const incomplete of [
       undefined,
       { ...newTeam, name: '' },
       { ...newTeam, owner: undefined as unknown as number },
+      { ...newTeam, userGroups: [] },
+      { ...newTeam, userGroups: undefined },
     ]) {
       await expect(
         report(reporter, { category: 'nytt-team', newTeam: incomplete }),
       ).rejects.toThrow()
     }
+  })
+
+  it('TO-14: lets a new team sent before user groups get a status', async () => {
+    const created = await report(reporter, {
+      category: 'nytt-team',
+      newTeam: { name: `${prefix} Gammelt`, owner: teamOwnerPerson.id, userGroups: await testUserGroups(payload) },
+    })
+    // As if it was sent before the field existed.
+    await payload.update({ collection: 'tilbakemeldinger', id: created.id, data: { newTeam: { ...created.newTeam, userGroups: [] } } })
+    const updated = await payload.update({
+      collection: 'tilbakemeldinger',
+      id: created.id,
+      data: { status: 'rettet' },
+      depth: 0,
+      ...as(admin),
+    })
+    expect(updated.status).toBe('rettet')
+    expect(updated.newTeam?.userGroups).toEqual([])
   })
 
   it('TB-07: stores no new team with other feedback', async () => {
@@ -332,7 +355,10 @@ describe('Feedback', () => {
   it('TB-02: gives redaktører no other feedback, not even a new team', async () => {
     const created = await Promise.all([
       report(reporter),
-      report(reporter, { category: 'nytt-team', newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id } }),
+      report(reporter, {
+        category: 'nytt-team',
+        newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id, userGroups: await testUserGroups(payload) },
+      }),
     ])
     const visible = await readable(editor)
     for (const { id } of created) expect(visible).not.toContain(id)

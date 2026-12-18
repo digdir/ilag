@@ -7,15 +7,20 @@ import PlanCard from '../../../components/styringsfundament/PlanCard.astro'
 import VisionCard from '../../../components/styringsfundament/VisionCard.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getGovernanceFoundation } from '../../../lib/cms/governanceFoundation'
+import { getUserGroups } from '../../../lib/cms/userGroups'
 import { formatDate } from '../../../lib/dates'
 import { readableFiles } from '../../../lib/files'
 
 // Digdir's styringsfundament (SF-01), as administrators fill it in (SF-02),
 // in the ilag 2.0 design's layout. A section whose fields are empty is left out.
-const sf = await getGovernanceFoundation(Astro.request.headers.get('cookie'))
+// The user groups are a collection of their own, which teams choose from (TO-14).
+const cookie = Astro.request.headers.get('cookie')
+const [sf, userGroups] = await Promise.all([getGovernanceFoundation(cookie), getUserGroups(cookie)])
+const groupNames = userGroups.map((group) => group.name)
 const { intro, notice, vision, mission, documents, goals, plan, values, audiences, roles, footnote } = sf
 const hasPlan = Boolean(plan?.text || readableFiles(plan?.files).length)
-const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPlan, values?.length, audiences, roles, footnote].some(Boolean)
+const hasAudiences = Boolean(audiences || groupNames.length)
+const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPlan, values?.length, hasAudiences, roles, footnote].some(Boolean)
 ---
 
 <Layout title="Styringsfundament — ilag" wide>
@@ -59,9 +64,9 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
       ) : null
     }
     {
-      (audiences || roles) && (
+      (hasAudiences || roles) && (
         <div class="pair">
-          {audiences && <MarkdownCard id="brukarar" label="Våre brukarar" text={audiences} tags />}
+          {hasAudiences && <MarkdownCard id="brukarar" label="Våre brukarar" text={audiences} tags={groupNames} />}
           {roles && <MarkdownCard id="roller" label="Våre roller" text={roles} />}
         </div>
       )

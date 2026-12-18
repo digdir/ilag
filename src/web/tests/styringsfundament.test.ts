@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Styringsfundament from '../src/pages/styring/styringsfundament/index.astro'
-import { cookie, json } from './teams'
+import { cookie, json, userGroups } from './teams'
 
 const render = async () => {
   const container = await AstroContainer.create()
@@ -41,15 +41,17 @@ const foundation = {
     files: [],
   },
   values: [{ name: 'Uredd', text: 'Vi vågar å utfordre.' }],
-  audiences: '- Innbyggarar\n- Næringslivet\n\nVi jobbar brukerretta.',
+  audiences: 'Vi jobbar brukerretta.',
   roles: '- Forvaltar av Norges digitale grunnmur',
   footnote: 'Inspirert av kompasset til Mattilsynet.',
   updatedAt: '2026-11-24T23:30:00.000Z',
 }
 
-// The page asks for the global; Prose asks for the concepts.
-const cms = (global: unknown) =>
-  vi.fn(async (url: string, _init?: RequestInit) => json(url.includes('/api/globals/') ? global : { docs: [] }))
+// The page asks for the global and the user groups; Prose asks for the concepts.
+const cms = (global: unknown, groups: unknown = userGroups) =>
+  vi.fn(async (url: string, _init?: RequestInit) =>
+    json(url.includes('/api/globals/') ? global : url.includes('/api/brukergrupper') ? groups : { docs: [] }),
+  )
 
 describe('styringsfundament page', () => {
   afterEach(() => {
@@ -85,9 +87,30 @@ describe('styringsfundament page', () => {
     expect(html).toMatch(/<button[^>]*class="ds-button toggle-all"[^>]*hidden/)
     // A goal with no sub-goals has nothing to open.
     expect(html).toMatch(/Vi leder an i bruk av data<\/h3>\s*<img[^>]*mal-2.png[^>]*>\s*<\/div>/)
-    // The user groups (shown as tags) and the roles as markdown lists.
-    expect(html).toMatch(/<ul class="ds-list">\s*<li>Innbyggarar<\/li>\s*<li>Næringslivet<\/li>/)
+    // The roles as a markdown list; the user groups have a test of their own.
     expect(html).toMatch(/<ul class="ds-list">\s*<li>Forvaltar av Norges digitale grunnmur<\/li>/)
+  })
+
+  it('SF-01, TO-14: shows the user groups teams choose from as tags, in their order, above the text', async () => {
+    const fetchMock = cms(foundation)
+    vi.stubGlobal('fetch', fetchMock)
+
+    const html = await render()
+
+    const [url] = fetchMock.mock.calls.find(([url]) => url.includes('/api/brukergrupper'))!
+    expect(new URL(url).searchParams.get('sort')).toBe('_order')
+    const section = html.match(/id="brukarar"[\s\S]*?<\/section>/)![0]
+    const tags = [...section.matchAll(/<li[^>]*>([^<]+)<\/li>/g)].map((m) => m[1])
+    expect(tags).toEqual(['Offentleg sektor', 'Innbyggarar', 'Næringslivet', 'Interne'])
+    expect(section.indexOf('Interne')).toBeLessThan(section.indexOf('Vi jobbar brukerretta.'))
+  })
+
+  it('SF-01: shows the user groups without a text, and leaves them out when there are none', async () => {
+    vi.stubGlobal('fetch', cms({ ...foundation, audiences: null }))
+    expect(await render()).toMatch(/Våre brukarar[\s\S]*Offentleg sektor/)
+
+    vi.stubGlobal('fetch', cms({ ...foundation, audiences: null }, { docs: [] }))
+    expect(await render()).not.toContain('Våre brukarar')
   })
 
   it('SF-01: shows when it was last changed, in Norwegian time', async () => {
@@ -147,7 +170,10 @@ describe('styringsfundament page', () => {
   it('leaves out sections whose fields are empty', async () => {
     vi.stubGlobal(
       'fetch',
-      cms({ id: 1, vision: 'ilag for ein enklare digital kvardag', documents: [], goals: [], plan: { title: 'Virksomhetsplanen' }, values: [] }),
+      cms(
+        { id: 1, vision: 'ilag for ein enklare digital kvardag', documents: [], goals: [], plan: { title: 'Virksomhetsplanen' }, values: [] },
+        { docs: [] },
+      ),
     )
 
     const html = await render()
@@ -161,7 +187,7 @@ describe('styringsfundament page', () => {
   })
 
   it('says so when nothing is filled in', async () => {
-    vi.stubGlobal('fetch', cms({ id: 1, documents: [], goals: [], plan: { title: 'Virksomhetsplanen' }, values: [] }))
+    vi.stubGlobal('fetch', cms({ id: 1, documents: [], goals: [], plan: { title: 'Virksomhetsplanen' }, values: [] }, { docs: [] }))
 
     const html = await render()
 

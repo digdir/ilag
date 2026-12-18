@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Nytt from '../src/pages/organisering/team/nytt.astro'
 import Teamoversikt from '../src/pages/organisering/team/index.astro'
 import { parse } from './dom'
-import { cookie, json, teamTypes } from './teams'
+import { cookie, json, teamTypes, userGroups } from './teams'
 
 // Reporting a new team from Teamoversikt (TB-07).
 
@@ -14,6 +14,7 @@ const stubCms = (created = () => json({ doc: { id: 1 } }, 201)) => {
     if (init?.method === 'POST') return created()
     const { pathname } = new URL(input)
     if (pathname === '/api/teamtyper') return json(teamTypes)
+    if (pathname === '/api/brukergrupper') return json(userGroups)
     return json({ docs: [] })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -38,6 +39,9 @@ const filledIn = [
   ['members', '12'],
   ['members', '4'],
   ['teamType', '1'],
+  ['userGroups', '2'],
+  ['userGroups', '3'],
+  ['userGroups', '2'],
   ['description', 'Deler data'],
 ]
 
@@ -57,7 +61,7 @@ describe('report a new team (TB-07)', () => {
     expect(dialog.textContent).toContain('Navnet ditt sendes med')
   })
 
-  it('requires a name and a teameier, and nothing else', async () => {
+  it('requires a name, a teameier and at least one user group, and nothing else', async () => {
     stubCms()
     const { container } = parse(await (await render(Teamoversikt, '/organisering/team')).text())
     const { getByLabelText, getByRole } = parse(container.querySelector('dialog#nytt-team')!.innerHTML)
@@ -68,6 +72,14 @@ describe('report a new team (TB-07)', () => {
     for (const label of ['Leder', 'Medlemmer', 'Kort beskrivelse']) {
       expect(getByLabelText(label).hasAttribute('required')).toBe(false)
     }
+    // Each is required until one is chosen.
+    for (const group of userGroups.docs) {
+      const box = getByRole('checkbox', { name: group.name })
+      expect(box.getAttribute('name')).toBe('userGroups')
+      expect(box.getAttribute('value')).toBe(String(group.id))
+      expect(box.hasAttribute('required')).toBe(true)
+    }
+    expect(getByRole('group', { name: 'Brukergrupper teamet leverer til (må fylles ut)' })).toBeTruthy()
     expect(getByRole('radio', { name: 'Vet ikke' }).hasAttribute('checked')).toBe(true)
     expect(getByRole('radio', { name: 'Produktteam' }).hasAttribute('checked')).toBe(false)
   })
@@ -86,20 +98,28 @@ describe('report a new team (TB-07)', () => {
       category: 'nytt-team',
       text: 'Nytt team: Team Datadeling',
       page: '/organisering/team',
-      newTeam: { name: 'Team Datadeling', owner: 4, members: [12, 4], teamType: 1, description: 'Deler data' },
+      newTeam: {
+        name: 'Team Datadeling',
+        owner: 4,
+        members: [12, 4],
+        teamType: 1,
+        userGroups: [2, 3],
+        description: 'Deler data',
+      },
     })
   })
 
   it.each([
     ['name', filledIn.filter(([field]) => field !== 'name')],
     ['teameier', filledIn.filter(([field]) => field !== 'owner')],
+    ['user group', filledIn.filter(([field]) => field !== 'userGroups')],
   ])('refuses it without a %s, without asking the CMS to save it', async (_, form) => {
     const posted = stubCms()
 
     const res = await post(form)
 
     expect(res.status).toBe(400)
-    expect(parse(await res.text()).getByRole('alert').textContent).toContain('velg hvem som er eier')
+    expect(parse(await res.text()).getByRole('alert').textContent).toContain('velg minst én brukergruppe')
     expect(posted()).toEqual([])
   })
 

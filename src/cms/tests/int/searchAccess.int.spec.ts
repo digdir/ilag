@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SEARCH_SLUG, SEARCHED_COLLECTIONS, type SearchedCollection } from '@/search'
 import type { Person, Role, User } from '@/payload-types'
 
+import { testUserGroups } from '../helpers/userGroups'
+
 // The search index is a copy, with read access of its own. Whoever may read a
 // document in its collection may read its search document, and nobody else
 // may (FS-01, AL-04). This checks every searched collection against every
@@ -49,11 +51,11 @@ const fixtures: Record<SearchedCollection, () => Promise<{ id: number }[]>> = {
   team: async () => [
     await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Aktivt team`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: await testUserGroups(payload), name: `${prefix} Aktivt team`, teamType } as RequiredDataFromCollectionSlug<'team'>,
     }),
     await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Nedlagt team`, teamType, active: false } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: await testUserGroups(payload), name: `${prefix} Nedlagt team`, teamType, active: false } as RequiredDataFromCollectionSlug<'team'>,
     }),
   ],
   teamtyper: async () => [await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Teamtype` } })],

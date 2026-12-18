@@ -1,0 +1,38 @@
+---
+import type { UserGroup } from '@ilag/shared'
+
+import Tag from '../Tag.astro'
+
+interface Props {
+  userGroups: Pick<UserGroup, 'id' | 'name'>[]
+}
+
+const { userGroups } = Astro.props
+---
+
+<!-- The user groups the team delivers to (TO-14), from the styringsfundament. -->
+{
+  userGroups.length ? (
+    <ul class="tags">
+      {userGroups.map((group) => (
+        <li>
+          <Tag>{group.name}</Tag>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="ds-paragraph">Brukergrupper ikke registrert.</p>
+  )
+}
+<a class="ds-link" href="/styring/styringsfundament#brukarar">Om brukergruppene i styringsfundamentet</a>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

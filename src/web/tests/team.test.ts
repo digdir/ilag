@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Teams from '../src/pages/organisering/team/index.astro'
-import { cookie, json, nettverk, skjemabygger, teamTypes } from './teams'
+import { cookie, json, nettverk, skjemabygger, teamTypes, userGroups } from './teams'
 
 const render = async () => {
   const container = await AstroContainer.create()
@@ -11,11 +11,12 @@ const render = async () => {
   })
 }
 
-// The page asks for the teams and the team types.
+// The page asks for the teams, the team types and the user groups.
 const cms = (teams: unknown[]) =>
-  vi.fn(async (url: string, _init?: RequestInit) =>
-    json(new URL(url).pathname === '/api/teamtyper' ? teamTypes : { docs: teams }),
-  )
+  vi.fn(async (url: string, _init?: RequestInit) => {
+    const { pathname } = new URL(url)
+    return json(pathname === '/api/teamtyper' ? teamTypes : pathname === '/api/brukergrupper' ? userGroups : { docs: teams })
+  })
 
 describe('team overview', () => {
   afterEach(() => {
@@ -73,6 +74,27 @@ describe('team overview', () => {
     expect(html).toContain('data-search="team skjemabygger utvikler og forvalter verktøyet for å lage digitale skjema." data-filter-type="1"')
     expect(html).toMatch(/data-filter-count[^>]*>\s*2 team\s*</)
     expect(html).toMatch(/id="team-tom" hidden[^>]*>\s*Ingen team passer søket\./)
+  })
+
+  it('TO-15: has a filter per user group, in the styringsfundament\'s order, marking each card for its groups', async () => {
+    const fetchMock = cms([skjemabygger, nettverk])
+    vi.stubGlobal('fetch', fetchMock)
+
+    const html = await render()
+
+    const [url] = fetchMock.mock.calls.find(([url]) => url.includes('/api/brukergrupper'))!
+    expect(new URL(url).searchParams.get('sort')).toBe('_order')
+    expect(html).toContain('Brukergruppe</legend>')
+    expect(html).toContain('data-count-suffix="for"')
+    const chips = [...html.matchAll(/name="team-brukergruppe" value="(\d+)"[^>]*>\s*([^<]+?)\s*</g)].map((m) => [m[1], m[2]])
+    expect(chips).toEqual([
+      ['1', 'Offentleg sektor'],
+      ['2', 'Innbyggarar'],
+      ['3', 'Næringslivet'],
+      ['5', 'Interne'],
+    ])
+    expect(html).toContain('data-filter-type="1" data-filter-brukergruppe="2 3"')
+    expect(html).toContain('data-filter-type="5" data-filter-brukergruppe="5"')
   })
 
   it('says so when there are no teams', async () => {

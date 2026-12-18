@@ -5,19 +5,28 @@ interface Props {
   /** Unique on the page, for aria-labelledby. */
   id: string
   label: string
-  text: string
-  /** Show the points of the text's first list as tags, such as user groups. */
-  tags?: boolean
+  text?: string | null
+  /** Shown as tags above the text, such as the user groups. */
+  tags?: string[]
 }
 
 // A short markdown text on a bordered card under a small uppercase heading,
 // such as the styringsfundament's user groups or roles.
-const { id, label, text, tags = false } = Astro.props
+const { id, label, text, tags = [] } = Astro.props
 ---
 
-<section aria-labelledby={id} class:list={{ tags }}>
+<section aria-labelledby={id} class:list={{ tagged: tags.length > 0 }}>
   <h2 class="sf-label" id={id}>{label}</h2>
-  <Markdown text={text} />
+  {
+    tags.length > 0 && (
+      <ul class="tags">
+        {tags.map((tag) => (
+          <li>{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+  {text && <Markdown text={text} />}
 </section>
 
 <style>
@@ -35,23 +44,23 @@ const { id, label, text, tags = false } = Astro.props
   }
 
   /* Still a list for screen readers; it only looks like Designsystemet's neutral tags. */
-  .tags :global(.markdown > ul:first-child) {
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ds-size-2);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .tags :global(.markdown > ul:first-child > li) {
-    margin: 0;
+  .tags > li {
     padding: var(--ds-size-1) var(--ds-size-2);
     border-radius: var(--ds-border-radius-sm);
     background: var(--ds-color-neutral-surface-tinted);
     color: var(--ds-color-neutral-text-default);
   }
 
-  .tags :global(.markdown > p) {
+  .tagged :global(.markdown > p) {
     color: var(--ds-color-neutral-text-subtle);
   }
 </style>

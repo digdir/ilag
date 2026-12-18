@@ -129,7 +129,7 @@ export const GovernanceFoundation: GlobalConfig = {
         {
           label: 'Brukarar og roller',
           fields: [
-            markdown('audiences', 'Våre brukarar', 'For eksempel én brukargruppe per punkt, og en tekst under.'),
+            markdown('audiences', 'Våre brukarar', 'Vises under brukergruppene, som står i Brukergrupper.'),
             markdown('roles', 'Våre roller', 'For eksempel én rolle per punkt.'),
             { name: 'footnote', label: 'Fotnote', type: 'textarea', admin: { description: 'Vises nederst på siden.' } },
           ],

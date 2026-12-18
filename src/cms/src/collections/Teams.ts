@@ -63,7 +63,7 @@ export const Teams: CollectionConfig = {
   admin: {
     group: collectionGroups.team,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'teamType', 'active'],
+    defaultColumns: ['name', 'teamType', 'userGroups', 'active'],
     // Only the list in the admin panel. Not access control: read is open to
     // everyone signed in.
     baseFilter: async ({ req }) => {
@@ -101,6 +101,19 @@ export const Teams: CollectionConfig = {
       type: 'relationship',
       relationTo: 'teamtyper',
       required: true,
+    },
+    {
+      // TO-14. Every team chooses at least one; a team that delivers
+      // internally in Digdir chooses «Interne».
+      name: 'userGroups',
+      label: 'Brukergrupper',
+      type: 'relationship',
+      relationTo: 'brukergrupper',
+      hasMany: true,
+      required: true,
+      admin: {
+        description: 'Hvem teamet leverer til, fra brukergruppene i styringsfundamentet. Velg «Interne» om teamet leverer internt i Digdir.',
+      },
     },
     {
       // False once the team is closed. Kept rather than deleted, so its

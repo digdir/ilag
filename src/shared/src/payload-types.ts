@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     prinsipper: Principle;
+    brukergrupper: UserGroup;
     mandater: Mandate;
     team: Team;
     teammedlemskap: TeamMembership;
@@ -116,6 +117,7 @@ export interface Config {
   };
   collectionsSelect: {
     prinsipper: PrinsipperSelect<false> | PrinsipperSelect<true>;
+    brukergrupper: BrukergrupperSelect<false> | BrukergrupperSelect<true>;
     mandater: MandaterSelect<false> | MandaterSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
     teammedlemskap: TeammedlemskapSelect<false> | TeammedlemskapSelect<true>;
@@ -221,6 +223,19 @@ export interface Principle {
   createdAt: string;
 }
 /**
+ * Vises i styringsfundamentet under «Våre brukarar», og teamene velger dem. Dra for å endre rekkefølgen.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brukergrupper".
+ */
+export interface UserGroup {
+  id: number;
+  _order?: string | null;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Lagre som utkast mens dere jobber. Mandatet blir synlig for alle når det godkjennes (publiseres).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -274,6 +289,10 @@ export interface Team {
   name: string;
   description?: string | null;
   teamType: number | TeamType;
+  /**
+   * Hvem teamet leverer til, fra brukergruppene i styringsfundamentet. Velg «Interne» om teamet leverer internt i Digdir.
+   */
+  userGroups: (number | UserGroup)[];
   active: boolean;
   tools?: (number | Tool)[] | null;
   /**
@@ -632,6 +651,7 @@ export interface Feedback {
     lead?: (number | null) | Person;
     members?: (number | Person)[] | null;
     teamType?: (number | null) | TeamType;
+    userGroups?: (number | UserGroup)[] | null;
     description?: string | null;
   };
   newTool?: {
@@ -854,6 +874,10 @@ export interface PayloadLockedDocument {
         value: number | Principle;
       } | null)
     | ({
+        relationTo: 'brukergrupper';
+        value: number | UserGroup;
+      } | null)
+    | ({
         relationTo: 'mandater';
         value: number | Mandate;
       } | null)
@@ -973,6 +997,16 @@ export interface PrinsipperSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brukergrupper_select".
+ */
+export interface BrukergrupperSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mandater_select".
  */
 export interface MandaterSelect<T extends boolean = true> {
@@ -1000,6 +1034,7 @@ export interface TeamSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   teamType?: T;
+  userGroups?: T;
   active?: T;
   tools?: T;
   links?:
@@ -1222,6 +1257,7 @@ export interface TilbakemeldingerSelect<T extends boolean = true> {
         lead?: T;
         members?: T;
         teamType?: T;
+        userGroups?: T;
         description?: T;
       };
   newTool?:

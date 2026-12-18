@@ -595,7 +595,12 @@ export const tools = [
   },
 ] as const
 
-// Team types by name, members by employeeNumber with their roles by name,
+// The user groups in the styringsfundament (SF-01), in its order, which teams
+// choose from (TO-14).
+export const userGroups = ['Offentleg sektor', 'Innbyggarar', 'Næringslivet', 'Frivillig sektor', 'Interne'] as const
+
+// Team types by name, the user groups the team delivers to by name (TO-14),
+// members by employeeNumber with their roles by name,
 // following the roles recommended for each team type (RO-03), and the tools
 // the team uses by name (VK-06), and links to the team's own resources (TO-18):
 // made-up names, at the front pages of the services they would be on.
@@ -603,6 +608,7 @@ export const teams = [
   {
     name: 'Team Skjemabygger',
     teamType: 'Produktteam',
+    userGroups: ['Offentleg sektor', 'Innbyggarar'],
     description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
     tools: ['Teammandat', 'OKR', 'DevOps', 'Figma'],
     links: [
@@ -626,6 +632,7 @@ export const teams = [
   {
     name: 'Team Innlogging',
     teamType: 'Leveranseteam',
+    userGroups: ['Offentleg sektor', 'Innbyggarar', 'Næringslivet'],
     description: 'Leverer innloggingsløsningen til offentlige tjenester.',
     tools: ['Teammandat', 'Teamkontrakt', 'Retrospektiv'],
     links: [
@@ -648,6 +655,7 @@ export const teams = [
   {
     name: 'Prosjekt Nytt intranett',
     teamType: 'Prosjektteam',
+    userGroups: ['Interne'],
     description: 'Erstatter dagens intranett innen utgangen av 2027.',
     tools: ['Prosjektmandat', 'Prosjektveiviseren'],
     links: [
@@ -668,6 +676,7 @@ export const teams = [
   {
     name: 'Støtteteam Arbeidsflate',
     teamType: 'Støtteteam',
+    userGroups: ['Interne'],
     description: 'Gir de andre teamene felles verktøy og arbeidsflater.',
     tools: [],
     links: [
@@ -685,6 +694,7 @@ export const teams = [
   {
     name: 'Fagnettverk for universell utforming',
     teamType: 'Fagnettverk',
+    userGroups: ['Interne'],
     description: 'Deler kunnskap om universell utforming på tvers av divisjonene.',
     tools: [],
     links: [
@@ -961,6 +971,7 @@ export const feedback = [
       lead: '1016',
       members: ['1012', '1017'],
       teamType: 'Produktteam',
+      userGroups: ['Offentleg sektor'],
       description: 'Skal gjøre det enklere å dele data mellom offentlige virksomheter.',
     },
   },
@@ -1141,10 +1152,9 @@ export const governanceFoundation = {
       text: 'Vi er framtidsretta, vågar å utfordre, og har leiarar som stolar på dei som er nærast arbeidet. Vi utforskar og utviklar oss løpande gjennom innsikt, innovasjon og ærleg, open deling.',
     },
   ],
-  audiences: paragraphs(
-    bullets('Offentleg sektor', 'Innbyggarar', 'Næringslivet', 'Frivillig sektor', 'Interne'),
+  // The user groups themselves are in `userGroups`.
+  audiences:
     'Vi jobbar brukerretta, tek utgangspunkt i behova til brukargruppene våre og tek hensyn til ulike perspektiv.',
-  ),
   roles: bullets(
     'Ledestjerne for digitalisering i offentleg sektor',
     'Pådrivar for digital samhandling og innovasjon',

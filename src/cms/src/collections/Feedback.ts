@@ -1,4 +1,5 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
+import { relationship } from 'payload/shared'
 
 import { adminOnly } from '../access/fields'
 import { isEditor } from '../access/isEditor'
@@ -160,6 +161,17 @@ export const Feedback: CollectionConfig = {
           label: 'Teamtype',
           type: 'relationship',
           relationTo: 'teamtyper',
+        },
+        {
+          // Required when it is sent (TO-14), not after: reports sent before
+          // the field existed can still be given a status.
+          name: 'userGroups',
+          label: 'Brukergrupper',
+          type: 'relationship',
+          relationTo: 'brukergrupper',
+          hasMany: true,
+          validate: (value, options) =>
+            relationship(value, { ...options, required: options.operation === 'create' }),
         },
         {
           name: 'description',
