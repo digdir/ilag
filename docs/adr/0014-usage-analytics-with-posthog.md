@@ -46,8 +46,9 @@ them has to be read when ilag runs, not when it is built.
 We measure with PostHog in its EU region, from the frontend:
 
 - **Off unless configured.** The frontend loads PostHog only where
-  `POSTHOG_KEY` is set, read from the environment when it runs. tt02 sets it
-  in its ConfigMap; production, local development and the tests don't.
+  `POSTHOG_KEY` is set, read from the environment when it runs. tt02 and
+  production set it in their ConfigMaps, each with its own PostHog project;
+  local development and the tests don't.
 - **Cookieless until accepted.** PostHog runs with `cookieless_mode:
   'on_reject'` and is opted out by default. Until the visitor accepts, and
   after they decline, it sets no cookies, stores nothing and sends no
@@ -72,5 +73,5 @@ We measure with PostHog in its EU region, from the frontend:
   clean. New features that put names in page titles or queries are covered;
   ones that put them in a path, or send their own events, have to be checked
   against NF-09.
-- Turning it on in production is a change to its ConfigMap, with that
-  project's key.
+- Turning it off in an environment is a change to its ConfigMap: an empty
+  `POSTHOG_KEY`.
