@@ -364,7 +364,12 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
       if (!exists) {
         const { id } = await payload.create({
           collection: 'teammedlemskap',
-          data: { team: teamId, person, roles: member.roles.map((name) => roleIds.get(name)!) },
+          data: {
+            team: teamId,
+            person,
+            roles: member.roles.map((name) => roleIds.get(name)!),
+            contributesToTeamWith: 'contributesToTeamWith' in member ? member.contributesToTeamWith : null,
+          },
         })
         count('teammedlemskap', id)
       }

@@ -1,4 +1,5 @@
 import { MandateTitle as MandateTitle_0c248988e8a4816201f9a8d2d6c787fa } from '../../../components/MandateTitle'
+import { ContributionField as ContributionField_af3f0bc92a8a11c79855ffcac5649f3e } from '../../../components/ContributionField'
 import { CreateFromRequest as CreateFromRequest_c31a8a9aa264d9be5c3b85f2bc80bccf } from '../../../components/feedback/CreateFromRequest'
 import { FeedbackCategoryBar as FeedbackCategoryBar_ddd58c6dd343b0a4ca50e0cbd602f859 } from '../../../components/feedback/FeedbackCategoryBar'
 import { FeedbackList as FeedbackList_68d0b096fb83c6b42c331e83e79384c5 } from '../../../components/feedback/FeedbackList'
@@ -16,6 +17,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/MandateTitle#MandateTitle": MandateTitle_0c248988e8a4816201f9a8d2d6c787fa,
+  "/components/ContributionField#ContributionField": ContributionField_af3f0bc92a8a11c79855ffcac5649f3e,
   "/components/feedback/CreateFromRequest#CreateFromRequest": CreateFromRequest_c31a8a9aa264d9be5c3b85f2bc80bccf,
   "/components/feedback/FeedbackCategoryBar#FeedbackCategoryBar": FeedbackCategoryBar_ddd58c6dd343b0a4ca50e0cbd602f859,
   "/components/feedback/FeedbackList#FeedbackList": FeedbackList_68d0b096fb83c6b42c331e83e79384c5,

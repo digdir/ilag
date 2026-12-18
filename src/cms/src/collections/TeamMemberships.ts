@@ -1,4 +1,10 @@
-import { Forbidden, type CollectionBeforeChangeHook, type CollectionConfig } from 'payload'
+import {
+  Forbidden,
+  type CollectionBeforeChangeHook,
+  type CollectionConfig,
+  type Endpoint,
+  type FieldHook,
+} from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
@@ -15,9 +21,38 @@ const onlyOwnTeams: CollectionBeforeChangeHook = async ({ data, operation, req }
   return data
 }
 
+// What a member contributes to the team with is free text. Surrounding
+// spaces are dropped and an empty text is no text, so the same words are the
+// same suggestion.
+const trimmed: FieldHook = ({ value }) => (typeof value === 'string' ? value.trim() || null : value)
+
+// The texts already used on memberships, for the admin panel to suggest
+// (ContributionField). Read with the user's access, like the memberships.
+export const contributionsEndpoint: Endpoint = {
+  path: '/bidrag',
+  method: 'get',
+  handler: async (req) => {
+    if (!req.user) return Response.json({ message: 'Du må være logget inn.' }, { status: 401 })
+    const { values } = await req.payload.findDistinct({
+      collection: 'teammedlemskap',
+      field: 'contributesToTeamWith',
+      where: { contributesToTeamWith: { exists: true } },
+      sort: 'contributesToTeamWith',
+      limit: 500,
+      overrideAccess: false,
+      req,
+    })
+    const texts = values
+      .map((v) => v.contributesToTeamWith)
+      .filter((text): text is string => typeof text === 'string' && text !== '')
+    return Response.json({ values: texts })
+  },
+}
+
 // A person in a team, with their roles there (TO-03, RO-05). One membership
 // per person and team; a person with several roles in the team has them all
-// on the same membership. Allocation (AL-01) will belong here too.
+// on the same membership, and, in their own words, what they contribute to
+// the team with (RO-08). Allocation (AL-01) will belong here too.
 //
 // Administrators change all memberships. A team's teameier and teamleder add,
 // change and remove the memberships of their own team (RO-06), but can't move
@@ -35,7 +70,7 @@ export const TeamMemberships: CollectionConfig = {
   admin: {
     group: collectionGroups.team,
     useAsTitle: 'personName',
-    defaultColumns: ['team', 'person', 'roles'],
+    defaultColumns: ['team', 'person', 'roles', 'contributesToTeamWith'],
     // Only the list in the admin panel; read is open to everyone signed in.
     baseFilter: async ({ req }) => {
       const own = await ownTeams(req, 'team')
@@ -51,6 +86,7 @@ export const TeamMemberships: CollectionConfig = {
   hooks: {
     beforeChange: [onlyOwnTeams],
   },
+  endpoints: [contributionsEndpoint],
   indexes: [{ fields: ['team', 'person'], unique: true }],
   fields: [
     {
@@ -93,6 +129,26 @@ export const TeamMemberships: CollectionConfig = {
       relationTo: 'roller',
       hasMany: true,
       required: true,
+    },
+    {
+      // Not one of the roles, but what the member does in the team, such as
+      // frontendutvikler, QA or Security Champion (RO-08). The field suggests
+      // what other memberships already say, so the same work gets the same
+      // words.
+      name: 'contributesToTeamWith',
+      label: 'Bidrar i teamet med',
+      type: 'text',
+      maxLength: 100,
+      hooks: {
+        beforeValidate: [trimmed],
+      },
+      admin: {
+        description:
+          'Hva personen gjør i teamet, utover rollene, som «Frontendutvikler», «QA» eller «Security Champion». Velg gjerne ett av forslagene, så de samme oppgavene får samme navn.',
+        components: {
+          Field: '/components/ContributionField#ContributionField',
+        },
+      },
     },
   ],
 }
