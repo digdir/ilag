@@ -15,6 +15,7 @@ import * as migration_20261218_075300_add_new_tool_feedback from './20261218_075
 import * as migration_20261218_082101_remove_tool_url from './20261218_082101_remove_tool_url';
 import * as migration_20261218_102901_add_team_user_groups from './20261218_102901_add_team_user_groups';
 import * as migration_20261218_105907_add_team_types_page_text from './20261218_105907_add_team_types_page_text';
+import * as migration_20261218_111708_mandate_publish_draft from './20261218_111708_mandate_publish_draft';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261218_105907_add_team_types_page_text.up,
     down: migration_20261218_105907_add_team_types_page_text.down,
-    name: '20261218_105907_add_team_types_page_text'
+    name: '20261218_105907_add_team_types_page_text',
+  },
+  {
+    up: migration_20261218_111708_mandate_publish_draft.up,
+    down: migration_20261218_111708_mandate_publish_draft.down,
+    name: '20261218_111708_mandate_publish_draft'
   },
 ];

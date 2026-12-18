@@ -418,6 +418,98 @@ describe('Mandates', () => {
     })
   })
 
+  // ADR-0013: a draft is shown to readers, marked as a draft, when its latest
+  // version has `publishDraft`. The frontend asks for the latest version of
+  // the team's or unit's mandate; readers get it only then.
+  describe('a draft shown in ilag', () => {
+    let shownTeam: Team
+    let lead: User
+    let owner: User
+    let mandate: Mandate
+
+    // The latest version of the team's mandate, if it is a draft the visitor may see.
+    const latestDraft = async (who: User) => {
+      const { docs } = await payload.findVersions({
+        collection: 'mandater',
+        where: {
+          'version.team': { equals: shownTeam.id },
+          latest: { equals: true },
+          'version._status': { equals: 'draft' },
+        },
+        limit: 1,
+        depth: 0,
+        ...as(who),
+      })
+      return docs[0]?.version ?? null
+    }
+
+    beforeAll(async () => {
+      shownTeam = await newTeam('Utkast')
+      lead = (await member('utkast-teamleder', shownTeam, [leadRole])).user
+      owner = (await member('utkast-teameier', shownTeam, [ownerRole])).user
+    })
+
+    it('hides a draft from readers until someone chooses to show it', async () => {
+      mandate = await draftFor(shownTeam.id, lead, { problem: 'Første utkast.' })
+      expect(mandate.publishDraft).toBe(false)
+      expect(await latestDraft(reader)).toBeNull()
+      expect((await latestDraft(lead))?.problem).toBe('Første utkast.')
+    })
+
+    it('shows the draft to readers, without approving it, when the teamleder ticks publishDraft', async () => {
+      await saveDraft(mandate.id, lead, { problem: 'Utkast til innspill.', publishDraft: true })
+      const shown = await latestDraft(reader)
+      expect(shown?.problem).toBe('Utkast til innspill.')
+      expect(shown?._status).toBe('draft')
+      expect(shown?.approvedAt).toBeFalsy()
+      // Still no approved mandate.
+      await expect(read(mandate.id, reader)).rejects.toThrow()
+    })
+
+    it('hides the draft again when it is unticked, also the version that was shown', async () => {
+      await saveDraft(mandate.id, lead, { problem: 'Skjult utkast.', publishDraft: false })
+      expect(await latestDraft(reader)).toBeNull()
+      const { docs } = await payload.findVersions({
+        collection: 'mandater',
+        where: { parent: { equals: mandate.id }, 'version._status': { equals: 'draft' } },
+        pagination: false,
+        ...as(reader),
+      })
+      expect(docs).toEqual([])
+    })
+
+    it('clears publishDraft when the mandate is approved, so the next draft is hidden', async () => {
+      await saveDraft(mandate.id, lead, { ...content, publishDraft: true })
+      const approved = await approve(mandate.id, owner)
+      expect(approved.publishDraft).toBe(false)
+      expect(await latestDraft(reader)).toBeNull()
+
+      await saveDraft(mandate.id, lead, { problem: 'Neste versjon.' })
+      expect(await latestDraft(reader)).toBeNull()
+      expect((await read(mandate.id, lead, true)).publishDraft).toBe(false)
+    })
+
+    it('shows the approved mandate and the shown draft for the next version side by side', async () => {
+      await saveDraft(mandate.id, lead, { problem: 'Neste versjon.', publishDraft: true })
+      expect((await read(mandate.id, reader)).problem).toBe(content.problem)
+      expect((await latestDraft(reader))?.problem).toBe('Neste versjon.')
+      const withMandate = await payload.findByID({ collection: 'team', id: shownTeam.id, depth: 1, ...as(reader) })
+      expect((withMandate.mandate?.docs?.[0] as Mandate).problem).toBe(content.problem)
+    })
+
+    it('hides a restored version, whatever it had', async () => {
+      const { docs } = await payload.findVersions({
+        collection: 'mandater',
+        where: { parent: { equals: mandate.id }, 'version.problem': { equals: 'Utkast til innspill.' } },
+        limit: 1,
+      })
+      expect(docs[0]?.version.publishDraft).toBe(true)
+      await restore(docs[0]!.id, lead, true)
+      expect(await latestDraft(reader)).toBeNull()
+      expect((await latestDraft(lead))?.problem).toBe('Utkast til innspill.')
+    })
+  })
+
   describe('a unit mandate', () => {
     it('requires exactly one owner, a team or a unit', async () => {
       await expect(
