@@ -12,8 +12,8 @@ export const TeamTypeWizard: CollectionConfig = {
   slug: 'teamtype-veiviser',
   dbName: 'team_type_wizard_questions',
   labels: {
-    singular: 'Spørsmål i veiviser for teamtype',
-    plural: 'Veiviser for teamtype',
+    singular: 'Spørsmål i veiviser for arbeidsform',
+    plural: 'Veiviser for arbeidsform',
   },
   typescript: {
     interface: 'TeamTypeWizardQuestion',
