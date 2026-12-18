@@ -102,7 +102,7 @@ describe('team type wizard', () => {
 
     const html = await render('?svar=1.1')
 
-    expect(html).toMatch(/href="\/organisering\/team\/typer\/1"[^>]*>\s*Les mer om prosjektteam/)
+    expect(html).toMatch(/href="\/organisering\/teamtyper\/1"[^>]*>\s*Les mer om prosjektteam/)
   })
 
   it('TK-03: an answer that leads nowhere ends with the answer as advice', async () => {

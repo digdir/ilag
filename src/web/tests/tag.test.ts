@@ -16,10 +16,10 @@ describe('tag', () => {
   })
 
   it('links to the page about what it names', async () => {
-    const html = await render({ href: '/organisering/team/typer/1' })
+    const html = await render({ href: '/organisering/teamtyper/1' })
 
     expect(html).toMatch(
-      /<a class="ds-tag" data-color="info" data-size="sm" href="\/organisering\/team\/typer\/1"[^>]*>\s*Produktteam\s*<\/a>/,
+      /<a class="ds-tag" data-color="info" data-size="sm" href="\/organisering\/teamtyper\/1"[^>]*>\s*Produktteam\s*<\/a>/,
     )
   })
 

@@ -39,6 +39,7 @@ export const PageTexts: GlobalConfig = {
   fields: [
     page('principles', 'Prinsipper'),
     page('teams', 'Teamoversikt'),
+    page('teamTypes', 'Teamtyper'),
     page('units', 'Linjeorganisasjon'),
     page('roles', 'Roller'),
     page('people', 'Folk'),

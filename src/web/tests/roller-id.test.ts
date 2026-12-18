@@ -35,7 +35,7 @@ describe('role page', () => {
     const tags = [...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1])
     expect(tags).toEqual(['Leveranseteam', 'Produktteam', 'Støtteteam'])
     // Each links to the team type's page.
-    expect(html).toMatch(/<a class="ds-tag"[^>]*href="\/organisering\/team\/typer\/\d+"[^>]*>\s*Leveranseteam/)
+    expect(html).toMatch(/<a class="ds-tag"[^>]*href="\/organisering\/teamtyper\/\d+"[^>]*>\s*Leveranseteam/)
     for (const label of ['Rolle', 'Ansvar', 'Myndighet', 'Oppgaver']) {
       expect(html).toMatch(new RegExp(`<h2[^>]*>\\s*${label}\\s*</h2>`))
     }

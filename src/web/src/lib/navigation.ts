@@ -27,6 +27,7 @@ export const NAV: NavGroup[] = [
     label: 'Organisering',
     pages: [
       { label: 'Team', href: '/organisering/team', built: true },
+      { label: 'Teamtyper', href: '/organisering/teamtyper', built: true },
       { label: 'Linjeorganisasjon', href: '/organisering/linjeorganisasjon', built: true },
       { label: 'Innsatsområder', href: '/organisering/innsatsomrader', built: true },
       { label: 'Roller', href: '/organisering/roller', built: true },

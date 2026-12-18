@@ -66,7 +66,7 @@ describe('search (FS-01)', () => {
     const { hits: found } = await get('te')
     expect(found).toEqual([
       { id: 7, title: 'Team Skjemabygger', subtitle: 'Produktteam', kindLabel: 'Team', url: '/organisering/team/7' },
-      { id: 1, title: 'Produktteam', subtitle: null, kindLabel: 'Teamtype', url: '/organisering/team/typer/1' },
+      { id: 1, title: 'Produktteam', subtitle: null, kindLabel: 'Teamtype', url: '/organisering/teamtyper/1' },
       {
         id: 3,
         title: 'Fellesløsninger',
