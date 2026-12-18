@@ -5,104 +5,113 @@ import Markdown from '../Markdown.astro'
 
 interface Props {
   goal: NonNullable<GovernanceFoundation['goals']>[number]
-  /** Its place among the goals, which picks its tint, as in the prototype. */
+  /** Its place among the goals, which picks its icon. */
   index: number
 }
 
-const tints = ['accent', 'warning', 'danger', 'neutral']
+// Digdir's four goal icons, by position, until ilag can store images for the
+// goals; a fifth goal has none.
+const ICONS = ['/styringsfundament/mal-1.png', '/styringsfundament/mal-2.png', '/styringsfundament/mal-3.png', '/styringsfundament/mal-4.png']
 
-// A goal: a tinted tile while closed, and its sub-goals and «Les meir om
-// målet» when GoalCards' button opens them all. The sub-goals keep the
-// page's own colours, not the goal's tint, in a smaller size, so the open
-// cards stay short.
+// A goal that opens to show its sub-goals, with a short summary under it
+// while it is closed. With no sub-goals there is nothing to open.
 const { goal, index } = Astro.props
+const icon = ICONS[index]
 ---
 
-<article data-color={tints[index % tints.length]}>
-  <h3 class="ds-heading" data-size="xs">{goal.title}</h3>
+<article class="ds-card goal" data-color="accent">
   {
-    goal.details && (
-      <div class="more" data-color="accent" data-size="sm">
+    goal.details ? (
+      <details class="ds-details">
+        <summary>
+          <h3 class="ds-heading" data-size="xs">{goal.title}</h3>
+          {icon && <img class="icon" src={icon} alt="" />}
+        </summary>
         <div>
           <Markdown text={goal.details} />
         </div>
+      </details>
+    ) : (
+      <div class="plain">
+        <h3 class="ds-heading" data-size="xs">{goal.title}</h3>
+        {icon && <img class="icon" src={icon} alt="" />}
       </div>
     )
   }
+  {goal.summary && <p class="ds-paragraph summary" data-size="sm">{goal.summary}</p>}
 </article>
 
 <style>
-  article {
-    display: flex;
-    flex-direction: column;
-    min-height: 12rem;
+  .goal {
+    padding: 0;
     overflow: hidden;
-    border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
-    border-radius: var(--ds-border-radius-lg);
-    background: var(--ds-color-background-tinted);
-    color: var(--ds-color-text-default);
-    transition:
-      background 0.4s ease,
-      min-height 0.4s ease;
+  }
+
+  .goal:has(summary:focus-visible) {
+    outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
+    outline-offset: var(--ds-border-width-focus);
+  }
+
+  .ds-details {
+    border-block-width: 0;
+  }
+
+  summary {
+    min-height: 0;
+    padding-block: var(--ds-size-3);
+  }
+
+  summary:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .plain {
+    display: flex;
+    gap: var(--ds-size-3);
+    padding: var(--ds-size-3) var(--ds-size-4) var(--ds-size-3) var(--ds-size-12);
   }
 
   h3 {
-    flex: 1 0 auto;
-    display: flex;
-    align-items: center;
-    padding: var(--ds-size-6);
-    background: var(--ds-color-background-tinted);
-    transition:
-      flex-grow 0.4s ease,
-      padding 0.4s ease;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-color-text-subtle);
   }
 
-  /* Closed, the sub-goals take no room and can't be reached; they slide open. */
-  .more {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      grid-template-rows 0.4s ease,
-      opacity 0.3s ease,
-      visibility 0s 0.4s;
+  .icon {
+    flex: none;
+    align-self: flex-start;
+    width: 3.5rem;
+    height: 2.5rem;
+    object-fit: contain;
   }
 
-  .more > div {
-    min-height: 0;
-    overflow: hidden;
+  /* Dark icons on a dark page would vanish. */
+  :global([data-color-scheme='dark']) .icon {
+    filter: invert(1);
   }
 
-  .more :global(.markdown) {
-    padding: var(--ds-size-5) var(--ds-size-6) var(--ds-size-6);
+  .summary {
+    margin: 0;
+    padding: 0 var(--ds-size-4) var(--ds-size-3) var(--ds-size-12);
+    color: var(--ds-color-neutral-text-subtle);
   }
 
-  :global(.goals:has(.toggle:checked)) article {
-    min-height: 0;
-    background: var(--ds-color-neutral-background-default);
+  .goal:has(details[open]) .summary {
+    display: none;
   }
 
-  :global(.goals:has(.toggle:checked)) h3 {
-    flex-grow: 0;
-    padding: var(--ds-size-4) var(--ds-size-6);
+  @media (width < 64rem) {
+    .icon {
+      width: 2.5rem;
+      height: 1.75rem;
+    }
   }
 
-  :global(.goals:has(.toggle:checked)) .more {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    visibility: visible;
-    transition:
-      grid-template-rows 0.4s ease,
-      opacity 0.4s ease 0.1s,
-      visibility 0s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    article,
-    h3,
-    .more {
-      transition: none;
+  @media (width < 37.5rem) {
+    .icon {
+      display: none;
     }
   }
 </style>

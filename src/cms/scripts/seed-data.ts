@@ -979,6 +979,8 @@ const paragraphs = (...items: string[]) => items.join('\n\n')
 export const governanceFoundation = {
   intro:
     'Digdirs visjon, samfunnsoppdrag, målbilde, verdier, brukergrupper og institusjonelle roller, samlet på én side.',
+  notice:
+    'MVP under testing i lederlaget fram til november. Fundamentet blir evaluert og justert av fasiliteringsgruppen i desember.',
   footnote:
     'Styringsfundamentet er inspirert av kompasset til Mattilsynet og strategy house-modellen, og samler Digdirs strategiske og kulturmessige ambisjonar på éin stad.',
   vision: 'ilag for ein enklare digital kvardag',
@@ -1044,6 +1046,7 @@ export const governanceFoundation = {
   goals: [
     {
       title: 'Vi fremmer samordning og prioritering for en mer effektiv offentleg sektor',
+      summary: 'Utarbeider og forvaltar eit nasjonalt vegkart for digitaliseringsstrategien.',
       details: paragraphs(
         bullets(
           'Er den føretrekte kunnskapskjelda for tverrgåande digitaliseringsbehov.',
@@ -1053,13 +1056,14 @@ export const governanceFoundation = {
           'Leverer sikre, effektive og nyttige fellesløysingar',
         ),
         link(
-          'Les meir om målet',
+          'Les meir om målet på digdir.no',
           'https://www.digdir.no/digdir/vi-fremmer-samordning-og-prioritering-en-mer-effektiv-offentlig-sektor/7213',
         ),
       ),
     },
     {
       title: 'Vi leder an i ansvarleg og innovativ bruk av data og kunstig intelligens',
+      summary: 'Vidareutviklar felles infrastruktur og arkitektur for sikker og effektiv deling og bruk av data på tvers av offentleg og privat sektor.',
       details: paragraphs(
         bullets(
           'Vidareutviklar felles infrastruktur og arkitektur for sikker og effektiv deling og bruk av data på tvers av offentleg og privat sektor.',
@@ -1068,13 +1072,14 @@ export const governanceFoundation = {
           'Vidareutviklar, saman med andre, nasjonale standardar, referansearkitektur og felleskomponentar for ansvarleg og innovativ bruk av KI i offentleg sektor.',
         ),
         link(
-          'Les meir om målet',
+          'Les meir om målet på digdir.no',
           'https://www.digdir.no/digdir/vi-leder-i-ansvarlig-og-innovativ-bruk-av-data-og-kunstig-intelligens/7313',
         ),
       ),
     },
     {
       title: 'Vi sikrar trygg tilgang til digitale tenester for alle',
+      summary: 'Sikrar tilgang til digitale tenester for alle gjennom innføring av digital identitets-lommebok og fullmaktsløsninger for de som ikkje kan eller vil bruke eID.',
       details: paragraphs(
         bullets(
           'Sikrar tilgang til digitale tenester for alle gjennom innføring av digital identitets-lommebok og fullmaktsløsninger for de som ikkje kan eller vil bruke eID.',
@@ -1082,13 +1087,14 @@ export const governanceFoundation = {
           'Samordnar arbeidet med digital identitet gjennom implementering av eIDAS 2.0 og ivaretakast av norske interesser opp mot EU.',
         ),
         link(
-          'Les meir om målet',
+          'Les meir om målet på digdir.no',
           'https://www.digdir.no/digdir/vi-sikrer-trygg-tilgang-til-digitale-tjenester-alle/7314',
         ),
       ),
     },
     {
       title: 'Vi løyser komplekse utfordringar saman og tilpassar oss en verden i rask endring',
+      summary: 'Samarbeider tett med næringsliv, frivillig sektor og andre sentrale aktørar.',
       details: paragraphs(
         bullets(
           'Samarbeider tett med næringsliv, frivillig sektor og andre sentrale aktørar.',
@@ -1098,18 +1104,15 @@ export const governanceFoundation = {
           'Er ein attraktiv arbeidsplass der tilsette trivst, utviklar seg og byggjer kompetanse.',
         ),
         link(
-          'Les meir om målet',
+          'Les meir om målet på digdir.no',
           'https://www.digdir.no/digdir/vi-loser-komplekse-utfordringer-sammen-og-tilpasser-oss-en-verden-i-rask-endring/7315',
         ),
       ),
     },
   ],
   plan: {
-    title: 'Virksomhetsplanen',
-    text: paragraphs(
-      'Virksomhetsplanen, inkl. budsjettfordeling beskriver overordnede mål og rammer for virksomheten, hovedprioriteringer og føringer, intern budsjettfordeling, samt drifts- og utviklingsoppgaver. OKR på avdelingsnivå inkluderes i virksomhetsplan.',
-      link('Virksomhetsplan 2026 (PDF)', prototypeDoc('virksomhetsplan-2026')),
-    ),
+    title: 'Virksomhetsplan',
+    text: 'Virksomhetsplanen, inkl. budsjettfordeling beskriver overordnede mål og rammer for virksomheten, hovedprioriteringer og føringer, intern budsjettfordeling, samt drifts- og utviklingsoppgaver. OKR på avdelingsnivå inkluderes i virksomhetsplan.',
   },
   values: [
     {

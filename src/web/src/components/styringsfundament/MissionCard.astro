@@ -2,6 +2,7 @@
 import type { GovernanceFoundation } from '@ilag/shared'
 
 import DocumentCard from './DocumentCard.astro'
+import ShowMore from './ShowMore.astro'
 
 interface Props {
   mission: GovernanceFoundation['mission']
@@ -12,30 +13,48 @@ interface Props {
 const { mission, documents } = Astro.props
 ---
 
-<section class="ds-card" data-color="accent" data-variant="tinted" aria-labelledby="samfunnsoppdrag">
-  <div class="ds-card__block">
-    <h2 class="ds-heading" data-size="2xs" id="samfunnsoppdrag">Vårt samfunnsoppdrag</h2>
-    {mission && <p class="ds-heading" data-size="sm">{mission}</p>}
-  </div>
+<section aria-labelledby="samfunnsoppdrag" data-color="accent">
+  <h2 class="sf-label" id="samfunnsoppdrag">Vårt samfunnsoppdrag</h2>
+  {mission && <p class="mission">{mission}</p>}
   {
     documents?.length ? (
-      <details class="ds-details">
-        <summary>Vis eksterne styrende dokumenter</summary>
+      <ShowMore show="Vis eksterne styrende dokumenter" hide="Skjul eksterne styrende dokumenter">
         <div class="documents">
           {documents.map((document) => (
             <DocumentCard document={document} />
           ))}
         </div>
-      </details>
+      </ShowMore>
     ) : null
   }
 </section>
 
 <style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    padding: var(--ds-size-6);
+    border-radius: var(--ds-border-radius-lg);
+    background: var(--ds-color-surface-tinted);
+  }
+
+  h2 {
+    color: var(--ds-color-text-subtle);
+  }
+
+  .mission {
+    margin: 0;
+    font-size: var(--ds-font-size-6);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-sm);
+    color: var(--ds-color-neutral-text-default);
+  }
+
   .documents {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: var(--ds-size-4);
+    gap: var(--ds-size-3);
     align-items: start;
   }
 </style>

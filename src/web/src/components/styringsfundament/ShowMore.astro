@@ -1,0 +1,62 @@
+---
+import { icons } from '../../lib/icons'
+
+interface Props {
+  /** The button's text while closed, such as «Vis mer». */
+  show: string
+  /** Its text while open, such as «Vis mindre». */
+  hide: string
+}
+
+// A tertiary button that shows what is in the slot below it, as in the ilag
+// 2.0 design. A native <details>, so it works without JavaScript and screen
+// readers hear whether it is open.
+const { show, hide } = Astro.props
+---
+
+<details class="show-more">
+  <summary class="ds-button" data-variant="tertiary" data-size="sm">
+    <span class="closed">{show}</span>
+    <span class="open">{hide}</span>
+    <icons.ChevronDown class="chevron" aria-hidden="true" />
+  </summary>
+  <div class="content"><slot /></div>
+</details>
+
+<style>
+  summary {
+    list-style: none;
+    width: fit-content;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .open,
+  details[open] .closed {
+    display: none;
+  }
+
+  details[open] .open {
+    display: inline;
+  }
+
+  .chevron {
+    transition: transform 0.15s ease;
+  }
+
+  details[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .content {
+    margin-block-start: var(--ds-size-4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chevron {
+      transition: none;
+    }
+  }
+</style>

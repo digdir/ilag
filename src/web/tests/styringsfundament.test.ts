@@ -15,6 +15,7 @@ const render = async () => {
 const foundation = {
   id: 1,
   intro: 'Digdirs visjon og mål, samlet på én side.',
+  notice: 'MVP under testing i lederlaget.',
   vision: 'ilag for ein enklare digital kvardag',
   mission: 'Vi bidrar til ein samordna digitalisering',
   documents: [
@@ -31,7 +32,7 @@ const foundation = {
     },
   ],
   goals: [
-    { title: 'Vi fremmer samordning', details: '- Leverer fellesløysingar.\n\n[Les meir om målet](https://www.digdir.no/mal-1)' },
+    { title: 'Vi fremmer samordning', summary: 'Leverer fellesløysingar.', details: '- Leverer fellesløysingar.\n\n[Les meir om målet](https://www.digdir.no/mal-1)' },
     { title: 'Vi leder an i bruk av data' },
   ],
   plan: {
@@ -66,24 +67,25 @@ describe('styringsfundament page', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
   })
 
-  it('SF-01: shows every section in the prototype’s order', async () => {
+  it('SF-01: shows every section in the design’s order', async () => {
     vi.stubGlobal('fetch', cms(foundation))
 
     const html = await render()
 
     expect(html).toMatch(
-      /Styringsfundament[\s\S]*Digdirs visjon og mål[\s\S]*Vår visjon[\s\S]*ilag for ein enklare digital kvardag[\s\S]*Vårt samfunnsoppdrag[\s\S]*Vi bidrar til ein samordna[\s\S]*Vis eksterne styrende dokumenter[\s\S]*Tildelingsbrevet[\s\S]*Årlig[\s\S]*Les mer[\s\S]*Rapporteringskrav[\s\S]*Vårt målbilde[\s\S]*Vi fremmer samordning[\s\S]*Leverer fellesløysingar[\s\S]*Vi leder an i bruk av data[\s\S]*Vis delmål[\s\S]*Virksomhetsplanen[\s\S]*Våre verdiar[\s\S]*Uredd[\s\S]*Vi vågar å utfordre[\s\S]*Våre brukarar[\s\S]*Innbyggarar[\s\S]*Næringslivet[\s\S]*Vi jobbar brukerretta[\s\S]*Våre roller[\s\S]*Forvaltar av Norges digitale grunnmur[\s\S]*Inspirert av kompasset[\s\S]*Sist oppdatert/,
+      /Styringsfundament[\s\S]*Digdirs visjon og mål[\s\S]*MVP under testing i lederlaget.[\s\S]*Vår visjon[\s\S]*ilag for ein enklare digital kvardag[\s\S]*Vårt samfunnsoppdrag[\s\S]*Vi bidrar til ein samordna[\s\S]*Vis eksterne styrende dokumenter[\s\S]*Tildelingsbrevet[\s\S]*Årlig[\s\S]*Vis mer[\s\S]*Rapporteringskrav[\s\S]*Vårt målbilde[\s\S]*To mål. Åpne et mål for å lese mer.[\s\S]*Vis alle mål[\s\S]*Vi fremmer samordning[\s\S]*Leverer fellesløysingar[\s\S]*Vi leder an i bruk av data[\s\S]*Virksomhetsplanen[\s\S]*Våre verdiar[\s\S]*Uredd[\s\S]*Vi vågar å utfordre[\s\S]*Våre brukarar[\s\S]*Innbyggarar[\s\S]*Næringslivet[\s\S]*Vi jobbar brukerretta[\s\S]*Våre roller[\s\S]*Forvaltar av Norges digitale grunnmur[\s\S]*Inspirert av kompasset[\s\S]*Sist oppdatert/,
     )
     expect(html).not.toContain('ikke registrert')
-    // The vision is dark; the goals are tinted by position, and one button opens them all.
-    expect(html).toMatch(/data-color-scheme="dark"[^>]*>[\s\S]*?Vår visjon/)
-    expect(html).toMatch(/<article data-color="accent"[^>]*>[\s\S]*?Vi fremmer samordning/)
-    expect(html).toMatch(/<article data-color="warning"[^>]*>[\s\S]*?Vi leder an i bruk av data/)
-    expect(html.match(/<label class="ds-button"[^>]*>\s*<input class="toggle" type="checkbox"/g)).toHaveLength(1)
-    expect(html).toMatch(/<span class="text"[^>]*>Vis delmål<\/span>/)
+    // The notice is a warning.
+    expect(html).toMatch(/class="ds-alert" data-color="warning"[^>]*>\s*<p[^>]*>MVP under testing i lederlaget.<\/p>/)
+    // Each goal opens on its own, with its icon by position and its summary under it;
+    // the button that opens them all waits for the script.
+    expect(html).toMatch(/<details class="ds-details"[^>]*>\s*<summary[^>]*>\s*<h3[^>]*>Vi fremmer samordning<\/h3>\s*<img[^>]*src="\/styringsfundament\/mal-1.png"/)
+    expect(html).toMatch(/<\/details>\s*<p[^>]*class="ds-paragraph summary"[^>]*>Leverer fellesløysingar.<\/p>/)
+    expect(html).toMatch(/<button[^>]*class="ds-button toggle-all"[^>]*hidden/)
     // A goal with no sub-goals has nothing to open.
-    expect(html).toMatch(/Vi leder an i bruk av data<\/h3>\s*<\/article>/)
-    // The user groups and the roles as markdown lists.
+    expect(html).toMatch(/Vi leder an i bruk av data<\/h3>\s*<img[^>]*mal-2.png[^>]*>\s*<\/div>/)
+    // The user groups (shown as tags) and the roles as markdown lists.
     expect(html).toMatch(/<ul class="ds-list">\s*<li>Innbyggarar<\/li>\s*<li>Næringslivet<\/li>/)
     expect(html).toMatch(/<ul class="ds-list">\s*<li>Forvaltar av Norges digitale grunnmur<\/li>/)
   })
@@ -116,10 +118,13 @@ describe('styringsfundament page', () => {
     const html = await render()
 
     expect(html).toContain('Vi fremmer samordning')
-    expect(html).not.toContain('type="checkbox"')
+    expect(html).not.toContain('toggle-all')
+    expect(html).not.toContain('<details class="ds-details"')
+    expect(html).toContain('To mål.')
+    expect(html).not.toContain('Åpne et mål')
   })
 
-  it('SF-01: shows no «Les mer» and no plan when the only files are ones the visitor can’t read', async () => {
+  it('SF-01: shows no «Vis mer» and no plan when the only files are ones the visitor can’t read', async () => {
     vi.stubGlobal(
       'fetch',
       cms({
@@ -135,7 +140,7 @@ describe('styringsfundament page', () => {
     const html = await render()
 
     expect(html).toContain('Tildelingsbrevet')
-    expect(html).not.toContain('Les mer')
+    expect(html).not.toContain('Vis mer')
     expect(html).not.toContain('Virksomhetsplanen')
   })
 
@@ -148,6 +153,7 @@ describe('styringsfundament page', () => {
     const html = await render()
 
     expect(html).toContain('Vår visjon')
+    expect(html).not.toContain('ds-alert')
     for (const heading of ['Vårt samfunnsoppdrag', 'Vårt målbilde', 'Virksomhetsplanen', 'Våre verdiar', 'Våre brukarar', 'Våre roller']) {
       expect(html).not.toContain(heading)
     }

@@ -6,14 +6,52 @@ interface Props {
   id: string
   label: string
   text: string
+  /** Show the points of the text's first list as tags, such as user groups. */
+  tags?: boolean
 }
 
-// A short markdown text on a card under a small heading, such as the
-// styringsfundament's user groups or roles.
-const { id, label, text } = Astro.props
+// A short markdown text on a bordered card under a small uppercase heading,
+// such as the styringsfundament's user groups or roles.
+const { id, label, text, tags = false } = Astro.props
 ---
 
-<section class="ds-card" aria-labelledby={id}>
-  <h2 class="ds-heading" data-size="2xs" id={id}>{label}</h2>
+<section aria-labelledby={id} class:list={{ tags }}>
+  <h2 class="sf-label" id={id}>{label}</h2>
   <Markdown text={text} />
 </section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    padding: var(--ds-size-6);
+    border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
+    border-radius: var(--ds-border-radius-lg);
+  }
+
+  h2 {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* Still a list for screen readers; it only looks like Designsystemet's neutral tags. */
+  .tags :global(.markdown > ul:first-child) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags :global(.markdown > ul:first-child > li) {
+    margin: 0;
+    padding: var(--ds-size-1) var(--ds-size-2);
+    border-radius: var(--ds-border-radius-sm);
+    background: var(--ds-color-neutral-surface-tinted);
+    color: var(--ds-color-neutral-text-default);
+  }
+
+  .tags :global(.markdown > p) {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

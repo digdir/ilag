@@ -56,6 +56,12 @@ export const GovernanceFoundation: GlobalConfig = {
           label: 'Visjon og samfunnsoppdrag',
           fields: [
             { name: 'intro', label: 'Innledning', type: 'textarea' },
+            {
+              name: 'notice',
+              label: 'Merknad',
+              type: 'textarea',
+              admin: { description: 'Vises som en gul advarsel under innledningen, for eksempel om at innholdet testes. Tøm feltet for å fjerne den.' },
+            },
             { name: 'vision', label: 'Vår visjon', type: 'textarea' },
             { name: 'mission', label: 'Vårt samfunnsoppdrag', type: 'textarea' },
             {
@@ -84,7 +90,13 @@ export const GovernanceFoundation: GlobalConfig = {
               labels: { singular: 'Mål', plural: 'Mål' },
               fields: [
                 { name: 'title', label: 'Mål', type: 'text', required: true },
-                markdown('details', 'Delmål', 'Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet».'),
+                {
+                  name: 'summary',
+                  label: 'Oppsummering',
+                  type: 'textarea',
+                  admin: { description: 'Én kort setning, som vises under målet når det er lukket.' },
+                },
+                markdown('details', 'Delmål', 'Vises når målet åpnes. Ta med lenken «Les meir om målet på digdir.no».'),
               ],
             },
             {
