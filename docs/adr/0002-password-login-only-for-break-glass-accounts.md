@@ -1,6 +1,6 @@
 # ADR-0002: Password login only for break-glass accounts
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** NF-12, NF-02, NF-05
 - **Related:** [ADR-0001](0001-login-and-sessions.md), #23
 
@@ -40,7 +40,7 @@ configured. Payload's password login has no second factor.
 
 ## Decision
 
-Proposed: **(a)**.
+**(a)**: only a few named break-glass accounts.
 
 - Users get a field, "may log in with password", that only administrators can
   set. Payload refuses a password login for everyone else, even with the right
@@ -55,15 +55,15 @@ Proposed: **(a)**.
 - Personal accounts that have a password today, including the first user,
   stop being able to use it, and log in with Entra ID.
 
-To be agreed before this is accepted:
+Still to agree:
 
-- [ ] (a) or (b)
+- [x] (a) or (b). Decided 2026-12-18: (a).
 - [ ] How many break-glass accounts, who holds them, where the credentials are
   kept, and who is told when one is used
 
 ## Consequences
 
-If (a) is accepted:
+With (a):
 
 - The text of NF-12 is sharpened to say the fallback is for named break-glass
   accounts, with an entry in `docs/specification/decisions.md`.

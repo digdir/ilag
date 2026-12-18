@@ -1,6 +1,6 @@
 # ADR-0006: The team type wizard's questions live in the CMS
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** TK-03, TK-04, FS-03
 - **Related:** [ADR-0004](0004-payload-sdk-for-cms-reads.md), [ADR-0005](0005-team-editors-use-the-admin-panel.md)
 

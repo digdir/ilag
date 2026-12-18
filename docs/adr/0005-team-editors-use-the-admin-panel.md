@@ -1,6 +1,6 @@
 # ADR-0005: People who edit a team's content use the admin panel
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** TO-08, RO-06, TO-03
 - **Related:** [ADR-0001](0001-login-and-sessions.md) (supersedes its decision 7)
 

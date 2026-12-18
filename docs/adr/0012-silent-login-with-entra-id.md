@@ -1,6 +1,6 @@
 # ADR-0012: Silent login with Entra ID
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** NF-02 (log in with Entra ID, Digdir's existing login), NF-11
   (nothing without logging in), NF-12 (Payload's own email and password login
   as the fallback when Entra ID doesn't work)

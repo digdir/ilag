@@ -1,6 +1,6 @@
 # ADR-0009: Concepts are explained automatically where they are used
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** BG-01, BG-02, BG-06, NF-01
 - **Related:** [ADR-0004](0004-payload-sdk-for-cms-reads.md), the mandates in #60
 
