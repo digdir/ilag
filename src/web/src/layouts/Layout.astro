@@ -1,10 +1,13 @@
 ---
 import '../styles/global.css'
 
+import AnalyticsConsent from '../components/AnalyticsConsent.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CommandPalette from '../components/CommandPalette.astro'
+import PostHog from '../components/PostHog.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import { analyticsConfig } from '../lib/analytics'
 import { colorSchemeFrom } from '../lib/colorScheme'
 import { breadcrumbs, type Crumb } from '../lib/navigation'
 
@@ -26,6 +29,8 @@ const { title, wide = false, current, trail } = Astro.props
 const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
 // Dark or light mode chosen with the switch in development; `auto` follows the device.
 const colorScheme = colorSchemeFrom(Astro.cookies)
+// Measuring use where PostHog is configured, such as tt02 (NF-08).
+const analytics = analyticsConfig()
 ---
 
 <html lang="no">
@@ -43,6 +48,7 @@ const colorScheme = colorSchemeFrom(Astro.cookies)
       integrity="sha384-OcHzc/By/OPw9uJREawUCjP2inbOGKtKb4A/I2iXxmknUfog2H8Adx71tWVZRscD"
       crossorigin="anonymous"
     />
+    {analytics && <PostHog config={analytics} />}
   </head>
   <body data-color-scheme={colorScheme} data-size="sm">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
@@ -51,7 +57,8 @@ const colorScheme = colorSchemeFrom(Astro.cookies)
       {crumbs && <Breadcrumbs items={crumbs} />}
       <slot />
     </main>
-    <SiteFooter signedIn={Boolean(Astro.locals.user)} url={Astro.url} title={title} />
+    <SiteFooter signedIn={Boolean(Astro.locals.user)} url={Astro.url} title={title} analytics={Boolean(analytics)} />
+    {analytics && <AnalyticsConsent />}
     {/* Ctrl+K anywhere, for those logged in, as the search in the header (FS-09). */}
     {Astro.locals.user && <CommandPalette />}
     <script>
