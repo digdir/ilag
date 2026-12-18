@@ -517,7 +517,7 @@ export interface TeamMembership {
   personName?: string | null;
   roles: (number | Role)[];
   /**
-   * Hva personen gjør i teamet, utover rollene, som «Frontendutvikler», «QA» eller «Security Champion». Velg gjerne en av forslagene, så de samme oppgavene får samme navn.
+   * Hva personen gjør i teamet, utover rollene, som «Frontendutvikler», «QA» eller «Security Champion». Velg gjerne ett av forslagene, så de samme oppgavene får samme navn.
    */
   contributesToTeamWith?: string | null;
   updatedAt: string;

@@ -1,7 +1,8 @@
 // Teams as the CMS returns them, members included, for the team page tests.
 
-const membership = (id: number, fullName: string, roles: string[], person = {}) => ({
+const membership = (id: number, fullName: string, roles: string[], person = {}, contributesToTeamWith: string | null = null) => ({
   id,
+  contributesToTeamWith,
   person: { id: 100 + id, fullName, active: true, ...person },
   // The seeded roles' codes are their names in lower case.
   roles: roles.map((name, i) => ({ id: i + 1, name, code: name.toLowerCase() })),
@@ -30,7 +31,7 @@ export const skjemabygger = {
         location: { id: 1, name: 'Leikanger' },
         units: [{ id: 1, name: 'Organisasjonslæring' }],
       }),
-      membership(2, 'Emma Kristiansen', ['Teamleder', 'Produkteier']),
+      membership(2, 'Emma Kristiansen', ['Teamleder', 'Produkteier'], {}, 'Frontendutvikler'),
       // Has left Digdir, but is still registered in the team.
       membership(3, 'Ida Haugen', ['Teammedlem'], { active: false }),
     ],

@@ -29,6 +29,11 @@ const isVisitor = (member: Member) => visitorPersonId != null && member.personId
               </span>
               {isVisitor(member) && <NotAMember member={member} team={team} />}
             </div>
+            {member.contributesWith && (
+              <p class="ds-paragraph contributes" data-size="sm">
+                {member.contributesWith}
+              </p>
+            )}
           </div>
           <span class="ds-paragraph roles" data-size="sm">
             {member.roles.join(', ')}
@@ -67,6 +72,11 @@ const isVisitor = (member: Member) => visitorPersonId != null && member.personId
 
   .name {
     margin: 0;
+  }
+
+  .contributes {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
   }
 
   .roles {

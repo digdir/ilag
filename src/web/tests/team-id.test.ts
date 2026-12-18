@@ -113,6 +113,35 @@ describe('team page', () => {
     expect(members).toContain('Ola Nordmann')
   })
 
+  it('RO-08: shows what a member contributes to the team with, under their name', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+
+    const { getByRole } = parse(await (await render('7')).text())
+    const members = within(getByRole('heading', { name: 'Hvem er vi?' }).closest('section')!)
+    const [emma, ida] = members.getAllByRole('listitem')
+
+    expect(within(emma!).getByText('Frontendutvikler')).toBeTruthy()
+    // A member without a text shows only the name and roles.
+    expect(ida!.textContent).not.toContain('Frontendutvikler')
+  })
+
+  it('RO-08: shows what the team owner contributes with, only when it is registered', async () => {
+    const owner = skjemabygger.members.docs[0]!
+    const withText = {
+      ...skjemabygger,
+      members: { docs: [{ ...owner, contributesToTeamWith: 'Produktstrategi' }] },
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => json(withText)))
+    const box = (html: string) => within(parse(html).getByRole('heading', { name: 'Teameier' }).closest('section')!)
+
+    const shown = box(await (await render('7')).text())
+    expect(shown.getByText('Bidrar med')).toBeTruthy()
+    expect(shown.getByText('Produktstrategi')).toBeTruthy()
+
+    vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
+    expect(box(await (await render('7')).text()).queryByText('Bidrar med')).toBeNull()
+  })
+
   it('says when the owner has no location or unit, or there is no owner', async () => {
     const withOwner = {
       ...skjemabygger,
