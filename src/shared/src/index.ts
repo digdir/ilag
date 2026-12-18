@@ -76,7 +76,12 @@ export async function currentUser(cookie: string | null): Promise<User | null> {
   return user
 }
 
-export type LoginProvider = { id: string; label: string }
+export type LoginProvider = {
+  id: string
+  label: string
+  /** Whether the login page tries it first without asking, see `providerLoginURL`. */
+  silent?: boolean
+}
 
 /** The login providers configured in the CMS, besides email and password. */
 export async function loginProviders(): Promise<LoginProvider[]> {
@@ -84,9 +89,13 @@ export async function loginProviders(): Promise<LoginProvider[]> {
   return providers
 }
 
-/** The CMS's URL for logging in with a provider and coming back to `redirect`. */
-export const providerLoginURL = (provider: string, redirect: string) =>
-  `${CMS_URL}/api/brukere/oauth/${provider}/login?redirect=${encodeURIComponent(redirect)}`
+/**
+ * The CMS's URL for logging in with a provider and coming back to `redirect`.
+ * With `silent`, the provider shows nothing: someone already signed in with it
+ * comes straight back logged in, and anyone else lands on the login page.
+ */
+export const providerLoginURL = (provider: string, redirect: string, { silent = false } = {}) =>
+  `${CMS_URL}/api/brukere/oauth/${provider}/login?redirect=${encodeURIComponent(redirect)}${silent ? '&silent' : ''}`
 
 /**
  * Log in with email and password (NF-12). Returns the session cookies to pass

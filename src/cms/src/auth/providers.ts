@@ -27,6 +27,11 @@ export type OidcProvider = {
   id: ProviderId
   label: string
   scope: string
+  /**
+   * Whether the login page tries this provider without asking first
+   * (`prompt=none`), so someone already signed in with it gets straight in.
+   */
+  silent: boolean
   /** Null when the provider isn't configured in this environment. */
   settings: () => OidcSettings | null
   /** Who a validated ID token is about, or null to refuse the login. */
@@ -37,6 +42,8 @@ export const entra: OidcProvider = {
   id: 'entra',
   label: 'Entra ID',
   scope: 'openid profile email',
+  // People at Digdir are nearly always signed in to Microsoft already.
+  silent: true,
   settings: () => {
     const { ENTRA_TENANT_ID, ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET, ENTRA_ISSUER } = process.env
     if (!ENTRA_TENANT_ID || !ENTRA_CLIENT_ID || !ENTRA_CLIENT_SECRET) return null

@@ -128,6 +128,12 @@ logged-in user may see is decided by the collections' access functions.
   Entra ID doesn't work. Users created by Entra ID have a random password, so
   this only works for users an administrator has given a password.
 
+Someone already signed in to Microsoft doesn't see `/logg-inn`: it sends them
+to Entra ID with `prompt=none`, and they come back logged in. Anyone else lands
+on the login page as usual. It doesn't try again within a minute, after a
+failed login, or after logging out. The reasons are in
+[ADR-0012](docs/adr/0012-silent-login-with-entra-id.md).
+
 Only administrators use the admin panel and change users and media. The first
 user in an empty database becomes one; make others with `pnpm make-admin
 <email>` or in the admin panel. Users from before roles existed have no role,

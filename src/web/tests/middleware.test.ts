@@ -8,16 +8,18 @@ const user = { id: 1, email: 'kari@digdir.no', firstName: 'Kari', lastName: 'Nor
 
 const run = async (path: string, cookie?: string) => {
   const url = new URL(path, 'http://localhost:4321')
+  const names = (cookie ?? '').split(';').map((c) => c.split('=')[0]!.trim())
   const context = {
     url,
     request: new Request(url, { headers: cookie ? { cookie } : {} }),
+    cookies: { has: (name: string) => names.includes(name), delete: vi.fn() },
     locals: {} as App.Locals,
     redirect: (location: string) =>
       new Response(null, { status: 302, headers: { Location: location } }),
   }
   const next = vi.fn(async () => new Response('page'))
   const response = (await onRequest(context as never, next)) as Response
-  return { response, next, locals: context.locals }
+  return { response, next, locals: context.locals, cookies: context.cookies }
 }
 
 const me = (body: unknown) =>
@@ -75,6 +77,31 @@ describe('middleware', () => {
     expect(locals.user).toEqual(user)
     expect(locals.concepts).toBeUndefined()
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('answers the search with 401 rather than a redirect its script cannot follow', async () => {
+    vi.stubGlobal('fetch', me({ user: null }))
+
+    const { response, next } = await run('/sok.json?q=team')
+
+    expect(next).not.toHaveBeenCalled()
+    expect(response.status).toBe(401)
+  })
+
+  it('NF-02: forgets a logout once the user is logged in again, so silent login works next time', async () => {
+    vi.stubGlobal('fetch', me({ user }))
+
+    const { cookies } = await run('/folk', 'payload-token=abc; ilag-utlogget=1')
+
+    expect(cookies.delete).toHaveBeenCalledWith('ilag-utlogget', { path: '/' })
+  })
+
+  it('leaves the cookies alone when there is no logout to forget', async () => {
+    vi.stubGlobal('fetch', me({ user }))
+
+    const { cookies } = await run('/folk', 'payload-token=abc')
+
+    expect(cookies.delete).not.toHaveBeenCalled()
   })
 
   it('turns away a session the CMS no longer accepts', async () => {

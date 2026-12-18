@@ -2,6 +2,7 @@
 import { login, loginProviders, providerLoginURL, type LoginProvider } from '@ilag/shared'
 
 import Layout from '../layouts/Layout.astro'
+import { flagCookie, LOGGED_OUT_COOKIE, SILENT_ATTEMPT_COOKIE, SILENT_ATTEMPT_MAX_AGE } from '../lib/login'
 import { sameSiteURL } from '../lib/paths'
 
 // Only pages on this site, so a crafted link can't send people elsewhere.
@@ -33,6 +34,22 @@ try {
   providers = await loginProviders()
 } catch {
   // The password form below still works if the list can't be fetched.
+}
+
+// Someone already signed in with Entra ID gets straight in, without a button
+// to press (NF-02). Not after a failed login, after logging out, or when a
+// silent login was just tried, which then didn't end in a session.
+const silent = providers.find((provider) => provider.silent)
+if (
+  silent &&
+  Astro.request.method === 'GET' &&
+  !error &&
+  !Astro.cookies.has(LOGGED_OUT_COOKIE) &&
+  !Astro.cookies.has(SILENT_ATTEMPT_COOKIE)
+) {
+  const location = providerLoginURL(silent.id, new URL(redirect, Astro.url).href, { silent: true })
+  const attempt = flagCookie(SILENT_ATTEMPT_COOKIE, Astro.url, { path: '/logg-inn', maxAge: SILENT_ATTEMPT_MAX_AGE })
+  return new Response(null, { status: 302, headers: { Location: location, 'Set-Cookie': attempt } })
 }
 ---
 

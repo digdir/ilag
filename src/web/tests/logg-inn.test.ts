@@ -34,6 +34,67 @@ describe('login page', () => {
     )
   })
 
+  describe('silent login with Entra ID (NF-02)', () => {
+    const silentEntra = () =>
+      vi.stubGlobal('fetch', vi.fn(async () => providers([{ id: 'entra', label: 'Entra ID', silent: true }])))
+
+    it('sends the visitor to Entra ID without asking, coming back to where they were going', async () => {
+      silentEntra()
+
+      const res = await render('/logg-inn?redirect=%2Fteam')
+
+      expect(res.status).toBe(302)
+      expect(res.headers.get('Location')).toBe(
+        'http://localhost:3000/api/brukere/oauth/entra/login?redirect=http%3A%2F%2Flocalhost%3A4321%2Fteam&silent',
+      )
+      const [attempt] = res.headers.getSetCookie()
+      expect(attempt).toMatch(/^ilag-stille-innlogging=1;/)
+      expect(attempt).toContain('Path=/logg-inn')
+      expect(attempt).toContain('Max-Age=60')
+      expect(attempt).toContain('HttpOnly')
+    })
+
+    it('shows the page when a silent login was just tried, so it never goes round in circles', async () => {
+      silentEntra()
+
+      const res = await render('/logg-inn?redirect=%2Fteam', { headers: { cookie: 'ilag-stille-innlogging=1' } })
+
+      expect(res.status).toBe(200)
+      const html = await res.text()
+      expect(html).toContain('Logg inn med Entra ID')
+      expect(html).not.toContain('Innloggingen mislyktes')
+    })
+
+    it('shows the page after logging out, instead of logging straight back in', async () => {
+      silentEntra()
+
+      const res = await render('/logg-inn', { headers: { cookie: 'ilag-utlogget=1' } })
+
+      expect(res.status).toBe(200)
+      expect(await res.text()).toContain('Logg inn med Entra ID')
+    })
+
+    it('shows the page and what went wrong after a failed login (NF-12)', async () => {
+      silentEntra()
+
+      const res = await render('/logg-inn?feil=entra')
+
+      expect(res.status).toBe(200)
+      const html = await res.text()
+      expect(html).toContain('Innloggingen mislyktes')
+      expect(html).toContain('type="password"')
+    })
+
+    it('leaves providers that are not tried silently to a button', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => providers([{ id: 'ansattporten', label: 'Ansattporten' }])))
+
+      const res = await render('/logg-inn')
+
+      expect(res.status).toBe(200)
+      expect(await res.text()).toContain('Logg inn med Ansattporten')
+    })
+  })
+
   it('still offers email and password when the CMS has no providers (NF-12)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => providers([])))
 
