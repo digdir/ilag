@@ -21,7 +21,8 @@ const mandates = file as MandateFile
 
 // Units as in SAP's file for Digdir 2.0, through the unit import's reading
 // of names: a few that match, the shared mandates for utvikling og drift, and
-// names that differ from the headings.
+// one whose name differs from the heading, which the file names by its real
+// SAP ID.
 const ORG = `SapKode;Divisjon;Avdeling;Seksjon;Navn;
 1;KOM;;;Divisjon Kommunikasjon;
 2;KOM;KAOP;;Seksjon KAOP - Arrangement og produksjon;
@@ -29,7 +30,7 @@ const ORG = `SapKode;Divisjon;Avdeling;Seksjon;Navn;
 4;TDI;TUD;;Avdeling TUD - Data;
 5;SSR;;;Divisjon Samordning, sikkerhet og regelverk;
 6;SSR;SEUR;;Avdeling SEUR - EU og regelverk;
-7;SSR;SAIS;;Avdeling SAIS - Arkitektur, informasjonsforvalt. og standard.;
+10009528;SSR;SAIS;;Avdeling SAIS - Arkitektur, informasjonsforvalt. og standard.;
 8;PRT;;;Divisjon Produkt og tjenester;
 9;PRT;PBKU;;Avdeling PBKU - Brukeropplevelse, kundeoppfølging og utbredelse;
 10;PRT;PBKU;PBRU;Seksjon PBRU - Brukerstøtte;
@@ -91,25 +92,26 @@ describe('the import of unit mandates', () => {
       expect(unitsOf('Seksjoner for utvikling og drift')).toEqual(['Seksjon1 (BNN)', 'Seksjon3 (LEIK)'])
     })
 
-    it('reports the mandates without a unit of the same name, and the units without a mandate', () => {
-      expect(report.unmatched.map((m) => m.title)).toContain('Avdeling arkitektur, informasjonsforvaltning og standardisering')
-      expect(report.withoutMandate.map((u) => u.name)).toEqual([
-        'Arrangement og produksjon',
-        'Arkitektur, informasjonsforvalt. og standard.',
-      ])
+    it('reports the mandates without a unit, and the units without a mandate', () => {
+      expect(report.unmatched.map((m) => m.title)).toContain('Seksjon økonomi')
+      expect(report.withoutMandate.map((u) => u.name)).toEqual(['Arrangement og produksjon'])
       expect(report.conflicts).toEqual([])
     })
 
-    it('lets the file name the units by their SAP ID instead', () => {
-      const supplemented = {
-        ...mandates,
-        mandates: mandates.mandates.map((m) =>
-          m.title === 'Avdeling arkitektur, informasjonsforvaltning og standardisering' ? { ...m, units: ['7'] } : m,
-        ),
-      }
-      const matched = matchMandates(supplemented, orgUnits()).matched
-      expect(matched.find((m) => m.mandate.units)?.units.map((u) => u.name)).toEqual([
+    it('takes the units the file names by their SAP ID, where the names differ', () => {
+      expect(unitsOf('Avdeling arkitektur, informasjonsforvaltning og standardisering')).toEqual([
         'Arkitektur, informasjonsforvalt. og standard.',
+      ])
+    })
+
+    it('names by SAP ID exactly the six mandates whose units have other names, and none without one', () => {
+      expect(mandates.mandates.filter((m) => m.units).map((m) => [m.title, m.units])).toEqual([
+        ['Avdeling arkitektur, informasjonsforvaltning og standardisering', ['10009528']],
+        ['Seksjon produkt- og tjenesteoppfølging', ['10003277']],
+        ['Seksjon gevinstrealisering og styringsunderlag', ['10014300']],
+        ['Avdeling teknologiutforsking og dataforvaltning', ['10015038']],
+        ['Avdeling økonomi, innkjøp og arkiv', ['10010526']],
+        ['Seksjon innkjøp, drift og arkiv', ['10003803']],
       ])
     })
 

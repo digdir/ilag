@@ -46,6 +46,15 @@ the mandate in the file:
 { "title": "Avdeling arkitektur, informasjonsforvaltning og standardisering", "units": ["10009528"], ... }
 ```
 
+In `mandater-0.5.json`, six mandates name their unit this way, as confirmed
+against SAP's file for Digdir 2.0: Avdeling arkitektur, informasjonsforvaltning
+og standardisering (SAIS), Seksjon produkt- og tjenesteoppfølging (PPOT),
+Seksjon gevinstrealisering og styringsunderlag (PUON), Avdeling
+teknologiutforsking og dataforvaltning (TTOD), Avdeling økonomi, innkjøp og
+arkiv (VOIA) and Seksjon innkjøp, drift og arkiv (VIDA). Seksjon økonomi,
+Seksjon mennesker og organisasjon and Seksjon virksomhetssikkerhet have no
+unit in that file, and are not imported.
+
 ## Running it again
 
 A unit without a mandate gets one, as a draft. A unit with a mandate gets a
