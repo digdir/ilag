@@ -363,11 +363,7 @@ export interface Tool {
    */
   responsible?: (number | null) | Person;
   /**
-   * Bare for verktøy Digdir har lisens på, som Figma.
-   */
-  toolUrl?: string | null;
-  /**
-   * Lenker til veiledning, maler og anbefalinger om bruk.
+   * Lenker til verktøyet, veiledning, maler og anbefalinger om bruk.
    */
   resources?:
     | {
@@ -1053,7 +1049,6 @@ export interface VerktoySelect<T extends boolean = true> {
   description?: T;
   teamTypes?: T;
   responsible?: T;
-  toolUrl?: T;
   resources?:
     | T
     | {

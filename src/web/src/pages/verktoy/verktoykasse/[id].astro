@@ -45,24 +45,10 @@ const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
                 </ul>
               </section>
             )}
-            {/* The tool itself, where Digdir has a licence (VK-08). Only for
-                tools with a link, so most tools don't get an empty card. */}
-            {tool.toolUrl && (
-              <section class="ds-card" data-color="neutral">
-                <h2 class="ds-heading" data-size="sm">
-                  Lenke til verktøyet
-                </h2>
-                <p class="ds-paragraph">
-                  <a class="ds-link" href={tool.toolUrl}>
-                    Åpne {tool.name}
-                  </a>
-                </p>
-              </section>
-            )}
             <div class="columns">
               <section class="ds-card" data-color="neutral">
                 <h2 class="ds-heading" data-size="sm">
-                  Ressurser
+                  Ressurser og maler
                 </h2>
                 <ToolResources resources={tool.resources ?? []} />
               </section>

@@ -6,7 +6,6 @@ export const figma = {
   toolType: 'verktoy',
   description: 'Digdir har lisens. Brukes til design, skisser og samarbeid om grensesnitt.',
   teamTypes: [],
-  toolUrl: 'https://www.figma.com',
   resources: [],
 }
 
@@ -22,6 +21,5 @@ export const prosjektmandat = {
     { id: 3, name: 'Prosjektteam' },
     { id: 1, name: 'Produktteam' },
   ],
-  toolUrl: null,
   resources: [{ id: 'a', label: 'Mal for prosjektmandat', url: 'https://example.org/mal' }],
 }

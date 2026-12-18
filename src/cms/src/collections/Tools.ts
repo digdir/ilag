@@ -124,23 +124,13 @@ export const Tools: CollectionConfig = {
       },
     },
     {
-      // VK-08.
-      name: 'toolUrl',
-      label: 'Lenke til verktøyet',
-      type: 'text',
-      validate: validHttpUrl,
-      admin: {
-        description: 'Bare for verktøy Digdir har lisens på, som Figma.',
-      },
-    },
-    {
-      // VK-07.
+      // VK-07, and VK-08: the tool itself is one of the links.
       name: 'resources',
-      label: 'Ressurser',
+      label: 'Ressurser og maler',
       labels: { singular: 'Ressurs', plural: 'Ressurser' },
       type: 'array',
       admin: {
-        description: 'Lenker til veiledning, maler og anbefalinger om bruk.',
+        description: 'Lenker til verktøyet, veiledning, maler og anbefalinger om bruk.',
       },
       fields: [
         {
