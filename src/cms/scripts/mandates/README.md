@@ -21,6 +21,9 @@ ILAG_API_KEY=<key> pnpm import-mandates --url https://<the CMS>
 ILAG_API_KEY=<key> pnpm import-mandates --url https://<the CMS> --apply
 ```
 
+- **Where.** `--url` is the CMS's address, such as
+  `https://ilag.tt02.dis.altinn.cloud`. A copied address that ends in
+  `/admin` works too.
 - **Who.** Only administrators work on unit mandates (ADR-0007). Give an
   administrator's API key in `ILAG_API_KEY` (Brukere → the user → «Enable API
   Key»), or the `payload-token` cookie from a browser where an administrator
