@@ -949,6 +949,13 @@ export const feedback = [
     text: 'Verktøykassen mangler en mal for retrospektiv.',
   },
   {
+    // Already handled, so the admin overview has a category with nothing open.
+    page: '/organisering/team',
+    category: 'uklart',
+    status: 'rettet',
+    text: 'Det var uklart hva forskjellen på et team og et fagnettverk er.',
+  },
+  {
     // As the form on Teamoversikt sends it (TB-07). People by employee number.
     page: '/organisering/team',
     reporter: 'ihaugen@example.com',

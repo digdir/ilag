@@ -1,4 +1,6 @@
 import { test, expect, Page } from '@playwright/test'
+import { getPayload } from 'payload'
+import config from '../../src/payload.config.js'
 import { login } from '../helpers/login'
 import { seedTestUser, cleanupTestUser, testUser } from '../helpers/seedUser'
 
@@ -44,6 +46,28 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL(/\/admin\/collections\/brukere\/[a-zA-Z0-9-_]+/)
     const editViewArtifact = page.locator('input[name="email"]')
     await expect(editViewArtifact).toBeVisible()
+  })
+
+  test('opens Tilbakemeldinger on a card per category, which leads to its list', async () => {
+    const payload = await getPayload({ config })
+    const name = `e2e-verktoy-${Date.now()}`
+    const feedback = await payload.create({
+      collection: 'tilbakemeldinger',
+      data: { category: 'nytt-verktoy', status: 'ny', text: name, page: '/verktoy', newTool: { name } },
+    })
+    try {
+      await page.goto('http://localhost:3000/admin/collections/tilbakemeldinger')
+      await page.getByRole('link', { name: /Nytt verktøy/ }).click()
+      await expect(page.getByRole('heading', { name: 'Nytt verktøy' })).toBeVisible()
+      await expect(page.getByRole('link', { name: /^(Åpne|Open)$/ })).toHaveAttribute('aria-current', 'page')
+      await expect(page.getByRole('link', { name })).toBeVisible()
+      await expect(page.locator('th', { hasText: 'Navn på verktøyet' })).toBeVisible()
+
+      await page.getByRole('link', { name: /(Alle kategorier|All categories)$/ }).click()
+      await expect(page.getByRole('link', { name: /^(Se alle tilbakemeldinger|See all feedback)$/ })).toBeVisible()
+    } finally {
+      await payload.delete({ collection: 'tilbakemeldinger', id: feedback.id })
+    }
   })
 
   // Swedish has Payload translations but isn't enabled, so it falls back to Norwegian.
