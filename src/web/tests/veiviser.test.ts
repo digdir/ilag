@@ -57,7 +57,7 @@ describe('team type wizard', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
   })
 
-  it('TK-03: starts at the start question, with what to consider and links to the answers', async () => {
+  it('TK-03: starts at the start question, with what to consider and a button for each answer', async () => {
     vi.stubGlobal('fetch', cms())
 
     const html = await render()
@@ -66,20 +66,22 @@ describe('team type wizard', () => {
     expect(html).toContain('Egner oppgaven seg for teamarbeid?')
     expect(html).toMatch(/<li[^>]*>Krever oppgaven tett samarbeid\?<\/li>/)
     expect(html).toMatch(/<li[^>]*>Har de et felles mål\?<\/li>/)
-    expect(html).toMatch(/href="\?svar=1"[^>]*>[\s\S]*?Hovedsakelig ja/)
-    expect(html).toMatch(/href="\?svar=2"[^>]*>[\s\S]*?Hovedsakelig nei/)
+    expect(html).toMatch(/<form[^>]*method="get"[^>]*action="\/verktoy\/veiviser"/)
+    expect(html).toMatch(/<button[^>]*name="svar"[^>]*value="1"[^>]*>[\s\S]*?Hovedsakelig ja/)
+    expect(html).toMatch(/<button[^>]*name="svar"[^>]*value="2"[^>]*>[\s\S]*?Hovedsakelig nei/)
     expect(html).not.toContain('Forrige spørsmål')
   })
 
-  it('TK-03: follows the answers in the URL, with a link back', async () => {
+  it('TK-03: follows the answers in the URL, with a button back', async () => {
     vi.stubGlobal('fetch', cms())
 
     const html = await render('?svar=1')
 
     expect(html).toContain('Spørsmål 2')
     expect(html).toContain('Har oppgaven en definert avslutning?')
-    expect(html).toContain('href="?svar=1.1"')
-    expect(html).toMatch(/href="\/verktoy\/veiviser"[^>]*>[\s\S]{0,80}Forrige spørsmål/)
+    expect(html).toMatch(/<button[^>]*name="svar"[^>]*value="1.1"/)
+    // Back to the first question: a button without `svar`.
+    expect(html).toMatch(/<button(?![^>]*name=)[^>]*>(?:(?!<\/button>)[\s\S])*Forrige spørsmål/)
   })
 
   it('TK-04: ends at a team type with what must be in place', async () => {
@@ -93,8 +95,8 @@ describe('team type wizard', () => {
     expect(html).toContain('Dette må på plass:')
     expect(html).toMatch(/<li[^>]*>Et tydelig prosjektmandat<\/li>/)
     expect(html).toMatch(/<li[^>]*>En teamkontrakt<\/li>/)
-    expect(html).toMatch(/href="\/verktoy\/veiviser"[^>]*>\s*Start på nytt/)
-    expect(html).toMatch(/href="\?svar=1"[^>]*>[\s\S]{0,80}Forrige spørsmål/)
+    expect(html).toMatch(/<button(?![^>]*name=)[^>]*data-variant="secondary"[^>]*>\s*Start på nytt/)
+    expect(html).toMatch(/<button[^>]*name="svar"[^>]*value="1"[^>]*>(?:(?!<\/button>)[\s\S])*Forrige spørsmål/)
   })
 
   it('TK-01: links from the team type to its page', async () => {
