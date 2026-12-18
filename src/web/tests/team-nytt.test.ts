@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Nytt from '../src/pages/organisering/team/nytt.astro'
 import Teamoversikt from '../src/pages/organisering/team/index.astro'
 import { parse } from './dom'
-import { cookie, json, teamTypes, userGroups } from './teams'
+import { cookie, json, teamTypes } from './teams'
 
 // Reporting a new team from Teamoversikt (TB-07).
 
@@ -14,7 +14,6 @@ const stubCms = (created = () => json({ doc: { id: 1 } }, 201)) => {
     if (init?.method === 'POST') return created()
     const { pathname } = new URL(input)
     if (pathname === '/api/teamtyper') return json(teamTypes)
-    if (pathname === '/api/brukergrupper') return json(userGroups)
     return json({ docs: [] })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -39,9 +38,10 @@ const filledIn = [
   ['members', '12'],
   ['members', '4'],
   ['teamType', '1'],
-  ['userGroups', '2'],
-  ['userGroups', '3'],
-  ['userGroups', '2'],
+  ['userGroups', 'innbyggarar'],
+  ['userGroups', 'naeringslivet'],
+  ['userGroups', 'innbyggarar'],
+  ['userGroups', 'ukjent'],
   ['description', 'Deler data'],
 ]
 
@@ -73,10 +73,16 @@ describe('report a new team (TB-07)', () => {
       expect(getByLabelText(label).hasAttribute('required')).toBe(false)
     }
     // Each is required until one is chosen.
-    for (const group of userGroups.docs) {
-      const box = getByRole('checkbox', { name: group.name })
+    for (const [value, name] of [
+      ['offentleg-sektor', 'Offentleg sektor'],
+      ['innbyggarar', 'Innbyggarar'],
+      ['naeringslivet', 'Næringslivet'],
+      ['frivillig-sektor', 'Frivillig sektor'],
+      ['interne', 'Interne'],
+    ]) {
+      const box = getByRole('checkbox', { name })
       expect(box.getAttribute('name')).toBe('userGroups')
-      expect(box.getAttribute('value')).toBe(String(group.id))
+      expect(box.getAttribute('value')).toBe(value)
       expect(box.hasAttribute('required')).toBe(true)
     }
     expect(getByRole('group', { name: 'Brukergrupper teamet leverer til (må fylles ut)' })).toBeTruthy()
@@ -103,7 +109,7 @@ describe('report a new team (TB-07)', () => {
         owner: 4,
         members: [12, 4],
         teamType: 1,
-        userGroups: [2, 3],
+        userGroups: ['innbyggarar', 'naeringslivet'],
         description: 'Deler data',
       },
     })

@@ -1,5 +1,5 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
-import { relationship } from 'payload/shared'
+import { select } from 'payload/shared'
 
 import { adminOnly } from '../access/fields'
 import { isEditor } from '../access/isEditor'
@@ -8,6 +8,7 @@ import { isSignedIn } from '../access/isSignedIn'
 import { editableTeamIds } from '../access/teamEditor'
 import { unitIdsLedBy } from '../access/unitLeader'
 import { validHttpUrl } from '../utils/links'
+import { USER_GROUPS } from './Teams'
 import { TOOL_TYPES } from './Tools'
 import { collectionGroups } from './groups'
 
@@ -167,11 +168,10 @@ export const Feedback: CollectionConfig = {
           // the field existed can still be given a status.
           name: 'userGroups',
           label: 'Brukergrupper',
-          type: 'relationship',
-          relationTo: 'brukergrupper',
+          type: 'select',
+          options: [...USER_GROUPS],
           hasMany: true,
-          validate: (value, options) =>
-            relationship(value, { ...options, required: options.operation === 'create' }),
+          validate: (value, options) => select(value, { ...options, required: options.operation === 'create' }),
         },
         {
           name: 'description',

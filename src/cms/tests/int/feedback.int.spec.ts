@@ -5,8 +5,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Feedback, Person, Team, Unit, User } from '@/payload-types'
 
-import { testUserGroups } from '../helpers/userGroups'
-
 // Feedback goes to whoever owns the content and the reporter, never to
 // everyone (TB-01–TB-05).
 
@@ -108,10 +106,10 @@ describe('Feedback', () => {
     const teamType = (
       await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Produktteam` } })
     ).id
-    const newTeam = async (name: string) =>
+    const newTeam = (name: string) =>
       payload.create({
         collection: 'team',
-        data: { userGroups: await testUserGroups(payload), name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+        data: { userGroups: ['interne' as const], name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
       })
     team = await newTeam('Eget')
     otherTeam = await newTeam('Annet')
@@ -253,7 +251,7 @@ describe('Feedback', () => {
       owner: teamOwnerPerson.id,
       lead: teamLeadPerson.id,
       members: [teamLeadPerson.id],
-      userGroups: await testUserGroups(payload),
+      userGroups: ['interne' as const],
     }
     const created = await report(reporter, {
       category: 'nytt-team',
@@ -276,7 +274,7 @@ describe('Feedback', () => {
   })
 
   it('TB-07, TO-14: refuses a new team without a name, a teameier or a user group', async () => {
-    const newTeam = { name: `${prefix} Nytt`, owner: teamOwnerPerson.id, userGroups: await testUserGroups(payload) }
+    const newTeam = { name: `${prefix} Nytt`, owner: teamOwnerPerson.id, userGroups: ['interne' as const] }
     for (const incomplete of [
       undefined,
       { ...newTeam, name: '' },
@@ -293,7 +291,7 @@ describe('Feedback', () => {
   it('TO-14: lets a new team sent before user groups get a status', async () => {
     const created = await report(reporter, {
       category: 'nytt-team',
-      newTeam: { name: `${prefix} Gammelt`, owner: teamOwnerPerson.id, userGroups: await testUserGroups(payload) },
+      newTeam: { name: `${prefix} Gammelt`, owner: teamOwnerPerson.id, userGroups: ['interne' as const] },
     })
     // As if it was sent before the field existed.
     await payload.update({ collection: 'tilbakemeldinger', id: created.id, data: { newTeam: { ...created.newTeam, userGroups: [] } } })
@@ -357,7 +355,7 @@ describe('Feedback', () => {
       report(reporter),
       report(reporter, {
         category: 'nytt-team',
-        newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id, userGroups: await testUserGroups(payload) },
+        newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id, userGroups: ['interne' as const] },
       }),
     ])
     const visible = await readable(editor)

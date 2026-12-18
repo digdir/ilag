@@ -1,4 +1,4 @@
-import type { Team, TeamType, UserGroup } from '@ilag/shared'
+import type { Team, TeamType } from '@ilag/shared'
 
 import type { MandateView } from './mandate'
 import type { ToolSummary } from './tool'
@@ -22,10 +22,11 @@ export type Member = {
   units: string[]
 }
 
-export type TeamWithMembers = Omit<Team, 'members' | 'teamType' | 'userGroups' | 'tools' | 'mandate'> & {
+/** A user group a team delivers to (TO-14), by its stored value. */
+export type UserGroup = Team['userGroups'][number]
+
+export type TeamWithMembers = Omit<Team, 'members' | 'teamType' | 'tools' | 'mandate'> & {
   teamType: TeamType | null
-  /** The user groups the team delivers to (TO-14), in the styringsfundament's order. */
-  userGroups: Pick<UserGroup, 'id' | 'name'>[]
   members: Member[]
   /** The team's mandate (TO-04), or null if it has none the visitor may see. */
   mandate: MandateView | null

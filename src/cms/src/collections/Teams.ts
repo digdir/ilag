@@ -23,6 +23,16 @@ const deleteMembershipsAndMandate: CollectionBeforeDeleteHook = async ({ id, req
   })
 }
 
+// The user groups in the styringsfundament's «Våre brukarar» (TO-14), in its
+// order. The same values as USER_GROUP_LABELS in the frontend (lib/userGroups.ts).
+export const USER_GROUPS = [
+  { value: 'offentleg-sektor', label: 'Offentleg sektor' },
+  { value: 'innbyggarar', label: 'Innbyggarar' },
+  { value: 'naeringslivet', label: 'Næringslivet' },
+  { value: 'frivillig-sektor', label: 'Frivillig sektor' },
+  { value: 'interne', label: 'Interne' },
+] as const
+
 // The kinds of link a team can give its own resources (TO-18), in the order
 // the dropdown shows them. The same values as LINK_TYPE_LABELS in the frontend
 // (lib/teamLinks.ts).
@@ -107,12 +117,12 @@ export const Teams: CollectionConfig = {
       // internally in Digdir chooses «Interne».
       name: 'userGroups',
       label: 'Brukergrupper',
-      type: 'relationship',
-      relationTo: 'brukergrupper',
+      type: 'select',
+      options: [...USER_GROUPS],
       hasMany: true,
       required: true,
       admin: {
-        description: 'Hvem teamet leverer til, fra brukergruppene i styringsfundamentet. Velg «Interne» om teamet leverer internt i Digdir.',
+        description: 'Hvem teamet leverer til. Velg «Interne» om teamet leverer internt i Digdir.',
       },
     },
     {

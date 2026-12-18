@@ -274,6 +274,10 @@ export interface Team {
   name: string;
   description?: string | null;
   teamType: number | TeamType;
+  /**
+   * Hvem teamet leverer til. Velg «Interne» om teamet leverer internt i Digdir.
+   */
+  userGroups: ('offentleg-sektor' | 'innbyggarar' | 'naeringslivet' | 'frivillig-sektor' | 'interne')[];
   active: boolean;
   tools?: (number | Tool)[] | null;
   /**
@@ -632,6 +636,7 @@ export interface Feedback {
     lead?: (number | null) | Person;
     members?: (number | Person)[] | null;
     teamType?: (number | null) | TeamType;
+    userGroups?: ('offentleg-sektor' | 'innbyggarar' | 'naeringslivet' | 'frivillig-sektor' | 'interne')[] | null;
     description?: string | null;
   };
   newTool?: {
@@ -1000,6 +1005,7 @@ export interface TeamSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   teamType?: T;
+  userGroups?: T;
   active?: T;
   tools?: T;
   links?:
@@ -1222,6 +1228,7 @@ export interface TilbakemeldingerSelect<T extends boolean = true> {
         lead?: T;
         members?: T;
         teamType?: T;
+        userGroups?: T;
         description?: T;
       };
   newTool?:

@@ -3,9 +3,8 @@ import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { Location, Role, TeamType, User } from '@/payload-types'
+import type { Location, Role, Team, TeamType, User } from '@/payload-types'
 
-import { testUserGroups } from '../helpers/userGroups'
 
 let payload: Payload
 let user: User
@@ -34,11 +33,11 @@ const person = (n: number) =>
     } as RequiredDataFromCollectionSlug<'personer'>,
   })
 
-const team = async (n: number) =>
+const team = (n: number) =>
   payload.create({
     collection: 'team',
     data: {
-      userGroups: await testUserGroups(payload),
+      userGroups: ['interne' as const],
       name: `${prefix} Team ${n}`,
       teamType: productTeam.id,
     } as RequiredDataFromCollectionSlug<'team'>,
@@ -90,14 +89,14 @@ describe('Teams', () => {
     await expect(
       payload.create({
         collection: 'team',
-        data: { userGroups: await testUserGroups(payload), name: `${prefix} Uten type` } as RequiredDataFromCollectionSlug<'team'>,
+        data: { userGroups: ['interne' as const], name: `${prefix} Uten type` } as RequiredDataFromCollectionSlug<'team'>,
       }),
     ).rejects.toThrow()
     await expect(
       payload.create({
         collection: 'team',
         data: {
-          userGroups: await testUserGroups(payload),
+          userGroups: ['interne' as const],
           name: `${prefix} Ukjent type`,
           teamType: 999999999,
         } as RequiredDataFromCollectionSlug<'team'>,
@@ -106,7 +105,7 @@ describe('Teams', () => {
   })
 
   it('TO-14: requires at least one user group', async () => {
-    for (const userGroups of [undefined, [] as number[]]) {
+    for (const userGroups of [undefined, [] as Team['userGroups']]) {
       await expect(
         payload.create({
           collection: 'team',
@@ -116,17 +115,13 @@ describe('Teams', () => {
     }
   })
 
-  it('SF-02, TO-14: lets only administrators change the user groups, and everyone signed in read them', async () => {
+  it('TO-14: refuses a user group that is not in the styringsfundament', async () => {
     await expect(
-      payload.create({ collection: 'brukergrupper', data: { name: `${prefix} Gruppe` }, ...as(user) }),
+      payload.create({
+        collection: 'team',
+        data: { name: `${prefix} Ukjent brukergruppe`, teamType: productTeam.id, userGroups: ['ukjent'] } as unknown as RequiredDataFromCollectionSlug<'team'>,
+      }),
     ).rejects.toThrow()
-    const created = await payload.create({ collection: 'brukergrupper', data: { name: `${prefix} Gruppe` }, ...as(admin) })
-    expect((await payload.findByID({ collection: 'brukergrupper', id: created.id, ...as(user) })).name).toBe(`${prefix} Gruppe`)
-    await expect(
-      payload.update({ collection: 'brukergrupper', id: created.id, data: { name: `${prefix} Ny` }, ...as(user) }),
-    ).rejects.toThrow()
-    await expect(payload.delete({ collection: 'brukergrupper', id: created.id, ...as(user) })).rejects.toThrow()
-    await payload.delete({ collection: 'brukergrupper', id: created.id, ...as(admin) })
   })
 
   it('TK-01: lets only administrators create team types', async () => {
@@ -241,7 +236,7 @@ describe('Teams', () => {
       payload.create({
         collection: 'team',
         data: {
-          userGroups: await testUserGroups(payload),
+          userGroups: ['interne' as const],
           name: `${prefix} Team 7`,
           teamType: productTeam.id,
         } as RequiredDataFromCollectionSlug<'team'>,

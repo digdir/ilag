@@ -52,7 +52,6 @@ export async function getTeam(id: string, cookie: string | null): Promise<TeamWi
         populate: {
           team: { name: true },
           teamtyper: { name: true },
-          brukergrupper: { name: true, _order: true },
           personer: { fullName: true, active: true, location: true, units: true },
           roller: { name: true, code: true },
           lokasjoner: { name: true },
@@ -122,15 +121,10 @@ export const withRole = (members: Member[], code: string) =>
 
 // The generated types allow a relationship to be either the document or just
 // its ID, whatever depth was asked for, so the IDs are left out.
-const withMembers = ({ members, teamType, userGroups, tools, mandate, ...team }: Team): TeamWithMembers => ({
+const withMembers = ({ members, teamType, tools, mandate, ...team }: Team): TeamWithMembers => ({
   ...team,
   mandate: mandateFrom(mandate),
   teamType: typeof teamType === 'object' ? teamType : null,
-  userGroups: (userGroups ?? [])
-    .flatMap((g) => (typeof g === 'object' ? [g] : []))
-    // Payload's order keys sort by character code, not by locale.
-    .sort((a, b) => ((a._order ?? '') < (b._order ?? '') ? -1 : 1))
-    .map(({ id, name }) => ({ id, name })),
   tools: (tools ?? [])
     .flatMap((t) => (typeof t === 'object' ? [{ id: t.id, name: t.name, toolType: t.toolType }] : []))
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),

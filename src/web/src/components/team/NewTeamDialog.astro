@@ -1,18 +1,18 @@
 ---
-import type { TeamType, UserGroup } from '@ilag/shared'
+import type { TeamType } from '@ilag/shared'
 
 import ChoiceChips from '../feedback/ChoiceChips.astro'
 import PersonPicker from '../feedback/PersonPicker.astro'
 import ReportDialog from '../feedback/ReportDialog.astro'
 import ReportForm from '../feedback/ReportForm.astro'
 import TextField from '../feedback/TextField.astro'
+import { userGroupOptions } from '../../lib/userGroups'
 
 interface Props {
   teamTypes: Pick<TeamType, 'id' | 'name'>[]
-  userGroups: Pick<UserGroup, 'id' | 'name'>[]
 }
 
-const { teamTypes, userGroups } = Astro.props
+const { teamTypes } = Astro.props
 const id = 'nytt-team'
 ---
 
@@ -40,7 +40,7 @@ const id = 'nytt-team'
     <ChoiceChips
       legend="Brukergrupper teamet leverer til"
       name="userGroups"
-      options={userGroups.map((group) => ({ value: group.id, label: group.name }))}
+      options={userGroupOptions}
       multiple
       required
       validation="Velg minst én brukergruppe. Velg Interne om teamet leverer internt i Digdir."

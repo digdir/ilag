@@ -136,7 +136,7 @@ describe('Test data', () => {
     const joined = await person(1, location.code)
     const alone = await person(2, location.code)
     const team = (name: string, teamType: number) =>
-      payload.create({ collection: 'team', data: { name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'> })
+      payload.create({ collection: 'team', data: { name: `${prefix} ${name}`, teamType, userGroups: ['interne' as const] } as RequiredDataFromCollectionSlug<'team'> })
     const withHandMember = await team('Med håndlagt medlem', usedType.id)
     const seededOnly = await team('Bare fra seed', unusedType.id)
     const membership = await payload.create({

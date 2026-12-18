@@ -214,17 +214,6 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
     })
   }
 
-  // In the styringsfundament's order, which `orderable` keeps by creation.
-  const userGroupIds = new Map<string, number>()
-  for (const name of want('brukergrupper') ? data.userGroups : []) {
-    let id = await findId(payload, 'brukergrupper', { name: { equals: name } })
-    if (!id) {
-      id = (await payload.create({ collection: 'brukergrupper', data: { name } })).id
-      count('brukergrupper', id)
-    }
-    userGroupIds.set(name, id)
-  }
-
   const teamTypeIds = new Map<string, number>()
   for (const teamType of want('teamtyper') ? data.teamTypes : []) {
     let id = await findId(payload, 'teamtyper', { name: { equals: teamType.name } })
@@ -334,7 +323,6 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
 
   for (const { members, teamType, userGroups, tools, links, ...team } of want('team') ? data.teams : []) {
     let teamId = await findId(payload, 'team', { name: { equals: team.name } })
-    const userGroupIdsOfTeam = userGroups.map((name) => userGroupIds.get(name)!)
     if (!teamId) {
       teamId = (
         await payload.create({
@@ -342,7 +330,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
           data: {
             ...team,
             teamType: teamTypeIds.get(teamType)!,
-            userGroups: userGroupIdsOfTeam,
+            userGroups: [...userGroups],
             tools: tools.map((name) => toolIds.get(name)!),
             links: [...links],
           } as RequiredDataFromCollectionSlug<'team'>,
@@ -360,7 +348,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
       })
       const added = {
         ...(!existing.links?.length && links.length && { links: [...links] }),
-        ...(!existing.userGroups?.length && { userGroups: userGroupIdsOfTeam }),
+        ...(!existing.userGroups?.length && { userGroups: [...userGroups] }),
       }
       if (Object.keys(added).length) {
         await payload.update({ collection: 'team', id: teamId, data: added })
@@ -449,7 +437,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
             lead: personIds.get(item.newTeam.lead),
             members: item.newTeam.members.map((person) => personIds.get(person)!),
             teamType: await findId(payload, 'teamtyper', { name: { equals: item.newTeam.teamType } }),
-            userGroups: item.newTeam.userGroups.map((name) => userGroupIds.get(name)!),
+            userGroups: [...item.newTeam.userGroups],
           }
         : undefined
     const newTool =
@@ -574,7 +562,6 @@ export const removeSeed = async (payload: Payload, log: Log = console.log) => {
     ['roller', { code: { in: data.roles.map((r) => r.code) } }],
     ['teamtype-veiviser', { title: { in: data.wizardQuestions.map((q) => q.title) } }],
     ['teamtyper', { name: { in: data.teamTypes.map((t) => t.name) } }],
-    ['brukergrupper', { name: { in: [...data.userGroups] } }],
     ['personer', { employeeNumber: { in: employeeNumbers } }],
     // Children before parents, so no unit is left pointing at a deleted one.
     ...(['section', 'department', 'support', 'authority', 'division', 'directorate'] as const).map(
@@ -623,7 +610,6 @@ const CLEAR_ORDER: CollectionSlug[] = [
   'roller',
   'teamtype-veiviser',
   'teamtyper',
-  'brukergrupper',
   'personer',
   'enheter',
   'lokasjoner',
@@ -652,10 +638,6 @@ const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
     ['tilbakemeldinger', 'newTeam.teamType'],
   ],
   verktoy: [['team', 'tools']],
-  brukergrupper: [
-    ['team', 'userGroups'],
-    ['tilbakemeldinger', 'newTeam.userGroups'],
-  ],
   enheter: [
     ['enheter', 'parent'],
     ['personer', 'units'],

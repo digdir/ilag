@@ -6,8 +6,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { teamIdsWithRoles } from '@/access/teamEditor'
 import type { Person, Role, Team, User } from '@/payload-types'
 
-import { testUserGroups } from '../helpers/userGroups'
-
 // Teameiere and teamledere change their own teams and members in the admin
 // panel, and nothing else (TO-08, RO-06).
 
@@ -46,10 +44,10 @@ const person = (n: number) =>
     } as RequiredDataFromCollectionSlug<'personer'>,
   })
 
-const team = async (name: string) =>
+const team = (name: string) =>
   payload.create({
     collection: 'team',
-    data: { userGroups: await testUserGroups(payload), name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+    data: { userGroups: ['interne' as const], name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
   })
 
 const join = (t: Team, p: Person, roles: Role[]) =>
@@ -229,7 +227,7 @@ describe('Team editors', () => {
     await expect(
       payload.create({
         collection: 'team',
-        data: { userGroups: await testUserGroups(payload), name: `${prefix} Nytt`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+        data: { userGroups: ['interne' as const], name: `${prefix} Nytt`, teamType } as RequiredDataFromCollectionSlug<'team'>,
         ...as(ownerUser),
       }),
     ).rejects.toThrow()

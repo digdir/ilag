@@ -1,22 +1,24 @@
 ---
-import type { UserGroup } from '@ilag/shared'
-
+import { USER_GROUP_LABELS } from '../../lib/userGroups'
+import type { UserGroup } from '../../types/team'
 import Tag from '../Tag.astro'
 
 interface Props {
-  userGroups: Pick<UserGroup, 'id' | 'name'>[]
+  userGroups: UserGroup[]
 }
 
 const { userGroups } = Astro.props
+// In the styringsfundament's order, whatever order they were chosen in.
+const shown = (Object.keys(USER_GROUP_LABELS) as UserGroup[]).filter((group) => userGroups.includes(group))
 ---
 
 <!-- The user groups the team delivers to (TO-14), from the styringsfundament. -->
 {
-  userGroups.length ? (
+  shown.length ? (
     <ul class="tags">
-      {userGroups.map((group) => (
+      {shown.map((group) => (
         <li>
-          <Tag>{group.name}</Tag>
+          <Tag>{USER_GROUP_LABELS[group]}</Tag>
         </li>
       ))}
     </ul>

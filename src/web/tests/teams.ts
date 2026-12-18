@@ -13,10 +13,7 @@ export const skjemabygger = {
   description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
   teamType: { id: 1, name: 'Produktteam' },
   // In the order they were chosen, not the styringsfundament's.
-  userGroups: [
-    { id: 3, name: 'Næringslivet', _order: 'a2' },
-    { id: 2, name: 'Innbyggarar', _order: 'a1' },
-  ],
+  userGroups: ['naeringslivet', 'innbyggarar'],
   tools: [
     { id: 4, name: 'OKR', toolType: 'metode' },
     { id: 1, name: 'Figma', toolType: 'verktoy' },
@@ -45,7 +42,7 @@ export const nettverk = {
   name: 'Fagnettverk for universell utforming',
   description: null,
   teamType: { id: 5, name: 'Fagnettverk' },
-  userGroups: [{ id: 5, name: 'Interne', _order: 'a4' }],
+  userGroups: ['interne'],
   members: { docs: [] },
 }
 
@@ -53,16 +50,6 @@ export const teamTypes = {
   docs: [
     { id: 5, name: 'Fagnettverk' },
     { id: 1, name: 'Produktteam' },
-  ],
-}
-
-// The styringsfundament's user groups, in its order (TO-14).
-export const userGroups = {
-  docs: [
-    { id: 1, name: 'Offentleg sektor' },
-    { id: 2, name: 'Innbyggarar' },
-    { id: 3, name: 'Næringslivet' },
-    { id: 5, name: 'Interne' },
   ],
 }
 
