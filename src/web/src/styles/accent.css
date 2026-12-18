@@ -1,0 +1,49 @@
+/* Digdir's dark blue (#003D75, the accent's base-active) for the main action
+   and what is selected, as in the ilag 2.0 prototype. Links keep the accent
+   blue. Only in light mode, and only where the colour is the accent. */
+:root,
+[data-color-scheme='light'] {
+  --ilag-scheme-strong: var(--ds-color-accent-base-active);
+  --ilag-scheme-strong-hover: var(--ds-color-accent-text-default);
+}
+
+[data-color-scheme='dark'] {
+  --ilag-scheme-strong: initial;
+  --ilag-scheme-strong-hover: initial;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme='auto'] {
+    --ilag-scheme-strong: initial;
+    --ilag-scheme-strong-hover: initial;
+  }
+}
+
+/* Follows data-color the way Designsystemet's own tokens do. */
+:root,
+[data-color-scheme],
+[data-color='accent'] {
+  --ilag-strong: var(--ilag-scheme-strong);
+  --ilag-strong-hover: var(--ilag-scheme-strong-hover);
+}
+
+[data-color]:not([data-color='accent']) {
+  --ilag-strong: initial;
+  --ilag-strong-hover: initial;
+}
+
+.ds-button:not([data-variant='secondary'], [data-variant='tertiary']) {
+  --dsc-button-background: var(--ilag-strong, var(--ds-color-base-default));
+  --dsc-button-background--hover: var(--ilag-strong-hover, var(--ds-color-base-hover));
+  --dsc-button-background--active: var(--ilag-strong-hover, var(--ds-color-base-active));
+}
+
+.ds-chip {
+  --dsc-chip-background--checked: var(--ilag-strong, var(--ds-color-base-default));
+  --dsc-chip-background--checked--hover: var(--ilag-strong-hover, var(--ds-color-base-hover));
+  --dsc-chip-background--checked--active: var(--ilag-strong-hover, var(--ds-color-base-active));
+}
+
+.ds-input:is([type='checkbox'], [type='radio']) {
+  --dsc-input-accent-color: var(--ilag-strong, var(--ds-color-base-default));
+}

@@ -19,7 +19,7 @@ const { entries } = Astro.props
       const Icon = icons[entry.icon]
       return (
         <li>
-          <a class="ds-card" data-color="brand3" data-variant="tinted" href={entry.href}>
+          <a class="ds-card" data-color="brand2" data-variant="tinted" href={entry.href}>
             <Icon class="icon" aria-hidden="true" />
             <h2 class="ds-heading" data-size="xs">
               {entry.title}
@@ -67,6 +67,6 @@ const { entries } = Astro.props
 
   .icon {
     font-size: var(--ds-size-9);
-    color: var(--ds-color-brand3-text-default);
+    color: var(--ds-color-brand2-text-default);
   }
 </style>

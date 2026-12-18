@@ -27,14 +27,14 @@ const groups = [
   {
     id: 'dine-team',
     heading: 'Dine team',
-    color: 'danger', // The theme's only red.
+    color: 'danger',
     icon: 'PersonGroup',
     tiles: teams.map(teamTile),
   },
   {
     id: 'dine-enheter',
     heading: 'Dine enheter',
-    color: 'brand2',
+    color: 'brand3',
     icon: 'Buildings3',
     tiles: units.map(({ id, name, level, leads }) => ({
       href: `/organisering/linjeorganisasjon/${id}`,
@@ -45,7 +45,7 @@ const groups = [
   {
     id: 'dine-verktoy',
     heading: 'Dine verktøy',
-    color: 'brand3',
+    color: 'brand2',
     icon: 'Wrench',
     tiles: tools.map(toolTile),
   },
