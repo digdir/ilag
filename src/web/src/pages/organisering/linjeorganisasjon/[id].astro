@@ -1,6 +1,5 @@
 ---
 import Mandate from '../../../components/Mandate.astro'
-import Notice from '../../../components/Notice.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
 import SubUnits from '../../../components/linjeorganisasjon/SubUnits.astro'
@@ -52,10 +51,6 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
               <Tag>Bistår og rådgir hele Digdir</Tag>
             )}
           </header>
-          {/* Temporary, while the units' mandates are rewritten. */}
-          <Notice size="sm" until="2027-01-31">
-            <p class="ds-paragraph" data-size="sm">Mandatene er under oppdatering frem til utgangen av januar.</p>
-          </Notice>
           <section aria-labelledby="mandat" data-color="neutral">
             <h2 class="ds-heading" data-size="sm" id="mandat">
               Mandat
