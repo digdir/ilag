@@ -50,6 +50,7 @@ exploit a weakness that hasn't been fixed yet.
 | [0011](0011-changes-in-ilag-as-markdown.md) | The changes in ilag are markdown files, written with each feature | Accepted |
 | [0012](0012-silent-login-with-entra-id.md) | Silent login with Entra ID | Proposed |
 | [0013](0013-mandate-drafts-shown-to-readers.md) | Mandate drafts shown to readers when chosen | Proposed |
+| [0014](0014-usage-analytics-with-posthog.md) | Usage analytics with PostHog, cookieless until the visitor accepts | Proposed |
 
 ## Template
 
