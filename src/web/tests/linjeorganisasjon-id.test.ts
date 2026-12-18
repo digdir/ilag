@@ -1,19 +1,21 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { within } from '@testing-library/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Unit from '../src/pages/organisering/linjeorganisasjon/[id].astro'
 import { backLink, trail } from './breadcrumbs'
-import { approvedMandate, joined } from './mandates'
+import { parse } from './dom'
+import { approvedMandate, draftVersion, joined } from './mandates'
 import { cookie, json } from './teams'
 
 // The mandate section, from its heading to the end of the section.
 const mandateSection = (html: string) => html.match(/id="mandat"[\s\S]*?<\/section>/)?.[0] ?? ''
 
-const render = async (id: string) => {
+const render = async (id: string, search = '') => {
   const container = await AstroContainer.create()
   return container.renderToResponse(Unit, {
     params: { id },
-    request: new Request(`http://localhost/organisering/linjeorganisasjon/${id}`, {
+    request: new Request(`http://localhost/organisering/linjeorganisasjon/${id}${search}`, {
       headers: { cookie },
     }),
   })
@@ -70,10 +72,11 @@ const children = [
   },
 ]
 
-const cms = (unit: unknown, found: unknown[] = people, under: unknown[] = children) =>
+const cms = (unit: unknown, found: unknown[] = people, under: unknown[] = children, versions: unknown[] = []) =>
   vi.fn(async (url: string, _init?: RequestInit) => {
     const { pathname } = new URL(url)
     if (pathname.startsWith('/api/enheter/')) return json(unit)
+    if (pathname === '/api/mandater/versions') return json({ docs: versions })
     return json({ docs: pathname === '/api/enheter' ? under : found })
   })
 
@@ -329,6 +332,33 @@ describe('unit page', () => {
     vi.stubGlobal('fetch', cms(fel))
 
     expect(mandateSection(await (await render('2')).text())).toContain('Mandat ikke registrert.')
+  })
+
+  it('TO-19: shows a draft of the unit\'s mandate on its own, clearly marked, when nothing is approved', async () => {
+    const fetchMock = cms(fel, people, children, [draftVersion()])
+    vi.stubGlobal('fetch', fetchMock)
+
+    const mandate = within(parse(await (await render('2')).text()).getByRole('region', { name: 'Mandat' }))
+
+    const versions = fetchMock.mock.calls.map(([url]) => new URL(url)).find((u) => u.pathname === '/api/mandater/versions')!
+    expect(versions.searchParams.get('where[version.unit][equals]')).toBe('2')
+    expect(mandate.getByText('Utkast')).toBeTruthy()
+    expect(mandate.getByText('Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.')).toBeTruthy()
+    expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
+  })
+
+  it('TO-19: compares the unit\'s approved mandate with the draft side by side', async () => {
+    vi.stubGlobal('fetch', cms({ ...fel, mandate: joined(approvedMandate()) }, people, children, [draftVersion()]))
+
+    const mandate = within(
+      parse(await (await render('2', '?mandat=sammenlign')).text()).getByRole('region', { name: 'Mandat' }),
+    )
+
+    expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
+    expect(mandate.getAllByText('Uendret')).toHaveLength(3)
+    expect(mandate.getByRole('link', { name: 'Lukk sammenligningen' }).getAttribute('href')).toBe(
+      '/organisering/linjeorganisasjon/2#mandat',
+    )
   })
 
   it('answers 404 without asking the CMS when the id is not a number', async () => {

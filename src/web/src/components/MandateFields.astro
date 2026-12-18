@@ -1,0 +1,62 @@
+---
+import type { MandateView } from '../types/mandate'
+import Markdown from './Markdown.astro'
+import Notice from './Notice.astro'
+
+interface Props {
+  /** One version of the mandate, approved or a draft. */
+  mandate: MandateView
+  /** Whose mandate it is, for the texts. */
+  owner: 'team' | 'unit'
+  /** The level of the fields' headings. */
+  headingLevel: 3 | 4
+}
+
+const { mandate, owner, headingLevel } = Astro.props
+const Heading = `h${headingLevel}` as const
+const who = owner === 'team' ? 'Teamet' : 'Enheten'
+---
+
+<!--
+  What is missing from one version of a mandate (TO-10), and its four fields
+  from the template (TO-09), from markdown.
+-->
+{
+  mandate.missing.length > 0 && (
+    <Notice>
+      <p class="ds-paragraph">Mandatet er ikke komplett. {who} fyller ut resten selv. Dette mangler:</p>
+      <ul class="ds-list missing">
+        {mandate.missing.map((label) => (
+          <li>{label}</li>
+        ))}
+      </ul>
+    </Notice>
+  )
+}
+{
+  mandate.fields.map((field) => (
+    <div class="field">
+      <Heading class="ds-heading" data-size="2xs">
+        {field.label}
+      </Heading>
+      {field.text ? <Markdown text={field.text} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
+    </div>
+  ))
+}
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  .missing {
+    margin: var(--ds-size-2) 0 0;
+  }
+
+  .empty {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
+  }
+</style>

@@ -1,10 +1,10 @@
 ---
 import { formatDate } from '../lib/dates'
-import type { MandateView } from '../types/mandate'
+import type { MandateDraftView, MandateView } from '../types/mandate'
 import Tag from './Tag.astro'
 
 interface Props {
-  mandate: Pick<MandateView, 'status' | 'approvedAt'>
+  mandate: Pick<MandateView, 'status' | 'approvedAt'> & Partial<Pick<MandateDraftView, 'updatedAt' | 'shown'>>
 }
 
 const { mandate } = Astro.props
@@ -15,14 +15,18 @@ const tags = {
 } as const
 const tag = tags[mandate.status]
 
+const edited = mandate.updatedAt ? ` Sist endret ${formatDate(mandate.updatedAt)}.` : ''
 const details =
   mandate.status === 'draft'
-    ? 'Ikke godkjent ennå. Bare de som kan redigere mandatet, ser det.'
+    ? mandate.shown
+      ? `Ikke godkjent ennå.${edited}`
+      : `Ikke godkjent ennå. Bare de som kan redigere mandatet, ser det.${edited}`
     : mandate.approvedAt && `Godkjent ${formatDate(mandate.approvedAt)}`
 ---
 
 <!--
-  A mandate's status and the date it was approved (TO-16, LO-04).
+  A mandate's status and the date it was approved (TO-16, LO-04), or, for a
+  draft, when it was last saved and who sees it (TO-19).
 -->
 <p class="status">
   <Tag color={tag.color}>{tag.label}</Tag>

@@ -1,54 +1,64 @@
 ---
-import type { MandateView } from '../types/mandate'
-import Markdown from './Markdown.astro'
+import { formatDate } from '../lib/dates'
+import { comparisonHref } from '../lib/mandates'
+import type { MandateSection } from '../types/mandate'
+import MandateComparison from './MandateComparison.astro'
+import MandateFields from './MandateFields.astro'
 import MandateStatus from './MandateStatus.astro'
 import Notice from './Notice.astro'
 
 interface Props {
-  /** Null when the team or unit has no mandate the visitor may see. */
-  mandate: MandateView | null
+  /** The approved mandate and the latest draft the visitor may see. */
+  mandate: MandateSection
   /** Whose mandate it is, for the texts. */
   owner: 'team' | 'unit'
   /** The level of the fields' headings, one below the section's. */
   headingLevel?: 3 | 4
+  /** Show the approved mandate and the draft side by side, when there are both. */
+  compare?: boolean
 }
 
-const { mandate, owner, headingLevel = 3 } = Astro.props
-const Heading = `h${headingLevel}` as const
-const who = owner === 'team' ? 'Teamet' : 'Enheten'
+const { mandate, owner, headingLevel = 3, compare = false } = Astro.props
+const { current, draft } = mandate
+const href = (on: boolean) => comparisonHref(Astro.url, on)
 ---
 
 <!--
   A team's or a unit's mandate (TO-04, LO-02): its status (TO-16, LO-04), what
-  is missing (TO-10), and the four fields from the template (TO-09), from
-  markdown. The page gives the section and its heading.
+  is missing (TO-10), and the four fields from the template (TO-09). A draft
+  the visitor may see (TO-19) is shown on its own, clearly marked, when
+  nothing is approved yet; otherwise the approved mandate is shown, with a
+  link to compare it with the draft side by side. The page gives the section
+  and its heading.
 -->
 {
-  mandate ? (
+  current && draft && compare ? (
+    <MandateComparison current={current} draft={draft} headingLevel={headingLevel} closeHref={href(false)} />
+  ) : current ? (
     <div class="mandate">
-      <MandateStatus mandate={mandate} />
-      {mandate.missing.length > 0 && (
-        <Notice>
-          <p class="ds-paragraph">Mandatet er ikke komplett. {who} fyller ut resten selv. Dette mangler:</p>
-          <ul class="ds-list missing">
-            {mandate.missing.map((label) => (
-              <li>{label}</li>
-            ))}
-          </ul>
+      <MandateStatus mandate={current} />
+      {draft && (
+        <Notice color="info">
+          <div class="next">
+            <p class="ds-paragraph">
+              Det finnes et utkast til neste versjon av mandatet, sist endret {formatDate(draft.updatedAt)}.
+              {!draft.shown && ' Bare de som kan redigere mandatet, ser utkastet.'}
+            </p>
+            <a class="ds-link" href={href(true)}>
+              Sammenlign utkastet med gjeldende mandat
+            </a>
+          </div>
         </Notice>
       )}
-      {mandate.fields.map((field) => (
-        <div class="field">
-          <Heading class="ds-heading" data-size="2xs">
-            {field.label}
-          </Heading>
-          {field.text ? (
-            <Markdown text={field.text} />
-          ) : (
-            <p class="ds-paragraph empty">Ikke registrert ennå</p>
-          )}
-        </div>
-      ))}
+      <MandateFields mandate={current} owner={owner} headingLevel={headingLevel} />
+    </div>
+  ) : draft ? (
+    <div class="mandate draft">
+      <MandateStatus mandate={draft} />
+      <Notice>
+        <p class="ds-paragraph">Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.</p>
+      </Notice>
+      <MandateFields mandate={draft} owner={owner} headingLevel={headingLevel} />
     </div>
   ) : (
     <p class="ds-paragraph">Mandat ikke registrert.</p>
@@ -63,18 +73,21 @@ const who = owner === 'team' ? 'Teamet' : 'Enheten'
     max-width: 48rem;
   }
 
-  .field {
+  /* The notice about a draft of the next version: its text, then the link. */
+  .next {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--ds-size-2);
   }
 
-  .missing {
-    margin: var(--ds-size-2) 0 0;
+  .next p {
+    margin: 0;
   }
 
-  .empty {
-    margin: 0;
-    color: var(--ds-color-text-subtle);
+  /* A draft on its own is marked along its whole length, not only at the top. */
+  .draft {
+    padding-inline-start: var(--ds-size-4);
+    border-inline-start: var(--ds-size-1) solid var(--ds-color-warning-border-default);
   }
 </style>
