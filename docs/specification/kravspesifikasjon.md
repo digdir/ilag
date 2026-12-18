@@ -207,7 +207,7 @@ Teamoversikt skal gi en oversikt over alle team i Digdir, deres leveranser og gr
 | TO-11 | Systemet skal la teamet registrere teamkontrakten i faste felter etter strukturen i Vedlegg 4.                                                                             | Bør       |
 | TO-12 | Systemet skal vise om teamkontrakten er komplett, og hvilke felter som mangler.                                                                                            | Kan       |
 | TO-13 | Systemet skal vise feltet «Personlig bruksanvisning» i teamkontrakten bare for teamets medlemmer.                                                                          | Må        |
-| TO-14 | Systemet skal la teamet registrere hvilke brukergrupper det leverer til, valgt fra brukergruppene i styringsfundamentet, eller markere at teamet leverer internt i Digdir. | Bør       |
+| TO-14 | Systemet skal la teamet registrere hvilke brukergrupper det leverer til, valgt fra brukergruppene i styringsfundamentet. Alle team må ha minst én brukergruppe fra de registreres. Et team som leverer internt i Digdir, velger brukergruppen Interne. | Må        |
 | TO-15 | Systemet skal la brukeren filtrere teamoversikten etter brukergruppe.                                                                                                      | Kan       |
 | TO-16 | Systemet skal vise mandatets status (utkast, gjeldende eller utgått) og datoen det ble godkjent. Bare teameier kan godkjenne mandatet og gjøre det gjeldende.               | Må        |
 | TO-17 | Systemet skal ta vare på alle versjoner av et mandat, både utkast og godkjente versjoner.                                                                                  | Må        |
@@ -485,7 +485,7 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 | TB-04 | *Fjernet.* Tilbakemeldingene vises ikke i en oversikt for alle ansatte; se TB-02. | – |
 | TB-05 | Systemet skal lagre hvem som meldte inn tilbakemeldingen bare når innmelderen sier ja til å bli kontaktet. Ellers er tilbakemeldingen anonym. | Bør |
 | TB-06 | Systemet skal la en som står oppført som medlem av et team, melde fra på teamets side om at de ikke er med i teamet. Tilbakemeldingen får en egen kategori (medlemskap) og går til teameier og teamleder (TB-02), og innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
-| TB-07 | Systemet skal la brukeren melde fra fra teamoversikten om et nytt team som ikke er registrert i ilag, med navn og teameier, og eventuelt teamleder, teammedlemmer, teamtype og en kort beskrivelse. Meldingen får en egen kategori (nytt team) og går til administratorene (TB-02), som oppretter teamet. Innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
+| TB-07 | Systemet skal la brukeren melde fra fra teamoversikten om et nytt team som ikke er registrert i ilag, med navn, teameier og brukergruppene teamet leverer til (TO-14), og eventuelt teamleder, teammedlemmer, teamtype og en kort beskrivelse. Meldingen får en egen kategori (nytt team) og går til administratorene (TB-02), som oppretter teamet. Innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
 | TB-08 | Systemet skal la brukeren melde fra fra verktøykassen om et nytt verktøy som ikke er registrert i ilag, med navn, og eventuelt verktøytype, en kort beskrivelse, en foreslått ansvarlig og en lenke. Meldingen får en egen kategori (nytt verktøy) og går til administratorene og redaktørene (TB-02), som oppretter verktøyet. Innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
 
 ## 4. Informasjonsmodell
