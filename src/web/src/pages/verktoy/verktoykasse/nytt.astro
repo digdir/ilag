@@ -1,0 +1,35 @@
+---
+import ReportError from '../../../components/feedback/ReportError.astro'
+import { sendNewTool } from '../../../lib/cms/feedback'
+import { isHttpUrl } from '../../../lib/links'
+import { receiveReport } from '../../../lib/reportForm'
+import { TOOL_TYPE_LABELS } from '../../../lib/tools'
+import type { ToolType } from '../../../types/tool'
+
+// Receives the form in the dialog in Verktøykassen (TB-08). The CMS stores who
+// sent it and gives it to the administrators and redaktører.
+const toolbox = '/verktoy/verktoykasse'
+const result = await receiveReport(Astro.request, toolbox, async ({ text, ids }) => {
+  const name = text('name')
+  const url = text('url')
+  if (!name) return 'Skriv navnet på verktøyet.'
+  if (url && !isHttpUrl(url)) return 'Lenken må starte med https://, som «https://www.figma.com».'
+  const toolType = text('toolType')
+  const newTool = {
+    name,
+    toolType: Object.hasOwn(TOOL_TYPE_LABELS, toolType) ? (toolType as ToolType) : undefined,
+    description: text('description') || undefined,
+    responsible: ids('responsible')[0],
+    url: url || undefined,
+  }
+  await sendNewTool(newTool, toolbox, Astro.request.headers.get('cookie'))
+})
+if ('redirect' in result) return Astro.redirect(result.redirect, result.status)
+Astro.response.status = result.status
+---
+
+<ReportError
+  title="Meld fra om nytt verktøy"
+  error={result.error}
+  back={{ href: toolbox, label: 'Tilbake til verktøykassen' }}
+/>

@@ -1,0 +1,40 @@
+---
+interface Props {
+  id: string
+  name: string
+  label: string
+  placeholder?: string
+  required?: boolean
+  maxlength: number
+  /** A textarea with this many rows instead of a one-line field. */
+  rows?: number
+  type?: 'text' | 'url'
+  /** Shown under the field when it is wrong or missing. */
+  validation?: string
+}
+
+const { id, name, label, placeholder, required = false, maxlength, rows, type = 'text', validation } = Astro.props
+---
+
+<ds-field class="ds-field">
+  <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
+  {
+    rows ? (
+      <textarea class="ds-input" {id} {name} {rows} {maxlength} {placeholder} {required} />
+    ) : (
+      <input class="ds-input" {id} {name} {type} {maxlength} {placeholder} {required} autocomplete="off" />
+    )
+  }
+  {validation && <p class="ds-validation-message" data-field="validation" hidden>{validation}</p>}
+</ds-field>
+
+<style>
+  .required {
+    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .ds-validation-message[hidden] {
+    display: none;
+  }
+</style>

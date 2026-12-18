@@ -1,5 +1,6 @@
 ---
 import ListFilter from '../../../components/ListFilter.astro'
+import NewToolDialog from '../../../components/verktoy/NewToolDialog.astro'
 import ToolCard from '../../../components/verktoy/ToolCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
@@ -23,7 +24,9 @@ const chips = [
 
 <Layout title="Verktøykasse — ilag" wide>
   <div class="page">
-    <PageHeader title="Verktøykasse" intro={texts.tools?.intro} />
+    <PageHeader title="Verktøykasse" intro={texts.tools?.intro}>
+      <NewToolDialog />
+    </PageHeader>
     {
       tools.length ? (
         <>

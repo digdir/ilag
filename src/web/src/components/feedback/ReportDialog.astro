@@ -1,0 +1,51 @@
+---
+import FeedbackFailed from './FeedbackFailed.astro'
+import FeedbackThanks from './FeedbackThanks.astro'
+
+interface Props {
+  /** The dialog's id, which the button opens and the form's «Avbryt» closes. */
+  id: string
+  buttonLabel: string
+  title: string
+  /** Who gets it, as in «sendt til administratorene i ilag». */
+  recipient: string
+}
+
+const { id, buttonLabel, title, recipient } = Astro.props
+---
+
+<!-- A button that opens a ReportForm in a dialog, and thanks the visitor there once it is sent. -->
+<button class="ds-button" type="button" command="show-modal" commandfor={id}>{buttonLabel}</button>
+<dialog class="ds-dialog" id={id} data-modal="true" closedby="any" aria-labelledby={`${id}-tittel`} data-report-dialog>
+  <h2 class="ds-heading" data-size="md" id={`${id}-tittel`}>{title}</h2>
+  <div data-step="form">
+    <slot />
+    <FeedbackFailed />
+  </div>
+  <FeedbackThanks dialogId={id} recipient={recipient} />
+</dialog>
+
+<script>
+  import { sendInDialog } from '../../lib/feedbackDialog'
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-report-dialog]')) sendInDialog(dialog)
+</script>
+
+<style>
+  .ds-button {
+    flex: none;
+  }
+
+  /* Near the top, with room for the whole form on a laptop screen. */
+  dialog {
+    --dsc-dialog-max-width: 35rem;
+    --dsc-dialog-max-height: calc(100dvh - 4rem);
+    --dsc-dialog-spacing: var(--ds-size-7);
+    width: calc(100% - 2rem);
+    margin-block-start: 3rem;
+  }
+
+  h2 {
+    margin-block-end: var(--ds-size-2);
+  }
+</style>

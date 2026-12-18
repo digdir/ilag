@@ -15,6 +15,7 @@ let teamLead: User
 let unitLeader: User
 let reporter: User
 let otherUser: User
+let editor: User
 let integration: User
 let team: Team
 let otherTeam: Team
@@ -145,6 +146,7 @@ describe('Feedback', () => {
     unitLeader = await userFor('unit-leader', unitLeaderP)
     reporter = await userFor('reporter', await person())
     otherUser = await userFor('other', await person())
+    editor = await userFor('editor', await person(), ['editor'])
     integration = await userFor('integration', undefined, ['integration'])
   })
 
@@ -289,6 +291,68 @@ describe('Feedback', () => {
     })
     expect(created.newTeam?.name).toBeFalsy()
     expect(created.newTeam?.owner).toBeFalsy()
+  })
+
+  it('TB-08: gives a new tool to the administrators, the redaktører and the sender, whom it always stores', async () => {
+    const newTool = {
+      name: `${prefix} Miro`,
+      toolType: 'verktoy' as const,
+      description: 'Digital tavle',
+      responsible: teamLeadPerson.id,
+      url: 'https://miro.com',
+    }
+    const created = await report(reporter, {
+      category: 'nytt-verktoy',
+      newTool,
+      team: team.id,
+      unit: unit.id,
+      contactMe: false,
+    })
+    expect(created).toMatchObject({ newTool, contactMe: true, reporter: reporter.id, status: 'ny' })
+    expect(created.team).toBeFalsy()
+    expect(created.unit).toBeFalsy()
+
+    for (const u of [admin, editor, reporter]) expect(await readable(u)).toContain(created.id)
+    // Being suggested as responsible gives no access.
+    for (const u of [teamOwner, teamLead, unitLeader, otherUser]) {
+      expect(await readable(u)).not.toContain(created.id)
+    }
+
+    // A redaktør sets its status (TB-03), and nothing else.
+    const updated = await payload.update({
+      collection: 'tilbakemeldinger',
+      id: created.id,
+      data: { status: 'under-arbeid', text: 'endret', newTool: { ...newTool, name: 'endret' } },
+      depth: 0,
+      ...as(editor),
+    })
+    expect(updated).toMatchObject({ status: 'under-arbeid', text: created.text, newTool: { name: newTool.name } })
+  })
+
+  it('TB-02: gives redaktører no other feedback, not even a new team', async () => {
+    const created = await Promise.all([
+      report(reporter),
+      report(reporter, { category: 'nytt-team', newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id } }),
+    ])
+    const visible = await readable(editor)
+    for (const { id } of created) expect(visible).not.toContain(id)
+  })
+
+  it('TB-08: refuses a new tool without a name, or with a link that is not http(s)', async () => {
+    for (const incomplete of [undefined, { name: '' }, { name: `${prefix} Miro`, url: 'javascript:alert(1)' }]) {
+      await expect(report(reporter, { category: 'nytt-verktoy', newTool: incomplete })).rejects.toThrow()
+    }
+  })
+
+  it('TB-08: stores no new tool with other feedback, nor a new team with a new tool', async () => {
+    const other = await report(reporter, { newTool: { name: `${prefix} Miro` } })
+    expect(other.newTool?.name).toBeFalsy()
+    const tool = await report(reporter, {
+      category: 'nytt-verktoy',
+      newTool: { name: `${prefix} Miro` },
+      newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id },
+    })
+    expect(tool.newTeam?.name).toBeFalsy()
   })
 
   it('TB-02: lets unit leaders into the admin panel, and not everyone', async () => {

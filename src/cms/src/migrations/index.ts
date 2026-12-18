@@ -11,6 +11,7 @@ import * as migration_20261217_095003_add_concept_source from './20261217_095003
 import * as migration_20261217_113637_add_new_team_feedback from './20261217_113637_add_new_team_feedback';
 import * as migration_20261217_123238_add_statements from './20261217_123238_add_statements';
 import * as migration_20261218_065349_styringsfundament_design from './20261218_065349_styringsfundament_design';
+import * as migration_20261218_075300_add_new_tool_feedback from './20261218_075300_add_new_tool_feedback';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261218_065349_styringsfundament_design.up,
     down: migration_20261218_065349_styringsfundament_design.down,
-    name: '20261218_065349_styringsfundament_design'
+    name: '20261218_065349_styringsfundament_design',
+  },
+  {
+    up: migration_20261218_075300_add_new_tool_feedback.up,
+    down: migration_20261218_075300_add_new_tool_feedback.down,
+    name: '20261218_075300_add_new_tool_feedback'
   },
 ];

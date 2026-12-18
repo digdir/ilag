@@ -1,0 +1,62 @@
+---
+import ChoiceChips from '../feedback/ChoiceChips.astro'
+import PersonPicker from '../feedback/PersonPicker.astro'
+import ReportDialog from '../feedback/ReportDialog.astro'
+import ReportForm from '../feedback/ReportForm.astro'
+import TextField from '../feedback/TextField.astro'
+import { TOOL_TYPE_LABELS } from '../../lib/tools'
+
+const id = 'nytt-verktoy'
+---
+
+<!-- Tells the administrators and redaktører about a tool that isn't in the toolbox yet (TB-08). It doesn't add the tool. -->
+<ReportDialog
+  {id}
+  buttonLabel="Meld fra om nytt verktøy"
+  title="Nytt verktøy"
+  recipient="administratorene og redaktørene i ilag"
+>
+  <ReportForm
+    action="/verktoy/verktoykasse/nytt"
+    dialogId={id}
+    intro="Skriv det administratorene og redaktørene i ilag trenger for å legge verktøyet i verktøykassen. Navnet ditt sendes med, så de kan kontakte deg."
+  >
+    <ChoiceChips
+      legend="Type verktøy"
+      name="toolType"
+      options={Object.entries(TOOL_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
+    />
+    <TextField
+      id={`${id}-navn`}
+      name="name"
+      label="Navn på verktøyet"
+      placeholder="For eksempel Miro"
+      maxlength={200}
+      required
+      validation="Skriv inn navn på verktøyet"
+    />
+    <TextField
+      id={`${id}-beskrivelse`}
+      name="description"
+      label="Kort beskrivelse"
+      placeholder="Hva verktøyet er og hva det brukes til"
+      maxlength={5000}
+      rows={3}
+    />
+    <PersonPicker
+      id={`${id}-ansvarlig`}
+      name="responsible"
+      label="Foreslått ansvarlig"
+      placeholder="Navn på den som kan ha ansvar for verktøyet"
+    />
+    <TextField
+      id={`${id}-lenke`}
+      name="url"
+      type="url"
+      label="Lenke"
+      placeholder="https://"
+      maxlength={2000}
+      validation="Skriv en lenke som starter med https://"
+    />
+  </ReportForm>
+</ReportDialog>
