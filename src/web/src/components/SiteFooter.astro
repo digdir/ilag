@@ -81,10 +81,23 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
 </script>
 
 <style>
+  /* Blåsvart with white text in light mode, as in the ilag 2.0 design. */
   footer {
     margin-block-start: var(--ds-size-12);
-    border-block-start: 1px solid var(--ds-color-neutral-border-subtle);
-    background: var(--ds-color-neutral-background-tinted);
+    background: var(--ds-color-neutral-base-default);
+    color: var(--ds-color-neutral-base-contrast-default);
+  }
+
+  .links .ds-link {
+    --dsc-link-color: var(--ds-color-neutral-base-contrast-default);
+    --dsc-link-color--hover: var(--ds-color-neutral-base-contrast-default);
+    --dsc-link-color--active: var(--ds-color-neutral-base-contrast-default);
+  }
+
+  .links .ds-link:focus-visible {
+    outline: 3px solid var(--ds-color-neutral-base-contrast-default);
+    outline-offset: 3px;
+    box-shadow: none;
   }
 
   .inner {
