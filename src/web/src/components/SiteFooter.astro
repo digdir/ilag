@@ -81,10 +81,23 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
 </script>
 
 <style>
+  /* Dark blue with white text in both colour schemes, as in the ilag 2.0 design. */
   footer {
     margin-block-start: var(--ds-size-12);
-    border-block-start: 1px solid var(--ds-color-neutral-border-subtle);
-    background: var(--ds-color-neutral-background-tinted);
+    background: #003d75;
+    color: #ffffff;
+  }
+
+  .links .ds-link {
+    --dsc-link-color: #ffffff;
+    --dsc-link-color--hover: #ffffff;
+    --dsc-link-color--active: #ffffff;
+  }
+
+  .links .ds-link:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+    box-shadow: none;
   }
 
   .inner {
