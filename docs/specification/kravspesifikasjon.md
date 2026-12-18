@@ -480,12 +480,13 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 | ID    | Beskrivelse                                                                                                                                                                       | Prioritet |
 |-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | TB-01 | Systemet skal la brukeren melde inn feil og mangler fra hver side, med kategori (faktafeil, utdatert, uklart, mangler, annet).                                                    | Bør       |
-| TB-02 | Systemet skal gi tilbakemeldingen til den som eier innholdet: teameier og teamleder for teamets innhold, enhetsleder for enhetens innhold og administratorene for felles innhold. Bare eieren, administratorene og innmelderen kan lese tilbakemeldingen. | Bør |
+| TB-02 | Systemet skal gi tilbakemeldingen til den som eier innholdet: teameier og teamleder for teamets innhold, enhetsleder for enhetens innhold og administratorene for felles innhold. En melding om et nytt verktøy går også til redaktørene (jf. TB-08). Bare eieren, administratorene og innmelderen kan lese tilbakemeldingen. | Bør |
 | TB-03 | Systemet skal la eieren av innholdet og administratorene sette status på tilbakemeldingen (ny, under arbeid, rettet, avvist). | Kan |
 | TB-04 | *Fjernet.* Tilbakemeldingene vises ikke i en oversikt for alle ansatte; se TB-02. | – |
 | TB-05 | Systemet skal lagre hvem som meldte inn tilbakemeldingen bare når innmelderen sier ja til å bli kontaktet. Ellers er tilbakemeldingen anonym. | Bør |
 | TB-06 | Systemet skal la en som står oppført som medlem av et team, melde fra på teamets side om at de ikke er med i teamet. Tilbakemeldingen får en egen kategori (medlemskap) og går til teameier og teamleder (TB-02), og innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
 | TB-07 | Systemet skal la brukeren melde fra fra teamoversikten om et nytt team som ikke er registrert i ilag, med navn og teameier, og eventuelt teamleder, teammedlemmer, teamtype og en kort beskrivelse. Meldingen får en egen kategori (nytt team) og går til administratorene (TB-02), som oppretter teamet. Innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
+| TB-08 | Systemet skal la brukeren melde fra fra verktøykassen om et nytt verktøy som ikke er registrert i ilag, med navn, og eventuelt verktøytype, en kort beskrivelse, en foreslått ansvarlig og en lenke. Meldingen får en egen kategori (nytt verktøy) og går til administratorene og redaktørene (TB-02), som oppretter verktøyet. Innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
 
 ## 4. Informasjonsmodell
 ### 4.1 Entiteter
@@ -523,7 +524,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Innholdstype** – definert type innhold f eks strategi
 
-- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Gjelder et team, en enhet eller felles innhold, og det avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05). En melding om et nytt team har i tillegg teamets navn, teameier og eventuelt teamleder, teammedlemmer, teamtype og beskrivelse (jf. TB-07).
+- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Gjelder et team, en enhet eller felles innhold, og det avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05). En melding om et nytt team har i tillegg teamets navn, teameier og eventuelt teamleder, teammedlemmer, teamtype og beskrivelse (jf. TB-07). En melding om et nytt verktøy har i tillegg verktøyets navn og eventuelt verktøytype, beskrivelse, foreslått ansvarlig og lenke (jf. TB-08).
 
 ### 4.2 Logisk datamodell
 Den logiske datamodell viser entitetene og relasjonene imellom dem, samt hva relasjonen er.
