@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import TeamType from '../src/pages/organisering/team/typer/[id].astro'
+import TeamType from '../src/pages/organisering/teamtyper/[id].astro'
 import { trail } from './breadcrumbs'
 import { cookie, json, skjemabygger } from './teams'
 import { prosjektmandat } from './tools'
@@ -36,7 +36,7 @@ const render = async (id: string) => {
   const container = await AstroContainer.create()
   return container.renderToResponse(TeamType, {
     params: { id },
-    request: new Request(`http://localhost/organisering/team/typer/${id}`, { headers: { cookie } }),
+    request: new Request(`http://localhost/organisering/teamtyper/${id}`, { headers: { cookie } }),
   })
 }
 
@@ -65,8 +65,8 @@ describe('team type page', () => {
     expect(requirements).toMatch(/<li[^>]*>\s*Et tydelig mandat\s*<\/li>/)
     expect(requirements).toMatch(/<li[^>]*>\s*En teamkontrakt\s*<\/li>/)
     expect(trail(html)).toEqual([
-      ['Team', '/organisering/team'],
-      ['Produktteam', '/organisering/team/typer/1'],
+      ['Teamtyper', '/organisering/teamtyper'],
+      ['Produktteam', '/organisering/teamtyper/1'],
     ])
   })
 

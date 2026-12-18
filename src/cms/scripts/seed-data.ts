@@ -1290,6 +1290,10 @@ export const pageTexts = {
     intro:
       'Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder informasjonen selv.',
   },
+  teamTypes: {
+    intro:
+      'Dette er arbeidsformene for team og nettverk i Digdir. Teamtypen avgjør hvilke krav som gjelder for mandat, roller og verktøy.',
+  },
   units: {
     intro:
       'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.',

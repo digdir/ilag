@@ -1,0 +1,111 @@
+---
+import PageHeader from '../../../components/PageHeader.astro'
+import Layout from '../../../layouts/Layout.astro'
+import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { countTeamsByType } from '../../../lib/cms/teams'
+import { getTeamTypes } from '../../../lib/cms/teamTypes'
+import { teamTypeHref } from '../../../lib/teamTypes'
+
+// The team types (TK-01) as cards, with the start of each description and how
+// many teams have the type, like the 2.0 design's «Teamtyper».
+const cookie = Astro.request.headers.get('cookie')
+const [types, counts, texts] = await Promise.all([
+  getTeamTypes(cookie),
+  countTeamsByType(cookie),
+  getPageTexts(cookie),
+])
+
+const firstParagraph = (text: string | null | undefined) => text?.trim().split(/\n\s*\n/)[0] ?? ''
+
+// «3 team i Digdir», but «2 fagnettverk i Digdir» for a type that isn't a team.
+const countLabel = (name: string, count: number) => {
+  if (!count) return 'Ingen registrert ennå'
+  return `${count} ${/team$/i.test(name) ? 'team' : name.toLowerCase()} i Digdir`
+}
+---
+
+<Layout title="Teamtyper — ilag" wide>
+  <div class="page">
+    <div class="intro">
+      <PageHeader title="Teamtyper" intro={texts.teamTypes?.intro} />
+      <p class="ds-paragraph">
+        Usikker på hvilken som passer? <a class="ds-link" href="/verktoy/veiviser">Start veiviseren</a>
+      </p>
+    </div>
+    {
+      types.length ? (
+        <ul class="types">
+          {types.map((type) => (
+            <li>
+              <a class="ds-card" data-color="neutral" href={teamTypeHref(type.id)}>
+                <h2 class="ds-heading" data-size="xs">
+                  {type.name}
+                </h2>
+                {type.description && (
+                  <p class="ds-paragraph description" data-size="sm">
+                    {firstParagraph(type.description)}
+                  </p>
+                )}
+                <p class="ds-paragraph meta" data-size="xs">
+                  {countLabel(type.name, counts.get(type.id) ?? 0)}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="ds-paragraph">Ingen teamtyper er registrert ennå.</p>
+      )
+    }
+  </div>
+</Layout>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+
+  .intro > p {
+    margin: 0;
+  }
+
+  .types {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: var(--ds-size-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .types > li {
+    display: grid;
+  }
+
+  .ds-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  /* The count sits at the bottom, so it lines up across a row of cards. */
+  .meta {
+    margin-top: auto;
+    color: var(--ds-color-text-subtle);
+  }
+</style>

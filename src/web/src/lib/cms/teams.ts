@@ -23,6 +23,26 @@ export async function getTeamsOfType(teamTypeId: number, cookie: string | null):
   return findActiveTeams(cookie, teamTypeId)
 }
 
+/** How many active teams the visitor can see of each team type, by its id. */
+export async function countTeamsByType(cookie: string | null): Promise<Map<number, number>> {
+  const { docs } = await sdk.find(
+    {
+      collection: 'team',
+      where: { active: { equals: true } },
+      select: { teamType: true },
+      depth: 0,
+      pagination: false,
+    },
+    { headers: authHeaders(cookie) },
+  )
+  const counts = new Map<number, number>()
+  for (const { teamType } of docs) {
+    const id = typeof teamType === 'object' ? teamType?.id : teamType
+    if (id != null) counts.set(id, (counts.get(id) ?? 0) + 1)
+  }
+  return counts
+}
+
 async function findActiveTeams(cookie: string | null, teamTypeId?: number): Promise<TeamWithMembers[]> {
   const where = {
     active: { equals: true },

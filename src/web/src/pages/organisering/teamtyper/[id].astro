@@ -1,17 +1,16 @@
 ---
-import Prose from '../../../../components/Prose.astro'
-import TeamCard from '../../../../components/team/TeamCard.astro'
-import ToolList from '../../../../components/verktoy/ToolList.astro'
-import Layout from '../../../../layouts/Layout.astro'
-import { getTeamType } from '../../../../lib/cms/teamTypes'
-import { lines } from '../../../../lib/cms/teamTypeWizard'
-import { getTeamsOfType } from '../../../../lib/cms/teams'
-import { getToolsForTeamType } from '../../../../lib/cms/tools'
+import Prose from '../../../components/Prose.astro'
+import TeamCard from '../../../components/team/TeamCard.astro'
+import ToolList from '../../../components/verktoy/ToolList.astro'
+import Layout from '../../../layouts/Layout.astro'
+import { getTeamType } from '../../../lib/cms/teamTypes'
+import { lines } from '../../../lib/cms/teamTypeWizard'
+import { getTeamsOfType } from '../../../lib/cms/teams'
+import { getToolsForTeamType } from '../../../lib/cms/tools'
 
 // A team type (TK-01) with what characterises it, what must be in place for a
 // team of the type (TK-04), the roles relevant for it (RO-03), the teams of
-// the type and the tools meant for it (VK-05). Reached through the links on
-// the type's name elsewhere; there is no list of team types in the menu.
+// the type and the tools meant for it (VK-05). Listed on the team types page.
 const cookie = Astro.request.headers.get('cookie')
 const id = Astro.params.id!
 const teamType = await getTeamType(id, cookie)

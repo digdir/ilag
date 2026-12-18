@@ -11,6 +11,10 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  // The team type pages were below the teams until they got their own overview.
+  redirects: {
+    '/organisering/team/typer/[id]': '/organisering/teamtyper/[id]',
+  },
   adapter: node({
     mode: 'standalone',
   }),

@@ -89,7 +89,7 @@ describe('site header', () => {
     })
 
     it('marks nothing as current outside the menu, or on a path that only starts the same', async () => {
-      for (const pathname of ['/', '/organisering/teamtyper']) {
+      for (const pathname of ['/', '/organisering/teamarbeid']) {
         const page = await render({ user: kari, pathname })
 
         expect(page.container.querySelector('[aria-current]'), pathname).toBeNull()

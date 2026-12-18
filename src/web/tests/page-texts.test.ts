@@ -5,6 +5,7 @@ import Folk from '../src/pages/folk/index.astro'
 import Linjeorganisasjon from '../src/pages/organisering/linjeorganisasjon/index.astro'
 import Roller from '../src/pages/organisering/roller/index.astro'
 import Team from '../src/pages/organisering/team/index.astro'
+import Teamtyper from '../src/pages/organisering/teamtyper/index.astro'
 import Prinsipper from '../src/pages/styring/prinsipper/index.astro'
 import Begreper from '../src/pages/verktoy/begreper/index.astro'
 import Veiviser from '../src/pages/verktoy/veiviser/index.astro'
@@ -16,6 +17,7 @@ import { cookie, json } from './teams'
 const pages = [
   { title: 'Prinsipper', Page: Prinsipper, key: 'principles' },
   { title: 'Teamoversikt', Page: Team, key: 'teams' },
+  { title: 'Teamtyper', Page: Teamtyper, key: 'teamTypes' },
   { title: 'Linjeorganisasjon', Page: Linjeorganisasjon, key: 'units' },
   { title: 'Roller', Page: Roller, key: 'roles' },
   { title: 'Folk', Page: Folk, key: 'people' },

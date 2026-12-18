@@ -1571,6 +1571,9 @@ export interface PageTexts {
   teams?: {
     intro?: string | null;
   };
+  teamTypes?: {
+    intro?: string | null;
+  };
   units?: {
     intro?: string | null;
   };
@@ -1759,6 +1762,11 @@ export interface SideteksterSelect<T extends boolean = true> {
         intro?: T;
       };
   teams?:
+    | T
+    | {
+        intro?: T;
+      };
+  teamTypes?:
     | T
     | {
         intro?: T;

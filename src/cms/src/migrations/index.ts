@@ -14,6 +14,7 @@ import * as migration_20261218_065349_styringsfundament_design from './20261218_
 import * as migration_20261218_075300_add_new_tool_feedback from './20261218_075300_add_new_tool_feedback';
 import * as migration_20261218_082101_remove_tool_url from './20261218_082101_remove_tool_url';
 import * as migration_20261218_102901_add_team_user_groups from './20261218_102901_add_team_user_groups';
+import * as migration_20261218_105907_add_team_types_page_text from './20261218_105907_add_team_types_page_text';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261218_102901_add_team_user_groups.up,
     down: migration_20261218_102901_add_team_user_groups.down,
-    name: '20261218_102901_add_team_user_groups'
+    name: '20261218_102901_add_team_user_groups',
+  },
+  {
+    up: migration_20261218_105907_add_team_types_page_text.up,
+    down: migration_20261218_105907_add_team_types_page_text.down,
+    name: '20261218_105907_add_team_types_page_text'
   },
 ];
