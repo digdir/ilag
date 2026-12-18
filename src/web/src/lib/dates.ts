@@ -22,3 +22,8 @@ const shortDateFormat = new Intl.DateTimeFormat('nb-NO', {
 
 /** The day in short, without the year, as «15. sep.», for lists of recent things. */
 export const formatShortDate = (iso: string) => shortDateFormat.format(new Date(iso))
+
+const dayFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' })
+
+/** Today in Norway, as «2026-12-18». */
+export const today = (now = new Date()) => dayFormat.format(now)

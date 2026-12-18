@@ -125,6 +125,22 @@ describe('unit page', () => {
     expect(html).not.toContain('Bistår og rådgir hele Digdir')
   })
 
+  it('says that the mandates are being updated, until the end of January 2027', async () => {
+    vi.stubGlobal('fetch', cms(fel))
+    vi.useFakeTimers({ toFake: ['Date'] })
+
+    try {
+      vi.setSystemTime(new Date('2027-01-15T12:00:00Z'))
+      const html = await (await render('2')).text()
+      expect(html).toMatch(/class="ds-alert" data-color="warning" data-size="sm"[\s\S]*?Mandatene er under oppdatering frem til utgangen av januar./)
+
+      vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
+      expect(await (await render('2')).text()).not.toContain('Mandatene er under oppdatering')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('LO-02: shows the description under the name, a paragraph for each blank line', async () => {
     const fetchMock = cms(fel)
     vi.stubGlobal('fetch', fetchMock)

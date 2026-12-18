@@ -1,4 +1,5 @@
 ---
+import Notice from '../../../components/Notice.astro'
 import Prose from '../../../components/Prose.astro'
 import GoalCards from '../../../components/styringsfundament/GoalCards.astro'
 import MarkdownCard from '../../../components/MarkdownCard.astro'
@@ -26,9 +27,9 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
     </header>
     {
       notice && (
-        <div class="ds-alert" data-color="warning" data-size="sm">
+        <Notice size="sm">
           <p class="ds-paragraph" data-size="sm">{notice}</p>
-        </div>
+        </Notice>
       )
     }
     {empty && <p class="ds-paragraph">Styringsfundamentet er ikke registrert ennå.</p>}

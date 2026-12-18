@@ -2,6 +2,7 @@
 import type { MandateView } from '../types/mandate'
 import Markdown from './Markdown.astro'
 import MandateStatus from './MandateStatus.astro'
+import Notice from './Notice.astro'
 
 interface Props {
   /** Null when the team or unit has no mandate the visitor may see. */
@@ -27,14 +28,14 @@ const who = owner === 'team' ? 'Teamet' : 'Enheten'
     <div class="mandate">
       <MandateStatus mandate={mandate} />
       {mandate.missing.length > 0 && (
-        <div class="ds-alert" data-color="warning">
+        <Notice>
           <p class="ds-paragraph">Mandatet er ikke komplett. {who} fyller ut resten selv. Dette mangler:</p>
-          <ul class="ds-list">
+          <ul class="ds-list missing">
             {mandate.missing.map((label) => (
               <li>{label}</li>
             ))}
           </ul>
-        </div>
+        </Notice>
       )}
       {mandate.fields.map((field) => (
         <div class="field">
@@ -68,7 +69,7 @@ const who = owner === 'team' ? 'Teamet' : 'Enheten'
     gap: var(--ds-size-2);
   }
 
-  .ds-alert ul {
+  .missing {
     margin: var(--ds-size-2) 0 0;
   }
 

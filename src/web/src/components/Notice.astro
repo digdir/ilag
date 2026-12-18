@@ -1,0 +1,27 @@
+---
+import { today } from '../lib/dates'
+
+interface Props {
+  /** Designsystemet colour: `warning` for something that may be wrong or out of date. */
+  color?: 'info' | 'success' | 'warning' | 'danger'
+  size?: 'sm' | 'md'
+  /** The last day to show it, as «2027-01-31», for a notice that is temporary. */
+  until?: string
+}
+
+const { color = 'warning', size = 'md', until } = Astro.props
+const shown = !until || today() <= until
+---
+
+<!--
+  A notice about the page or a part of it, such as that its content is being
+  updated: Designsystemet's Alert. Put the text in the slot.
+-->
+{
+  shown && (
+    <div class="ds-alert" data-color={color} data-size={size}>
+      <slot />
+    </div>
+  )
+}
+
