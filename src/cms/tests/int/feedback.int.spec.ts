@@ -1,7 +1,7 @@
 import { createLocalReq, getPayload, Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import config from '@/payload.config'
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
   categoryOf,
@@ -10,6 +10,7 @@ import {
   showsOverview,
   statusFilterOf,
 } from '@/components/feedback/feedbackQuery'
+import { createFromRequestEndpoint, rolesByPerson } from '@/feedback/createFromRequest'
 import type { Feedback, Person, Team, Unit, User } from '@/payload-types'
 
 // Feedback goes to whoever owns the content and the reporter, never to
@@ -29,6 +30,7 @@ let otherTeam: Team
 let unit: Unit
 let teamOwnerPerson: Person
 let teamLeadPerson: Person
+let teamType: number
 const createdRoles: number[] = []
 
 const prefix = `int-feedback-${Date.now()}`
@@ -58,6 +60,14 @@ const readable = async (u: User) => {
     ...as(u),
   })
   return docs.map((d) => d.id).sort()
+}
+
+// POST /api/tilbakemeldinger/:id/opprett as the user.
+const createFrom = async (u: User, id: number) => {
+  const req = await createLocalReq({ user: { ...u, collection: 'brukere' } }, payload)
+  req.routeParams = { id: String(id) }
+  const response = await createFromRequestEndpoint.handler(req)
+  return { status: response.status, body: await response.json() }
 }
 
 const mayUseAdminPanel = async (u: User) => {
@@ -110,7 +120,7 @@ describe('Feedback', () => {
         data: { code: `${prefix}-LEI`, name: 'Leikanger' },
       })
     ).code
-    const teamType = (
+    teamType = (
       await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Produktteam` } })
     ).id
     const newTeam = (name: string) =>
@@ -161,6 +171,7 @@ describe('Feedback', () => {
     await payload.delete({ collection: 'tilbakemeldinger', where: { text: { like: prefix } } })
     await payload.delete({ collection: 'enheter', where: { externalUnitId: { like: prefix } } })
     await payload.delete({ collection: 'team', where: { name: { like: prefix } } })
+    await payload.delete({ collection: 'verktoy', where: { name: { like: prefix } } })
     await payload.delete({ collection: 'teamtyper', where: { name: { like: prefix } } })
     if (createdRoles.length)
       await payload.delete({ collection: 'roller', where: { id: { in: createdRoles } } })
@@ -346,15 +357,16 @@ describe('Feedback', () => {
       expect(await readable(u)).not.toContain(created.id)
     }
 
-    // A redaktør sets its status (TB-03), and nothing else.
+    // A redaktør sets its status (TB-03) and corrects the tool before
+    // creating it, and changes nothing else.
     const updated = await payload.update({
       collection: 'tilbakemeldinger',
       id: created.id,
-      data: { status: 'under-arbeid', text: 'endret', newTool: { ...newTool, name: 'endret' } },
+      data: { status: 'under-arbeid', text: 'endret', newTool: { ...newTool, name: `${prefix} Miro endret` } },
       depth: 0,
       ...as(editor),
     })
-    expect(updated).toMatchObject({ status: 'under-arbeid', text: created.text, newTool: { name: newTool.name } })
+    expect(updated).toMatchObject({ status: 'under-arbeid', text: created.text, newTool: { name: `${prefix} Miro endret` } })
   })
 
   it('TB-02: gives redaktører no other feedback, not even a new team', async () => {
@@ -384,6 +396,159 @@ describe('Feedback', () => {
       newTeam: { name: `${prefix} Nytt`, owner: teamOwnerPerson.id },
     })
     expect(tool.newTeam?.name).toBeFalsy()
+  })
+
+  it('TB-07: lets only administrators correct a new team', async () => {
+    const newTeam = { name: `${prefix} Rettes`, owner: teamOwnerPerson.id, userGroups: ['interne' as const] }
+    const created = await report(reporter, { category: 'nytt-team', newTeam })
+    const updated = await payload.update({
+      collection: 'tilbakemeldinger',
+      id: created.id,
+      data: { newTeam: { ...newTeam, name: 'endret' } },
+      depth: 0,
+      ...as(admin),
+    })
+    expect(updated.newTeam?.name).toBe('endret')
+    await expect(
+      payload.update({ collection: 'tilbakemeldinger', id: created.id, data: { status: 'avvist' }, ...as(editor) }),
+    ).rejects.toThrow()
+  })
+
+  it('TB-07: gives each person in a new team one membership with all their roles', () => {
+    const people = rolesByPerson({ owner: 1, lead: { id: 2 }, members: [2, 3, 3] })
+    expect(Object.fromEntries(people)).toEqual({
+      1: ['teameier'],
+      2: ['teamleder', 'teammedlem'],
+      3: ['teammedlem'],
+    })
+  })
+
+  it('TB-07: lets an administrator create the team from the report, with its members and their roles', async () => {
+    const memberPerson = await person()
+    const [ownerRole, leadRole, memberRole] = await Promise.all(
+      ['teameier', 'teamleder', 'teammedlem'].map(roleWithCode),
+    )
+    const created = await report(reporter, {
+      category: 'nytt-team',
+      newTeam: {
+        name: `${prefix} Godkjent`,
+        owner: teamOwnerPerson.id,
+        lead: teamLeadPerson.id,
+        members: [teamLeadPerson.id, memberPerson.id],
+        teamType,
+        userGroups: ['interne', 'innbyggarar'],
+        description: 'Et nytt team',
+      },
+    })
+
+    // Not the team's would-be owner, a redaktør or the reporter.
+    for (const u of [teamOwner, editor, reporter]) {
+      expect((await createFrom(u, created.id)).status).toBeGreaterThanOrEqual(403)
+    }
+
+    const { status, body } = await createFrom(admin, created.id)
+    expect(status).toBe(201)
+    expect(body.collection).toBe('team')
+    const team = await payload.findByID({ collection: 'team', id: body.id, depth: 0 })
+    expect(team).toMatchObject({
+      name: `${prefix} Godkjent`,
+      teamType,
+      userGroups: ['interne', 'innbyggarar'],
+      description: 'Et nytt team',
+      active: true,
+    })
+    const { docs: memberships } = await payload.find({
+      collection: 'teammedlemskap',
+      where: { team: { equals: team.id } },
+      depth: 0,
+    })
+    const roles = Object.fromEntries(memberships.map((m) => [m.person, [...(m.roles as number[])].sort()]))
+    expect(roles).toEqual({
+      [teamOwnerPerson.id]: [ownerRole.id],
+      [teamLeadPerson.id]: [leadRole.id, memberRole.id].sort(),
+      [memberPerson.id]: [memberRole.id],
+    })
+    expect((await payload.findByID({ collection: 'tilbakemeldinger', id: created.id })).status).toBe('rettet')
+
+    // Done once: a second time, or a refused report, is turned away.
+    expect((await createFrom(admin, created.id)).status).toBe(409)
+    const refused = await report(reporter, {
+      category: 'nytt-team',
+      newTeam: { name: `${prefix} Avvist`, owner: teamOwnerPerson.id, teamType, userGroups: ['interne'] },
+    })
+    await payload.update({ collection: 'tilbakemeldinger', id: refused.id, data: { status: 'avvist' } })
+    expect((await createFrom(admin, refused.id)).status).toBe(409)
+  })
+
+  it('TB-07: creates nothing from a report that lacks what a team needs', async () => {
+    const created = await report(reporter, {
+      category: 'nytt-team',
+      newTeam: { name: `${prefix} Uten type`, owner: teamOwnerPerson.id, userGroups: ['interne'] },
+    })
+    const { status, body } = await createFrom(admin, created.id)
+    expect(status).toBe(400)
+    expect(body.message).toContain('teamtype')
+    expect((await payload.count({ collection: 'team', where: { name: { equals: `${prefix} Uten type` } } })).totalDocs).toBe(0)
+    expect((await payload.findByID({ collection: 'tilbakemeldinger', id: created.id })).status).toBe('ny')
+  })
+
+  it('TB-07: rolls back the team when a membership fails', async () => {
+    const created = await report(reporter, {
+      category: 'nytt-team',
+      newTeam: { name: `${prefix} Rulles tilbake`, owner: teamOwnerPerson.id, teamType, userGroups: ['interne'] },
+    })
+    const create = payload.create.bind(payload)
+    const spy = vi.spyOn(payload, 'create').mockImplementation(((args: Parameters<typeof create>[0]) => {
+      if (args.collection === 'teammedlemskap') throw new Error('Medlemskapet feilet')
+      return create(args)
+    }) as typeof create)
+    try {
+      expect((await createFrom(admin, created.id)).status).toBe(500)
+    } finally {
+      spy.mockRestore()
+    }
+    expect(
+      (await payload.count({ collection: 'team', where: { name: { equals: `${prefix} Rulles tilbake` } } })).totalDocs,
+    ).toBe(0)
+  })
+
+  it('TB-08: lets a redaktør create the tool from the report, with the responsible person and the link', async () => {
+    const created = await report(reporter, {
+      category: 'nytt-verktoy',
+      newTool: {
+        name: `${prefix} Figma`,
+        toolType: 'verktoy',
+        description: 'Design',
+        responsible: teamLeadPerson.id,
+        url: 'https://figma.com',
+      },
+    })
+    for (const u of [teamOwner, reporter]) expect((await createFrom(u, created.id)).status).toBeGreaterThanOrEqual(403)
+
+    const { status, body } = await createFrom(editor, created.id)
+    expect(status).toBe(201)
+    expect(body.collection).toBe('verktoy')
+    const tool = await payload.findByID({ collection: 'verktoy', id: body.id, depth: 0 })
+    expect(tool).toMatchObject({
+      name: `${prefix} Figma`,
+      toolType: 'verktoy',
+      description: 'Design',
+      responsible: teamLeadPerson.id,
+      resources: [expect.objectContaining({ label: `${prefix} Figma`, url: 'https://figma.com' })],
+    })
+    expect((await payload.findByID({ collection: 'tilbakemeldinger', id: created.id })).status).toBe('rettet')
+  })
+
+  it('TB-08: creates no tool without a type and a description', async () => {
+    const created = await report(reporter, { category: 'nytt-verktoy', newTool: { name: `${prefix} Halvt` } })
+    const { status, body } = await createFrom(editor, created.id)
+    expect(status).toBe(400)
+    expect(body.message).toContain('verktøytype og beskrivelse')
+  })
+
+  it('TB-07, TB-08: creates nothing from other feedback', async () => {
+    const created = await report(reporter)
+    expect((await createFrom(admin, created.id)).status).toBe(400)
   })
 
   it('TB-02: lets unit leaders into the admin panel, and not everyone', async () => {

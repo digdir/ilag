@@ -2,11 +2,12 @@ import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from
 import { select } from 'payload/shared'
 
 import { adminOnly } from '../access/fields'
-import { isEditor } from '../access/isEditor'
+import { canEditSharedContent, isEditor } from '../access/isEditor'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { editableTeamIds } from '../access/teamEditor'
 import { unitIdsLedBy } from '../access/unitLeader'
+import { createFromRequestEndpoint } from '../feedback/createFromRequest'
 import { validHttpUrl } from '../utils/links'
 import { USER_GROUPS } from './Teams'
 import { TOOL_TYPES } from './Tools'
@@ -118,6 +119,7 @@ export const Feedback: CollectionConfig = {
   hooks: {
     beforeChange: [setReporterAndStatus],
   },
+  endpoints: [createFromRequestEndpoint],
   defaultSort: '-createdAt',
   fields: [
     {
@@ -138,7 +140,7 @@ export const Feedback: CollectionConfig = {
     },
     {
       // The team to create, reported from Teamoversikt (TB-07). An
-      // administrator creates it; nothing here does.
+      // administrator corrects it and creates the team from it.
       name: 'newTeam',
       label: 'Nytt team',
       type: 'group',
@@ -198,11 +200,11 @@ export const Feedback: CollectionConfig = {
     },
     {
       // The tool to add to the toolbox, reported from Verktøykassen (TB-08).
-      // An administrator or redaktør creates it; nothing here does.
+      // An administrator or redaktør corrects it and creates the tool from it.
       name: 'newTool',
       label: 'Nytt verktøy',
       type: 'group',
-      access: { update: adminOnly },
+      access: { update: ({ req }) => canEditSharedContent(req.user) },
       admin: { condition: (data) => data?.category === NEW_TOOL },
       fields: [
         {
@@ -238,6 +240,16 @@ export const Feedback: CollectionConfig = {
           validate: validHttpUrl,
         },
       ],
+    },
+    {
+      // Creates the team or tool from the saved report (TB-07, TB-08).
+      name: 'createFromRequest',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.category === NEW_TEAM || data?.category === NEW_TOOL,
+        components: { Field: '/components/feedback/CreateFromRequest#CreateFromRequest' },
+      },
     },
     {
       // TB-03: the owner of the content and administrators set it.
