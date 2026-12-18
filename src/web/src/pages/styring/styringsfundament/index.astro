@@ -11,9 +11,9 @@ import { formatDate } from '../../../lib/dates'
 import { readableFiles } from '../../../lib/files'
 
 // Digdir's styringsfundament (SF-01), as administrators fill it in (SF-02),
-// in the prototype's layout. A section whose fields are empty is left out.
+// in the ilag 2.0 design's layout. A section whose fields are empty is left out.
 const sf = await getGovernanceFoundation(Astro.request.headers.get('cookie'))
-const { intro, vision, mission, documents, goals, plan, values, audiences, roles, footnote } = sf
+const { intro, notice, vision, mission, documents, goals, plan, values, audiences, roles, footnote } = sf
 const hasPlan = Boolean(plan?.text || readableFiles(plan?.files).length)
 const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPlan, values?.length, audiences, roles, footnote].some(Boolean)
 ---
@@ -22,24 +22,31 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
   <div class="page">
     <header>
       <h1 class="ds-heading" data-size="lg">Styringsfundament</h1>
-      <Prose text={intro} />
+      <div class="intro" data-size="lg"><Prose text={intro} /></div>
     </header>
+    {
+      notice && (
+        <div class="ds-alert" data-color="warning" data-size="sm">
+          <p class="ds-paragraph" data-size="sm">{notice}</p>
+        </div>
+      )
+    }
     {empty && <p class="ds-paragraph">Styringsfundamentet er ikke registrert ennå.</p>}
     {vision && <VisionCard vision={vision} />}
     {(mission || documents?.length) && <MissionCard mission={mission} documents={documents} />}
     {
-      (goals?.length || hasPlan) && (
+      goals?.length ? (
         <section aria-labelledby="malbilde">
-          <h2 class="ds-heading" data-size="2xs" id="malbilde">Vårt målbilde</h2>
-          {goals?.length ? <GoalCards goals={goals} /> : null}
-          {plan && hasPlan && <PlanCard plan={plan} />}
+          <h2 class="sf-label" id="malbilde">Vårt målbilde</h2>
+          <GoalCards goals={goals} />
         </section>
-      )
+      ) : null
     }
+    {plan && hasPlan && <PlanCard plan={plan} />}
     {
       values?.length ? (
         <section aria-labelledby="verdiar">
-          <h2 class="ds-heading" data-size="2xs" id="verdiar">Våre verdiar</h2>
+          <h2 class="sf-label" id="verdiar">Våre verdiar</h2>
           <div class="values">
             {values.map((value) => (
               <article class="ds-card" data-color="neutral" data-variant="tinted">
@@ -54,7 +61,7 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
     {
       (audiences || roles) && (
         <div class="pair">
-          {audiences && <MarkdownCard id="brukarar" label="Våre brukarar" text={audiences} />}
+          {audiences && <MarkdownCard id="brukarar" label="Våre brukarar" text={audiences} tags />}
           {roles && <MarkdownCard id="roller" label="Våre roller" text={roles} />}
         </div>
       )
@@ -67,22 +74,43 @@ const empty = ![intro, vision, mission, documents?.length, goals?.length, hasPla
 </Layout>
 
 <style>
+  /* Narrower than the wide layout, so the cards stay readable, and centred under the header. */
   .page {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-7);
+    max-width: 56.25rem;
+    margin-inline: auto;
   }
 
-  /* The page uses the wide layout's full width; the intro stays readable. */
   header {
-    max-width: 56rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
   }
 
-  header,
+  .intro {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
   section {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-4);
+  }
+
+  /* The small uppercase heading over each part of the page, also in its cards. */
+  .page :global(.sf-label) {
+    margin: 0;
+    font-size: var(--ds-body-sm-font-size);
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: 0.06em;
+    line-height: var(--ds-line-height-sm);
+    text-transform: uppercase;
+  }
+
+  section > .sf-label {
+    color: var(--ds-color-neutral-text-subtle);
   }
 
   /* The values three across, all the same size. */

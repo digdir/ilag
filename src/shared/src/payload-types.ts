@@ -1363,6 +1363,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface GovernanceFoundation {
   id: number;
   intro?: string | null;
+  /**
+   * Vises som en gul advarsel under innledningen, for eksempel om at innholdet testes. Tøm feltet for å fjerne den.
+   */
+  notice?: string | null;
   vision?: string | null;
   mission?: string | null;
   /**
@@ -1391,7 +1395,11 @@ export interface GovernanceFoundation {
     | {
         title: string;
         /**
-         * Vises når målbildet åpnes med knappen i midten. Ta med lenken «Les meir om målet». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         * Én kort setning, som vises under målet når det er lukket.
+         */
+        summary?: string | null;
+        /**
+         * Vises når målet åpnes. Ta med lenken «Les meir om målet på digdir.no». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
          */
         details?: string | null;
         id?: string | null;
@@ -1618,6 +1626,7 @@ export interface PayloadJobsStat {
  */
 export interface StyringsfundamentSelect<T extends boolean = true> {
   intro?: T;
+  notice?: T;
   vision?: T;
   mission?: T;
   documents?:
@@ -1634,6 +1643,7 @@ export interface StyringsfundamentSelect<T extends boolean = true> {
     | T
     | {
         title?: T;
+        summary?: T;
         details?: T;
         id?: T;
       };

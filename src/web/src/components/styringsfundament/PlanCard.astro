@@ -1,6 +1,7 @@
 ---
 import type { GovernanceFoundation } from '@ilag/shared'
 
+import { icons } from '../../lib/icons'
 import Markdown from '../Markdown.astro'
 import FileLinks from './FileLinks.astro'
 
@@ -8,12 +9,50 @@ interface Props {
   plan: NonNullable<GovernanceFoundation['plan']>
 }
 
-// The Virksomhetsplan: a text and its documents.
+// The Virksomhetsplan: its title as the section's heading, and a short text
+// and any documents on a grey card with a document icon.
 const { plan } = Astro.props
 ---
 
-<article class="ds-card">
-  <h3 class="ds-heading" data-size="xs">{plan.title || 'Virksomhetsplanen'}</h3>
-  <Markdown text={plan.text} />
-  <FileLinks files={plan.files} />
-</article>
+<section aria-labelledby="virksomhetsplan">
+  <h2 class="sf-label" id="virksomhetsplan">{plan.title || 'Virksomhetsplan'}</h2>
+  <div class="ds-card" data-color="neutral" data-variant="tinted">
+    <div class="text" data-size="sm">
+      <Markdown text={plan.text} />
+      <FileLinks files={plan.files} />
+    </div>
+    <icons.FileText class="icon" aria-hidden="true" />
+  </div>
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+  }
+
+  .ds-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-size-4);
+    background: var(--ds-color-background-tinted);
+  }
+
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    min-width: 0;
+    max-width: 44rem;
+  }
+
+  .icon {
+    flex: none;
+    margin-inline-start: auto;
+    width: var(--ds-size-8);
+    height: var(--ds-size-8);
+    color: var(--ds-color-text-subtle);
+  }
+</style>
