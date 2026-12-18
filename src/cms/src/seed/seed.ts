@@ -429,9 +429,21 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
             teamType: await findId(payload, 'teamtyper', { name: { equals: item.newTeam.teamType } }),
           }
         : undefined
+    const newTool =
+      'newTool' in item ? { ...item.newTool, responsible: personIds.get(item.newTool.responsible) } : undefined
     const { id } = await payload.create({
       collection: 'tilbakemeldinger',
-      data: { category: item.category, text: item.text, status: 'ny', page: page!, team, unit, newTeam, contactMe: Boolean(reporter) },
+      data: {
+        category: item.category,
+        text: item.text,
+        status: 'ny',
+        page: page!,
+        team,
+        unit,
+        newTeam,
+        newTool,
+        contactMe: Boolean(reporter),
+      },
       user: reporter ? { ...reporter, collection: 'brukere' } : undefined,
     })
     if (item.status !== 'ny') await payload.update({ collection: 'tilbakemeldinger', id, data: { status: item.status } })
@@ -607,6 +619,7 @@ const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
     ['tilbakemeldinger', 'newTeam.owner'],
     ['tilbakemeldinger', 'newTeam.lead'],
     ['tilbakemeldinger', 'newTeam.members'],
+    ['tilbakemeldinger', 'newTool.responsible'],
   ],
   roller: [['teammedlemskap', 'roles']],
   teamtyper: [

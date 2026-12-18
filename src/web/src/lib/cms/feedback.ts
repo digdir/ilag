@@ -1,4 +1,4 @@
-import { authHeaders, sdk, type Feedback } from '@ilag/shared'
+import { authHeaders, sdk, type Feedback, type Tool } from '@ilag/shared'
 
 type NewFeedback = Pick<Feedback, 'category' | 'text' | 'page' | 'contactMe'> & { team?: number; unit?: number }
 
@@ -14,6 +14,23 @@ export async function sendNewTeam(newTeam: NewTeam, page: string, cookie: string
     {
       collection: 'tilbakemeldinger',
       data: { category: 'nytt-team', text: `Nytt team: ${newTeam.name}`, page, newTeam, status: 'ny' },
+    },
+    { headers: authHeaders(cookie) },
+  )
+}
+
+/** A tool to add to the toolbox, as the form in Verktøykassen describes it (TB-08). */
+export type ReportedTool = { name: string; toolType?: Tool['toolType']; description?: string; responsible?: number; url?: string }
+
+/**
+ * Reports a new tool (TB-08) as the visitor. The CMS gives it to the
+ * administrators and redaktører and stores who sent it.
+ */
+export async function sendNewTool(newTool: ReportedTool, page: string, cookie: string | null): Promise<void> {
+  await sdk.create(
+    {
+      collection: 'tilbakemeldinger',
+      data: { category: 'nytt-verktoy', text: `Nytt verktøy: ${newTool.name}`, page, newTool, status: 'ny' },
     },
     { headers: authHeaders(cookie) },
   )

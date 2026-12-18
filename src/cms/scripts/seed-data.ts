@@ -966,6 +966,21 @@ export const feedback = [
       description: 'Skal gjøre det enklere å dele data mellom offentlige virksomheter.',
     },
   },
+  {
+    // As the form in Verktøykassen sends it (TB-08). The person by employee number.
+    page: '/verktoy/verktoykasse',
+    reporter: 'teamleder@example.com',
+    category: 'nytt-verktoy',
+    status: 'ny',
+    text: 'Nytt verktøy: Miro',
+    newTool: {
+      name: 'Miro',
+      toolType: 'verktoy',
+      description: 'Digital tavle for workshops og planlegging, som flere team allerede bruker.',
+      responsible: '1016',
+      url: 'https://miro.com',
+    },
+  },
 ] as const
 
 // The styringsfundament (SF-01), with the prototype's texts. The prototype's

@@ -1,0 +1,65 @@
+---
+interface Props {
+  /** The page it posts to, which sends it to the CMS. */
+  action: string
+  /** The dialog it is in, which «Avbryt» closes. */
+  dialogId: string
+  intro: string
+}
+
+const { action, dialogId, intro } = Astro.props
+---
+
+<!-- The fields go in the slot: TextField, ChoiceChips and PersonPicker. -->
+<p class="ds-paragraph intro">{intro}</p>
+<form method="post" action={action} data-report-form>
+  <slot />
+  <div class="buttons">
+    <button class="ds-button" type="submit">Send</button>
+    <button class="ds-button" data-variant="secondary" type="button" command="close" commandfor={dialogId}>
+      Avbryt
+    </button>
+  </div>
+</form>
+
+<script>
+  // The fields' own messages under them, instead of the browser's.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-report-form]')) {
+    const show = (input: Element, on: boolean) => {
+      const message = input.closest('ds-field')?.querySelector<HTMLElement>('.ds-validation-message')
+      if (message) message.hidden = !on
+    }
+    form.addEventListener(
+      'invalid',
+      (event) => {
+        event.preventDefault()
+        const input = event.target as HTMLInputElement
+        const first = input === form.querySelector(':is(input, textarea):invalid')
+        show(input, true)
+        if (first) input.focus()
+      },
+      true,
+    )
+    form.addEventListener('input', (event) => show(event.target as Element, false))
+  }
+</script>
+
+<style>
+  .intro {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-5);
+    margin-block-start: var(--ds-size-5);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-3);
+  }
+</style>

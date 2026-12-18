@@ -1,0 +1,50 @@
+---
+interface Props {
+  legend: string
+  /** The form posts the chosen value under this name, or an empty one for «Vet ikke». */
+  name: string
+  options: { value: string | number; label: string }[]
+}
+
+const { legend, name, options } = Astro.props
+---
+
+<!-- Pick one, or «Vet ikke», which is chosen at first. -->
+<fieldset class="ds-fieldset">
+  <legend class="ds-label">{legend}</legend>
+  <div class="chips" data-size="sm">
+    {
+      [{ value: '', label: 'Vet ikke' }, ...options].map((option) => (
+        <label class="ds-chip">
+          <input class="ds-input" type="radio" name={name} value={option.value} checked={option.value === ''} />
+          {option.label}
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2);
+  }
+
+  /* Outlined and without the radio circle: the chosen one still has its colour.
+     The input stays for the keyboard and screen readers, just out of sight. */
+  .ds-chip {
+    --dsc-chip-background: var(--ds-color-neutral-background-default);
+    --dsc-chip-background--hover: var(--ds-color-neutral-surface-hover);
+    --dsc-chip-border-color: var(--ds-color-neutral-text-default);
+    --dsc-chip-color: var(--ds-color-neutral-text-default);
+  }
+
+  .ds-chip:has(input) {
+    padding-inline-start: var(--dsc-chip-padding-inline);
+  }
+
+  .ds-chip > input {
+    opacity: 0;
+  }
+</style>

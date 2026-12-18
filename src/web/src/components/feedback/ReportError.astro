@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+interface Props {
+  /** The page's heading, such as «Meld fra om nytt team». */
+  title: string
+  error: string
+  back: { href: string; label: string }
+}
+
+const { title, error, back } = Astro.props
+---
+
+<!-- What went wrong with a report from a ReportDialog. The dialog shows the alert in its place. -->
+<Layout title={`${title} — ilag`} current={title}>
+  <h1 class="ds-heading" data-size="xl">{title}</h1>
+  <div class="ds-alert" data-color="danger" role="alert">
+    <p class="ds-paragraph">{error}</p>
+  </div>
+  <p class="ds-paragraph"><a class="ds-link" href={back.href}>{back.label}</a></p>
+</Layout>

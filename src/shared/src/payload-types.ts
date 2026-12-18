@@ -628,7 +628,7 @@ export interface User {
  */
 export interface Feedback {
   id: number;
-  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'medlemskap' | 'nytt-team' | 'annet';
+  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'medlemskap' | 'nytt-team' | 'nytt-verktoy' | 'annet';
   text: string;
   newTeam?: {
     name: string;
@@ -637,6 +637,13 @@ export interface Feedback {
     members?: (number | Person)[] | null;
     teamType?: (number | null) | TeamType;
     description?: string | null;
+  };
+  newTool?: {
+    name: string;
+    toolType?: ('mal' | 'metode' | 'veileder' | 'verktoy') | null;
+    description?: string | null;
+    responsible?: (number | null) | Person;
+    url?: string | null;
   };
   status: 'ny' | 'under-arbeid' | 'rettet' | 'avvist';
   page: string;
@@ -1221,6 +1228,15 @@ export interface TilbakemeldingerSelect<T extends boolean = true> {
         members?: T;
         teamType?: T;
         description?: T;
+      };
+  newTool?:
+    | T
+    | {
+        name?: T;
+        toolType?: T;
+        description?: T;
+        responsible?: T;
+        url?: T;
       };
   status?: T;
   page?: T;

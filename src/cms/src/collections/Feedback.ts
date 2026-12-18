@@ -1,10 +1,13 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
 
 import { adminOnly } from '../access/fields'
+import { isEditor } from '../access/isEditor'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { editableTeamIds } from '../access/teamEditor'
 import { unitIdsLedBy } from '../access/unitLeader'
+import { validHttpUrl } from '../utils/links'
+import { TOOL_TYPES } from './Tools'
 import { collectionGroups } from './groups'
 
 export const FEEDBACK_CATEGORIES = [
@@ -17,18 +20,27 @@ export const FEEDBACK_CATEGORIES = [
   { value: 'medlemskap', label: 'Medlemskap' },
   // Only from the button on Teamoversikt (TB-07), with the team in `newTeam`.
   { value: 'nytt-team', label: 'Nytt team' },
+  // Only from the button in Verktøykassen (TB-08), with the tool in `newTool`.
+  { value: 'nytt-verktoy', label: 'Nytt verktøy' },
   { value: 'annet', label: 'Annet' },
 ] as const
 
 const NEW_TEAM = 'nytt-team'
+const NEW_TOOL = 'nytt-verktoy'
+
+// Reports of something to create in ilag, by category, with the group that
+// describes it.
+const NEW_CONTENT = { [NEW_TEAM]: 'newTeam', [NEW_TOOL]: 'newTool' } as const
 
 // The owner of the content (TB-02): teameier and teamleder for a team,
-// enhetsleder for a unit, administrators for everything else.
+// enhetsleder for a unit, administrators for everything else, and redaktører
+// too for a new tool (TB-08), since they maintain the toolbox.
 const ownedByUser: Access = async ({ req }) => {
   if (isAdmin(req.user)) return true
   if (!isSignedIn(req.user)) return false
   const [teams, units] = await Promise.all([editableTeamIds(req), unitIdsLedBy(req)])
   const or: Where[] = []
+  if (isEditor(req.user)) or.push({ category: { equals: NEW_TOOL } })
   if (teams.length) or.push({ team: { in: teams } })
   if (units.length) or.push({ unit: { in: units } })
   return or.length ? { or } : false
@@ -44,15 +56,18 @@ const ownedOrReported: Access = async (args) => {
 
 // Whoever sends it can't choose the reporter or the status. The reporter is
 // stored only when they may be contacted (TB-05), which whoever reports a new
-// team always may (TB-07). A new team is never about a team or unit in ilag, so
-// only the administrators get it (TB-02).
+// team or tool always may (TB-07, TB-08). Something new is never about a team
+// or unit in ilag, so it goes to the administrators (TB-02), and keeps only the
+// group for its own category.
 const setReporterAndStatus: CollectionBeforeChangeHook = ({ data, operation, req }) => {
   if (operation !== 'create') return data
-  const isNewTeam = data.category === NEW_TEAM
-  const contactMe = isNewTeam || Boolean(data.contactMe)
+  const group = NEW_CONTENT[data.category as keyof typeof NEW_CONTENT]
+  const contactMe = Boolean(group) || Boolean(data.contactMe)
   return {
     ...data,
-    ...(isNewTeam ? { team: null, unit: null } : { newTeam: undefined }),
+    newTeam: undefined,
+    newTool: undefined,
+    ...(group && { [group]: data[group], team: null, unit: null }),
     contactMe,
     reporter: contactMe ? req.user?.id : null,
     status: 'ny',
@@ -151,6 +166,49 @@ export const Feedback: CollectionConfig = {
           label: 'Kort beskrivelse',
           type: 'textarea',
           maxLength: 5000,
+        },
+      ],
+    },
+    {
+      // The tool to add to the toolbox, reported from Verktøykassen (TB-08).
+      // An administrator or redaktør creates it; nothing here does.
+      name: 'newTool',
+      label: 'Nytt verktøy',
+      type: 'group',
+      access: { update: adminOnly },
+      admin: { condition: (data) => data?.category === NEW_TOOL },
+      fields: [
+        {
+          name: 'name',
+          label: 'Navn på verktøyet',
+          type: 'text',
+          required: true,
+          maxLength: 200,
+        },
+        {
+          name: 'toolType',
+          label: 'Verktøytype',
+          type: 'select',
+          options: [...TOOL_TYPES],
+        },
+        {
+          name: 'description',
+          label: 'Kort beskrivelse',
+          type: 'textarea',
+          maxLength: 5000,
+        },
+        {
+          name: 'responsible',
+          label: 'Foreslått ansvarlig',
+          type: 'relationship',
+          relationTo: 'personer',
+        },
+        {
+          name: 'url',
+          label: 'Lenke',
+          type: 'text',
+          maxLength: 2000,
+          validate: validHttpUrl,
         },
       ],
     },
