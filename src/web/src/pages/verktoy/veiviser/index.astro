@@ -1,6 +1,7 @@
 ---
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { icons } from '../../../lib/icons'
 import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { follow, getTeamTypeWizard, lines } from '../../../lib/cms/teamTypeWizard'
 import { teamTypeHref } from '../../../lib/teamTypes'
@@ -38,9 +39,10 @@ const result = teamType
     }
   : ending && { kicker: 'Anbefaling', title: ending.label, text: ending.hint, points: [], more: null }
 
-const href = (answerNumbers: number[]) =>
-  answerNumbers.length ? `?svar=${answerNumbers.join('.')}` : Astro.url.pathname
-const back = path.length ? href(path.slice(0, -1)) : null
+// Answering, going back and starting over are buttons, as in the ilag 2.0
+// design, that submit the answers as `svar`; a button without it starts over.
+const answers = (answerNumbers: number[]) => (answerNumbers.length ? answerNumbers.join('.') : undefined)
+const back = path.length ? { value: answers(path.slice(0, -1)) } : null
 ---
 
 <Layout title="Veiviser for arbeidsform — ilag" wide>
@@ -49,14 +51,20 @@ const back = path.length ? href(path.slice(0, -1)) : null
 
     {!startQuestion && <p class="ds-paragraph">Veiviseren er ikke satt opp ennå.</p>}
 
-    <div class="step">
+    <form class="step" method="get" action={Astro.url.pathname}>
       {
         back && (
-          <p class="ds-paragraph" data-size="sm">
-            <a class="ds-link" href={back}>
-              <span aria-hidden="true">←</span> Forrige spørsmål
-            </a>
-          </p>
+          <button
+            class="ds-button back"
+            data-variant="tertiary"
+            data-size="sm"
+            type="submit"
+            name={back.value && 'svar'}
+            value={back.value}
+          >
+            <icons.ArrowLeft aria-hidden="true" />
+            Forrige spørsmål
+          </button>
         )
       }
 
@@ -86,7 +94,7 @@ const back = path.length ? href(path.slice(0, -1)) : null
             </div>
             <div class="column">
               {(question.answers ?? []).map((answer, i) => (
-                <a class="ds-card answer" data-color="neutral" href={href([...path, i + 1])}>
+                <button class="ds-card answer" data-color="neutral" type="submit" name="svar" value={answers([...path, i + 1])}>
                   <span class="ds-heading" data-size="2xs">
                     {answer.label}
                   </span>
@@ -95,7 +103,7 @@ const back = path.length ? href(path.slice(0, -1)) : null
                       {answer.hint}
                     </span>
                   )}
-                </a>
+                </button>
               ))}
             </div>
           </section>
@@ -134,19 +142,14 @@ const back = path.length ? href(path.slice(0, -1)) : null
                   {result.more.label}
                 </a>
               )}
-              <a
-                class="ds-button"
-                data-variant={result.more ? 'secondary' : 'primary'}
-                data-size="sm"
-                href={href([])}
-              >
+              <button class="ds-button" data-variant="secondary" data-size="sm" type="submit">
                 Start på nytt
-              </a>
+              </button>
             </div>
           </section>
         )
       }
-    </div>
+    </form>
   </div>
 </Layout>
 
@@ -185,7 +188,12 @@ const back = path.length ? href(path.slice(0, -1)) : null
     gap: var(--ds-size-3);
   }
 
+  .back {
+    align-self: flex-start;
+  }
+
   .answer {
+    text-align: start;
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-1);

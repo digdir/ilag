@@ -4,6 +4,7 @@
 // component that renders the SVG inline, in the text colour (`currentColor`),
 // 1em in size unless styled otherwise.
 // Find icons at https://aksel.nav.no/ikoner, by their English name.
+import ArrowLeft from '@navikt/aksel-icons/svg/ArrowLeft.svg'
 import Buildings3 from '@navikt/aksel-icons/svg/Buildings3.svg'
 import ChevronDown from '@navikt/aksel-icons/svg/ChevronDown.svg'
 import ChevronRight from '@navikt/aksel-icons/svg/ChevronRight.svg'
@@ -21,6 +22,7 @@ import Wrench from '@navikt/aksel-icons/svg/Wrench.svg'
 import XMark from '@navikt/aksel-icons/svg/XMark.svg'
 
 export const icons = {
+  ArrowLeft,
   Buildings3,
   ChevronDown,
   ChevronRight,
