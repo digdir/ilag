@@ -3,7 +3,7 @@
     Sends a people or unit file to ilag's import (docs/integrations/).
 
 .DESCRIPTION
-    Posts the CSV file as it is to /api/personer/import or /api/enheter/import,
+    Posts the CSV file to /api/personer/import or /api/enheter/import,
     then follows the import run until it is applied, held or failed. Exits
     with 1 when the file is refused or the import fails.
     Works in Windows PowerShell 5.1 and PowerShell 7. The file is ASCII, so
@@ -13,7 +13,9 @@
     people for the people file, units for the unit file.
 
 .PARAMETER Path
-    The CSV file. UTF-8, at most 5 MB.
+    The CSV file, at most 5 MB. UTF-8 and UTF-16 ("Unicode") are sent as
+    they are. A file in Windows-1252 ("ANSI") is sent converted to UTF-8;
+    the file itself is unchanged.
 
 .PARAMETER BaseUrl
     ilag's address. tt02 unless given.
@@ -58,10 +60,40 @@ $ErrorActionPreference = 'Stop'
 $collection = @{ people = 'personer'; units = 'enheter' }[$Kind]
 $uri = "$($BaseUrl.TrimEnd('/'))/api/$collection/import"
 
-# The file
+# The file. ilag reads UTF-8 and UTF-16, but not Windows' own encoding,
+# Windows-1252 ("ANSI"), in which Norwegian letters would arrive garbled. A
+# file that is neither UTF-16 nor valid UTF-8 is taken to be Windows-1252 and
+# sent converted to UTF-8, from a temporary file.
 $file = Get-Item -LiteralPath $Path
-if ($file.Length -gt 5MB) {
-    throw "The file is $([math]::Round($file.Length / 1MB, 1)) MB; ilag takes at most 5 MB."
+$bytes = [IO.File]::ReadAllBytes($file.FullName)
+$sendPath = $file.FullName
+$tempPath = $null
+
+# UTF-16 as ilag tells it: a byte order mark, or a zero byte in the first
+# character, which in the header is always a letter, a digit, a quote or #.
+$utf16 = $bytes.Length -ge 2 -and (
+    ($bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE) -or
+    ($bytes[0] -eq 0xFE -and $bytes[1] -eq 0xFF) -or
+    (($bytes[0] -eq 0) -ne ($bytes[1] -eq 0)))
+if (-not $utf16) {
+    $strictUtf8 = New-Object Text.UTF8Encoding($false, $true)
+    try { [void]$strictUtf8.GetString($bytes) }
+    catch {
+        # PowerShell 7 runs on .NET, which has Windows-1252 only through this
+        # provider; Windows PowerShell 5.1 has it built in and lacks the type.
+        try { [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance) } catch {}
+        $text = [Text.Encoding]::GetEncoding(1252).GetString($bytes)
+        $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes($text)
+        $tempPath = [IO.Path]::GetTempFileName()
+        [IO.File]::WriteAllBytes($tempPath, $bytes)
+        $sendPath = $tempPath
+        Write-Host 'The file is not UTF-8 or UTF-16, so it is taken to be Windows-1252 ("ANSI") and sent converted to UTF-8. The file itself is unchanged.' -ForegroundColor Yellow
+    }
+}
+
+if ($bytes.Length -gt 5MB) {
+    if ($tempPath) { Remove-Item -LiteralPath $tempPath }
+    throw "The file is $([math]::Round($bytes.Length / 1MB, 1)) MB; ilag takes at most 5 MB."
 }
 
 # The key
@@ -82,14 +114,15 @@ function Get-ErrorBody($err) {
 }
 
 # Send
-Write-Host "Sending $($file.Name) ($([math]::Round($file.Length / 1KB)) KB) to $uri"
+Write-Host "Sending $($file.Name) ($([math]::Round($bytes.Length / 1KB)) KB) to $uri"
 try {
     # -InFile sends the file's bytes as they are. A string in -Body can be
     # re-encoded by Windows PowerShell 5.1, and Norwegian letters are lost.
     $run = Invoke-RestMethod -Method Post -Uri $uri -Headers $headers `
-        -ContentType 'text/csv; charset=utf-8' -InFile $file.FullName
+        -ContentType 'text/csv; charset=utf-8' -InFile $sendPath
 }
 catch {
+    if ($tempPath) { Remove-Item -LiteralPath $tempPath }
     $e = Get-ErrorBody $_
     switch ($e.Status) {
         400 {
@@ -105,6 +138,7 @@ catch {
     }
     exit 1
 }
+if ($tempPath) { Remove-Item -LiteralPath $tempPath }
 
 $counted = if ($Kind -eq 'people') { $run.people } else { $run.units }
 Write-Host "Accepted: import run $($run.importRunId), $($run.rows) lines, $counted $Kind, status $($run.status)" -ForegroundColor Green
