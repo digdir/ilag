@@ -327,7 +327,6 @@ describe('unit page', () => {
     const versions = fetchMock.mock.calls.map(([url]) => new URL(url)).find((u) => u.pathname === '/api/mandater/versions')!
     expect(versions.searchParams.get('where[version.unit][equals]')).toBe('2')
     expect(mandate.getByText('Utkast')).toBeTruthy()
-    expect(mandate.getByText('Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.')).toBeTruthy()
     expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
   })
 

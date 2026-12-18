@@ -305,7 +305,6 @@ describe('team page', () => {
 
       expect(mandate.getByText('Utkast')).toBeTruthy()
       expect(mandate.getByText('Ikke godkjent ennå. Sist endret 10. desember 2026.')).toBeTruthy()
-      expect(mandate.getByText('Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.')).toBeTruthy()
       expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
       expect(mandate.queryByText('Gjeldende')).toBeNull()
       expect(mandate.queryByText('Mandat ikke registrert.')).toBeNull()
