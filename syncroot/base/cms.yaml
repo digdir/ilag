@@ -17,6 +17,9 @@ spec:
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/skip-outbound-ports: "443,5432"
+        # The platform's OpenTelemetry operator sets the collector's address and
+        # the OTEL_* variables when the pod starts (syncroot/README.md).
+        instrumentation.opentelemetry.io/inject-sdk: monitoring/cluster
     spec:
       serviceAccountName: ilag-cms
       enableServiceLinks: false

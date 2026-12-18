@@ -5,9 +5,26 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./payload-types": "./src/payload-types.ts"
+    "./payload-types": "./src/payload-types.ts",
+    "./telemetry": "./src/telemetry.ts"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-logs-otlp-grpc": "^0.302.0",
+    "@opentelemetry/exporter-logs-otlp-proto": "^0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-grpc": "^0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-proto": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-grpc": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.302.0",
+    "@opentelemetry/instrumentation-http": "^0.302.0",
+    "@opentelemetry/instrumentation-pg": "^0.79.1",
+    "@opentelemetry/instrumentation-pino": "^0.72.1",
+    "@opentelemetry/instrumentation-runtime-node": "^0.39.1",
+    "@opentelemetry/instrumentation-undici": "^0.36.1",
+    "@opentelemetry/sdk-logs": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-trace": "^3.1.2",
     "@payloadcms/sdk": "3.94.2"
   }
 }

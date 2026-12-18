@@ -125,6 +125,37 @@ info.altinn.no, and reuses a result for 15 seconds. The frontend's probes
 open a TCP connection instead of reading it: otherwise a CMS that is down
 would take the frontend's pod out too, and with it the message to visitors.
 
+## Telemetry
+
+The CMS and the frontend send traces, metrics and logs with OpenTelemetry to
+the platform's collector, as `ilag-cms` and `ilag-web`, after their
+`app.kubernetes.io/name` labels. The annotation
+`instrumentation.opentelemetry.io/inject-sdk` on each pod template has the
+platform's OpenTelemetry operator set the collector's address, gRPC and
+the `OTEL_*` variables when the pod starts; see «Observability» in DIS's
+Technical Overview. Without them, as on a developer machine, nothing is sent.
+
+`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` set to
+`none` in the container's `env` turns one of them off. An export that fails is
+written to the pod's log and doesn't affect ilag. The collector keeps only a
+sample of the traces, so count requests and errors with metrics.
+
+For a dashboard:
+
+| Metric | Shows |
+| --- | --- |
+| `http.server.request.duration` | Requests, errors and response time, by `http.response.status_code` |
+| `http.client.request.duration` | The frontend's calls to the CMS |
+| `db.client.operation.duration` | Queries to the database |
+| `db.client.connection.count`, `db.client.connection.pending_requests` | The CMS's connections to the database |
+| `nodejs.eventloop.utilization`, `nodejs.eventloop.delay.p99` | How busy the process is |
+| `v8js.memory.heap.used` | Memory |
+
+Health checks and static files are left out, and only warnings and errors are
+sent as logs. What is removed first, as personal data, is in the root README.
+Dashboards and alerts are code in
+[Altinn/altinn-dashboards-grafana](https://github.com/Altinn/altinn-dashboards-grafana).
+
 ## Secrets
 
 The `ExternalSecret` in `platform.yaml` copies these from the Key Vault the

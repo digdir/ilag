@@ -21,7 +21,8 @@ COPY --from=build /repo/node_modules ./node_modules
 COPY --from=build /repo/src/shared ./src/shared
 COPY --from=build /repo/src/web/node_modules ./src/web/node_modules
 COPY --from=build /repo/src/web/dist ./src/web/dist
+COPY --from=build /repo/src/web/telemetry.ts ./src/web/telemetry.ts
 USER 10001:10001
 WORKDIR /app/src/web
 EXPOSE 4321
-CMD ["node", "dist/server/entry.mjs"]
+CMD ["node", "--import", "./telemetry.ts", "dist/server/entry.mjs"]

@@ -19,6 +19,9 @@ spec:
         app.kubernetes.io/name: ilag-web
       annotations:
         linkerd.io/inject: enabled
+        # The platform's OpenTelemetry operator sets the collector's address and
+        # the OTEL_* variables when the pod starts (syncroot/README.md).
+        instrumentation.opentelemetry.io/inject-sdk: monitoring/cluster
     spec:
       serviceAccountName: ilag-web
       enableServiceLinks: false
