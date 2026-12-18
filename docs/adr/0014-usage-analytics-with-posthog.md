@@ -1,6 +1,6 @@
 # ADR-0014: Usage analytics with PostHog, cookieless until the visitor accepts
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** NF-08, NF-09, NF-10
 - **Related:** the implementation in its own pull request
 

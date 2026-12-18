@@ -1,6 +1,6 @@
 # ADR-0008: Unit memberships with roles
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** FO-02, LO-02, LO-03, RO-01, RO-03, RO-06, TO-03, NF-07
 - **Related:** [ADR-0003](0003-imports-from-the-authoritative-source.md),
   [ADR-0005](0005-team-editors-use-the-admin-panel.md)

@@ -1,6 +1,6 @@
 # ADR-0007: Mandates as a versioned collection with approval
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** TO-04, TO-09, TO-10, TO-16, TO-17, LO-02, LO-03, LO-04
 - **Related:** [ADR-0005](0005-team-editors-use-the-admin-panel.md) (#57, Proposed), which this builds on;
   its implementation in #58

@@ -1,6 +1,6 @@
 # ADR-0010: Search with Payload's search plugin
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** FS-01, FO-03, AL-04, NF-09
 - **Related:** [ADR-0001](0001-login-and-sessions.md), the trial in #86
 

@@ -1,6 +1,6 @@
 # ADR-0013: Mandate drafts shown to readers when chosen
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** TO-19 (show a mandate draft to everyone when chosen,
   marked as a draft, and compare it side by side with the approved mandate),
   TO-16 and LO-04 (the mandate's status), TO-17 (every version kept), TO-04

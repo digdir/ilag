@@ -1,6 +1,6 @@
 # ADR-0004: Payload's SDK for reading the CMS
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18)
 - **Requirements:** TO-01, TO-02, TO-03, TO-05
 - **Related:** [ADR-0001](0001-login-and-sessions.md), #41
 

@@ -38,19 +38,19 @@ exploit a weakness that hasn't been fixed yet.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-login-and-sessions.md) | Login and sessions | Accepted |
-| [0002](0002-password-login-only-for-break-glass-accounts.md) | Password login only for break-glass accounts | Proposed |
+| [0002](0002-password-login-only-for-break-glass-accounts.md) | Password login only for break-glass accounts | Accepted |
 | [0003](0003-imports-from-the-authoritative-source.md) | Imports from the authoritative source | Accepted |
-| [0004](0004-payload-sdk-for-cms-reads.md) | Payload's SDK for reading the CMS | Proposed |
-| [0005](0005-team-editors-use-the-admin-panel.md) | People who edit a team's content use the admin panel | Proposed |
-| [0006](0006-team-type-wizard-in-the-cms.md) | The team type wizard's questions live in the CMS | Proposed |
-| [0007](0007-mandates-with-versions-and-approval.md) | Mandates as a versioned collection with approval | Proposed |
-| [0008](0008-unit-memberships-with-roles.md) | Unit memberships with roles | Proposed |
+| [0004](0004-payload-sdk-for-cms-reads.md) | Payload's SDK for reading the CMS | Accepted |
+| [0005](0005-team-editors-use-the-admin-panel.md) | People who edit a team's content use the admin panel | Accepted |
+| [0006](0006-team-type-wizard-in-the-cms.md) | The team type wizard's questions live in the CMS | Accepted |
+| [0007](0007-mandates-with-versions-and-approval.md) | Mandates as a versioned collection with approval | Accepted |
+| [0008](0008-unit-memberships-with-roles.md) | Unit memberships with roles | Accepted |
 | [0009](0009-automatic-concept-marking.md) | Concepts are explained automatically where they are used | Accepted |
-| [0010](0010-search-with-payloads-search-plugin.md) | Search with Payload's search plugin | Proposed |
+| [0010](0010-search-with-payloads-search-plugin.md) | Search with Payload's search plugin | Accepted |
 | [0011](0011-changes-in-ilag-as-markdown.md) | The changes in ilag are markdown files, written with each feature | Accepted |
-| [0012](0012-silent-login-with-entra-id.md) | Silent login with Entra ID | Proposed |
-| [0013](0013-mandate-drafts-shown-to-readers.md) | Mandate drafts shown to readers when chosen | Proposed |
-| [0014](0014-usage-analytics-with-posthog.md) | Usage analytics with PostHog, cookieless until the visitor accepts | Proposed |
+| [0012](0012-silent-login-with-entra-id.md) | Silent login with Entra ID | Accepted |
+| [0013](0013-mandate-drafts-shown-to-readers.md) | Mandate drafts shown to readers when chosen | Accepted |
+| [0014](0014-usage-analytics-with-posthog.md) | Usage analytics with PostHog, cookieless until the visitor accepts | Accepted |
 
 ## Template
 
