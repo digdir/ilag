@@ -52,6 +52,8 @@ const units = [
   unit(6, 'Kommunikasjon', 'department', 1, { code: 'KOM' }),
   unit(7, 'Tilsyn for universell utforming av IKT', 'authority', 1, { code: 'TUU' }),
   unit(8, 'Arrangement og produksjon', 'section', 6, { code: 'KAOP' }),
+  // A department under the tilsyn.
+  unit(10, 'Tilsyn', 'department', 7, { code: 'TUS' }),
 ]
 
 // Kari leads FEL, Silje is in FUT, Åse in the section under it, and Erik in
@@ -158,13 +160,27 @@ describe('organisation chart', () => {
     expect(within(divisions).queryByRole('link', { name: /Tilsyn for universell/ })).toBeNull()
   })
 
+  it('LO-01: shows each unit as its level, wherever it sits: a department as a department, a section as a section', async () => {
+    vi.stubGlobal('fetch', cms({ units, people }))
+
+    const page = await render()
+
+    const box = (name: string) => page.getByRole('link', { name }).classList
+    expect(box('FEL – Utvikling').contains('department')).toBe(true)
+    expect(box('FEL – Backend').contains('section')).toBe(true)
+    // Under the tilsyn, departments; under a department beside the director, sections.
+    expect(box('Tilsyn').contains('department')).toBe(true)
+    expect(box('Arrangement og produksjon').contains('section')).toBe(true)
+    expect(box('Arrangement og produksjon').contains('department')).toBe(false)
+  })
+
   it('LO-05: links each division, department and section to its unit page', async () => {
     vi.stubGlobal('fetch', cms({ units, people }))
 
     const page = await render()
 
     const hrefs = page.getAllByRole('link').map((link) => link.getAttribute('href'))
-    for (const id of [2, 3, 5, 6, 7, 8]) {
+    for (const id of [2, 3, 5, 6, 7, 8, 10]) {
       expect(hrefs).toContain(`/organisering/linjeorganisasjon/${id}`)
     }
   })
