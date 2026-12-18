@@ -4,7 +4,8 @@
   in #21 and #23.
 - **Requirements:** NF-02, NF-11, NF-12, NF-13
 - **Related:** [ADR-0002](0002-password-login-only-for-break-glass-accounts.md),
-  #21 (specification), #23 (implementation), #27
+  [ADR-0012](0012-silent-login-with-entra-id.md) (the login page tries Entra
+  ID silently first), #21 (specification), #23 (implementation), #27
 
 ## Context
 

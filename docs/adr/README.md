@@ -48,6 +48,7 @@ exploit a weakness that hasn't been fixed yet.
 | [0009](0009-automatic-concept-marking.md) | Concepts are explained automatically where they are used | Accepted |
 | [0010](0010-search-with-payloads-search-plugin.md) | Search with Payload's search plugin | Proposed |
 | [0011](0011-changes-in-ilag-as-markdown.md) | The changes in ilag are markdown files, written with each feature | Accepted |
+| [0012](0012-silent-login-with-entra-id.md) | Silent login with Entra ID | Proposed |
 
 ## Template
 
