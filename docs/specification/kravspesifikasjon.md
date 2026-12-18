@@ -233,7 +233,7 @@ Roller og RAMO skal gi et standardisert og lett tilgjengelig sett med rollebeskr
 | RO-05 | Systemet skal, i teamoversikten, vise hvilke medlemmer som har en gitt rolle i et team.                            | Må        |
 | RO-06 | Systemet skal la en teamleder registrere eller oppdatere hvilken rolle et medlem har i teamet.                     | Må        |
 | RO-07 | Systemet skal la administrator opprette nye roller ved behov. Fra start skal det ligge inne teamleder og teameier. | Må        |
-| RO-08 | Systemet skal la teameier og teamleder beskrive med fritekst hva et medlem bidrar med i teamet, utover rollene, som frontendutvikler, QA eller Security Champion. Feltet foreslår tekster som er brukt på andre medlemskap. | Kan       |
+| RO-08 | Systemet skal la teameier og teamleder beskrive med fritekst hva et medlem bidrar med i teamet, utover rollene, som frontendutvikler, QA eller Security Champion, og vise det ved medlemmet på teamets side. Feltet foreslår tekster som er brukt på andre medlemskap. | Kan       |
 
 ### 3.3 Veiviser/klassifisering
 Veiviseren fungerer som en navigator for etablering av nye team, og som et verktøy for pulsmåling og refleksjon i eksisterende team.
