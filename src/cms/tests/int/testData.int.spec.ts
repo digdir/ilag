@@ -8,8 +8,6 @@ import { testDataEndpoints, testDataRunFinished } from '@/seed/endpoints'
 import { withDependents, withNeeds } from '@/seed/parts'
 import { clearTestData, RECORDS_KEY, seedTestData } from '@/seed/seed'
 
-import { testUserGroups } from '../helpers/userGroups'
-
 // The test data in a test environment: who may add and remove it, what
 // removing it keeps, and when adding it refuses. The whole seed runs in
 // scripts/seed.ts and by hand; here the records it remembers are made up.
@@ -123,7 +121,7 @@ describe('Test data', () => {
   })
 
   it('adds a part with what it needs, and removes it with what needs it', () => {
-    expect(withNeeds(['teammedlemskap'])).toEqual(['brukergrupper', 'team', 'teammedlemskap', 'teamtyper', 'verktoy', 'enheter', 'lokasjoner', 'roller'])
+    expect(withNeeds(['teammedlemskap'])).toEqual(['team', 'teammedlemskap', 'teamtyper', 'verktoy', 'enheter', 'lokasjoner', 'roller'])
     expect(withNeeds(['begreper', 'forside'])).toEqual(['begreper', 'forside'])
     expect(withDependents(['lokasjoner'])).toEqual(['mandater', 'teammedlemskap', 'enheter', 'lokasjoner', 'tilbakemeldinger'])
     expect(withDependents(['verktoy'])).toEqual(['mandater', 'team', 'teammedlemskap', 'verktoy', 'tilbakemeldinger'])
@@ -137,9 +135,8 @@ describe('Test data', () => {
     const editedRole = await payload.create({ collection: 'roller', data: { name: `${prefix} Redigert` } })
     const joined = await person(1, location.code)
     const alone = await person(2, location.code)
-    const userGroups = await testUserGroups(payload)
     const team = (name: string, teamType: number) =>
-      payload.create({ collection: 'team', data: { name: `${prefix} ${name}`, teamType, userGroups } as RequiredDataFromCollectionSlug<'team'> })
+      payload.create({ collection: 'team', data: { name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'> })
     const withHandMember = await team('Med håndlagt medlem', usedType.id)
     const seededOnly = await team('Bare fra seed', unusedType.id)
     const membership = await payload.create({
