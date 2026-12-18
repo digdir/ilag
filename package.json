@@ -31,6 +31,7 @@
     "generate:types": "pnpm --filter cms generate:types",
     "migrate:create": "pnpm --filter cms migrate:create",
     "generate:theme": "pnpm --filter web generate:theme",
-    "make-admin": "pnpm --filter cms payload run scripts/make-admin.ts"
+    "make-admin": "pnpm --filter cms payload run scripts/make-admin.ts",
+    "import-mandates": "pnpm --filter cms exec tsx scripts/import-mandates.ts"
   }
 }
