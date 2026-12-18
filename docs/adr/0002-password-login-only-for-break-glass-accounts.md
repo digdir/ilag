@@ -55,11 +55,13 @@ configured. Payload's password login has no second factor.
 - Personal accounts that have a password today, including the first user,
   stop being able to use it, and log in with Entra ID.
 
-Still to agree:
+Agreed:
 
 - [x] (a) or (b). Decided 2026-12-18: (a).
-- [ ] How many break-glass accounts, who holds them, where the credentials are
-  kept, and who is told when one is used
+- [x] How many break-glass accounts, who holds them, where the credentials are
+  kept, and who is told when one is used. Decided 2026-12-18: one account,
+  used by the three administrators. Its password is kept in the key vault, and
+  operations is notified whenever it is taken out.
 
 ## Consequences
 
