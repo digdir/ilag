@@ -233,6 +233,7 @@ Roller og RAMO skal gi et standardisert og lett tilgjengelig sett med rollebeskr
 | RO-05 | Systemet skal, i teamoversikten, vise hvilke medlemmer som har en gitt rolle i et team.                            | Må        |
 | RO-06 | Systemet skal la en teamleder registrere eller oppdatere hvilken rolle et medlem har i teamet.                     | Må        |
 | RO-07 | Systemet skal la administrator opprette nye roller ved behov. Fra start skal det ligge inne teamleder og teameier. | Må        |
+| RO-08 | Systemet skal la teameier og teamleder beskrive med fritekst hva et medlem bidrar med i teamet, utover rollene, som frontendutvikler, QA eller Security Champion. Feltet foreslår tekster som er brukt på andre medlemskap. | Kan       |
 
 ### 3.3 Veiviser/klassifisering
 Veiviseren fungerer som en navigator for etablering av nye team, og som et verktøy for pulsmåling og refleksjon i eksisterende team.
@@ -499,7 +500,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Veiviserspørsmål** – et spørsmål i veiviseren for teamtype (jf. TK-03), med forklaring, punkter å vurdere og svar. Hvert svar leder til et nytt spørsmål, til en teamtype, eller avslutter veiviseren med svaret som råd. Ett spørsmål er startspørsmålet. Spørsmålene vedlikeholdes i ilag av en administrator.
 
-- **Teammedlemskap** – at en person er med i et team, og hvilke roller personen har i teamet. En person har høyst ett medlemskap per team, med én eller flere roller.
+- **Teammedlemskap** – at en person er med i et team, hvilke roller personen har i teamet, og, med fritekst, hva personen bidrar med i teamet (jf. RO-08). En person har høyst ett medlemskap per team, med én eller flere roller.
 
 - **Enhet** – gruppe i linjeorganisasjonen (direktorat/divisjon/stab/tilsyn/avdeling/seksjon). Øverst er direktoratet selv. Rett under direktoratet ligger divisjonene og tilsynene (f.eks. Tilsynet for universell utforming av IKT), med avdelinger og seksjoner under seg, og avdelinger som ligger rett under direktøren (f.eks. Kommunikasjon), med seksjoner under seg. En enhet hører til høyst én overordnet enhet og kan ha ingen, én eller flere underenheter. Navn, nivå og overordnet enhet hentes fra Digdirs autoritative kilde (jf. NF-07). Kilden skiller ikke tilsyn og avdelinger rett under direktøren fra divisjoner, så hvilke enheter det gjelder, er en innstilling i ilag. Lederen registreres foreløpig i ilag av en administrator eller HR, og det samme gjør en kort beskrivelse av hva enheten gjør, og markeringen av enheter som bistår og rådgir hele Digdir (jf. LO-06).
 
