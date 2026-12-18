@@ -133,6 +133,16 @@ describe('NF-08, NF-10: the layout', () => {
     expect(page.getByRole('button', { name: 'Måling av bruk' })).toBeTruthy()
   })
 
+  it('closes the panel for real: the popover is not itself a card, whose display would keep it on screen', async () => {
+    vi.stubEnv('POSTHOG_KEY', 'phc_test')
+
+    const page = await render()
+    const panel = page.getByRole('region', { name: 'Kan vi bruke informasjonskapsler?', hidden: true })
+
+    expect(panel.hasAttribute('popover')).toBe(true)
+    expect(panel.className).not.toMatch(/\bds-/)
+  })
+
   it('has none of it without a key', async () => {
     vi.stubEnv('POSTHOG_KEY', '')
 
