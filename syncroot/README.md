@@ -127,19 +127,18 @@ would take the frontend's pod out too, and with it the message to visitors.
 
 ## Telemetry
 
-The CMS and the frontend send traces, metrics and logs with OpenTelemetry, as
-`ilag-cms` and `ilag-web`. It is off until `OTEL_EXPORTER_OTLP_ENDPOINT` is
-set. Add it to `ilag-cms-config` and `ilag-web-config` in the overlay, with the
-address of the collector to use:
+The CMS and the frontend send traces, metrics and logs with OpenTelemetry to
+the platform's collector, as `ilag-cms` and `ilag-web`, after their
+`app.kubernetes.io/name` labels. The annotation
+`instrumentation.opentelemetry.io/inject-sdk` on each pod template has the
+platform's OpenTelemetry operator set the collector's address, gRPC and
+the `OTEL_*` variables when the pod starts; see «Observability» in DIS's
+Technical Overview. Without them, as on a developer machine, nothing is sent.
 
-```yaml
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector>:4318
-```
-
-They send over OTLP/HTTP, usually on port 4318. `OTEL_TRACES_EXPORTER`,
-`OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` set to `none` turns one of
-them off. An export that fails is written to the pod's log
-and doesn't affect ilag.
+`OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` or `OTEL_LOGS_EXPORTER` set to
+`none` in the container's `env` turns one of them off. An export that fails is
+written to the pod's log and doesn't affect ilag. The collector keeps only a
+sample of the traces, so count requests and errors with metrics.
 
 For a dashboard:
 
@@ -154,6 +153,8 @@ For a dashboard:
 
 Health checks and static files are left out, and only warnings and errors are
 sent as logs. What is removed first, as personal data, is in the root README.
+Dashboards and alerts are code in
+[Altinn/altinn-dashboards-grafana](https://github.com/Altinn/altinn-dashboards-grafana).
 
 ## Secrets
 

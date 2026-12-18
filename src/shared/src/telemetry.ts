@@ -12,7 +12,8 @@ import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics'
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { BatchSpanProcessor, type ReadableSpan, type SpanProcessor } from '@opentelemetry/sdk-trace'
 
-// With its extension: the frontend runs this file in Node as it is.
+// With their extensions: the frontend runs this file in Node as it is.
+import grpcExporters from './grpcExporters.cjs'
 import { redactAttributes, redactText } from './redact.ts'
 
 // Health checks and static files, which would drown out what people do.
@@ -47,8 +48,9 @@ export const redactLogs = (next: LogRecordProcessor): LogRecordProcessor => ({
 })
 
 /**
- * Sends traces, metrics and logs over OTLP/HTTP to OTEL_EXPORTER_OTLP_ENDPOINT,
- * and does nothing without it. OTEL_TRACES_EXPORTER, OTEL_METRICS_EXPORTER and
+ * Sends traces, metrics and logs to OTEL_EXPORTER_OTLP_ENDPOINT, over gRPC when
+ * OTEL_EXPORTER_OTLP_PROTOCOL is `grpc` and HTTP otherwise, and does nothing
+ * without it. OTEL_TRACES_EXPORTER, OTEL_METRICS_EXPORTER and
  * OTEL_LOGS_EXPORTER set to `none` turn one of them off.
  */
 export function startTelemetry({
@@ -59,23 +61,27 @@ export function startTelemetry({
   // Otherwise a wrong address or a collector that is down goes unnoticed.
   if (!env.OTEL_LOG_LEVEL) diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.ERROR)
 
+  const exporters =
+    env.OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc'
+      ? grpcExporters
+      : { OTLPLogExporter, OTLPMetricExporter, OTLPTraceExporter }
   const on = (signal: 'TRACES' | 'METRICS' | 'LOGS') => env[`OTEL_${signal}_EXPORTER`] !== 'none'
 
   // Built here, not by the SDK from the environment, to clean what is sent.
   const sdk = new NodeSDK({
     spanProcessors: on('TRACES')
-      ? [redactSpans, new BatchSpanProcessor({ exporter: new OTLPTraceExporter() })]
+      ? [redactSpans, new BatchSpanProcessor({ exporter: new exporters.OTLPTraceExporter() })]
       : [],
     metricReaders: on('METRICS')
       ? [
           new PeriodicExportingMetricReader({
-            exporter: new OTLPMetricExporter(),
+            exporter: new exporters.OTLPMetricExporter(),
             exportIntervalMillis: Number(env.OTEL_METRIC_EXPORT_INTERVAL) || 60_000,
           }),
         ]
       : [],
     logRecordProcessors: on('LOGS')
-      ? [redactLogs(new BatchLogRecordProcessor({ exporter: new OTLPLogExporter() }))]
+      ? [redactLogs(new BatchLogRecordProcessor({ exporter: new exporters.OTLPLogExporter() }))]
       : [],
     instrumentations: [
       new HttpInstrumentation({
