@@ -1,0 +1,78 @@
+---
+// Asks whether ilag may use cookies to measure use (NF-08, NF-10). It opens by
+// itself until the visitor has chosen, and from «Måling av bruk» in the footer.
+// Until they accept, and after they decline, use is counted without cookies
+// or identifiers.
+---
+
+<section class="ds-card" id="maling-av-bruk" popover="manual" aria-labelledby="maling-av-bruk-tittel">
+  <h2 class="ds-heading" data-size="xs" id="maling-av-bruk-tittel">Kan vi bruke informasjonskapsler?</h2>
+  <p class="ds-paragraph" data-size="sm">
+    Vi teller sidevisninger anonymt og uten informasjonskapsler for å forbedre ilag. Godtar du informasjonskapsler,
+    kan vi også se hvordan du beveger deg mellom sider over tid. Dataene lagres hos PostHog i EU. Du kan endre valget
+    når som helst under «Måling av bruk» nederst på siden.
+  </p>
+  <p class="ds-paragraph" data-size="sm" data-choice-status hidden></p>
+  <div class="choices">
+    <button class="ds-button" data-variant="primary" type="button" data-choice="ja">Godta</button>
+    <button class="ds-button" data-variant="primary" type="button" data-choice="nei">Avslå</button>
+  </div>
+</section>
+
+<script>
+  import { analyticsChoice, saveAnalyticsChoice, type AnalyticsChoice } from '../lib/analytics'
+
+  const STATUS: Record<AnalyticsChoice, string> = {
+    ja: 'Du har godtatt informasjonskapsler.',
+    nei: 'Du har avslått informasjonskapsler. Bruk telles fortsatt anonymt.',
+  }
+
+  const panel = document.querySelector<HTMLElement>('#maling-av-bruk')
+  if (panel) {
+    const status = panel.querySelector<HTMLElement>('[data-choice-status]')!
+
+    // Says what was chosen when the panel is opened again from the footer.
+    panel.addEventListener('beforetoggle', (event) => {
+      if ((event as ToggleEvent).newState !== 'open') return
+      const choice = analyticsChoice()
+      status.hidden = !choice
+      status.textContent = choice ? STATUS[choice] : ''
+    })
+
+    for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-choice]')) {
+      button.addEventListener('click', () => {
+        const choice = button.dataset.choice as AnalyticsChoice
+        if (choice !== analyticsChoice()) {
+          saveAnalyticsChoice(choice)
+          if (choice === 'ja') window.posthog?.opt_in_capturing()
+          else window.posthog?.opt_out_capturing()
+        }
+        panel.hidePopover()
+      })
+    }
+
+    if (!analyticsChoice()) panel.showPopover()
+  }
+</script>
+
+<style>
+  /* In a corner rather than in the middle, so the page can still be read. */
+  section[popover] {
+    inset: auto auto var(--ds-size-6) var(--ds-size-6);
+    margin: 0;
+    width: min(30rem, calc(100vw - 2 * var(--ds-size-6)));
+    box-shadow: var(--ds-shadow-md);
+  }
+
+  section[popover]:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2);
+  }
+</style>

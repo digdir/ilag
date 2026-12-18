@@ -11,9 +11,11 @@ interface Props {
   url: URL
   /** The page's title, so the report says what it is about. */
   title: string
+  /** Whether use is measured, so the visitor can change their choice (NF-10). */
+  analytics?: boolean
 }
 
-const { signedIn, url, title } = Astro.props
+const { signedIn, url, title, analytics = false } = Astro.props
 const page = url.pathname
 const pageTitle = title.replace(/ — ilag$/, '')
 const canReport = signedIn && page !== '/meld-fra'
@@ -46,6 +48,13 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
             {label}
           </a>
         ))
+    }
+    {
+      analytics && (
+        <button class="ds-link" data-size="sm" type="button" popovertarget="maling-av-bruk">
+          Måling av bruk
+        </button>
+      )
     }
   </div>
   {
