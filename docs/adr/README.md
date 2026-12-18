@@ -49,6 +49,7 @@ exploit a weakness that hasn't been fixed yet.
 | [0010](0010-search-with-payloads-search-plugin.md) | Search with Payload's search plugin | Proposed |
 | [0011](0011-changes-in-ilag-as-markdown.md) | The changes in ilag are markdown files, written with each feature | Accepted |
 | [0012](0012-silent-login-with-entra-id.md) | Silent login with Entra ID | Proposed |
+| [0013](0013-mandate-drafts-shown-to-readers.md) | Mandate drafts shown to readers when chosen | Proposed |
 
 ## Template
 

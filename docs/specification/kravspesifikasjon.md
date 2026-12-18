@@ -212,6 +212,7 @@ Teamoversikt skal gi en oversikt over alle team i Digdir, deres leveranser og gr
 | TO-16 | Systemet skal vise mandatets status (utkast, gjeldende eller utgått) og datoen det ble godkjent. Bare teameier kan godkjenne mandatet og gjøre det gjeldende.               | Må        |
 | TO-17 | Systemet skal ta vare på alle versjoner av et mandat, både utkast og godkjente versjoner.                                                                                  | Må        |
 | TO-18 | Systemet skal la teameier og teamleder registrere lenker til teamets egne ressurser, som kanaler i Slack, kodelager på GitHub og sider i Confluence, eventuelt med en type valgt fra en fast liste, og vise dem på teamets side. | Bør       |
+| TO-19 | Systemet skal la den som kan redigere mandatet, velge om utkastet skal vises for alle innloggede. Et utkast som vises, er tydelig merket som utkast. Er mandatet ikke godkjent, vises utkastet alene; finnes det et gjeldende mandat, vises det gjeldende, og leserne kan sammenligne det med utkastet til neste versjon side om side, felt for felt. Valget slås av når mandatet godkjennes, og gjelder også for enheter. | Bør       |
 
 ### 3.2 Roller og ansvar (RAMO)
 RAMO (Rolle, Ansvar, Myndighet og Oppgaver) er en strukturmodell som gir en tydelig beskrivelse av hva en rolle innebærer. Modellen bidrar til å avklare forventninger, redusere uklarheter og skape et bedre grunnlag for samarbeid og oppgaveløsning. Forkortelsene står for Rolle, Ansvar, Myndighet og Oppgaver.
@@ -413,7 +414,7 @@ Linjeorganisasjon skal gi alle ansatte en oppdatert oversikt over Digdirs enhete
 | LO-01 | Systemet skal vise et organisasjonskart over Digdirs linjeorganisasjon med divisjoner, avdelinger og seksjoner.              | Må        |
 | LO-02 | Systemet skal ha en side per enhet som viser mandat, leder med kontaktinformasjon, ansatte og underenheter.                  | Må        |
 | LO-03 | Systemet skal la enhetsleder redigere mandat og øvrig innhold for egen enhet.                                                | Må        |
-| LO-04 | Systemet skal vise status for enhetens mandat (utkast, gjeldende eller utgått), og om det er komplett (jf. TO-10).           | Bør       |
+| LO-04 | Systemet skal vise status for enhetens mandat (utkast, gjeldende eller utgått), og om det er komplett (jf. TO-10). Et utkast vises for alle når det er valgt, som for team (jf. TO-19). | Bør       |
 | LO-05 | Systemet skal la brukeren navigere fra organisasjonskartet til enhetssider og videre til teamene som er knyttet til enheten. | Bør       |
 | LO-06 | Systemet skal markere enheter som bistår og rådgir hele Digdir, ikke bare egen divisjon.                                     | Kan       |
 | LO-07 | Systemet skal ha en egen side for direktøren med presentasjon, direktørens ansvar og lenker til aktuelle opptak og nyheter.  | Bør       |
@@ -516,7 +517,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Begrep** – definert begrep fra begrepsapparatet, med navn, definisjon, andre former (som bøyningsformer) og om begrepet skal forklares automatisk der det brukes (BG-06), med mulig lenke til kilden, som en ekstern begrepskatalog (data.norge.no), og egne metadata utover beskrivelsen
 
-- **Mandat** – hvorfor et team eller en enhet finnes, hva det skal oppnå og hva som forventes, i de fire faste feltene fra mandatmalen (jf. Vedlegg 3), skrevet i markdown. Et mandat hører til ett team eller én enhet, og et team eller en enhet har høyst ett mandat. Enheter deler ikke mandat; enheter som har et felles mandat, får hvert sitt. Mandatet har status utkast, gjeldende eller utgått, og datoen det ble godkjent. En godkjent versjon er gjeldende til en ny versjon godkjennes; da er den utgått, fra datoen den ble erstattet. Alle versjoner tas vare på, også utkast (jf. TO-16, TO-17).
+- **Mandat** – hvorfor et team eller en enhet finnes, hva det skal oppnå og hva som forventes, i de fire faste feltene fra mandatmalen (jf. Vedlegg 3), skrevet i markdown. Et mandat hører til ett team eller én enhet, og et team eller en enhet har høyst ett mandat. Enheter deler ikke mandat; enheter som har et felles mandat, får hvert sitt. Mandatet har status utkast, gjeldende eller utgått, og datoen det ble godkjent. En godkjent versjon er gjeldende til en ny versjon godkjennes; da er den utgått, fra datoen den ble erstattet. Alle versjoner tas vare på, også utkast (jf. TO-16, TO-17). Et utkast vises bare for dem som kan redigere mandatet, med mindre de velger å vise det for alle innloggede; da vises det merket som utkast, og ved siden av det gjeldende mandatet når det finnes (jf. TO-19).
 
 - **Innhold** – tekstinnhold av en definert type knyttet til team eller prosjekt, f.eks. strategi
 

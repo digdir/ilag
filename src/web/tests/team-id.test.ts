@@ -1,22 +1,23 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { within } from '@testing-library/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Team from '../src/pages/organisering/team/[id].astro'
 import { concepts, teammandat } from './concepts'
 import { cookie, json, nettverk, skjemabygger } from './teams'
 import { backLink, trail } from './breadcrumbs'
-import { approvedMandate, joined } from './mandates'
+import { approvedMandate, draftVersion, joined, withVersions } from './mandates'
 import { parse } from './dom'
 
 // The mandate section, from its heading to the end of the section.
 const mandateSection = (html: string) => html.match(/id="mandat"[\s\S]*?<\/section>/)?.[0] ?? ''
 
-const render = async (id: string, locals: App.Locals = {}) => {
+const render = async (id: string, locals: App.Locals = {}, search = '') => {
   const container = await AstroContainer.create()
   return container.renderToResponse(Team, {
     params: { id },
     locals,
-    request: new Request(`http://localhost/organisering/team/${id}`, { headers: { cookie } }),
+    request: new Request(`http://localhost/organisering/team/${id}${search}`, { headers: { cookie } }),
   })
 }
 
@@ -254,8 +255,11 @@ describe('team page', () => {
   })
 
   it('TO-10: says the mandate is incomplete, and which fields are missing', async () => {
-    const incomplete = approvedMandate({ status: 'draft', _status: 'draft', approvedAt: null, outcomes: null, collaboration: '  ' })
-    vi.stubGlobal('fetch', vi.fn(async () => json({ ...skjemabygger, mandate: joined(incomplete) })))
+    // A mandate that has never been approved: the join brings it to an
+    // editor, and the draft comes from the versions.
+    const incomplete = { status: 'draft', _status: 'draft', approvedAt: null, outcomes: null, collaboration: '  ', publishDraft: false }
+    const team = json({ ...skjemabygger, mandate: joined(approvedMandate(incomplete)) })
+    vi.stubGlobal('fetch', vi.fn(withVersions(() => team, draftVersion(incomplete))))
 
     const mandate = mandateSection(await (await render('7')).text())
 
@@ -273,6 +277,97 @@ describe('team page', () => {
 
     vi.stubGlobal('fetch', vi.fn(async () => json(nettverk)))
     expect(mandateSection(await (await render('8')).text())).toContain('Mandat ikke registrert.')
+  })
+
+  describe('TO-19: a draft of the mandate', () => {
+    // The mandate section as a visitor finds it.
+    const section = (html: string) => parse(html).getByRole('region', { name: 'Mandat' })
+
+    it('asks the CMS for the latest version of the team\'s mandate, as the visitor', async () => {
+      const fetchMock = vi.fn(withVersions(() => json(skjemabygger)))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await render('7')
+
+      const calls = fetchMock.mock.calls as unknown as [string, RequestInit?][]
+      const [url, init] = calls.find(([u]) => new URL(u).pathname === '/api/mandater/versions')!
+      const params = new URL(url).searchParams
+      expect(params.get('where[version.team][equals]')).toBe('7')
+      expect(params.get('where[latest][equals]')).toBe('true')
+      expect(params.get('where[version._status][equals]')).toBe('draft')
+      expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
+    })
+
+    it('shows a draft on its own, clearly marked, when nothing is approved', async () => {
+      vi.stubGlobal('fetch', vi.fn(withVersions(() => json({ ...skjemabygger, mandate: joined() }), draftVersion())))
+
+      const mandate = within(section(await (await render('7')).text()))
+
+      expect(mandate.getByText('Utkast')).toBeTruthy()
+      expect(mandate.getByText('Ikke godkjent ennå. Sist endret 10. desember 2026.')).toBeTruthy()
+      expect(mandate.getByText('Dette er et utkast. Mandatet er ikke godkjent ennå, og kan bli endret.')).toBeTruthy()
+      expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
+      expect(mandate.queryByText('Gjeldende')).toBeNull()
+      expect(mandate.queryByText('Mandat ikke registrert.')).toBeNull()
+    })
+
+    it('tells an editor when only those who edit the mandate see the draft', async () => {
+      const team = json({ ...skjemabygger, mandate: joined() })
+      vi.stubGlobal('fetch', vi.fn(withVersions(() => team, draftVersion({ publishDraft: false }))))
+
+      const mandate = within(section(await (await render('7')).text()))
+
+      expect(
+        mandate.getByText('Ikke godkjent ennå. Bare de som kan redigere mandatet, ser det. Sist endret 10. desember 2026.'),
+      ).toBeTruthy()
+    })
+
+    it('shows the approved mandate, with a link to compare it with the draft of the next version', async () => {
+      const team = json({ ...skjemabygger, mandate: joined(approvedMandate()) })
+      vi.stubGlobal('fetch', vi.fn(withVersions(() => team, draftVersion())))
+
+      const mandate = within(section(await (await render('7')).text()))
+
+      expect(mandate.getByText('Gjeldende')).toBeTruthy()
+      expect(mandate.getByText(/Det finnes et utkast til neste versjon av mandatet, sist endret 10\. desember 2026\./)).toBeTruthy()
+      const link = mandate.getByRole('link', { name: 'Sammenlign utkastet med gjeldende mandat' })
+      expect(link.getAttribute('href')).toBe('/organisering/team/7?mandat=sammenlign#mandat')
+      // The draft itself only in the comparison.
+      expect(mandate.queryByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeNull()
+    })
+
+    it('compares the approved mandate and the draft side by side, field by field, across the page', async () => {
+      const team = json({ ...skjemabygger, mandate: joined(approvedMandate()) })
+      vi.stubGlobal('fetch', vi.fn(withVersions(() => team, draftVersion())))
+
+      const html = await (await render('7', {}, '?mandat=sammenlign')).text()
+      const mandate = within(section(html))
+
+      // The approved text and the draft's, each labelled.
+      expect(mandate.getByText(/Det er vanskelig å lage/)).toBeTruthy()
+      expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
+      expect(mandate.getAllByText('Gjeldende', { selector: 'p' })).toHaveLength(4)
+      expect(mandate.getAllByText('Utkast', { selector: 'p' })).toHaveLength(4)
+      // Only the first field changed.
+      expect(mandate.getAllByText('Uendret')).toHaveLength(3)
+      expect(mandate.getByRole('link', { name: 'Lukk sammenligningen' }).getAttribute('href')).toBe(
+        '/organisering/team/7#mandat',
+      )
+      // Above the columns, not in one of them.
+      const { container } = parse(html)
+      expect(container.querySelector('.columns #mandat')).toBeNull()
+      expect(container.querySelectorAll('#mandat')).toHaveLength(1)
+    })
+
+    it('shows the approved mandate as usual when there is no draft to compare with', async () => {
+      vi.stubGlobal('fetch', vi.fn(withVersions(() => json({ ...skjemabygger, mandate: joined(approvedMandate()) }))))
+
+      const mandate = within(section(await (await render('7', {}, '?mandat=sammenlign')).text()))
+
+      expect(mandate.queryByRole('link', { name: 'Lukk sammenligningen' })).toBeNull()
+      expect(mandate.queryByText(/Det finnes et utkast/)).toBeNull()
+      expect(mandate.getByText('Gjeldende')).toBeTruthy()
+    })
   })
 
   it('BG-06: explains a concept in the description in a popover, read once as the visitor', async () => {

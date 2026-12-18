@@ -1,0 +1,157 @@
+---
+import type { MandateDraftView, MandateView } from '../types/mandate'
+import Markdown from './Markdown.astro'
+import MandateStatus from './MandateStatus.astro'
+import Tag from './Tag.astro'
+
+interface Props {
+  /** The approved mandate. */
+  current: MandateView
+  /** The draft of the next version. */
+  draft: MandateDraftView
+  /** The level of the fields' headings. */
+  headingLevel: 3 | 4
+  /** The page without the comparison. */
+  closeHref: string
+}
+
+const { current, draft, headingLevel, closeHref } = Astro.props
+const Heading = `h${headingLevel}` as const
+
+// Field by field, so each row compares the same field (TO-19).
+const rows = current.fields.map((field, i) => {
+  const next = draft.fields[i]!
+  return { label: field.label, current: field.text, draft: next.text, unchanged: field.text === next.text }
+})
+---
+
+<!--
+  The approved mandate and the draft of the next version side by side, field
+  by field, so readers can see what would change (TO-19). Below each other on
+  narrow screens, each with its own label.
+-->
+<div class="comparison">
+  <div class="intro">
+    <p class="ds-paragraph">Gjeldende mandat til venstre, utkastet til neste versjon til høyre.</p>
+    <a class="ds-link" href={closeHref}>Lukk sammenligningen</a>
+  </div>
+  <div class="pair heads">
+    <MandateStatus mandate={current} />
+    <MandateStatus mandate={draft} />
+  </div>
+  {
+    rows.map((row) => (
+      <div class="row">
+        <Heading class="ds-heading" data-size="2xs">
+          {row.label}
+        </Heading>
+        <div class="pair">
+          <div class="cell">
+            <p class="ds-paragraph label" data-size="sm">
+              Gjeldende
+            </p>
+            {row.current ? <Markdown text={row.current} /> : <p class="ds-paragraph empty">Ikke registrert</p>}
+          </div>
+          <div class="cell draft">
+            <p class="ds-paragraph label" data-size="sm">
+              Utkast
+            </p>
+            {row.unchanged && (
+              <p class="unchanged">
+                <Tag color="neutral">Uendret</Tag>
+              </p>
+            )}
+            {row.draft ? <Markdown text={row.draft} /> : <p class="ds-paragraph empty">Ikke registrert</p>}
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .comparison {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+    container-type: inline-size;
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-size-2) var(--ds-size-4);
+  }
+
+  .intro p {
+    margin: 0;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+
+  /* Side by side where there is room, below each other otherwise. */
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-size-4);
+  }
+
+  @container (min-width: 40rem) {
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .heads {
+    display: none;
+  }
+
+  @container (min-width: 40rem) {
+    .heads {
+      display: grid;
+    }
+
+    /* The heads above say which is which; screen readers still get the labels. */
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+    padding: var(--ds-size-3) var(--ds-size-4);
+    border-radius: var(--ds-border-radius-md);
+    background: var(--ds-color-neutral-surface-tinted);
+  }
+
+  .cell.draft {
+    background: var(--ds-color-warning-surface-tinted);
+  }
+
+  .label {
+    margin: 0;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .unchanged {
+    margin: 0;
+  }
+
+  .empty {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
+  }
+</style>
