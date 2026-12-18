@@ -75,6 +75,25 @@ describe('team overview', () => {
     expect(html).toMatch(/id="team-tom" hidden[^>]*>\s*Ingen team passer søket\./)
   })
 
+  it('TO-15: has a filter per user group, in the styringsfundament\'s order, marking each card for its groups', async () => {
+    vi.stubGlobal('fetch', cms([skjemabygger, nettverk]))
+
+    const html = await render()
+
+    expect(html).toContain('Brukergruppe</legend>')
+    expect(html).toContain('data-count-suffix="for"')
+    const chips = [...html.matchAll(/name="team-brukergruppe" value="([a-z-]+)"[^>]*>\s*([^<]+?)\s*</g)].map((m) => [m[1], m[2]])
+    expect(chips).toEqual([
+      ['offentleg-sektor', 'Offentleg sektor'],
+      ['innbyggarar', 'Innbyggarar'],
+      ['naeringslivet', 'Næringslivet'],
+      ['frivillig-sektor', 'Frivillig sektor'],
+      ['interne', 'Interne'],
+    ])
+    expect(html).toContain('data-filter-type="1" data-filter-brukergruppe="naeringslivet innbyggarar"')
+    expect(html).toContain('data-filter-type="5" data-filter-brukergruppe="interne"')
+  })
+
   it('says so when there are no teams', async () => {
     vi.stubGlobal('fetch', cms([]))
 

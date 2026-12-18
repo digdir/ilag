@@ -47,7 +47,7 @@ const person = (n: number) =>
 const team = (name: string) =>
   payload.create({
     collection: 'team',
-    data: { name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+    data: { userGroups: ['interne' as const], name: `${prefix} ${name}`, teamType } as RequiredDataFromCollectionSlug<'team'>,
   })
 
 const join = (t: Team, p: Person, roles: Role[]) =>
@@ -227,7 +227,7 @@ describe('Team editors', () => {
     await expect(
       payload.create({
         collection: 'team',
-        data: { name: `${prefix} Nytt`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+        data: { userGroups: ['interne' as const], name: `${prefix} Nytt`, teamType } as RequiredDataFromCollectionSlug<'team'>,
         ...as(ownerUser),
       }),
     ).rejects.toThrow()

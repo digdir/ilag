@@ -12,6 +12,8 @@ export const skjemabygger = {
   name: 'Team Skjemabygger',
   description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
   teamType: { id: 1, name: 'Produktteam' },
+  // In the order they were chosen, not the styringsfundament's.
+  userGroups: ['naeringslivet', 'innbyggarar'],
   tools: [
     { id: 4, name: 'OKR', toolType: 'metode' },
     { id: 1, name: 'Figma', toolType: 'verktoy' },
@@ -40,6 +42,7 @@ export const nettverk = {
   name: 'Fagnettverk for universell utforming',
   description: null,
   teamType: { id: 5, name: 'Fagnettverk' },
+  userGroups: ['interne'],
   members: { docs: [] },
 }
 

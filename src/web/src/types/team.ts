@@ -22,6 +22,9 @@ export type Member = {
   units: string[]
 }
 
+/** A user group a team delivers to (TO-14), by its stored value. */
+export type UserGroup = Team['userGroups'][number]
+
 export type TeamWithMembers = Omit<Team, 'members' | 'teamType' | 'tools' | 'mandate'> & {
   teamType: TeamType | null
   members: Member[]

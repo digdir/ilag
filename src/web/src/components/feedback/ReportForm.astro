@@ -26,7 +26,7 @@ const { action, dialogId, intro } = Astro.props
   // The fields' own messages under them, instead of the browser's.
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-report-form]')) {
     const show = (input: Element, on: boolean) => {
-      const message = input.closest('ds-field')?.querySelector<HTMLElement>('.ds-validation-message')
+      const message = input.closest('ds-field, fieldset')?.querySelector<HTMLElement>('.ds-validation-message')
       if (message) message.hidden = !on
     }
     form.addEventListener(

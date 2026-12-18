@@ -595,7 +595,8 @@ export const tools = [
   },
 ] as const
 
-// Team types by name, members by employeeNumber with their roles by name,
+// Team types by name, the user groups the team delivers to (TO-14),
+// members by employeeNumber with their roles by name,
 // following the roles recommended for each team type (RO-03), and the tools
 // the team uses by name (VK-06), and links to the team's own resources (TO-18):
 // made-up names, at the front pages of the services they would be on.
@@ -603,6 +604,7 @@ export const teams = [
   {
     name: 'Team Skjemabygger',
     teamType: 'Produktteam',
+    userGroups: ['offentleg-sektor', 'innbyggarar'],
     description: 'Utvikler og forvalter verktøyet for å lage digitale skjema.',
     tools: ['Teammandat', 'OKR', 'DevOps', 'Figma'],
     links: [
@@ -626,6 +628,7 @@ export const teams = [
   {
     name: 'Team Innlogging',
     teamType: 'Leveranseteam',
+    userGroups: ['offentleg-sektor', 'innbyggarar', 'naeringslivet'],
     description: 'Leverer innloggingsløsningen til offentlige tjenester.',
     tools: ['Teammandat', 'Teamkontrakt', 'Retrospektiv'],
     links: [
@@ -648,6 +651,7 @@ export const teams = [
   {
     name: 'Prosjekt Nytt intranett',
     teamType: 'Prosjektteam',
+    userGroups: ['interne'],
     description: 'Erstatter dagens intranett innen utgangen av 2027.',
     tools: ['Prosjektmandat', 'Prosjektveiviseren'],
     links: [
@@ -668,6 +672,7 @@ export const teams = [
   {
     name: 'Støtteteam Arbeidsflate',
     teamType: 'Støtteteam',
+    userGroups: ['interne'],
     description: 'Gir de andre teamene felles verktøy og arbeidsflater.',
     tools: [],
     links: [
@@ -685,6 +690,7 @@ export const teams = [
   {
     name: 'Fagnettverk for universell utforming',
     teamType: 'Fagnettverk',
+    userGroups: ['interne'],
     description: 'Deler kunnskap om universell utforming på tvers av divisjonene.',
     tools: [],
     links: [
@@ -968,6 +974,7 @@ export const feedback = [
       lead: '1016',
       members: ['1012', '1017'],
       teamType: 'Produktteam',
+      userGroups: ['offentleg-sektor'],
       description: 'Skal gjøre det enklere å dele data mellom offentlige virksomheter.',
     },
   },

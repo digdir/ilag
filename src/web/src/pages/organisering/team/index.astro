@@ -7,18 +7,25 @@ import Layout from '../../../layouts/Layout.astro'
 import { getPageTexts } from '../../../lib/cms/pageTexts'
 import { getTeams } from '../../../lib/cms/teams'
 import { getTeamTypes } from '../../../lib/cms/teamTypes'
+import { userGroupOptions } from '../../../lib/userGroups'
 
 const cookie = Astro.request.headers.get('cookie')
 const [teams, types, texts] = await Promise.all([getTeams(cookie), getTeamTypes(cookie), getPageTexts(cookie)])
 
-// Search by name and description and filter by type (TO-05), like the prototype's
-// «2 team av typen produktteam».
+// Search by name and description and filter by type (TO-05) and user group
+// (TO-15), like the prototype's «2 team av typen produktteam».
 const chips = [
   {
     key: 'type',
     legend: 'Teamtype',
     options: types.map((type) => ({ value: String(type.id), label: type.name })),
     countSuffix: 'av typen',
+  },
+  {
+    key: 'brukergruppe',
+    legend: 'Brukergruppe',
+    options: userGroupOptions,
+    countSuffix: 'for',
   },
 ]
 ---
@@ -42,7 +49,11 @@ const chips = [
           />
           <ul class="teams" id="team">
             {teams.map((team) => (
-              <li data-search={[team.name, team.description].filter(Boolean).join(' ').toLowerCase()} data-filter-type={team.teamType?.id}>
+              <li
+                data-search={[team.name, team.description].filter(Boolean).join(' ').toLowerCase()}
+                data-filter-type={team.teamType?.id}
+                data-filter-brukergruppe={team.userGroups.join(' ')}
+              >
                 <TeamCard team={team} />
               </li>
             ))}

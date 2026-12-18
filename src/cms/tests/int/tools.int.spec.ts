@@ -119,7 +119,7 @@ describe('Tools', () => {
   it('VK-06: shows the admin panel which teams use a tool', async () => {
     const team = await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Team`, teamType: projectTeam.id, tools: [tool.id] } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: ['interne' as const], name: `${prefix} Team`, teamType: projectTeam.id, tools: [tool.id] } as RequiredDataFromCollectionSlug<'team'>,
     })
 
     const found = await payload.findByID({ collection: 'verktoy', id: tool.id, depth: 0 })

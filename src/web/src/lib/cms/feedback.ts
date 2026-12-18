@@ -1,9 +1,20 @@
 import { authHeaders, sdk, type Feedback, type Tool } from '@ilag/shared'
 
+import type { UserGroup } from '../../types/team'
+
 type NewFeedback = Pick<Feedback, 'category' | 'text' | 'page' | 'contactMe'> & { team?: number; unit?: number }
 
 /** A team to create, as the form on Teamoversikt describes it (TB-07). */
-export type NewTeam = { name: string; owner: number; lead?: number; members: number[]; teamType?: number; description?: string }
+export type NewTeam = {
+  name: string
+  owner: number
+  lead?: number
+  members: number[]
+  teamType?: number
+  /** At least one (TO-14). */
+  userGroups: UserGroup[]
+  description?: string
+}
 
 /**
  * Reports a new team (TB-07) as the visitor. The CMS gives it to the

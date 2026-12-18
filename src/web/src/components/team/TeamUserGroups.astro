@@ -1,0 +1,40 @@
+---
+import { USER_GROUP_LABELS } from '../../lib/userGroups'
+import type { UserGroup } from '../../types/team'
+import Tag from '../Tag.astro'
+
+interface Props {
+  userGroups: UserGroup[]
+}
+
+const { userGroups } = Astro.props
+// In the styringsfundament's order, whatever order they were chosen in.
+const shown = (Object.keys(USER_GROUP_LABELS) as UserGroup[]).filter((group) => userGroups.includes(group))
+---
+
+<!-- The user groups the team delivers to (TO-14), from the styringsfundament. -->
+{
+  shown.length ? (
+    <ul class="tags">
+      {shown.map((group) => (
+        <li>
+          <Tag>{USER_GROUP_LABELS[group]}</Tag>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="ds-paragraph">Brukergrupper ikke registrert.</p>
+  )
+}
+<a class="ds-link" href="/styring/styringsfundament#brukarar">Om brukergruppene i styringsfundamentet</a>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

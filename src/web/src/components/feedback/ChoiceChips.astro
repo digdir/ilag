@@ -4,34 +4,69 @@ interface Props {
   /** The form posts the chosen value under this name, or an empty one for «Vet ikke». */
   name: string
   options: { value: string | number; label: string }[]
+  /** Pick any number, with no «Vet ikke», each posted under `name`. */
+  multiple?: boolean
+  /** With `multiple`: at least one must be chosen. */
+  required?: boolean
+  /** Shown under the chips when none is chosen and one must be. */
+  validation?: string
 }
 
-const { legend, name, options } = Astro.props
+const { legend, name, options, multiple = false, required = false, validation } = Astro.props
 ---
 
-<!-- Pick one, or «Vet ikke», which is chosen at first. -->
-<fieldset class="ds-fieldset">
-  <legend class="ds-label">{legend}</legend>
+<!-- Pick one, or «Vet ikke», which is chosen at first. With `multiple`, pick any number. -->
+<fieldset class="ds-fieldset" data-choice-chips={multiple && required ? 'required' : undefined}>
+  <legend class="ds-label">{legend}{required && <span class="required"> (må fylles ut)</span>}</legend>
   <div class="chips" data-size="sm">
     {
-      [{ value: '', label: 'Vet ikke' }, ...options].map((option) => (
-        <label class="ds-chip">
-          <input class="ds-input" type="radio" name={name} value={option.value} checked={option.value === ''} />
-          {option.label}
-        </label>
-      ))
+      multiple
+        ? options.map((option) => (
+            <label class="ds-chip">
+              <input class="ds-input" type="checkbox" {name} value={option.value} {required} />
+              {option.label}
+            </label>
+          ))
+        : [{ value: '', label: 'Vet ikke' }, ...options].map((option) => (
+            <label class="ds-chip">
+              <input class="ds-input" type="radio" {name} value={option.value} checked={option.value === ''} />
+              {option.label}
+            </label>
+          ))
     }
   </div>
+  {validation && <p class="ds-validation-message" data-field="validation" hidden>{validation}</p>}
 </fieldset>
 
+<script>
+  // The browser can't require one of a group of checkboxes, so each is
+  // required until one is chosen.
+  for (const fieldset of document.querySelectorAll<HTMLFieldSetElement>('fieldset[data-choice-chips=required]')) {
+    const boxes = [...fieldset.querySelectorAll<HTMLInputElement>('input[type=checkbox]')]
+    fieldset.addEventListener('change', () => {
+      const none = !boxes.some((box) => box.checked)
+      for (const box of boxes) box.required = none
+    })
+  }
+</script>
+
 <style>
+  .required {
+    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .ds-validation-message[hidden] {
+    display: none;
+  }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ds-size-2);
   }
 
-  /* Outlined and without the radio circle: the chosen one still has its colour.
+  /* Outlined and without the radio circle or checkbox: the chosen one still has its colour.
      The input stays for the keyboard and screen readers, just out of sight. */
   .ds-chip {
     --dsc-chip-background: var(--ds-color-neutral-background-default);

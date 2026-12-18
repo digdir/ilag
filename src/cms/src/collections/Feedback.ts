@@ -1,4 +1,5 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
+import { select } from 'payload/shared'
 
 import { adminOnly } from '../access/fields'
 import { isEditor } from '../access/isEditor'
@@ -7,6 +8,7 @@ import { isSignedIn } from '../access/isSignedIn'
 import { editableTeamIds } from '../access/teamEditor'
 import { unitIdsLedBy } from '../access/unitLeader'
 import { validHttpUrl } from '../utils/links'
+import { USER_GROUPS } from './Teams'
 import { TOOL_TYPES } from './Tools'
 import { collectionGroups } from './groups'
 
@@ -175,6 +177,16 @@ export const Feedback: CollectionConfig = {
           label: 'Teamtype',
           type: 'relationship',
           relationTo: 'teamtyper',
+        },
+        {
+          // Required when it is sent (TO-14), not after: reports sent before
+          // the field existed can still be given a status.
+          name: 'userGroups',
+          label: 'Brukergrupper',
+          type: 'select',
+          options: [...USER_GROUPS],
+          hasMany: true,
+          validate: (value, options) => select(value, { ...options, required: options.operation === 'create' }),
         },
         {
           name: 'description',

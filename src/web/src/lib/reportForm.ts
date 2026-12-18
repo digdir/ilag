@@ -13,6 +13,8 @@ export type ReportFields = {
   text: (field: string) => string
   /** The IDs posted under a field, such as the people picked or a chosen type. */
   ids: (field: string) => number[]
+  /** Every value posted under a field, such as the chips picked. */
+  texts: (field: string) => string[]
 }
 
 export type ReportResult = { redirect: string; status: 302 | 303 } | { error: string; status: number }
@@ -31,6 +33,7 @@ export async function receiveReport(
   const fields: ReportFields = {
     text: (field) => String(form.get(field) ?? '').trim(),
     ids: (field) => form.getAll(field).flatMap((value) => (/^\d+$/.test(String(value)) ? [Number(value)] : [])),
+    texts: (field) => form.getAll(field).map(String),
   }
   try {
     const missing = await send(fields)

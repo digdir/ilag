@@ -88,7 +88,7 @@ const newTeam = async (n: string) => {
   const teamType = await payload.find({ collection: 'teamtyper', where: { name: { like: prefix } }, limit: 1 })
   return payload.create({
     collection: 'team',
-    data: { name: `${prefix} Team ${n}`, teamType: teamType.docs[0].id } as RequiredDataFromCollectionSlug<'team'>,
+    data: { userGroups: ['interne' as const], name: `${prefix} Team ${n}`, teamType: teamType.docs[0].id } as RequiredDataFromCollectionSlug<'team'>,
   })
 }
 

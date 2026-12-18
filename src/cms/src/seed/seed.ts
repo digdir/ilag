@@ -321,7 +321,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
     }
   }
 
-  for (const { members, teamType, tools, links, ...team } of want('team') ? data.teams : []) {
+  for (const { members, teamType, userGroups, tools, links, ...team } of want('team') ? data.teams : []) {
     let teamId = await findId(payload, 'team', { name: { equals: team.name } })
     if (!teamId) {
       teamId = (
@@ -330,19 +330,29 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
           data: {
             ...team,
             teamType: teamTypeIds.get(teamType)!,
+            userGroups: [...userGroups],
             tools: tools.map((name) => toolIds.get(name)!),
             links: [...links],
           } as RequiredDataFromCollectionSlug<'team'>,
         })
       ).id
       count('team', teamId)
-    } else if (!inTestEnvironment && links.length) {
-      // A database seeded before teams had links gets them; links a team
-      // already has are kept.
-      const existing = await payload.findByID({ collection: 'team', id: teamId, depth: 0, select: { links: true } })
-      if (!existing.links?.length) {
-        await payload.update({ collection: 'team', id: teamId, data: { links: [...links] } })
-        log(`Added links to ${team.name}`)
+    } else if (!inTestEnvironment) {
+      // A database seeded before teams had links or user groups gets them;
+      // what a team already has is kept.
+      const existing = await payload.findByID({
+        collection: 'team',
+        id: teamId,
+        depth: 0,
+        select: { links: true, userGroups: true },
+      })
+      const added = {
+        ...(!existing.links?.length && links.length && { links: [...links] }),
+        ...(!existing.userGroups?.length && { userGroups: [...userGroups] }),
+      }
+      if (Object.keys(added).length) {
+        await payload.update({ collection: 'team', id: teamId, data: added })
+        log(`Added ${Object.keys(added).join(' and ')} to ${team.name}`)
       }
     }
     for (const member of want('teammedlemskap') ? members : []) {
@@ -427,6 +437,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
             lead: personIds.get(item.newTeam.lead),
             members: item.newTeam.members.map((person) => personIds.get(person)!),
             teamType: await findId(payload, 'teamtyper', { name: { equals: item.newTeam.teamType } }),
+            userGroups: [...item.newTeam.userGroups],
           }
         : undefined
     const newTool =

@@ -49,11 +49,11 @@ const fixtures: Record<SearchedCollection, () => Promise<{ id: number }[]>> = {
   team: async () => [
     await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Aktivt team`, teamType } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: ['interne' as const], name: `${prefix} Aktivt team`, teamType } as RequiredDataFromCollectionSlug<'team'>,
     }),
     await payload.create({
       collection: 'team',
-      data: { name: `${prefix} Nedlagt team`, teamType, active: false } as RequiredDataFromCollectionSlug<'team'>,
+      data: { userGroups: ['interne' as const], name: `${prefix} Nedlagt team`, teamType, active: false } as RequiredDataFromCollectionSlug<'team'>,
     }),
   ],
   teamtyper: async () => [await payload.create({ collection: 'teamtyper', data: { name: `${prefix} Teamtype` } })],

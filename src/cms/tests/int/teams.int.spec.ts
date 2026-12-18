@@ -3,7 +3,8 @@ import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { Location, Role, TeamType, User } from '@/payload-types'
+import type { Location, Role, Team, TeamType, User } from '@/payload-types'
+
 
 let payload: Payload
 let user: User
@@ -36,6 +37,7 @@ const team = (n: number) =>
   payload.create({
     collection: 'team',
     data: {
+      userGroups: ['interne' as const],
       name: `${prefix} Team ${n}`,
       teamType: productTeam.id,
     } as RequiredDataFromCollectionSlug<'team'>,
@@ -87,16 +89,37 @@ describe('Teams', () => {
     await expect(
       payload.create({
         collection: 'team',
-        data: { name: `${prefix} Uten type` } as RequiredDataFromCollectionSlug<'team'>,
+        data: { userGroups: ['interne' as const], name: `${prefix} Uten type` } as RequiredDataFromCollectionSlug<'team'>,
       }),
     ).rejects.toThrow()
     await expect(
       payload.create({
         collection: 'team',
         data: {
+          userGroups: ['interne' as const],
           name: `${prefix} Ukjent type`,
           teamType: 999999999,
         } as RequiredDataFromCollectionSlug<'team'>,
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('TO-14: requires at least one user group', async () => {
+    for (const userGroups of [undefined, [] as Team['userGroups']]) {
+      await expect(
+        payload.create({
+          collection: 'team',
+          data: { name: `${prefix} Uten brukergruppe`, teamType: productTeam.id, userGroups } as RequiredDataFromCollectionSlug<'team'>,
+        }),
+      ).rejects.toThrow()
+    }
+  })
+
+  it('TO-14: refuses a user group that is not in the styringsfundament', async () => {
+    await expect(
+      payload.create({
+        collection: 'team',
+        data: { name: `${prefix} Ukjent brukergruppe`, teamType: productTeam.id, userGroups: ['ukjent'] } as unknown as RequiredDataFromCollectionSlug<'team'>,
       }),
     ).rejects.toThrow()
   })
@@ -213,6 +236,7 @@ describe('Teams', () => {
       payload.create({
         collection: 'team',
         data: {
+          userGroups: ['interne' as const],
           name: `${prefix} Team 7`,
           teamType: productTeam.id,
         } as RequiredDataFromCollectionSlug<'team'>,

@@ -116,6 +116,7 @@ describe('Redaktører', () => {
     team = await payload.create({
       collection: 'team',
       data: {
+        userGroups: ['interne' as const],
         name: `${prefix} Team`,
         teamType: teamType.id,
       } as RequiredDataFromCollectionSlug<'team'>,
@@ -229,6 +230,7 @@ describe('Redaktører', () => {
       payload.create({
         collection: 'team',
         data: {
+          userGroups: ['interne' as const],
           name: `${prefix} Nytt team`,
           teamType: teamType.id,
         } as RequiredDataFromCollectionSlug<'team'>,
