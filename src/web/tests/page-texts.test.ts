@@ -23,7 +23,7 @@ const pages = [
   { title: 'Folk', Page: Folk, key: 'people' },
   { title: 'Verktøykasse', Page: Verktoykasse, key: 'tools' },
   { title: 'Begreper', Page: Begreper, key: 'concepts' },
-  { title: 'Veiviser for teamtype', Page: Veiviser, key: 'wizard' },
+  { title: 'Veiviser for arbeidsform', Page: Veiviser, key: 'wizard' },
 ]
 
 const render = async (Page: (typeof pages)[number]['Page']) => {

@@ -45,6 +45,6 @@ export const PageTexts: GlobalConfig = {
     page('people', 'Folk'),
     page('tools', 'Verktøykasse'),
     page('concepts', 'Begreper'),
-    page('wizard', 'Veiviser for teamtype'),
+    page('wizard', 'Veiviser for arbeidsform'),
   ],
 }
