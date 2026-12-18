@@ -25,6 +25,16 @@ export const FEEDBACK_CATEGORIES = [
   { value: 'annet', label: 'Annet' },
 ] as const
 
+export type FeedbackCategory = (typeof FEEDBACK_CATEGORIES)[number]['value']
+
+// TB-03. Ny and under arbeid are open; the admin overview counts those.
+export const FEEDBACK_STATUSES = [
+  { value: 'ny', label: 'Ny' },
+  { value: 'under-arbeid', label: 'Under arbeid' },
+  { value: 'rettet', label: 'Rettet' },
+  { value: 'avvist', label: 'Avvist' },
+] as const
+
 const NEW_TEAM = 'nytt-team'
 const NEW_TOOL = 'nytt-verktoy'
 
@@ -91,6 +101,11 @@ export const Feedback: CollectionConfig = {
     group: collectionGroups.system,
     useAsTitle: 'text',
     defaultColumns: ['text', 'category', 'status', 'team', 'unit', 'createdAt'],
+    // Opens on a card per category, which leads to that category's list.
+    components: {
+      beforeListTable: ['/components/feedback/FeedbackCategoryBar#FeedbackCategoryBar'],
+      views: { list: { Component: '/components/feedback/FeedbackList#FeedbackList' } },
+    },
   },
   access: {
     read: ownedOrReported,
@@ -218,12 +233,7 @@ export const Feedback: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'ny',
-      options: [
-        { value: 'ny', label: 'Ny' },
-        { value: 'under-arbeid', label: 'Under arbeid' },
-        { value: 'rettet', label: 'Rettet' },
-        { value: 'avvist', label: 'Avvist' },
-      ],
+      options: [...FEEDBACK_STATUSES],
       admin: { position: 'sidebar' },
     },
     {

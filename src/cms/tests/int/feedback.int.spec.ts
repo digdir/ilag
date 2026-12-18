@@ -3,6 +3,13 @@ import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import {
+  categoryOf,
+  countFeedback,
+  feedbackListURL,
+  showsOverview,
+  statusFilterOf,
+} from '@/components/feedback/feedbackQuery'
 import type { Feedback, Person, Team, Unit, User } from '@/payload-types'
 
 // Feedback goes to whoever owns the content and the reporter, never to
@@ -358,5 +365,49 @@ describe('Feedback', () => {
   it('TB-02: lets unit leaders into the admin panel, and not everyone', async () => {
     expect(await mayUseAdminPanel(unitLeader)).toBe(true)
     expect(await mayUseAdminPanel(reporter)).toBe(false)
+  })
+  it('TB-02: counts in the overview only the feedback the user may read, by category', async () => {
+    const text = `${prefix} oversikt`
+    const open = await report(reporter, { team: team.id, text })
+    const inProgress = await report(reporter, { team: team.id, text })
+    const fixed = await report(reporter, { team: team.id, text, category: 'utdatert' })
+    await report(otherUser, { text, category: 'nytt-verktoy', newTool: { name: `${prefix} Miro` } })
+    expect(open.status).toBe('ny')
+    await payload.update({ collection: 'tilbakemeldinger', id: inProgress.id, data: { status: 'under-arbeid' } })
+    await payload.update({ collection: 'tilbakemeldinger', id: fixed.id, data: { status: 'rettet' } })
+
+    const counts = (u: User) =>
+      countFeedback(payload, { ...u, collection: 'brukere' }, { text: { equals: text } })
+
+    expect(await counts(admin)).toEqual([
+      { category: 'faktafeil', label: 'Faktafeil', new: 1, inProgress: 1, total: 2 },
+      { category: 'utdatert', label: 'Utdatert', new: 0, inProgress: 0, total: 1 },
+      { category: 'nytt-verktoy', label: 'Nytt verktøy', new: 1, inProgress: 0, total: 1 },
+    ])
+    expect((await counts(teamOwner)).map((c) => c.category)).toEqual(['faktafeil', 'utdatert'])
+    expect((await counts(editor)).map((c) => c.category)).toEqual(['nytt-verktoy'])
+    expect((await counts(otherUser)).map((c) => c.category)).toEqual(['nytt-verktoy'])
+    expect(await counts(unitLeader)).toEqual([])
+  })
+
+  it('links each card to the open feedback of its category, and back', () => {
+    const params = (url: string) => Object.fromEntries(new URL(url, 'http://ilag').searchParams)
+    expect(showsOverview({})).toBe(true)
+    expect(showsOverview({ limit: '10', sort: '-createdAt' })).toBe(true)
+
+    const open = params(feedbackListURL('/admin', { category: 'nytt-team' }))
+    expect(showsOverview(open)).toBe(false)
+    expect(categoryOf(open)).toBe('nytt-team')
+    expect(statusFilterOf(open)).toBe('open')
+    expect(JSON.parse(open.columns)).toContain('newTeam.name')
+
+    for (const status of ['rettet', 'avvist', 'all'] as const) {
+      const query = params(feedbackListURL('/admin', { category: 'faktafeil', status }))
+      expect(statusFilterOf(query)).toBe(status)
+    }
+
+    const all = params(feedbackListURL('/admin', { status: 'all' }))
+    expect(showsOverview(all)).toBe(false)
+    expect(categoryOf(all)).toBeUndefined()
   })
 })

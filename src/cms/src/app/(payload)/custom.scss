@@ -1,0 +1,83 @@
+// The overview of Tilbakemeldinger (components/feedback).
+.feedback-overview {
+  padding-block: calc(var(--base) * 2);
+
+  &__title {
+    margin-bottom: calc(var(--base) / 2);
+  }
+
+  &__intro {
+    margin-bottom: calc(var(--base) * 1.5);
+  }
+
+  &__cards {
+    display: grid;
+    gap: var(--base);
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    list-style: none;
+    margin: 0 0 calc(var(--base) * 1.5);
+    padding: 0;
+  }
+
+  &__card {
+    background: var(--theme-elevation-50);
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: var(--style-radius-m);
+    color: inherit;
+    display: block;
+    height: 100%;
+    padding: var(--base);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--theme-elevation-100);
+      border-color: var(--theme-elevation-250);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__card-title {
+    font-size: 1.15rem;
+    margin: 0 0 calc(var(--base) / 2);
+  }
+
+  &__muted {
+    color: var(--theme-elevation-500);
+  }
+}
+
+.feedback-category-bar {
+  margin-bottom: var(--base);
+
+  &__title {
+    margin: calc(var(--base) / 2) 0;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--base) / 2);
+  }
+
+  &__filter {
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: var(--style-radius-l);
+    color: inherit;
+    padding: calc(var(--base) / 5) calc(var(--base) / 1.5);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--theme-elevation-100);
+    }
+
+    &[aria-current='page'] {
+      background: var(--theme-elevation-800);
+      border-color: var(--theme-elevation-800);
+      color: var(--theme-elevation-0);
+    }
+  }
+}
