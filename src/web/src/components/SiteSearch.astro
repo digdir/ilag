@@ -124,8 +124,8 @@ const listId = `${id}-treff`
     pointer-events: none;
   }
 
-  /* Room for it, so the placeholder doesn't run under it. */
-  .ds-input:has(~ .shortcut) {
+  /* Room for it while it shows, so the placeholder doesn't run under it and the clear button stays at the end. */
+  .ds-input:placeholder-shown:not(:focus):has(~ .shortcut) {
     padding-inline-end: var(--ds-size-15);
   }
 
