@@ -14,6 +14,7 @@ patches:
         path: /spec/hostnames
         value:
           - ilag.prod.dis.altinn.cloud
+          - ilag.digdir.no
       - op: replace
         path: /spec/rules/0/filters/0/urlRewrite/hostname
         value: ilag.prod.dis-core.altinn.cloud
