@@ -1,25 +1,19 @@
 ---
 import { toolHref } from '../../lib/tools'
 import type { ToolSummary } from '../../types/tool'
-import Tag from '../Tag.astro'
+import LinkList from '../LinkList.astro'
 
 interface Props {
   tools: ToolSummary[]
 }
 
-// The tools a team uses (TO-07), as chips linking to their pages in the toolbox.
+// The tools a team uses (TO-07), as links to their pages in the toolbox.
 const { tools } = Astro.props
 ---
 
 {
   tools.length ? (
-    <ul>
-      {tools.map((tool) => (
-        <li>
-          <Tag href={toolHref(tool.id)}>{tool.name}</Tag>
-        </li>
-      ))}
-    </ul>
+    <LinkList links={tools.map((tool) => ({ href: toolHref(tool.id), name: tool.name }))} />
   ) : (
     <p class="ds-paragraph" data-size="sm">
       Ingen verktøy registrert ennå.
@@ -28,15 +22,6 @@ const { tools } = Astro.props
 }
 
 <style>
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-size-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .ds-paragraph {
     margin: 0;
     color: var(--ds-color-text-subtle);

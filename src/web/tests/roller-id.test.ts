@@ -32,10 +32,9 @@ describe('role page', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
     expect(res.status).toBe(200)
     expect(html).toMatch(/<h1[^>]*>\s*Teameier\s*<\/h1>/)
-    const tags = [...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1])
-    expect(tags).toEqual(['Leveranseteam', 'Produktteam', 'Støtteteam'])
-    // Each links to the team type's page.
-    expect(html).toMatch(/<a class="ds-tag"[^>]*href="\/organisering\/teamtyper\/\d+"[^>]*>\s*Leveranseteam/)
+    // A line of links, each to the team type's page, as in the 2.0 design.
+    expect(html).toContain('Aktuell for')
+    expect([...html.matchAll(/<a class="ds-link"[^>]*href="\/organisering\/teamtyper\/\d+"[^>]*>\s*([^<]+?)\s*</g)].map((m) => m[1])).toEqual(['leveranseteam', 'produktteam', 'støtteteam'])
     for (const label of ['Rolle', 'Ansvar', 'Myndighet', 'Oppgaver']) {
       expect(html).toMatch(new RegExp(`<h2[^>]*>\\s*${label}\\s*</h2>`))
     }
