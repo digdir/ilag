@@ -1,0 +1,45 @@
+---
+interface Props {
+  /** Shown from the start, such as what the server found wrong. */
+  error?: string | null
+  /** Shown on sending when the field is required and empty, or no choice in the group is made. */
+  missing?: string
+  /** Shown on sending when the value has the wrong form, such as an e-mail address without @. */
+  invalid?: string
+}
+
+const { error, missing, invalid } = Astro.props
+---
+
+<!--
+  The error message for a field, the last child of its ds-field, or of its
+  fieldset for a group of choices. ds-field marks the field aria-invalid and
+  describes it with the message while it shows. The script below shows it
+  when the form is sent and moves focus to the field, so buttons are never
+  disabled. Without JavaScript the browser checks `required` itself.
+-->
+<p
+  class="ds-validation-message"
+  data-field="validation"
+  data-field-error
+  data-missing={missing}
+  data-invalid={invalid}
+  hidden={!error}>{error}</p>
+
+<script>
+  import { MESSAGE, watchForm } from '../lib/fieldErrors'
+
+  const forms = new Set<HTMLFormElement>()
+  for (const message of document.querySelectorAll(MESSAGE)) {
+    const form = message.closest('form')
+    if (form) forms.add(form)
+  }
+  forms.forEach(watchForm)
+</script>
+
+<style>
+  /* Designsystemet shows the message even when it is hidden. */
+  .ds-validation-message[hidden] {
+    display: none;
+  }
+</style>

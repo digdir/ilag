@@ -1,4 +1,6 @@
 ---
+import FieldError from '../FieldError.astro'
+
 interface Props {
   id: string
   name: string
@@ -25,16 +27,12 @@ const { id, name, label, placeholder, required = false, maxlength, rows, type = 
       <input class="ds-input" {id} {name} {type} {maxlength} {placeholder} {required} autocomplete="off" />
     )
   }
-  {validation && <p class="ds-validation-message" data-field="validation" hidden>{validation}</p>}
+  {validation && <FieldError missing={validation} invalid={validation} />}
 </ds-field>
 
 <style>
   .required {
     font-weight: var(--ds-font-weight-regular);
     color: var(--ds-color-neutral-text-subtle);
-  }
-
-  .ds-validation-message[hidden] {
-    display: none;
   }
 </style>

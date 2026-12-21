@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import MeldFra from '../src/pages/meld-fra.astro'
 import SiteFooter from '../src/components/SiteFooter.astro'
+import { parse } from './dom'
 import { cookie, json } from './teams'
 
 const render = async (path: string, form?: Record<string, string>) => {
@@ -179,5 +180,24 @@ describe('report an error page', () => {
 
     expect(res.status).toBe(400)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('says under the field what is missing, instead of an alert at the top', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+
+    const { getByRole, queryByRole } = parse(await (await post('/', { category: 'annet', text: '   ' })).text())
+
+    const text = getByRole('textbox', { name: 'Beskriv kort hva som er feil' })
+    expect(text.parentElement!.querySelector('[data-field="validation"]:not([hidden])')!.textContent).toBe(
+      'Beskriv kort hva som er feil.',
+    )
+    expect(getByRole('group', { name: 'Hva gjelder det?' }).querySelector('[data-field="validation"]')!.hasAttribute('hidden')).toBe(true)
+    expect(queryByRole('alert')).toBeNull()
+  })
+
+  it('never disables the send button', async () => {
+    const { getByRole } = parse(await footer('/organisering/team/7'))
+
+    expect(getByRole('button', { name: 'Send tilbakemelding', hidden: true }).hasAttribute('disabled')).toBe(false)
   })
 })

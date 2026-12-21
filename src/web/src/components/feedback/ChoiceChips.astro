@@ -1,4 +1,6 @@
 ---
+import FieldError from '../FieldError.astro'
+
 interface Props {
   legend: string
   /** The form posts the chosen value under this name, or an empty one for «Vet ikke». */
@@ -35,7 +37,7 @@ const { legend, name, options, multiple = false, required = false, validation } 
           ))
     }
   </div>
-  {validation && <p class="ds-validation-message" data-field="validation" hidden>{validation}</p>}
+  {validation && <FieldError missing={validation} />}
 </fieldset>
 
 <script>
@@ -54,9 +56,5 @@ const { legend, name, options, multiple = false, required = false, validation } 
   .required {
     font-weight: var(--ds-font-weight-regular);
     color: var(--ds-color-neutral-text-subtle);
-  }
-
-  .ds-validation-message[hidden] {
-    display: none;
   }
 </style>

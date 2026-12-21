@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import LoggInn from '../src/pages/logg-inn.astro'
+import { parse } from './dom'
 
 const providers = (list: unknown[]) => Response.json({ providers: list })
 
@@ -102,6 +103,17 @@ describe('login page', () => {
 
     expect(html).not.toContain('Entra ID')
     expect(html).toContain('type="password"')
+  })
+
+  it('has a message ready under each field for when it is left empty or wrong', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => providers([])))
+
+    const { getByLabelText } = parse(await (await render('/logg-inn')).text())
+    const message = (label: string) =>
+      getByLabelText(label).parentElement!.querySelector<HTMLElement>('[data-field="validation"]')!.dataset
+
+    expect(message('E-post')).toMatchObject({ missing: 'Skriv inn e-postadressen din.', invalid: expect.stringContaining('gyldig') })
+    expect(message('Passord').missing).toBe('Skriv inn passordet ditt.')
   })
 
   it('passes the session cookie on after a password login', async () => {
