@@ -57,9 +57,9 @@ entry's text but not who owns it or its key, as VK-10 does for tools. Where a
 page's text lives in a global of its own, the owner of that page may also
 change that global. The owner gets access to the admin panel to do this.
 
-The footer of each such page shows «Innholdsansvarlig» with the person's name,
-linked to their page. It shows nothing when there is no owner. Detail pages
-keep their owners and show nothing new.
+Each such page shows «Innholdsansvarlig» with the person's name at the end of
+its content, linked to their page. It shows nothing when there is no owner.
+Detail pages keep their owners and show nothing new.
 
 «Sidetekster» is removed. Its intros move to `sider` in the same migration
 that creates the collection.
