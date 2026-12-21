@@ -45,9 +45,10 @@ A collection `sider` (`dbName: 'pages'`) has one entry per page that isn't
 about one team, unit, role, team type, tool or person. An entry has:
 
 - `key`: a fixed key from a list in the code (`prinsipper`, `team`,
-  `portefolje` …). The page looks up its entry by this key. Only
-  administrators set it, and only administrators create and delete entries,
-  because a page that isn't in the code can't show one.
+  `portefolje` …). The page looks up its entry by this key. The pages are
+  defined in the code, so their entries come from migrations and the seed:
+  no one creates or deletes an entry, or changes its key, in the admin panel
+  or the API.
 - `title`: the page's name in the admin panel.
 - `intro`: the text under the heading, moved from «Sidetekster».
 - `contentOwner`: one person (`personer`), as for a tool (VK-09).
@@ -71,8 +72,8 @@ the administrators.
 
 - Each page has one place for its owner and its text. Page metadata and blocks
   can be added to the same entry later.
-- A new page in the frontend needs a new key in the list and an entry, made by
-  the migration or by an administrator.
+- A new page in the frontend needs a new key in the list and a migration that
+  adds its entry, and a removed page a migration that deletes it.
 - Access to the globals with their own texts now depends on an entry in
   `sider`. A global that a page owner may edit has to say so.
 - More people get the admin panel. As with tools, they see only what they may

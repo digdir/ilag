@@ -3,18 +3,18 @@ import ListFilter from '../../../components/ListFilter.astro'
 import ConceptRow from '../../../components/begreper/ConceptRow.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { getConcepts } from '../../../lib/cms/concepts'
 
 // The concept list (BG-01): each concept's name, definition (BG-02)
 // and source (BG-04), searchable by name, other forms and definition (BG-03).
 const cookie = Astro.request.headers.get('cookie')
-const [concepts, texts] = await Promise.all([getConcepts(cookie), getPageTexts(cookie)])
+const [concepts, page] = await Promise.all([getConcepts(cookie), getPage('begreper', cookie)])
 ---
 
-<Layout title="Begreper — ilag" wide>
+<Layout title="Begreper — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Begreper" intro={texts.concepts?.intro} />
+    <PageHeader title="Begreper" intro={page.intro} />
     {
       concepts.length ? (
         <>

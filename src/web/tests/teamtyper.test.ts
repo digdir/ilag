@@ -23,7 +23,7 @@ const cms = ({ teamTypes = types as unknown[] } = {}) =>
     const { pathname } = new URL(input)
     if (pathname === '/api/teamtyper') return json({ docs: teamTypes })
     if (pathname === '/api/team') return json({ docs: teams })
-    if (pathname === '/api/globals/sidetekster') return json({ teamTypes: { intro: 'Arbeidsformene i Digdir.' } })
+    if (pathname === '/api/sider') return json({ docs: [{ key: 'teamtyper', intro: 'Arbeidsformene i Digdir.' }] })
     throw new Error(`Unexpected request: ${input}`)
   })
 

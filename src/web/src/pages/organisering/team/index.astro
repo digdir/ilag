@@ -4,13 +4,13 @@ import NewTeamDialog from '../../../components/team/NewTeamDialog.astro'
 import TeamCard from '../../../components/team/TeamCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { getTeams } from '../../../lib/cms/teams'
 import { getTeamTypes } from '../../../lib/cms/teamTypes'
 import { userGroupOptions } from '../../../lib/userGroups'
 
 const cookie = Astro.request.headers.get('cookie')
-const [teams, types, texts] = await Promise.all([getTeams(cookie), getTeamTypes(cookie), getPageTexts(cookie)])
+const [teams, types, page] = await Promise.all([getTeams(cookie), getTeamTypes(cookie), getPage('team', cookie)])
 
 // Search by name and description and filter by type (TO-05) and user group
 // (TO-15), like the prototype's «2 team av typen produktteam».
@@ -30,9 +30,9 @@ const chips = [
 ]
 ---
 
-<Layout title="Teamoversikt — ilag" wide>
+<Layout title="Teamoversikt — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Teamoversikt" intro={texts.teams?.intro}>
+    <PageHeader title="Teamoversikt" intro={page.intro}>
       <NewTeamDialog teamTypes={types} />
     </PageHeader>
     {

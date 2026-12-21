@@ -1,7 +1,7 @@
 ---
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { countTeamsByType } from '../../../lib/cms/teams'
 import { getTeamTypes } from '../../../lib/cms/teamTypes'
 import { teamTypeHref } from '../../../lib/teamTypes'
@@ -9,10 +9,10 @@ import { teamTypeHref } from '../../../lib/teamTypes'
 // The team types (TK-01) as cards, with the start of each description and how
 // many teams have the type, like the 2.0 design's «Teamtyper».
 const cookie = Astro.request.headers.get('cookie')
-const [types, counts, texts] = await Promise.all([
+const [types, counts, page] = await Promise.all([
   getTeamTypes(cookie),
   countTeamsByType(cookie),
-  getPageTexts(cookie),
+  getPage('teamtyper', cookie),
 ])
 
 const firstParagraph = (text: string | null | undefined) => text?.trim().split(/\n\s*\n/)[0] ?? ''
@@ -24,10 +24,10 @@ const countLabel = (name: string, count: number) => {
 }
 ---
 
-<Layout title="Teamtyper — ilag" wide>
+<Layout title="Teamtyper — ilag" page={page} wide>
   <div class="page">
     <div class="intro">
-      <PageHeader title="Teamtyper" intro={texts.teamTypes?.intro} />
+      <PageHeader title="Teamtyper" intro={page.intro} />
       <p class="ds-paragraph">
         Usikker på hvilken som passer? <a class="ds-link" href="/verktoy/veiviser">Start veiviseren</a>
       </p>

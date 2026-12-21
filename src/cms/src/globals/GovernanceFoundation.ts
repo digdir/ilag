@@ -1,7 +1,8 @@
-import type { Field, GlobalConfig } from 'payload'
+import type { Field, GlobalConfig, PayloadRequest } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
+import { ownsPage } from '../access/pageOwner'
 import { collectionGroups } from '../collections/groups'
 import { MARKDOWN_HELP } from '../utils/helptexts'
 
@@ -23,6 +24,9 @@ const files: Field = {
   admin: { description: 'Lenkes til med filens alternative tekst, som «Tildelingsbrev 2026 (PDF)».' },
 }
 
+// Administrators, and the page's content owner (NF-15).
+const isAdminOrOwner = (user: PayloadRequest['user']) => isAdmin(user) || ownsPage(user, 'styringsfundament')
+
 // Digdir's styringsfundament (SF-01): vision, mission, goals, values, users
 // and roles on one page, in fixed fields; the page decides the layout.
 // Administrators maintain it (SF-02); every change is kept as a version,
@@ -40,9 +44,9 @@ export const GovernanceFoundation: GlobalConfig = {
   },
   access: {
     // Administrators may read drafts; everyone else only what is published, also with `?draft=true`.
-    read: ({ req }) => (isAdmin(req.user) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } }),
-    readVersions: ({ req }) => isAdmin(req.user),
-    update: ({ req }) => isAdmin(req.user),
+    read: ({ req }) => (isAdminOrOwner(req.user) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } }),
+    readVersions: ({ req }) => isAdminOrOwner(req.user),
+    update: ({ req }) => isAdminOrOwner(req.user),
   },
   versions: {
     drafts: true,

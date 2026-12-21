@@ -1,0 +1,42 @@
+---
+import type { PageEntry } from '../lib/cms/pages'
+import PersonLink from './PersonLink.astro'
+
+interface Props {
+  owner: NonNullable<PageEntry['contentOwner']>
+}
+
+// Who keeps the page up to date (NF-15), at the end of its content; how to
+// reach them is on their own page.
+const { owner } = Astro.props
+---
+
+<dl data-color="neutral">
+  <dt class="ds-label" data-size="xs">Innholdsansvarlig</dt>
+  <dd class="ds-paragraph">
+    <PersonLink id={owner.id} name={owner.name} />
+  </dd>
+</dl>
+
+<style>
+  dl {
+    margin: var(--ds-size-12) 0 0;
+    padding-block-start: var(--ds-size-4);
+    border-top: 1px solid var(--ds-color-neutral-border-subtle);
+  }
+
+  /* Neutral (data-color), so the label and the name are grey, not blue. */
+  dd {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
+  }
+
+  /* A small label over the name, as for a tool's contact person. */
+  dt {
+    margin-bottom: var(--ds-size-1);
+    font-size: var(--ds-body-xs-font-size);
+    color: var(--ds-color-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+</style>
