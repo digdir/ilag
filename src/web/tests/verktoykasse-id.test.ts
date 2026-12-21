@@ -39,14 +39,10 @@ describe('tool page', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
     expect(res.status).toBe(200)
     expect(html).toMatch(/<h1[^>]*>\s*Prosjektmandat\s*<\/h1>/)
-    const tags = [...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1])
-    // The team types by name.
-    expect(tags).toEqual(['Mal', 'Produktteam', 'Prosjektteam'])
-    // In the info colour, like team types everywhere else.
-    const colours = [...html.matchAll(/class="ds-tag[^"]*" data-color="(\w+)"/g)].map((m) => m[1])
-    expect(colours).toEqual(['info', 'info', 'info'])
-    // The team types link to their pages.
-    expect(html).toMatch(/<a class="ds-tag"[^>]*href="\/organisering\/teamtyper\/1"[^>]*>\s*Produktteam/)
+    // The tool's type is a tag.
+    expect([...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(['Mal'])
+    // The team types are links to their pages, as in the 2.0 design.
+    expect([...html.matchAll(/<a class="ds-link"[^>]*href="\/organisering\/teamtyper\/\d+"[^>]*>\s*([^<]+?)\s*</g)].map((m) => m[1])).toEqual(['Produktteam', 'Prosjektteam'])
     expect(html).toContain('Beskriver formål, mål, rammer og myndighet')
     expect(trail(html)).toEqual([
       ['Verktøykasse', '/verktoy/verktoykasse'],
@@ -136,8 +132,12 @@ describe('tool page', () => {
     expect(
       card.getAllByRole('link').map((a) => [a.textContent?.replace(/\s+/g, ' ').trim(), a.getAttribute('href')]),
     ).toEqual([
-      ['Innplassering Digdir 2.0 Prosjektteam', '/organisering/team/7'],
-      ['Team Skjemabygger Produktteam', '/organisering/team/9'],
+      ['Innplassering Digdir 2.0', '/organisering/team/7'],
+      ['Team Skjemabygger', '/organisering/team/9'],
+    ])
+    expect(card.getAllByRole('listitem').map((item) => [...item.querySelector('.ds-card')!.children].map((part) => part.textContent?.replace(/\s+/g, ' ').trim()).join(' '))).toEqual([
+      'Innplassering Digdir 2.0 Prosjektteam',
+      'Team Skjemabygger Produktteam',
     ])
     const [url, init] = fetchMock.mock.calls.find(([url]) => new URL(url).pathname === '/api/team')!
     const { searchParams } = new URL(url)

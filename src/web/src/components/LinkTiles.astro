@@ -1,4 +1,6 @@
 ---
+import LinkCard from './LinkCard.astro'
+
 interface Props {
   /** The tiles, in the order to show them, each with a short line below its name. */
   tiles: { href: string; name: string; meta?: string | null }[]
@@ -11,7 +13,7 @@ interface Props {
 // Small linked cards in a grid, used for the visitor's teams and units on the
 // front page (FS-08), a person's teams and tools on their page (FO-02) and the
 // teams that use a tool (VK-11). Still a list for screen readers, but laid out
-// as tiles. A tile is at least `--tile-min-width` wide, 11rem unless the parent
+// as tiles. The name is the link; the line below it is not part of its name. A tile is at least `--tile-min-width` wide, 11rem unless the parent
 // sets it.
 const { tiles, limit = Infinity, id } = Astro.props
 ---
@@ -20,14 +22,9 @@ const { tiles, limit = Infinity, id } = Astro.props
   {
     tiles.map((tile, index) => (
       <li hidden={index >= limit}>
-        <a class="ds-card" data-color="neutral" href={tile.href}>
-          <span class="ds-heading" data-size="2xs">
-            {tile.name}
-          </span>
-          {/* The space keeps the name and meta apart in the link's accessible name. */}
-          {tile.meta && ' '}
+        <LinkCard class="tile" href={tile.href} title={tile.name} heading="span">
           {tile.meta && <span class="meta">{tile.meta}</span>}
-        </a>
+        </LinkCard>
       </li>
     ))
   }
@@ -93,7 +90,7 @@ const { tiles, limit = Infinity, id } = Astro.props
     }
   }
 
-  li > .ds-card {
+  .tile {
     display: flex;
     flex-direction: column;
     justify-content: space-between;

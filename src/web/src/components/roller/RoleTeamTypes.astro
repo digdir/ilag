@@ -1,39 +1,37 @@
 ---
 import type { RoleWithTypes } from '../../types/role'
 import { teamTypeHref } from '../../lib/teamTypes'
-import Tag from '../Tag.astro'
 
 interface Props {
   role: Pick<RoleWithTypes, 'teamTypes'>
 }
 
-// The team types the role is relevant for (RO-03), as tags. A role without
-// team types, such as linjeleder, shows none.
+// The team types the role is relevant for (RO-03), as a line of links to their
+// pages: «Aktuell for produktteam og leveranseteam», as in the 2.0 design. A
+// role without team types, such as linjeleder, shows none.
 const { teamTypes } = Astro.props.role
+const separator = (index: number) => (index === 0 ? ' ' : index === teamTypes.length - 1 ? ' og ' : ', ')
 ---
 
 {
   teamTypes.length > 0 && (
-    <div>
-      <span class="ds-sr-only">Aktuell for</span>
-      <ul>
-        {teamTypes.map((type) => (
-          <li>
-            <Tag href={teamTypeHref(type.id)}>{type.name}</Tag>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <p class="ds-paragraph" data-size="sm">
+      Aktuell for
+      {teamTypes.map((type, index) => (
+        <>
+          {separator(index)}
+          <a class="ds-link" href={teamTypeHref(type.id)}>
+            {type.name.toLowerCase()}
+          </a>
+        </>
+      ))}
+    </p>
   )
 }
 
 <style>
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-size-2);
-    list-style: none;
+  p {
     margin: 0;
-    padding: 0;
+    color: var(--ds-color-neutral-text-subtle);
   }
 </style>

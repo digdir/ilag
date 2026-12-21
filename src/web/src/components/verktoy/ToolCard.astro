@@ -1,6 +1,7 @@
 ---
 import { toolHref, toolTypeLabel } from '../../lib/tools'
 import type { ToolWithTypes } from '../../types/tool'
+import LinkCard from '../LinkCard.astro'
 import Tag from '../Tag.astro'
 
 interface Props {
@@ -8,12 +9,11 @@ interface Props {
 }
 
 // A tool in the toolbox (VK-01): its type (VK-02), name and description
-// (VK-03). The whole card links to the tool's page, like the team cards.
+// (VK-03). The name links to the tool's page, like the team cards.
 const { tool } = Astro.props
 ---
 
-<a class="ds-card" data-color="neutral" href={toolHref(tool.id)}>
-  <Tag>{toolTypeLabel(tool.toolType)}</Tag>
-  <h2 class="ds-heading" data-size="xs">{tool.name}</h2>
+<LinkCard href={toolHref(tool.id)} title={tool.name}>
+  <Tag slot="before">{toolTypeLabel(tool.toolType)}</Tag>
   <p class="ds-paragraph" data-size="sm">{tool.description}</p>
-</a>
+</LinkCard>

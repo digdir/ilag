@@ -63,19 +63,16 @@ describe('roles page', () => {
     expect(html).not.toMatch(/<dt[^>]*>Oppgaver<\/dt>/)
   })
 
-  it('RO-03: tags each role with its team types', async () => {
+  it('RO-03: links each role to its team types', async () => {
     vi.stubGlobal('fetch', cms([teameier, produkteier, linjeleder]))
 
     const html = await render()
 
-    const tags = [...html.matchAll(/class="ds-tag[^"]*"[^>]*>([^<]+)</g)].map((m) =>
-      m[1]!.trim(),
-    )
-    expect(tags).toEqual([
-      'Produktteam',
-      'Leveranseteam',
-      'Produktteam',
-      'Støtteteam',
+    expect([...html.matchAll(/<a class="ds-link"[^>]*href="\/organisering\/teamtyper\/\d+"[^>]*>\s*([^<]+?)\s*</g)].map((m) => m[1])).toEqual([
+      'produktteam',
+      'leveranseteam',
+      'produktteam',
+      'støtteteam',
     ])
     expect(html).not.toContain('Samspiller med team')
     expect(html).toContain('Aktuell for')

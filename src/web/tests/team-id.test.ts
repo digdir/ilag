@@ -200,14 +200,14 @@ describe('team page', () => {
     expect(await (await render('8')).text()).toContain('Ingen medlemmer registrert ennå.')
   })
 
-  it('TO-07: lists the tools the team uses as chips, linking to the toolbox', async () => {
+  it('TO-07: lists the tools the team uses as links to the toolbox', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(skjemabygger)))
 
     const html = await (await render('7')).text()
     const [, tools] = html.split('Verktøy teamet bruker</h2>')
 
-    expect(tools).toMatch(/<a class="ds-tag"[^>]*href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
-    expect(tools).toMatch(/<a class="ds-tag"[^>]*href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
+    expect(tools).toMatch(/<a class="ds-link"[^>]*href="\/verktoy\/verktoykasse\/1"[^>]*>\s*Figma/)
+    expect(tools).toMatch(/<a class="ds-link"[^>]*href="\/verktoy\/verktoykasse\/4"[^>]*>\s*OKR/)
     expect(tools.indexOf('Figma')).toBeLessThan(tools.indexOf('OKR'))
   })
 

@@ -1,0 +1,37 @@
+---
+interface Props {
+  /** The links, in the order to show them. */
+  links: { href: string; name: string }[]
+}
+
+// A list of links to other pages, such as the tools a team uses, in columns
+// as in the 2.0 design: links take you somewhere, so they look like links,
+// not like tags or chips.
+const { links } = Astro.props
+---
+
+<ul class="link-list">
+  {
+    links.map((link) => (
+      <li>
+        <a class="ds-link" href={link.href}>
+          {link.name}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .link-list {
+    columns: 3 14rem;
+    column-gap: var(--ds-size-8);
+    margin: 0;
+    padding-inline-start: var(--ds-size-5);
+  }
+
+  li {
+    break-inside: avoid;
+    padding-block: var(--ds-size-1);
+  }
+</style>

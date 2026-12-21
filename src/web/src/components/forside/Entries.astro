@@ -1,5 +1,6 @@
 ---
 import { icons } from '../../lib/icons'
+import LinkCard from '../LinkCard.astro'
 import type { Entry } from '../../types/frontPage'
 
 interface Props {
@@ -8,8 +9,8 @@ interface Props {
 
 // The entrances at the bottom of the front page as yellow cards side by side,
 // one column on narrow screens: for new employees (FS-02), for those who are
-// to set up a team (FS-03), or whatever administrators add. The whole card is
-// the link, with the icon administrators chose.
+// to set up a team (FS-03), or whatever administrators add, with the icon
+// administrators chose. The title is the link, and the whole card is clickable.
 const { entries } = Astro.props
 ---
 
@@ -19,13 +20,10 @@ const { entries } = Astro.props
       const Icon = icons[entry.icon]
       return (
         <li>
-          <a class="ds-card" data-color="brand2" data-variant="tinted" href={entry.href}>
-            <Icon class="icon" aria-hidden="true" />
-            <h2 class="ds-heading" data-size="xs">
-              {entry.title}
-            </h2>
+          <LinkCard class="entry" color="brand2" variant="tinted" href={entry.href} title={entry.title}>
+            <Icon slot="before" class="icon" aria-hidden="true" />
             {entry.text && <p class="ds-paragraph">{entry.text}</p>}
-          </a>
+          </LinkCard>
         </li>
       )
     })
@@ -46,7 +44,7 @@ const { entries } = Astro.props
     display: flex;
   }
 
-  li > .ds-card {
+  .entry {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-2);
@@ -55,14 +53,17 @@ const { entries } = Astro.props
     --dsc-card-border-color: transparent;
   }
 
-  li > .ds-card > * {
+  .entry > :global(*) {
     margin: 0;
   }
 
-  /* Underlined as in the design, where other card links leave it out;
-     Designsystemet thickens it under the pointer. */
-  li > .ds-card > h2 {
+  /* Underlined as in the design, where other card links leave it out. */
+  .entry :global(h2.ds-heading) {
     text-decoration-line: underline;
+  }
+
+  .entry:hover :global(h2.ds-heading) {
+    text-decoration-thickness: var(--dsc-card-link-text-decoration-thickness--hover);
   }
 
   .icon {

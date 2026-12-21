@@ -1,4 +1,5 @@
 ---
+import LinkList from '../../../components/LinkList.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
 import ToolResources from '../../../components/verktoy/ToolResources.astro'
@@ -36,13 +37,7 @@ const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
                 <h2 class="ds-heading" data-size="sm">
                   Passer for
                 </h2>
-                <ul class="team-types">
-                  {tool.teamTypes.map((type) => (
-                    <li>
-                      <Tag href={teamTypeHref(type.id)}>{type.name}</Tag>
-                    </li>
-                  ))}
-                </ul>
+                <LinkList links={tool.teamTypes.map((type) => ({ href: teamTypeHref(type.id), name: type.name }))} />
               </section>
             )}
             <div class="columns">
@@ -118,14 +113,5 @@ const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
-  }
-
-  .team-types {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-size-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 </style>
