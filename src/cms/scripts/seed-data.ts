@@ -1262,9 +1262,8 @@ Les mer om kravene hos [Tilsynet for universell utforming av ikt](https://www.uu
 // The page about innsatsområder. The text (IO-07) is shortened from the
 // prototype; the areas (IO-01) are made up.
 export const focusAreas = {
-  text: `Et innsatsområde samler mål, virkemidler og prioriteringer når flere team og fagmiljøer må dra i samme retning.
-
-## Når oppretter vi et innsatsområde?
+  intro: 'Et innsatsområde samler mål, virkemidler og prioriteringer når flere team og fagmiljøer må dra i samme retning.',
+  text: `## Når oppretter vi et innsatsområde?
 
 - **Dokumentert behov og målbar effekt:** det finnes et dokumentert brukerbehov, og effekten kan følges opp over tid.
 - **Felles prioritering:** dagens linjestyring og samarbeid er ikke nok til at flere team prioriterer i samme retning.
