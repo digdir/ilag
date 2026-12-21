@@ -2,6 +2,7 @@
 import { ROLE_CODES } from '../../lib/cms/roles'
 import { withRole } from '../../lib/cms/teams'
 import type { TeamWithMembers } from '../../types/team'
+import LinkCard from '../LinkCard.astro'
 import Tag from '../Tag.astro'
 
 interface Props {
@@ -22,16 +23,15 @@ const meta = team.members.length
   : 'Medlemmer ikke registrert'
 ---
 
-<a class="ds-card" data-color="neutral" href={`/organisering/team/${team.id}`}>
-  {team.teamType && <Tag>{team.teamType.name}</Tag>}
-  <h2 class="ds-heading" data-size="xs">{team.name}</h2>
+<LinkCard class="team-card" href={`/organisering/team/${team.id}`} title={team.name}>
+  {team.teamType && <Tag slot="before">{team.teamType.name}</Tag>}
   {team.description && <p class="ds-paragraph" data-size="sm">{team.description}</p>}
   <p class="ds-paragraph meta" data-size="xs">{meta}</p>
-</a>
+</LinkCard>
 
 <style>
   /* The meta line sits at the bottom, so it lines up across a row of cards. */
-  .ds-card {
+  .team-card {
     display: flex;
     flex-direction: column;
   }

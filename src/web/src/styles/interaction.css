@@ -47,18 +47,34 @@
   inset: 0;
 }
 
-/* Card link: a ds-card that is a link. It shades under the pointer in its own
-   data-color: neutral cards grey like a row link, the front page's yellow
-   entrances turn a darker yellow. ilag also leaves out the underline
-   Designsystemet puts on the heading. */
-a.ds-card:hover {
+/* Card link: a ds-card that leads to one place (LinkCard.astro). Its title is
+   the link, and Designsystemet's click delegation makes the whole card
+   clickable. It shades under the pointer in its own data-color: neutral cards
+   grey like a row link, the front page's yellow entrances turn a darker
+   yellow. ilag also leaves out the underline Designsystemet puts on the
+   title. */
+.ds-card[data-clickdelegatefor]:hover {
   background: var(--ds-color-surface-hover);
 }
 
-a.ds-card:active {
+.ds-card[data-clickdelegatefor]:active {
   background: var(--ds-color-surface-active);
 }
 
-a.ds-card :is(h1, h2, h3, h4, h5, h6) {
+.ds-card[data-clickdelegatefor] :is(h1, h2, h3, h4, h5, h6),
+.ds-card[data-clickdelegatefor] a {
+  color: inherit;
   text-decoration-line: none;
+}
+
+/* The ring goes round the card, which is what a click opens. */
+.ds-card[data-clickdelegatefor]:has(a:focus-visible) {
+  box-shadow: var(--dsc-focus-boxShadow);
+  outline: var(--dsc-focus-outline);
+  outline-offset: var(--ds-border-width-focus);
+}
+
+.ds-card[data-clickdelegatefor] a:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

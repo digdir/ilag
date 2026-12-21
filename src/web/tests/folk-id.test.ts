@@ -115,15 +115,13 @@ describe('person page', () => {
     const { getByRole } = parse(await (await render('1')).text())
 
     const section = within(getByRole('region', { name: 'Team' }))
-    // Each team is a card that links to its page, with the person's roles there.
-    expect(section.getAllByRole('listitem').map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+    // Each team is a card whose name links to its page, with the person's roles there.
+    expect(section.getAllByRole('listitem').map((item) => [...item.querySelector('.ds-card')!.children].map((part) => part.textContent?.replace(/\s+/g, ' ').trim()).join(' '))).toEqual([
       'Team Altinn Utvikler',
       'Team Skjemabygger Teamleder, Utvikler',
     ])
-    expect(section.getByRole('link', { name: 'Team Altinn Utvikler' }).getAttribute('href')).toBe('/organisering/team/11')
-    expect(section.getByRole('link', { name: 'Team Skjemabygger Teamleder, Utvikler' }).getAttribute('href')).toBe(
-      '/organisering/team/9',
-    )
+    expect(section.getByRole('link', { name: 'Team Altinn' }).getAttribute('href')).toBe('/organisering/team/11')
+    expect(section.getByRole('link', { name: 'Team Skjemabygger' }).getAttribute('href')).toBe('/organisering/team/9')
     expect(section.queryByText('Team Nedlagt')).toBeNull()
   })
 
@@ -134,8 +132,8 @@ describe('person page', () => {
 
     const links = within(getByRole('region', { name: 'Ansvarlig for' })).getAllByRole('link')
     expect(links.map((a) => [a.textContent?.replace(/\s+/g, ' ').trim(), a.getAttribute('href')])).toEqual([
-      ['Figma Verktøy', '/verktoy/verktoykasse/1'],
-      ['Retrospektiv Metode', '/verktoy/verktoykasse/5'],
+      ['Figma', '/verktoy/verktoykasse/1'],
+      ['Retrospektiv', '/verktoy/verktoykasse/5'],
     ])
   })
 

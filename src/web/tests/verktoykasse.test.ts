@@ -43,9 +43,9 @@ describe('toolbox page', () => {
     expect(html).toMatch(/class="ds-tag[^"]*"[^>]*>Verktøy</)
     expect(html).toMatch(/class="ds-tag[^"]*"[^>]*>Mal</)
     expect(html).toContain('Brukes til design, skisser og samarbeid om grensesnitt.')
-    // The whole card is the link, as on the team cards.
-    expect(html).toMatch(/<a class="ds-card"[^>]*href="\/verktoy\/verktoykasse\/1"[^>]*>[\s\S]*?Figma[\s\S]*?<\/a>/)
-    expect(html).toMatch(/<a class="ds-card"[^>]*href="\/verktoy\/verktoykasse\/2"[^>]*>[\s\S]*?Prosjektmandat/)
+    // The name is the link, and the whole card is clickable, as on the team cards.
+    expect(html).toMatch(/data-clickdelegatefor="kort-verktoy-verktoykasse-1"[\s\S]*?<h2[^>]*><a id="kort-verktoy-verktoykasse-1"[^>]*href="\/verktoy\/verktoykasse\/1"[^>]*>Figma<\/a>/)
+    expect(html).toMatch(/<a id="kort-verktoy-verktoykasse-2"[^>]*href="\/verktoy\/verktoykasse\/2"[^>]*>Prosjektmandat<\/a>/)
   })
 
   it('VK-04: filters by tool type, in one row of chips', async () => {

@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  /** The page the card goes to. */
+  href: string
+  /** The card's title, which is the link. */
+  title: string
+  /** `span` for small tiles in a list, where a heading per tile would be noise. */
+  heading?: 'h2' | 'h3' | 'span'
+  /** Designsystemet colour of the card. */
+  color?: 'neutral' | 'brand2'
+  variant?: 'default' | 'tinted'
+}
+
+// A card that goes to another page, as in the 2.0 design: the title is the
+// link, so screen readers hear one clear link name, and Designsystemet's click
+// delegation makes the whole card clickable. Content before the title, such as
+// a tag or an icon, goes in the `before` slot. Looks: «Card link» in
+// src/styles/interaction.css.
+const { href, title, heading: Heading = 'h2', color = 'neutral', variant, class: className, ...rest } = Astro.props
+const id = `kort-${href.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`
+---
+
+<div class:list={['ds-card', className]} data-color={color} data-variant={variant} data-clickdelegatefor={id} {...rest}>
+  <slot name="before" />
+  <Heading class="ds-heading" data-size={Heading === 'span' ? '2xs' : 'xs'}>
+    <a id={id} href={href}>{title}</a>
+  </Heading>
+  <slot />
+</div>

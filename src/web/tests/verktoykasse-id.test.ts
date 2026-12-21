@@ -136,8 +136,12 @@ describe('tool page', () => {
     expect(
       card.getAllByRole('link').map((a) => [a.textContent?.replace(/\s+/g, ' ').trim(), a.getAttribute('href')]),
     ).toEqual([
-      ['Innplassering Digdir 2.0 Prosjektteam', '/organisering/team/7'],
-      ['Team Skjemabygger Produktteam', '/organisering/team/9'],
+      ['Innplassering Digdir 2.0', '/organisering/team/7'],
+      ['Team Skjemabygger', '/organisering/team/9'],
+    ])
+    expect(card.getAllByRole('listitem').map((item) => [...item.querySelector('.ds-card')!.children].map((part) => part.textContent?.replace(/\s+/g, ' ').trim()).join(' '))).toEqual([
+      'Innplassering Digdir 2.0 Prosjektteam',
+      'Team Skjemabygger Produktteam',
     ])
     const [url, init] = fetchMock.mock.calls.find(([url]) => new URL(url).pathname === '/api/team')!
     const { searchParams } = new URL(url)

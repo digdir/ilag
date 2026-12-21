@@ -47,8 +47,9 @@ describe('team types page', () => {
     const page = await render()
 
     expect(page.getByRole('heading', { level: 1, name: 'Teamtyper' })).toBeTruthy()
-    const cards = page.getAllByRole('link').filter((link) => link.classList.contains('ds-card'))
-    expect(cards.map((card) => [card.querySelector('h2')?.textContent?.trim(), card.getAttribute('href')])).toEqual([
+    // The name is the link; the whole card is clickable.
+    const links = page.getAllByRole('heading', { level: 2 }).flatMap((heading) => heading.querySelector('a') ?? [])
+    expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
       ['Fagnettverk', '/organisering/teamtyper/5'],
       ['Produktteam', '/organisering/teamtyper/1'],
       ['Prosjektteam', '/organisering/teamtyper/3'],

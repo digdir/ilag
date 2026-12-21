@@ -1,4 +1,5 @@
 ---
+import LinkCard from '../LinkCard.astro'
 import { levelLabels } from '../../lib/cms/units'
 import type { SubUnit } from '../../types/unit'
 
@@ -14,17 +15,14 @@ const { units } = Astro.props
   {
     units.map((unit) => (
       <li>
-        <a class="ds-card" data-color="neutral" href={`/organisering/linjeorganisasjon/${unit.id}`}>
-          <span class="ds-paragraph meta" data-size="sm">
+        <LinkCard class="unit" href={`/organisering/linjeorganisasjon/${unit.id}`} title={unit.name} heading="h3">
+          <span class="ds-paragraph meta" data-size="sm" slot="before">
             {[unit.code, levelLabels[unit.level]].filter(Boolean).join(' · ')}
           </span>
-          <h3 class="ds-heading" data-size="xs">
-            {unit.name}
-          </h3>
           <span class="ds-paragraph meta" data-size="sm">
             {unit.leader ?? 'Leder ikke registrert'}
           </span>
-        </a>
+        </LinkCard>
       </li>
     ))
   }
@@ -40,7 +38,7 @@ const { units } = Astro.props
     padding: 0;
   }
 
-  .ds-card {
+  .unit {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-1);

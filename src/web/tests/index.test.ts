@@ -110,7 +110,8 @@ const cms = (
   )
 
 // Each tile's link text, with the name and the line below it.
-const tiles = (items: HTMLElement[]) => items.map((item) => item.querySelector('a')?.textContent?.replace(/\s+/g, ' ').trim())
+// A tile's text: its name, which is the link, and the line below it.
+const tiles = (items: HTMLElement[]) => items.map((item) => [...item.querySelector('.ds-card')!.children].map((part) => part.textContent?.replace(/\s+/g, ' ').trim()).join(' '))
 
 // The visitor's user, linked to a person (or not).
 const visitor = (person: number | { id: number } | null) =>
@@ -152,15 +153,18 @@ describe('front page', () => {
     expect(await render()).toContain('<img src="http://localhost:3000/api/medier/file/forside.png" alt=""')
   })
 
-  it('FS-02, FS-03: shows each entrance as a card that links on', async () => {
+  it('FS-02, FS-03: shows each entrance as a card whose title links on', async () => {
     vi.stubGlobal('fetch', cms(frontPage))
 
     const { getByRole } = parse(await render())
 
-    expect(getByRole('link', { name: /Se organisasjonen.*Ny i Digdir\? Start med organisasjonen\./ }).getAttribute('href')).toBe(
-      '/organisering/linjeorganisasjon',
-    )
-    expect(getByRole('link', { name: /Start veiviseren.*Veiviseren tar deg gjennom/ }).getAttribute('href')).toBe('/verktoy/veiviser')
+    // The title is the link, and the card around it is clickable.
+    const link = getByRole('link', { name: 'Se organisasjonen' })
+    expect(link.getAttribute('href')).toBe('/organisering/linjeorganisasjon')
+    const card = link.closest('[data-clickdelegatefor]')!
+    expect(card.getAttribute('data-clickdelegatefor')).toBe(link.id)
+    expect(card.textContent).toContain('Ny i Digdir? Start med organisasjonen.')
+    expect(getByRole('link', { name: 'Start veiviseren' }).getAttribute('href')).toBe('/verktoy/veiviser')
     expect(getByRole('heading', { level: 2, name: 'Start veiviseren' })).toBeTruthy()
   })
 
@@ -245,7 +249,7 @@ describe('front page', () => {
       'Arkitekturrådet',
       'Team Skjemabygger Produktteam',
     ])
-    expect(group.getByRole('link', { name: 'Team Skjemabygger Produktteam' }).getAttribute('href')).toBe('/organisering/team/7')
+    expect(group.getByRole('link', { name: 'Team Skjemabygger' }).getAttribute('href')).toBe('/organisering/team/7')
     // No link to all teams: the visitor's own are all the section is for.
     expect(group.queryByRole('link', { name: 'Alle team' })).toBeNull()
   })
@@ -274,7 +278,7 @@ describe('front page', () => {
       'Analyse Avdeling · du leder',
       'Skjemautvikling Seksjon',
     ])
-    expect(group.getByRole('link', { name: 'Skjemautvikling Seksjon' }).getAttribute('href')).toBe('/organisering/linjeorganisasjon/4')
+    expect(group.getByRole('link', { name: 'Skjemautvikling' }).getAttribute('href')).toBe('/organisering/linjeorganisasjon/4')
   })
 
   it('FS-08: shows the tools the visitor is responsible for, linked to the tool page', async () => {
@@ -287,7 +291,7 @@ describe('front page', () => {
     expect(asked).toContain('102')
     // The area shows with only tools in it.
     expect(within(getByRole('region', { name: 'Ditt område' })).getAllByRole('heading', { level: 3 })).toHaveLength(1)
-    const link = within(getByRole('region', { name: 'Dine verktøy' })).getByRole('link', { name: 'Figma Verktøy' })
+    const link = within(getByRole('region', { name: 'Dine verktøy' })).getByRole('link', { name: 'Figma' })
     expect(link.getAttribute('href')).toBe('/verktoy/verktoykasse/21')
   })
 

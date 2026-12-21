@@ -1,4 +1,5 @@
 ---
+import LinkCard from '../../../components/LinkCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getPage } from '../../../lib/cms/pages'
@@ -37,10 +38,7 @@ const countLabel = (name: string, count: number) => {
         <ul class="types">
           {types.map((type) => (
             <li>
-              <a class="ds-card" data-color="neutral" href={teamTypeHref(type.id)}>
-                <h2 class="ds-heading" data-size="xs">
-                  {type.name}
-                </h2>
+              <LinkCard class="type" href={teamTypeHref(type.id)} title={type.name}>
                 {type.description && (
                   <p class="ds-paragraph description" data-size="sm">
                     {firstParagraph(type.description)}
@@ -49,7 +47,7 @@ const countLabel = (name: string, count: number) => {
                 <p class="ds-paragraph meta" data-size="xs">
                   {countLabel(type.name, counts.get(type.id) ?? 0)}
                 </p>
-              </a>
+              </LinkCard>
             </li>
           ))}
         </ul>
@@ -90,7 +88,7 @@ const countLabel = (name: string, count: number) => {
     display: grid;
   }
 
-  .ds-card {
+  .type {
     display: flex;
     flex-direction: column;
   }

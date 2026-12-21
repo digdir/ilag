@@ -225,8 +225,8 @@ describe('unit page', () => {
     const html = await (await render('2')).text()
     const under = html.split('id="enheter-under"')[1]!
 
-    expect(under).toMatch(/href="\/organisering\/linjeorganisasjon\/3"[\s\S]*FUT · Avdeling[\s\S]*FEL - Utvikling[\s\S]*Silje Larsen/)
-    expect(under).toMatch(/href="\/organisering\/linjeorganisasjon\/6"[\s\S]*>\s*Avdeling\s*<[\s\S]*FEL – Marked/)
+    expect(under).toMatch(/FUT · Avdeling[\s\S]*href="\/organisering\/linjeorganisasjon\/3"[^>]*>FEL - Utvikling<[\s\S]*Silje Larsen/)
+    expect(under).toMatch(/>\s*Avdeling\s*<[\s\S]*href="\/organisering\/linjeorganisasjon\/6"[^>]*>FEL – Marked</)
     expect(under).not.toContain('Ola Sluttet')
     expect(under).toContain('Leder ikke registrert')
   })
