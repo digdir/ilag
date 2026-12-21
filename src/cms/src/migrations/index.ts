@@ -19,6 +19,7 @@ import * as migration_20261218_111708_mandate_publish_draft from './20261218_111
 import * as migration_20261218_135819_add_membership_contribution from './20261218_135819_add_membership_contribution';
 import * as migration_20261221_070005_pages from './20261221_070005_pages';
 import * as migration_20261221_122440_add_focus_areas_intro from './20261221_122440_add_focus_areas_intro';
+import * as migration_20261221_124252_add_portfolio_model from './20261221_124252_add_portfolio_model';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261221_122440_add_focus_areas_intro.up,
     down: migration_20261221_122440_add_focus_areas_intro.down,
-    name: '20261221_122440_add_focus_areas_intro'
+    name: '20261221_122440_add_focus_areas_intro',
+  },
+  {
+    up: migration_20261221_124252_add_portfolio_model.up,
+    down: migration_20261221_124252_add_portfolio_model.down,
+    name: '20261221_124252_add_portfolio_model'
   },
 ];

@@ -1,4 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { within } from '@testing-library/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Portefolje from '../src/pages/styring/portefolje/index.astro'
@@ -25,6 +26,14 @@ const content = {
 }
 
 // The global; the page's entry in Sider (NF-15) is empty.
+const model = {
+  levels: [
+    { level: 'Strategisk nivå', prioritizes: 'retning', title: 'Porteføljestyret', points: 'Prioriterer samlet innsats' },
+    { level: 'Taktisk nivå', prioritizes: 'ressurser', title: 'Linjeorganisasjonen', points: '- Fordeler kapasitet\n\nOmsetter føringer\n' },
+  ],
+  support: { label: 'Støtte på tvers', title: 'Porteføljekontoret', points: 'Felles oversikt\nAnalyser' },
+}
+
 const cms = (global: unknown) =>
   vi.fn(async (url: string, _init?: RequestInit) => json(url.includes('/api/globals/') ? global : { docs: [] }))
 
@@ -64,6 +73,31 @@ describe('PS-01: the porteføljestyring page', () => {
 
     expect(page.getByText('Toppledergruppen.')).toBeTruthy()
     expect(page.queryByRole('region', { name: 'Lenker' })).toBeNull()
+  })
+
+  it('PS-02: draws each level inside the one above, and the support across them', async () => {
+    vi.stubGlobal('fetch', cms({ ...content, model }))
+
+    const page = await render()
+
+    const strategic = page.getByRole('region', { name: 'Porteføljestyret' })
+    const tactical = within(strategic).getByRole('region', { name: 'Linjeorganisasjonen' })
+    expect(strategic.textContent).toContain('Strategisk nivå · prioriterer retning')
+    expect(within(tactical).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Fordeler kapasitet',
+      'Omsetter føringer',
+    ])
+    const support = page.getByRole('complementary', { name: 'Porteføljekontoret' })
+    expect(within(support).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('PS-02: leaves out the model when it has no levels', async () => {
+    vi.stubGlobal('fetch', cms({ ...content, model: { levels: [], support: model.support } }))
+
+    const page = await render()
+
+    expect(page.queryByRole('region', { name: 'Modell for porteføljestyring' })).toBeNull()
+    expect(page.queryByRole('complementary', { name: 'Porteføljekontoret' })).toBeNull()
   })
 
   it('says so when nothing is published yet', async () => {

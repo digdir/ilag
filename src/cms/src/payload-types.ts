@@ -1553,6 +1553,40 @@ export interface PortfolioManagement {
    */
   text?: string | null;
   /**
+   * Figuren under teksten: nivåene i porteføljestyringen, hvert inne i nivået over, og støtten på tvers av dem. Uten nivåer vises ingen figur.
+   */
+  model?: {
+    /**
+     * Øverste nivå først.
+     */
+    levels?:
+      | {
+          level?: string | null;
+          /**
+           * Vises som «prioriterer retning».
+           */
+          prioritizes?: string | null;
+          title: string;
+          /**
+           * Ett punkt per linje.
+           */
+          points?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Vises under nivåene. Uten navn vises den ikke.
+     */
+    support?: {
+      label?: string | null;
+      title?: string | null;
+      /**
+       * Ett punkt per linje.
+       */
+      points?: string | null;
+    };
+  };
+  /**
    * Vises i en liste under teksten.
    */
   links?:
@@ -1747,6 +1781,26 @@ export interface StyringsfundamentSelect<T extends boolean = true> {
  */
 export interface PortefoljestyringSelect<T extends boolean = true> {
   text?: T;
+  model?:
+    | T
+    | {
+        levels?:
+          | T
+          | {
+              level?: T;
+              prioritizes?: T;
+              title?: T;
+              points?: T;
+              id?: T;
+            };
+        support?:
+          | T
+          | {
+              label?: T;
+              title?: T;
+              points?: T;
+            };
+      };
   links?:
     | T
     | {

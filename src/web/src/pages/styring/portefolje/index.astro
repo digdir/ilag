@@ -1,22 +1,30 @@
 ---
 import Markdown from '../../../components/Markdown.astro'
+import PortfolioModel from '../../../components/portefolje/PortfolioModel.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getPage } from '../../../lib/cms/pages'
 import { getPortfolioManagement } from '../../../lib/cms/portfolioManagement'
 import { formatDate } from '../../../lib/dates'
 
-// The text and links about porteføljestyring (PS-01), as administrators and
-// redaktører fill them in.
+// The text, model (PS-02) and links about porteføljestyring (PS-01), as
+// administrators and redaktører fill them in.
 const cookie = Astro.request.headers.get('cookie')
-const [{ text, links, updatedAt }, page] = await Promise.all([getPortfolioManagement(cookie), getPage('portefolje', cookie)])
-const empty = !text?.trim() && !links?.length
+const [{ text, model, links, updatedAt }, page] = await Promise.all([getPortfolioManagement(cookie), getPage('portefolje', cookie)])
+const empty = !text?.trim() && !model?.levels?.length && !links?.length
 ---
 
-<Layout title="Porteføljestyring — ilag" page={page}>
+<Layout title="Porteføljestyring — ilag" page={page} wide>
   <div class="page">
     <h1 class="ds-heading" data-size="lg">Porteføljestyring</h1>
     {empty && <p class="ds-paragraph">Innholdet om porteføljestyring er ikke klart ennå.</p>}
-    <Markdown text={text} headings />
+    {
+      text?.trim() && (
+        <div class="text">
+          <Markdown text={text} headings />
+        </div>
+      )
+    }
+    <PortfolioModel model={model} />
     {
       links?.length ? (
         <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
@@ -41,6 +49,12 @@ const empty = !text?.trim() && !links?.length
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-6);
+  }
+
+  /* The model uses the wide layout's full width; the text and links stay readable. */
+  .text,
+  .ds-card {
+    max-width: 45rem;
   }
 
   .ds-card,
