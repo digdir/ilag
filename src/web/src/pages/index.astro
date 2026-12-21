@@ -7,6 +7,7 @@ import MyArea from '../components/forside/MyArea.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
 import { getFrontPage } from '../lib/cms/frontPage'
+import { getPage } from '../lib/cms/pages'
 import { getMyTeams } from '../lib/cms/teams'
 import { getMyTools, getNewestTools } from '../lib/cms/tools'
 import { getMyUnits } from '../lib/cms/units'
@@ -29,8 +30,9 @@ const cookie = Astro.request.headers.get('cookie')
 // person when populated.
 const person = Astro.locals.user?.person
 const personId = typeof person === 'object' ? (person?.id ?? null) : (person ?? null)
-const [page, myTeams, myUnits, myTools, tools, allChanges] = await Promise.all([
+const [page, entry, myTeams, myUnits, myTools, tools, allChanges] = await Promise.all([
   getFrontPage(cookie),
+  getPage('forside', cookie),
   getMyTeams(personId, cookie),
   getMyUnits(personId, cookie),
   getMyTools(personId, cookie),
@@ -46,7 +48,7 @@ const hasArea = myTeams.length > 0 || myUnits.length > 0 || myTools.length > 0
 const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entries?.length
 ---
 
-<Layout title="ilag" wide>
+<Layout title="ilag" page={entry} wide>
   <div class="page">
     {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}

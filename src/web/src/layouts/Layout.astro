@@ -4,11 +4,13 @@ import '../styles/global.css'
 import AnalyticsConsent from '../components/AnalyticsConsent.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CommandPalette from '../components/CommandPalette.astro'
+import ContentOwner from '../components/ContentOwner.astro'
 import MoreUnder from '../components/MoreUnder.astro'
 import PostHog from '../components/PostHog.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import { analyticsConfig } from '../lib/analytics'
+import type { PageEntry } from '../lib/cms/pages'
 import { colorSchemeFrom } from '../lib/colorScheme'
 import { breadcrumbs, type Crumb, moreUnder } from '../lib/navigation'
 
@@ -24,9 +26,11 @@ interface Props {
   current?: string | null
   /** Pages between the menu page and this one, such as the units above a unit. */
   trail?: Crumb[]
+  /** The page's entry in the CMS, for its content owner at the end of the page (NF-15). Pages about one thing have none. */
+  page?: PageEntry
 }
 
-const { title, wide = false, current, trail } = Astro.props
+const { title, wide = false, current, trail, page } = Astro.props
 const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
 const group = moreUnder(Astro.url.pathname)
 // Dark or light mode chosen with the switch in development; `auto` follows the device.
@@ -58,6 +62,7 @@ const analytics = analyticsConfig()
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
       {crumbs && <Breadcrumbs items={crumbs} />}
       <slot />
+      {page?.contentOwner && <ContentOwner owner={page.contentOwner} />}
       {group && <MoreUnder group={group} />}
     </main>
     <SiteFooter signedIn={Boolean(Astro.locals.user)} url={Astro.url} title={title} analytics={Boolean(analytics)} />

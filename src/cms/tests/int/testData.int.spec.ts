@@ -105,19 +105,26 @@ describe('Test data', () => {
     expect((await statusEndpoint.handler(request(user))).status).toBe(403)
   })
 
-  it('NF-06: fills in the intros of the pages, and empties them again', async () => {
+  it('NF-15: makes the pages that have no entry, and deletes them again', async () => {
     process.env.TEST_DATA = 'on'
-    const slug = 'sidetekster'
-    const intro = async () => (await payload.findGlobal({ slug })).principles?.intro
-    await payload.updateGlobal({ slug, data: { principles: { intro: null } } })
+    const find = async () => (await payload.find({ collection: 'sider', where: { key: { equals: 'prinsipper' } } })).docs[0]
+    const existing = await find()
+    if (existing) await payload.delete({ collection: 'sider', id: existing.id })
 
-    await seedEndpoint.handler(request(admin, { parts: [slug] }))
-    await testDataRunFinished()
-    expect(await intro()).toMatch(/^Grunnleggende prinsipper/)
+    try {
+      await seedEndpoint.handler(request(admin, { parts: ['sider'] }))
+      await testDataRunFinished()
+      expect((await find())?.intro).toMatch(/^Grunnleggende prinsipper/)
 
-    await clearEndpoint.handler(request(admin, { parts: [slug] }))
-    await testDataRunFinished()
-    expect(await intro()).toBeNull()
+      await clearEndpoint.handler(request(admin, { parts: ['sider'] }))
+      await testDataRunFinished()
+      expect(await find()).toBeUndefined()
+    } finally {
+      if (existing && !(await find())) {
+        const { id: _id, ...data } = existing
+        await payload.create({ collection: 'sider', data })
+      }
+    }
   })
 
   it('adds a part with what it needs, and removes it with what needs it', () => {

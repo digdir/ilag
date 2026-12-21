@@ -1,7 +1,8 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, PayloadRequest } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
+import { ownsPage } from '../access/pageOwner'
 import { collectionGroups } from '../collections/groups'
 import { validSiteLink } from '../utils/links'
 
@@ -16,6 +17,9 @@ const ENTRY_ICONS = [
   { label: 'Begreper', value: 'OpenBook' },
   { label: 'Dokument', value: 'FileText' },
 ]
+
+// Administrators, and the page's content owner (NF-15).
+const isAdminOrOwner = (user: PayloadRequest['user']) => isAdmin(user) || ownsPage(user, 'forside')
 
 // The front page (3.15): the texts at the top and the entrances for new
 // employees (FS-02) and for those who are to set up a team (FS-03), each one
@@ -36,9 +40,9 @@ export const FrontPage: GlobalConfig = {
   },
   access: {
     // Administrators may read drafts; everyone else only what is published, also with `?draft=true`.
-    read: ({ req }) => (isAdmin(req.user) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } }),
-    readVersions: ({ req }) => isAdmin(req.user),
-    update: ({ req }) => isAdmin(req.user),
+    read: ({ req }) => (isAdminOrOwner(req.user) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } }),
+    readVersions: ({ req }) => isAdminOrOwner(req.user),
+    update: ({ req }) => isAdminOrOwner(req.user),
   },
   versions: {
     drafts: true,

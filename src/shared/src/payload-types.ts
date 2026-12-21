@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    sider: Page;
     prinsipper: Principle;
     mandater: Mandate;
     team: Team;
@@ -115,6 +116,7 @@ export interface Config {
     };
   };
   collectionsSelect: {
+    sider: SiderSelect<false> | SiderSelect<true>;
     prinsipper: PrinsipperSelect<false> | PrinsipperSelect<true>;
     mandater: MandaterSelect<false> | MandaterSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
@@ -147,7 +149,6 @@ export interface Config {
     portefoljestyring: PortfolioManagement;
     innsatsomrader: FocusAreas;
     forside: FrontPage;
-    sidetekster: PageTexts;
     personvernerklaering: PrivacyStatement;
     tilgjengelighetserklaering: AccessibilityStatement;
     'payload-jobs-stats': PayloadJobsStat;
@@ -157,7 +158,6 @@ export interface Config {
     portefoljestyring: PortefoljestyringSelect<false> | PortefoljestyringSelect<true>;
     innsatsomrader: InnsatsomraderSelect<false> | InnsatsomraderSelect<true>;
     forside: ForsideSelect<false> | ForsideSelect<true>;
-    sidetekster: SideteksterSelect<false> | SideteksterSelect<true>;
     personvernerklaering: PersonvernerklaeringSelect<false> | PersonvernerklaeringSelect<true>;
     tilgjengelighetserklaering: TilgjengelighetserklaeringSelect<false> | TilgjengelighetserklaeringSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -202,21 +202,140 @@ export interface BrukereAuthOperations {
   };
 }
 /**
+ * Hvem som er innholdsansvarlig for hver side, og innledningen under overskriften.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "prinsipper".
+ * via the `definition` "sider".
  */
-export interface Principle {
+export interface Page {
   id: number;
   /**
-   * Nummeret innenfor området. Prinsipper for Alle i Digdir vises som 1, 2 …, de andre med forbokstaven foran, som T1 og L1.
+   * Hvilken side på nettstedet oppføringen gjelder.
    */
-  number: number;
+  key:
+    | 'forside'
+    | 'prinsipper'
+    | 'styringsfundament'
+    | 'portefolje'
+    | 'team'
+    | 'teamtyper'
+    | 'linjeorganisasjon'
+    | 'innsatsomrader'
+    | 'roller'
+    | 'folk'
+    | 'verktoykasse'
+    | 'begreper'
+    | 'veiviser'
+    | 'personvernerklaering'
+    | 'tilgjengelighetserklaering';
   title: string;
-  area: 'felles' | 'team' | 'ledelse' | 'arkitektur';
   /**
-   * Hva prinsippet innebærer. Avsnitt skilles med en tom linje.
+   * Personen vises nederst på siden og kan endre sidens tekst. Velges av administratorer og redaktører.
    */
-  description: string;
+  contentOwner?: (number | null) | Person;
+  /**
+   * Vises under overskriften. Uten innledning vises bare overskriften.
+   */
+  intro?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "personer".
+ */
+export interface Person {
+  id: number;
+  firstName: string;
+  lastName: string;
+  fullName?: string | null;
+  email: string;
+  title?: string | null;
+  employeeNumber: string;
+  externalId?: string | null;
+  managerEmployeeNumber?: string | null;
+  manager?: (number | null) | Person;
+  locationCode: string;
+  location?: (number | null) | Location;
+  externalUnitIds?: string[] | null;
+  units?: (number | Unit)[] | null;
+  isEmployee: boolean;
+  active: boolean;
+  mobile?: string | null;
+  photo?: (number | null) | Media;
+  teams?: {
+    docs?: (number | TeamMembership)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  tools?: {
+    docs?: (number | Tool)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lokasjoner".
+ */
+export interface Location {
+  id: number;
+  code: string;
+  name: string;
+  /**
+   * For eksempel 59.9127 for Oslo.
+   */
+  latitude?: number | null;
+  /**
+   * For eksempel 10.7461 for Oslo.
+   */
+  longitude?: number | null;
+  people?: {
+    docs?: (number | Person)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enheter".
+ */
+export interface Unit {
+  id: number;
+  externalUnitId: string;
+  name: string;
+  code?: string | null;
+  level: 'directorate' | 'division' | 'support' | 'authority' | 'department' | 'section';
+  /**
+   * Kort om hva enheten gjør. Vises under navnet på enhetssiden.
+   */
+  description?: string | null;
+  parent?: (number | null) | Unit;
+  leader?: (number | null) | Person;
+  /**
+   * Enheten bistår og rådgir hele Digdir, ikke bare sin egen divisjon.
+   */
+  advisesAllOfDigdir: boolean;
+  active: boolean;
+  children?: {
+    docs?: (number | Unit)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  people?: {
+    docs?: (number | Person)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  mandate?: {
+    docs?: (number | Mandate)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -390,100 +509,18 @@ export interface Tool {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "personer".
+ * via the `definition` "teammedlemskap".
  */
-export interface Person {
+export interface TeamMembership {
   id: number;
-  firstName: string;
-  lastName: string;
-  fullName?: string | null;
-  email: string;
-  title?: string | null;
-  employeeNumber: string;
-  externalId?: string | null;
-  managerEmployeeNumber?: string | null;
-  manager?: (number | null) | Person;
-  locationCode: string;
-  location?: (number | null) | Location;
-  externalUnitIds?: string[] | null;
-  units?: (number | Unit)[] | null;
-  isEmployee: boolean;
-  active: boolean;
-  mobile?: string | null;
-  photo?: (number | null) | Media;
-  teams?: {
-    docs?: (number | TeamMembership)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  tools?: {
-    docs?: (number | Tool)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lokasjoner".
- */
-export interface Location {
-  id: number;
-  code: string;
-  name: string;
+  team: number | Team;
+  person: number | Person;
+  personName?: string | null;
+  roles: (number | Role)[];
   /**
-   * For eksempel 59.9127 for Oslo.
+   * Hva personen gjør i teamet, utover rollene, som «Frontendutvikler», «QA» eller «Security Champion». Velg gjerne ett av forslagene, så de samme oppgavene får samme navn.
    */
-  latitude?: number | null;
-  /**
-   * For eksempel 10.7461 for Oslo.
-   */
-  longitude?: number | null;
-  people?: {
-    docs?: (number | Person)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "enheter".
- */
-export interface Unit {
-  id: number;
-  externalUnitId: string;
-  name: string;
-  code?: string | null;
-  level: 'directorate' | 'division' | 'support' | 'authority' | 'department' | 'section';
-  /**
-   * Kort om hva enheten gjør. Vises under navnet på enhetssiden.
-   */
-  description?: string | null;
-  parent?: (number | null) | Unit;
-  leader?: (number | null) | Person;
-  /**
-   * Enheten bistår og rådgir hele Digdir, ikke bare sin egen divisjon.
-   */
-  advisesAllOfDigdir: boolean;
-  active: boolean;
-  children?: {
-    docs?: (number | Unit)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  people?: {
-    docs?: (number | Person)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  mandate?: {
-    docs?: (number | Mandate)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
+  contributesToTeamWith?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -508,18 +545,20 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teammedlemskap".
+ * via the `definition` "prinsipper".
  */
-export interface TeamMembership {
+export interface Principle {
   id: number;
-  team: number | Team;
-  person: number | Person;
-  personName?: string | null;
-  roles: (number | Role)[];
   /**
-   * Hva personen gjør i teamet, utover rollene, som «Frontendutvikler», «QA» eller «Security Champion». Velg gjerne ett av forslagene, så de samme oppgavene får samme navn.
+   * Nummeret innenfor området. Prinsipper for Alle i Digdir vises som 1, 2 …, de andre med forbokstaven foran, som T1 og L1.
    */
-  contributesToTeamWith?: string | null;
+  number: number;
+  title: string;
+  area: 'felles' | 'team' | 'ledelse' | 'arkitektur';
+  /**
+   * Hva prinsippet innebærer. Avsnitt skilles med en tom linje.
+   */
+  description: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -599,6 +638,25 @@ export interface User {
    */
   person?: (number | null) | Person;
   canAccessAdmin?: boolean | null;
+  pageKeys?:
+    | (
+        | 'forside'
+        | 'prinsipper'
+        | 'styringsfundament'
+        | 'portefolje'
+        | 'team'
+        | 'teamtyper'
+        | 'linjeorganisasjon'
+        | 'innsatsomrader'
+        | 'roller'
+        | 'folk'
+        | 'verktoykasse'
+        | 'begreper'
+        | 'veiviser'
+        | 'personvernerklaering'
+        | 'tilgjengelighetserklaering'
+      )[]
+    | null;
   identities?:
     | {
         provider: 'entra';
@@ -863,6 +921,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'sider';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'prinsipper';
         value: number | Principle;
       } | null)
@@ -971,6 +1033,18 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sider_select".
+ */
+export interface SiderSelect<T extends boolean = true> {
+  key?: T;
+  title?: T;
+  contentOwner?: T;
+  intro?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1194,6 +1268,7 @@ export interface BrukereSelect<T extends boolean = true> {
   roles?: T;
   person?: T;
   canAccessAdmin?: T;
+  pageKeys?: T;
   identities?:
     | T
     | {
@@ -1568,44 +1643,6 @@ export interface FrontPage {
   createdAt?: string | null;
 }
 /**
- * Innledningen under overskriften på hver side. Endringer vises på nettsiden når du lagrer.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sidetekster".
- */
-export interface PageTexts {
-  id: number;
-  principles?: {
-    intro?: string | null;
-  };
-  teams?: {
-    intro?: string | null;
-  };
-  teamTypes?: {
-    intro?: string | null;
-  };
-  units?: {
-    intro?: string | null;
-  };
-  roles?: {
-    intro?: string | null;
-  };
-  people?: {
-    intro?: string | null;
-  };
-  tools?: {
-    intro?: string | null;
-  };
-  concepts?: {
-    intro?: string | null;
-  };
-  wizard?: {
-    intro?: string | null;
-  };
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "personvernerklaering".
  */
@@ -1757,60 +1794,6 @@ export interface ForsideSelect<T extends boolean = true> {
         id?: T;
       };
   _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sidetekster_select".
- */
-export interface SideteksterSelect<T extends boolean = true> {
-  principles?:
-    | T
-    | {
-        intro?: T;
-      };
-  teams?:
-    | T
-    | {
-        intro?: T;
-      };
-  teamTypes?:
-    | T
-    | {
-        intro?: T;
-      };
-  units?:
-    | T
-    | {
-        intro?: T;
-      };
-  roles?:
-    | T
-    | {
-        intro?: T;
-      };
-  people?:
-    | T
-    | {
-        intro?: T;
-      };
-  tools?:
-    | T
-    | {
-        intro?: T;
-      };
-  concepts?:
-    | T
-    | {
-        intro?: T;
-      };
-  wizard?:
-    | T
-    | {
-        intro?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

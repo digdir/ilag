@@ -1,16 +1,18 @@
 ---
 import Markdown from '../../../components/Markdown.astro'
 import Layout from '../../../layouts/Layout.astro'
+import { getPage } from '../../../lib/cms/pages'
 import { getPortfolioManagement } from '../../../lib/cms/portfolioManagement'
 import { formatDate } from '../../../lib/dates'
 
 // The text and links about porteføljestyring (PS-01), as administrators and
 // redaktører fill them in.
-const { text, links, updatedAt } = await getPortfolioManagement(Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const [{ text, links, updatedAt }, page] = await Promise.all([getPortfolioManagement(cookie), getPage('portefolje', cookie)])
 const empty = !text?.trim() && !links?.length
 ---
 
-<Layout title="Porteføljestyring — ilag">
+<Layout title="Porteføljestyring — ilag" page={page}>
   <div class="page">
     <h1 class="ds-heading" data-size="lg">Porteføljestyring</h1>
     {empty && <p class="ds-paragraph">Innholdet om porteføljestyring er ikke klart ennå.</p>}

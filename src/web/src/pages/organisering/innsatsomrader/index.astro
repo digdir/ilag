@@ -3,15 +3,17 @@ import FocusAreaTable from '../../../components/innsatsomrader/FocusAreaTable.as
 import Markdown from '../../../components/Markdown.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getFocusAreas } from '../../../lib/cms/focusAreas'
+import { getPage } from '../../../lib/cms/pages'
 import { formatDate } from '../../../lib/dates'
 
 // A text about innsatsområder (IO-07) and a table of them (IO-01), as
 // administrators and redaktører fill them in.
-const { text, areas, updatedAt } = await getFocusAreas(Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const [{ text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
 const empty = !text?.trim() && !areas?.length
 ---
 
-<Layout title="Innsatsområder — ilag" wide>
+<Layout title="Innsatsområder — ilag" page={page} wide>
   <div class="page">
     <h1 class="ds-heading" data-size="lg">Innsatsområder</h1>
     {

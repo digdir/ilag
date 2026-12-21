@@ -4,13 +4,15 @@ import { isAdmin } from './isAdmin'
 import { isEditor } from './isEditor'
 import { isHr } from './isHr'
 import { isTeamEditor } from './teamEditor'
+import { isPageOwner } from './pageOwner'
 import { isToolEditor } from './toolEditor'
 import { isUnitLeader } from './unitLeader'
 
 // Who may use the admin panel: administrators, redaktører, who maintain shared
 // content, HR, who maintain units and people beside the import, the teameiere
 // and teamledere who edit their teams (TO-08, RO-06), those responsible for a
-// tool, who edit it (VK-10), and enhetsledere, who read feedback on their units
+// tool, who edit it (VK-10), the content owners of a page, who edit its text
+// (NF-15), and enhetsledere, who read feedback on their units
 // (TB-02). `access.admin` on Brukere, and `canAccessAdmin` on the user's own
 // user, which the frontend shows the CMS button by.
 export const mayUseAdminPanel = async ({ req }: { req: PayloadRequest }): Promise<boolean> =>
@@ -19,4 +21,5 @@ export const mayUseAdminPanel = async ({ req }: { req: PayloadRequest }): Promis
   isHr(req.user) ||
   (await isTeamEditor(req)) ||
   (await isToolEditor(req)) ||
+  isPageOwner(req.user) ||
   (await isUnitLeader(req))

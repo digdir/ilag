@@ -2,7 +2,7 @@
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { icons } from '../../../lib/icons'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { follow, getTeamTypeWizard, lines } from '../../../lib/cms/teamTypeWizard'
 import { teamTypeHref } from '../../../lib/teamTypes'
 
@@ -10,7 +10,7 @@ import { teamTypeHref } from '../../../lib/teamTypes'
 // answers so far in `?svar=1.2.1`, so back, refresh and links work without
 // JavaScript. Administrators edit the questions in the admin panel.
 const cookie = Astro.request.headers.get('cookie')
-const [{ startQuestion, questionsById }, texts] = await Promise.all([getTeamTypeWizard(cookie), getPageTexts(cookie)])
+const [{ startQuestion, questionsById }, page] = await Promise.all([getTeamTypeWizard(cookie), getPage('veiviser', cookie)])
 const svar = Astro.url.searchParams.get('svar')
 let path = svar ? svar.split('.').map(Number) : []
 
@@ -45,9 +45,9 @@ const answers = (answerNumbers: number[]) => (answerNumbers.length ? answerNumbe
 const back = path.length ? { value: answers(path.slice(0, -1)) } : null
 ---
 
-<Layout title="Veiviser for arbeidsform — ilag" wide>
+<Layout title="Veiviser for arbeidsform — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Veiviser for arbeidsform" intro={texts.wizard?.intro} />
+    <PageHeader title="Veiviser for arbeidsform" intro={page.intro} />
 
     {!startQuestion && <p class="ds-paragraph">Veiviseren er ikke satt opp ennå.</p>}
 

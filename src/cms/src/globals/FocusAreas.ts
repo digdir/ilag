@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { canEditSharedContent } from '../access/isEditor'
+import { canEditPage } from '../access/pageOwner'
 import { isSignedIn } from '../access/isSignedIn'
 import { collectionGroups } from '../collections/groups'
 import { MARKDOWN_HELP } from '../utils/helptexts'
@@ -19,14 +19,14 @@ export const FocusAreas: GlobalConfig = {
   },
   admin: {
     group: collectionGroups.governance,
-    hidden: ({ user }) => !canEditSharedContent(user),
+    hidden: ({ user }) => !canEditPage(user, 'innsatsomrader'),
   },
   access: {
     // Those who edit it may read drafts; everyone else only what is published, also with `?draft=true`.
     read: ({ req }) =>
-      canEditSharedContent(req.user) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } },
-    readVersions: ({ req }) => canEditSharedContent(req.user),
-    update: ({ req }) => canEditSharedContent(req.user),
+      canEditPage(req.user, 'innsatsomrader') ? true : isSignedIn(req.user) && { _status: { equals: 'published' } },
+    readVersions: ({ req }) => canEditPage(req.user, 'innsatsomrader'),
+    update: ({ req }) => canEditPage(req.user, 'innsatsomrader'),
   },
   versions: {
     drafts: true,

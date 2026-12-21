@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { canEditSharedContent } from '../access/isEditor'
+import { canEditPage } from '../access/pageOwner'
 import { isSignedIn } from '../access/isSignedIn'
 import { collectionGroups } from '../collections/groups'
 import { MARKDOWN_HELP } from '../utils/helptexts'
@@ -12,14 +12,14 @@ const statement = (config: Pick<GlobalConfig, 'slug' | 'dbName' | 'label' | 'typ
   ...config,
   admin: {
     group: collectionGroups.governance,
-    hidden: ({ user }) => !canEditSharedContent(user),
+    hidden: ({ user }) => !canEditPage(user, config.slug),
   },
   access: {
     // Those who edit it may read drafts; everyone else only what is published, also with `?draft=true`.
     read: ({ req }) =>
-      canEditSharedContent(req.user) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } },
-    readVersions: ({ req }) => canEditSharedContent(req.user),
-    update: ({ req }) => canEditSharedContent(req.user),
+      canEditPage(req.user, config.slug) ? true : isSignedIn(req.user) && { _status: { equals: 'published' } },
+    readVersions: ({ req }) => canEditPage(req.user, config.slug),
+    update: ({ req }) => canEditPage(req.user, config.slug),
   },
   versions: {
     drafts: true,

@@ -1,11 +1,13 @@
 ---
 import StatementPage from '../components/erklaering/StatementPage.astro'
 import Layout from '../layouts/Layout.astro'
+import { getPage } from '../lib/cms/pages'
 import { getPrivacyStatement } from '../lib/cms/statements'
 
-const { text, updatedAt } = await getPrivacyStatement(Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const [{ text, updatedAt }, page] = await Promise.all([getPrivacyStatement(cookie), getPage('personvernerklaering', cookie)])
 ---
 
-<Layout title="Personvernerklæring — ilag">
+<Layout title="Personvernerklæring — ilag" page={page}>
   <StatementPage title="Personvernerklæring" text={text} updatedAt={updatedAt} />
 </Layout>

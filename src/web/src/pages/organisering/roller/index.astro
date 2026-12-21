@@ -3,12 +3,12 @@ import ListFilter from '../../../components/ListFilter.astro'
 import RoleCard from '../../../components/roller/RoleCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { getRoles } from '../../../lib/cms/roles'
 import { getTeamTypes } from '../../../lib/cms/teamTypes'
 
 const cookie = Astro.request.headers.get('cookie')
-const [roles, types, texts] = await Promise.all([getRoles(cookie), getTeamTypes(cookie), getPageTexts(cookie)])
+const [roles, types, page] = await Promise.all([getRoles(cookie), getTeamTypes(cookie), getPage('roller', cookie)])
 
 // A chip per team type (RO-04), and one for the roles teams work with that
 // belong to no team type, such as linjeleder.
@@ -26,9 +26,9 @@ const filterValues = (role: (typeof roles)[number]) =>
   role.teamTypes.length ? role.teamTypes.map((t) => t.id).join(' ') : 'none'
 ---
 
-<Layout title="Roller — ilag" wide>
+<Layout title="Roller — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Roller" intro={texts.roles?.intro} />
+    <PageHeader title="Roller" intro={page.intro} />
     {
       roles.length ? (
         <>

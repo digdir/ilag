@@ -14,6 +14,7 @@ export interface TestDataPart {
 }
 
 export const TEST_DATA_PARTS: TestDataPart[] = [
+  { key: 'sider', collections: ['sider'], needs: [] },
   { key: 'styringsfundament', global: 'styringsfundament', needs: [] },
   { key: 'portefoljestyring', global: 'portefoljestyring', needs: [] },
   { key: 'innsatsomrader', global: 'innsatsomrader', needs: [] },
@@ -31,7 +32,6 @@ export const TEST_DATA_PARTS: TestDataPart[] = [
   { key: 'roller', collections: ['roller'], needs: ['teamtyper'] },
   { key: 'tilbakemeldinger', collections: ['tilbakemeldinger'], needs: ['team', 'enheter'] },
   { key: 'forside', global: 'forside', needs: [] },
-  { key: 'sidetekster', global: 'sidetekster', needs: [] },
   { key: 'personvernerklaering', global: 'personvernerklaering', needs: [] },
   { key: 'tilgjengelighetserklaering', global: 'tilgjengelighetserklaering', needs: [] },
 ]

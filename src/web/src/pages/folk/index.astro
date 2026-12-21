@@ -3,18 +3,18 @@ import ListFilter from '../../components/ListFilter.astro'
 import PeopleTable from '../../components/folk/PeopleTable.astro'
 import PageHeader from '../../components/PageHeader.astro'
 import Layout from '../../layouts/Layout.astro'
-import { getPageTexts } from '../../lib/cms/pageTexts'
+import { getPage } from '../../lib/cms/pages'
 import { getPeople } from '../../lib/cms/people'
 
 // Folk: everyone in Digdir with their units in the line and their teams
 // (FO-01, FO-02), searchable (FO-03). Allocation (AL-01) is not shown here.
 const cookie = Astro.request.headers.get('cookie')
-const [people, texts] = await Promise.all([getPeople(cookie), getPageTexts(cookie)])
+const [people, page] = await Promise.all([getPeople(cookie), getPage('folk', cookie)])
 ---
 
-<Layout title="Folk — ilag" wide>
+<Layout title="Folk — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Folk" intro={texts.people?.intro} />
+    <PageHeader title="Folk" intro={page.intro} />
     {
       people.length ? (
         <>

@@ -1,11 +1,13 @@
 ---
 import StatementPage from '../components/erklaering/StatementPage.astro'
 import Layout from '../layouts/Layout.astro'
+import { getPage } from '../lib/cms/pages'
 import { getAccessibilityStatement } from '../lib/cms/statements'
 
-const { text, updatedAt } = await getAccessibilityStatement(Astro.request.headers.get('cookie'))
+const cookie = Astro.request.headers.get('cookie')
+const [{ text, updatedAt }, page] = await Promise.all([getAccessibilityStatement(cookie), getPage('tilgjengelighetserklaering', cookie)])
 ---
 
-<Layout title="Tilgjengelighetserklæring — ilag">
+<Layout title="Tilgjengelighetserklæring — ilag" page={page}>
   <StatementPage title="Tilgjengelighetserklæring" text={text} updatedAt={updatedAt} />
 </Layout>

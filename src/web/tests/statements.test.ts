@@ -13,7 +13,9 @@ const content = {
   updatedAt: '2026-12-17T10:00:00.000Z',
 }
 
-const cms = (global: unknown) => vi.fn(async (_url: string, _init?: RequestInit) => json(global))
+// The global; the page's entry in Sider (NF-15) is empty.
+const cms = (global: unknown) =>
+  vi.fn(async (url: string, _init?: RequestInit) => json(url.includes('/api/globals/') ? global : { docs: [] }))
 
 describe.each([
   { title: 'Personvernerklæring', slug: 'personvernerklaering', component: Personvern },
@@ -38,7 +40,7 @@ describe.each([
 
     await render()
 
-    const [url, init] = fetchMock.mock.calls[0]
+    const [url, init] = fetchMock.mock.calls.find(([url]) => url.includes('/api/globals/'))!
     expect(new URL(url).pathname).toBe(`/api/globals/${slug}`)
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
   })

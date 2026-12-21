@@ -158,7 +158,9 @@ Teamets mandat er et unntak: det kan bare redigeres av teameier og teamleder, og
 
 - **Verktøyansvarlig** — kan redigere verktøyene vedkommende er ansvarlig for, men ikke opprette eller slette verktøy eller velge hvem som er ansvarlig (jf. VK-10).
 
-- **Redaktør** — kan opprette og vedlikeholde felles innhold som ikke har en egen eier, som verktøy, prinsipper, begreper, teamtyper, roller, innsatsområder, porteføljestyring, personvernerklæring og tilgjengelighetserklæring, sammen med administrator (jf. VK-10, IO-06, IO-07, PS-01, NF-14). Rollen gis av en administrator.
+- **Innholdsansvarlig** — kan redigere teksten på sidene vedkommende er innholdsansvarlig for, men ikke velge hvem som er innholdsansvarlig (jf. NF-15).
+
+- **Redaktør** — kan opprette og vedlikeholde felles innhold som ikke har en egen eier, som verktøy, prinsipper, begreper, teamtyper, roller, innsatsområder, porteføljestyring, personvernerklæring og tilgjengelighetserklæring, sammen med administrator og hvem som er innholdsansvarlig for sidene (jf. VK-10, IO-06, IO-07, PS-01, NF-14, NF-15). Rollen gis av en administrator.
 
 - **HR** — kan registrere det ilag har om enheter og personer i tillegg til det som hentes fra Digdirs autoritative kilde: enhetens leder og beskrivelse, markeringen av enheter som bistår og rådgir hele Digdir (jf. LO-02, LO-06), og bildet av personen. Det som hentes fra kilden, som navn, tittel, enhet og personalleder, kan ikke endres i ilag (jf. NF-07). Rollen gis av en administrator.
 
@@ -514,6 +516,8 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Verktøy** – metode, mal eller verktøy fra verktøykassen. Et verktøy har høyst én ansvarlig person (jf. VK-09).
 
+- **Side** – en side i ilag som ikke handler om ett bestemt team, én enhet, én rolle, én teamtype, ett verktøy eller én person, som Prinsipper eller Teamoversikt. Har innledningen under overskriften og høyst én innholdsansvarlig person (jf. NF-15).
+
 - **Prinsipp** – kan knyttes til et område (generell kategori, f.eks. arkitektur eller ledelse) og/eller til en spesifikk enhet, et prosjekt eller et team
 
 - **Begrep** – definert begrep fra begrepsapparatet, med navn, definisjon, andre former (som bøyningsformer) og om begrepet skal forklares automatisk der det brukes (BG-06), med mulig lenke til kilden, som en ekstern begrepskatalog (data.norge.no), og egne metadata utover beskrivelsen
@@ -564,6 +568,7 @@ erDiagram
     Team }o--o{ Verktoy : "bruker"
     Verktoy }o--o{ Teamtype : "passer for"
     Person |o--o{ Verktoy : "er ansvarlig for"
+    Person |o--o{ Side : "er innholdsansvarlig for"
     Team ||--o{ Tilbakemelding : "får"
     Enhet ||--o{ Tilbakemelding : "får"
 ```
@@ -585,6 +590,7 @@ erDiagram
 | NF-12 | Løsningen skal ha egen innlogging i Payload som reserveløsning når Entra ID ikke virker.                                        | Må        |
 | NF-13 | Brukere skal kunne logge inn med Ansattporten som alternativ til Entra ID.                                                      | Bør       |
 | NF-14 | Løsningen skal ha en personvernerklæring og en tilgjengelighetserklæring på hver sin side, som administrator og redaktør kan redigere og publisere. | Må        |
+| NF-15 | Systemet skal for hver side som ikke handler om ett bestemt team, én enhet, én rolle, én teamtype, ett verktøy eller én person, vise hvem som er innholdsansvarlig, med lenke til personens side. Administrator og redaktør velger innholdsansvarlig, og den innholdsansvarlige kan redigere sidens tekst. | Bør       |
 
 ## 6. Prioritering (MoScoW)
 Kravene i kapittel 3 prioriteres etter MoSCoW-metoden: **M**ust have, **S**hould have, **C**ould have, **W**on't have (this time) — på norsk henholdsvis **Må** ha, **Bør** ha, **Kan** ha, og **Ikke nå**. De tre første brukes som prioritet i kravtabellene; "Won't"/"Ikke nå" brukes ved behov for å synliggjøre krav som er vurdert, men bevisst utsatt.

@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'util'
 import type { CollectionSlug, GlobalSlug, Payload, RequiredDataFromCollectionSlug, Where } from 'payload'
 
 import * as data from '../../scripts/seed-data'
+import { PAGES } from '../collections/Pages'
 import type { ImportError } from '../imports/csv'
 import { readPeopleFile } from '../imports/people'
 import { runImport } from '../imports/run'
@@ -403,6 +404,35 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
     count('mandater', mandate.id)
   }
 
+  // An entry for every page (NF-15), with the intros and content owners in
+  // the seed data. Deployed databases got theirs from the migration.
+  for (const page of want('sider') ? PAGES : []) {
+    const seeded = data.pages.find((p) => p.key === page.key)
+    const employeeNumber = seeded && 'contentOwner' in seeded ? seeded.contentOwner : undefined
+    // Nobody when the people aren't there, as for tools.
+    const contentOwner = employeeNumber && personIds.get(employeeNumber)
+    const id = await findId(payload, 'sider', { key: { equals: page.key } })
+    if (!id) {
+      const created = await payload.create({
+        collection: 'sider',
+        data: {
+          key: page.key,
+          title: page.label,
+          intro: seeded && 'intro' in seeded ? seeded.intro : undefined,
+          contentOwner,
+        },
+      })
+      count('sider', created.id)
+    } else if (!inTestEnvironment && contentOwner) {
+      // Anyone already chosen is kept.
+      const existing = await payload.findByID({ collection: 'sider', id, depth: 0, select: { contentOwner: true } })
+      if (!existing.contentOwner) {
+        await payload.update({ collection: 'sider', id, data: { contentOwner } })
+        log(`Added the content owner of ${page.label}`)
+      }
+    }
+  }
+
   // Users for some of the people, to try the admin panel as a team editor, a
   // redaktør or someone who may not edit, linked the way an Entra ID login
   // links them.
@@ -524,7 +554,6 @@ const SEEDED_GLOBALS: SeededGlobal[] = [
     },
   },
   { slug: 'forside', data: data.frontPage },
-  { slug: 'sidetekster', data: data.pageTexts },
   { slug: 'portefoljestyring', data: data.portfolioManagement },
   { slug: 'innsatsomrader', data: data.focusAreas },
   { slug: 'personvernerklaering', data: data.privacyStatement },
@@ -557,6 +586,7 @@ export const removeSeed = async (payload: Payload, log: Log = console.log) => {
   const unitIds = files.units.units.map((u) => u.externalUnitId)
   const deletes: [CollectionSlug, Where][] = [
     ['tilbakemeldinger', { text: { in: data.feedback.map((f) => f.text) } }],
+    ['sider', { key: { in: PAGES.map((p) => p.key) } }],
     // Deleting a team deletes its memberships and its mandate.
     ['team', { name: { in: data.teams.map((t) => t.name) } }],
     ['mandater', { 'unit.externalUnitId': { in: unitIds } }],
@@ -606,6 +636,7 @@ const emptyGlobals = async (payload: Payload, log: Log, slugs?: string[]) => {
 // record before the record, and units below their parents first.
 const CLEAR_ORDER: CollectionSlug[] = [
   'tilbakemeldinger',
+  'sider',
   'teammedlemskap',
   'mandater',
   'team',
@@ -632,6 +663,7 @@ const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
   personer: [
     ['teammedlemskap', 'person'],
     ['verktoy', 'responsible'],
+    ['sider', 'contentOwner'],
     ['tilbakemeldinger', 'newTeam.owner'],
     ['tilbakemeldinger', 'newTeam.lead'],
     ['tilbakemeldinger', 'newTeam.members'],
