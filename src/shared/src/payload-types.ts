@@ -1580,7 +1580,11 @@ export interface PortfolioManagement {
 export interface FocusAreas {
   id: number;
   /**
-   * Det som står før første overskrift, vises som innledning over figuren «Slik jobber vi i et innsatsområde». Resten vises under figuren, over tabellen med innsatsområdene. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   * Vises under overskriften, over figuren «Slik jobber vi i et innsatsområde».
+   */
+  intro?: string | null;
+  /**
+   * Vises under figuren, over tabellen med innsatsområdene. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
    */
   text?: string | null;
   /**
@@ -1761,6 +1765,7 @@ export interface PortefoljestyringSelect<T extends boolean = true> {
  * via the `definition` "innsatsomrader_select".
  */
 export interface InnsatsomraderSelect<T extends boolean = true> {
+  intro?: T;
   text?: T;
   areas?:
     | T

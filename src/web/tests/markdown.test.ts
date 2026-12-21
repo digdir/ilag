@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { renderMarkdown, splitAtFirstHeading } from '../src/lib/markdown'
+import { renderMarkdown } from '../src/lib/markdown'
 
 // Mandates are written in markdown in the admin panel (TO-09) and rendered on
 // the server without raw HTML (ADR-0007).
@@ -47,22 +47,5 @@ describe('renderMarkdown', () => {
     expect(html).toMatch(/<h2[^>]*>To<\/h2>/)
     expect(html).toMatch(/<h3[^>]*>Tre &lt;b&gt;fet&lt;\/b&gt;<\/h3>/)
     expect(html).not.toContain('<img')
-  })
-})
-
-describe('splitAtFirstHeading', () => {
-  it('splits a text into its introduction and the rest from the first heading', () => {
-    expect(splitAtFirstHeading('Innledning.\n\nMer.\n\n## Første\n\nTekst.\n\n## Andre')).toEqual([
-      'Innledning.\n\nMer.\n',
-      '## Første\n\nTekst.\n\n## Andre',
-    ])
-  })
-
-  it('takes a text without headings as all introduction', () => {
-    expect(splitAtFirstHeading('Bare tekst.\n\n- en liste')).toEqual(['Bare tekst.\n\n- en liste', ''])
-  })
-
-  it('has no introduction when the text starts with a heading', () => {
-    expect(splitAtFirstHeading('# Start\n\nTekst.')).toEqual(['', '# Start\n\nTekst.'])
   })
 })

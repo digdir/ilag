@@ -16,6 +16,7 @@ const render = async () => {
 
 const content = {
   id: 1,
+  intro: 'Et innsatsområde samler kreftene.',
   text: 'Vi samler **kreftene**.\n\n## Hvem leder\n\nEn områdeansvarlig.',
   areas: [
     { id: 'a', name: 'Innlogging', purpose: 'Alle skal kunne logge inn.', goals: '- Færre avbrudd\n- Færre henvendelser' },
@@ -79,7 +80,7 @@ describe('the innsatsområder page', () => {
     expect(page.queryByRole('table')).toBeNull()
   })
 
-  it('shows the figure of how an innsatsområde works after the introduction, before the text\'s first heading', async () => {
+  it('IO-07: shows the intro, then the figure of how an innsatsområde works, then the text', async () => {
     vi.stubGlobal('fetch', cms(content))
 
     const page = await render()
@@ -87,20 +88,15 @@ describe('the innsatsområder page', () => {
     const figure = page.getByRole('img', { name: /^Slik jobber vi i et innsatsområde/ })
     expect(figure.getAttribute('alt')).toContain('Områdeansvarlig setter retning for nyutviklingsarbeid')
     expect(figure.closest('a')).toBeNull()
-    const intro = page.getByText('kreftene')
-    const heading = page.getByRole('heading', { name: 'Hvem leder' })
+    const intro = page.getByText('Et innsatsområde samler kreftene.')
+    const text = page.getByText('kreftene')
     // 4 is DOCUMENT_POSITION_FOLLOWING; the test environment has no `Node`.
     expect(intro.compareDocumentPosition(figure) & 4).toBeTruthy()
-    expect(figure.compareDocumentPosition(heading) & 4).toBeTruthy()
+    expect(figure.compareDocumentPosition(text) & 4).toBeTruthy()
   })
 
-  it('shows the figure after a text without headings, and also when nothing is registered', async () => {
-    vi.stubGlobal('fetch', cms({ ...content, text: 'Bare en innledning.' }))
-    const withIntro = await render()
-    const figure = withIntro.getByRole('img', { name: /^Slik jobber vi/ })
-    expect(withIntro.getByText('Bare en innledning.').compareDocumentPosition(figure) & 4).toBeTruthy()
-
-    vi.stubGlobal('fetch', cms({ id: 1, text: null, areas: [], updatedAt: null }))
+  it('shows the figure also when nothing is registered', async () => {
+    vi.stubGlobal('fetch', cms({ id: 1, intro: null, text: null, areas: [], updatedAt: null }))
     const page = await render()
     expect(page.getByRole('img', { name: /^Slik jobber vi/ })).toBeTruthy()
   })

@@ -5,7 +5,7 @@ import { isSignedIn } from '../access/isSignedIn'
 import { collectionGroups } from '../collections/groups'
 import { MARKDOWN_HELP } from '../utils/helptexts'
 
-// The page about innsatsområder: a text (IO-07) and the areas, with their
+// The page about innsatsområder: an intro, a text (IO-07) and the areas, with their
 // purpose and goals (IO-01). Administrators and redaktører maintain both
 // (IO-06), every change is kept as a version, and readers see only the
 // published one. The areas are rows here for now; linking teams to them
@@ -34,10 +34,16 @@ export const FocusAreas: GlobalConfig = {
   },
   fields: [
     {
+      name: 'intro',
+      label: 'Innledning',
+      type: 'textarea',
+      admin: { description: 'Vises under overskriften, over figuren «Slik jobber vi i et innsatsområde».' },
+    },
+    {
       name: 'text',
       label: 'Tekst',
       type: 'textarea',
-      admin: { description: `Det som står før første overskrift, vises som innledning over figuren «Slik jobber vi i et innsatsområde». Resten vises under figuren, over tabellen med innsatsområdene. ${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 16 },
+      admin: { description: `Vises under figuren, over tabellen med innsatsområdene. ${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 16 },
     },
     {
       name: 'areas',

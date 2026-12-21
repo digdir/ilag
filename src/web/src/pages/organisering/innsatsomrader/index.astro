@@ -1,20 +1,19 @@
 ---
 import FocusAreaTable from '../../../components/innsatsomrader/FocusAreaTable.astro'
 import Markdown from '../../../components/Markdown.astro'
+import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getFocusAreas } from '../../../lib/cms/focusAreas'
 import { getPage } from '../../../lib/cms/pages'
 import { formatDate } from '../../../lib/dates'
-import { splitAtFirstHeading } from '../../../lib/markdown'
 
-// A text about innsatsområder (IO-07) and a table of them (IO-01), as
-// administrators and redaktører fill them in. A figure of how an innsatsområde
-// works follows the text's introduction, before its first heading. It is a
-// picture for now.
+// An intro and a text about innsatsområder (IO-07) and a table of them
+// (IO-01), as administrators and redaktører fill them in. A figure of how an
+// innsatsområde works sits between the intro and the text; it is a picture
+// for now.
 const cookie = Astro.request.headers.get('cookie')
-const [{ text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
-const empty = !text?.trim() && !areas?.length
-const [intro, rest] = splitAtFirstHeading(text ?? '')
+const [{ intro, text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
+const empty = !intro?.trim() && !text?.trim() && !areas?.length
 const figure = '/innsatsomrade.svg'
 const figureText =
   'Slik jobber vi i et innsatsområde: team med folk fra ulike divisjoner bidrar på tvers mot én felles effekt. ' +
@@ -25,19 +24,12 @@ const figureText =
 
 <Layout title="Innsatsområder — ilag" page={page} wide>
   <div class="page">
-    <h1 class="ds-heading" data-size="lg">Innsatsområder</h1>
-    {
-      intro.trim() && (
-        <div class="text">
-          <Markdown text={intro} headings />
-        </div>
-      )
-    }
+    <PageHeader title="Innsatsområder" intro={intro} />
     <img class="figure" src={figure} alt={figureText} width="1110" height="586" />
     {
-      rest.trim() && (
+      text?.trim() && (
         <div class="text">
-          <Markdown text={rest} headings />
+          <Markdown text={text} headings />
         </div>
       )
     }

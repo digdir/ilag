@@ -49,15 +49,3 @@ const withHeadings = create().enable('heading')
  */
 export const renderMarkdown = (text: string, { headings = false } = {}): string =>
   (headings ? withHeadings : plain).render(text)
-
-/**
- * The text before its first heading and the rest from that heading, so a page
- * can put something between an introduction and the sections. A text without
- * headings is all introduction.
- */
-export const splitAtFirstHeading = (text: string): [intro: string, rest: string] => {
-  const heading = withHeadings.parse(text, {}).find((token) => token.type === 'heading_open')
-  if (!heading?.map) return [text, '']
-  const lines = text.split('\n')
-  return [lines.slice(0, heading.map[0]).join('\n'), lines.slice(heading.map[0]).join('\n')]
-}
