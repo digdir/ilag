@@ -10,7 +10,8 @@ import { formatDate } from '../../../lib/dates'
 // administrators and redaktører fill them in.
 const cookie = Astro.request.headers.get('cookie')
 const [{ text, model, links, updatedAt }, page] = await Promise.all([getPortfolioManagement(cookie), getPage('portefolje', cookie)])
-const empty = !text?.trim() && !model?.levels?.length && !links?.length
+const hasModel = [model?.level1, model?.level2, model?.level3].some((level) => level?.title?.trim())
+const empty = !text?.trim() && !hasModel && !links?.length
 ---
 
 <Layout title="Porteføljestyring — ilag" page={page} wide>
