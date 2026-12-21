@@ -3,12 +3,12 @@ import ListFilter from '../../../components/ListFilter.astro'
 import PrincipleCard from '../../../components/prinsipper/PrincipleCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { getPrinciples } from '../../../lib/cms/principles'
 import { PRINCIPLE_AREA_LABELS } from '../../../lib/principles'
 
 const cookie = Astro.request.headers.get('cookie')
-const [principles, texts] = await Promise.all([getPrinciples(cookie), getPageTexts(cookie)])
+const [principles, page] = await Promise.all([getPrinciples(cookie), getPage('prinsipper', cookie)])
 
 // Filter by area (PR-03). There are few principles, so no search.
 const chips = [
@@ -20,9 +20,9 @@ const chips = [
 ]
 ---
 
-<Layout title="Prinsipper — ilag" wide>
+<Layout title="Prinsipper — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Prinsipper" intro={texts.principles?.intro} />
+    <PageHeader title="Prinsipper" intro={page.intro} />
     {
       principles.length ? (
         <>

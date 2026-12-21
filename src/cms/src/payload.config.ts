@@ -23,10 +23,10 @@ import { Tools } from './collections/Tools'
 import { Concepts } from './collections/Concepts'
 import { ImportRuns } from './collections/ImportRuns'
 import { Feedback } from './collections/Feedback'
+import { Pages } from './collections/Pages'
 import { GovernanceFoundation } from './globals/GovernanceFoundation'
 import { FocusAreas } from './globals/FocusAreas'
 import { FrontPage } from './globals/FrontPage'
-import { PageTexts } from './globals/PageTexts'
 import { PortfolioManagement } from './globals/PortfolioManagement'
 import { AccessibilityStatement, PrivacyStatement } from './globals/Statements'
 import { isAdmin } from './access/isAdmin'
@@ -122,6 +122,7 @@ export default buildConfig({
   },
   // In the order of their groups in the admin panel's navigation (collections/groups.ts).
   collections: [
+    Pages,
     Principles,
     Mandates,
     Teams,
@@ -144,7 +145,6 @@ export default buildConfig({
     PortfolioManagement,
     FocusAreas,
     FrontPage,
-    PageTexts,
     PrivacyStatement,
     AccessibilityStatement,
   ],

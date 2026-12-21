@@ -2,16 +2,16 @@
 import OrgChart from '../../../components/linjeorganisasjon/OrgChart.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { getOrgChart } from '../../../lib/cms/units'
 
 const cookie = Astro.request.headers.get('cookie')
-const [directorate, texts] = await Promise.all([getOrgChart(cookie), getPageTexts(cookie)])
+const [directorate, page] = await Promise.all([getOrgChart(cookie), getPage('linjeorganisasjon', cookie)])
 ---
 
-<Layout title="Linjeorganisasjon — ilag" wide>
+<Layout title="Linjeorganisasjon — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Linjeorganisasjon" intro={texts.units?.intro} />
+    <PageHeader title="Linjeorganisasjon" intro={page.intro} />
     <section aria-labelledby="organisasjonskart">
       <h2 class="label" id="organisasjonskart">Organisasjonskart</h2>
       {

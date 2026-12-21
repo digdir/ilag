@@ -11,9 +11,11 @@ import { isAdmin } from '../access/isAdmin'
 import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isIntegration } from '../access/isIntegration'
 import { isSignedIn } from '../access/isSignedIn'
+import { pageKeysOfUser } from '../access/pageOwner'
 import { oidcEndpoints, providersEndpoint } from '../auth/oidc'
 import { providers } from '../auth/providers'
 import { collectionGroups } from './groups'
+import { PAGES } from './Pages'
 
 // The first user, created on /admin of an empty database, has to be able to
 // use the admin panel and make others administrators. Not someone who just
@@ -145,6 +147,24 @@ export const Users: CollectionConfig = {
       },
       hooks: {
         afterRead: [canAccessAdminOfSelf],
+      },
+    },
+    {
+      // Set by pageKeysOfUser; see there (NF-15).
+      name: 'pageKeys',
+      type: 'select',
+      hasMany: true,
+      options: PAGES.map(({ key, label }) => ({ value: key, label })),
+      virtual: true,
+      access: {
+        create: () => false,
+        update: () => false,
+      },
+      admin: {
+        hidden: true,
+      },
+      hooks: {
+        afterRead: [pageKeysOfUser],
       },
     },
     {

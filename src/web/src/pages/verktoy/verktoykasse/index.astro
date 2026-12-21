@@ -4,12 +4,12 @@ import NewToolDialog from '../../../components/verktoy/NewToolDialog.astro'
 import ToolCard from '../../../components/verktoy/ToolCard.astro'
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
-import { getPageTexts } from '../../../lib/cms/pageTexts'
+import { getPage } from '../../../lib/cms/pages'
 import { getTools } from '../../../lib/cms/tools'
 import { TOOL_TYPE_LABELS } from '../../../lib/tools'
 
 const cookie = Astro.request.headers.get('cookie')
-const [tools, texts] = await Promise.all([getTools(cookie), getPageTexts(cookie)])
+const [tools, page] = await Promise.all([getTools(cookie), getPage('verktoykasse', cookie)])
 
 // Search by name and description, and filter by tool type (VK-04). The tools
 // meant for a team type are on that type's page (VK-05), not a filter here.
@@ -22,9 +22,9 @@ const chips = [
 ]
 ---
 
-<Layout title="Verktøykasse — ilag" wide>
+<Layout title="Verktøykasse — ilag" page={page} wide>
   <div class="page">
-    <PageHeader title="Verktøykasse" intro={texts.tools?.intro}>
+    <PageHeader title="Verktøykasse" intro={page.intro}>
       <NewToolDialog />
     </PageHeader>
     {

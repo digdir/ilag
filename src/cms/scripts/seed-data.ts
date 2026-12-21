@@ -925,6 +925,7 @@ export const users = [
   { person: '1012', email: 'ihaugen@example.com', description: 'teammedlem and fagkoordinator, edits no team' },
   { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
   { person: '1014', email: 'verktoyansvarlig@example.com', description: 'responsible for Teammandat and three more tools, edits no team' },
+  { person: '1009', email: 'innholdsansvarlig@example.com', description: 'content owner of Prinsipper and Porteføljestyring, edits no team' },
   { person: '1015', email: 'redaktor@example.com', description: 'redaktør for shared content, edits no team', roles: ['editor'] },
   { person: '1020', email: 'hr@example.com', description: 'HR, sets unit leaders and people\'s photos, edits no team', roles: ['hr'] },
 ] as const
@@ -1287,42 +1288,55 @@ Hvert innsatsområde ledes av en områdeansvarlig, som setter retningen for utvi
   ],
 }
 
-// The intros of the pages that list a collection (NF-06), in the global «Sidetekster».
-export const pageTexts = {
-  principles: {
+// The pages' entries (NF-15), with the intros of the pages that list a collection
+// (NF-06), and content owners on some. `contentOwner` is an employee number.
+export const pages = [
+  {
+    key: 'prinsipper',
+    contentOwner: '1009',
     intro:
       'Grunnleggende prinsipper vi etterstreber å leve etter i hverdagen – når vi leder og når vi jobber sammen for å levere.',
   },
-  teams: {
+  {
+    key: 'team',
     intro:
       'Alle team og grupperinger i Digdir, hva de leverer og hvorfor de finnes. Team registrerer og vedlikeholder informasjonen selv.',
   },
-  teamTypes: {
+  {
+    key: 'teamtyper',
     intro:
       'Dette er arbeidsformene for team og nettverk i Digdir. Teamtypen avgjør hvilke krav som gjelder for mandat, roller og verktøy.',
   },
-  units: {
+  {
+    key: 'linjeorganisasjon',
     intro:
       'Bestemme hvilke fagmiljøer og ressurser Digdir trenger, og hvordan vi skal utvikle og forvalte dem.',
   },
-  roles: {
+  {
+    key: 'roller',
     intro:
       'Rollene er beskrevet etter RAMO: rolle, ansvar, myndighet og oppgaver. Når rammene er klare, blir det lettere å samarbeide og enklere å ta gode beslutninger.',
   },
-  people: {
+  {
+    key: 'folk',
     intro:
       'Alle ansatte i Digdir, med enhet i linjen og teamene de er med i.',
   },
-  tools: {
+  {
+    key: 'verktoykasse',
+    contentOwner: '1014',
     intro:
       'Anbefalte metoder, maler og verktøy. Noe må du forholde deg til, men i det store handler det om å velge verktøyet som passer formålet.',
   },
-  concepts: {
+  {
+    key: 'begreper',
     intro:
       'Målet er ikke at alle skal bruke identisk språk, men at vi har et felles referansepunkt for hva vi legger i de viktigste begrepene.',
   },
-  wizard: {
+  {
+    key: 'veiviser',
     intro:
       'Spørsmål som hjelper deg å finne riktig arbeidsform, og riktig teamtype hvis det er et team du trenger. Valget avgjør hvilke prinsipper, roller og verktøy som anbefales videre.',
   },
-}
+  { key: 'portefolje', contentOwner: '1009' },
+] as const
