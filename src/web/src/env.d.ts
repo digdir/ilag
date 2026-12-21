@@ -8,3 +8,10 @@ declare namespace App {
     conceptPopovers?: number
   }
 }
+
+// Designsystemet polyfills focusgroup, which HTML doesn't have yet.
+declare namespace astroHTML.JSX {
+  interface HTMLAttributes {
+    focusgroup?: string | undefined | null
+  }
+}

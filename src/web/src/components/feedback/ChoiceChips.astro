@@ -17,8 +17,15 @@ interface Props {
 const { legend, name, options, multiple = false, required = false, validation } = Astro.props
 ---
 
-<!-- Pick one, or «Vet ikke», which is chosen at first. With `multiple`, pick any number. -->
-<fieldset class="ds-fieldset" data-choice-chips={multiple && required ? 'required' : undefined}>
+<!--
+  Pick one, or «Vet ikke», which is chosen at first. With `multiple`, pick any
+  number. Either way the group is one tab stop, and the arrow keys move between
+  the chips: radios do that themselves, and focusgroup does it for checkboxes.
+-->
+<fieldset
+  class="ds-fieldset"
+  data-choice-chips={multiple && required ? 'required' : undefined}
+  focusgroup={multiple ? 'toolbar' : undefined}>
   <legend class="ds-label">{legend}{required && <span class="required"> (må fylles ut)</span>}</legend>
   <div class="chips" data-size="sm">
     {
