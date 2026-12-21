@@ -1,7 +1,5 @@
 import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
-import { adminOnly } from '../access/fields'
-import { isAdmin } from '../access/isAdmin'
 import { canEditSharedContent } from '../access/isEditor'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownPages } from '../access/pageOwner'
@@ -47,11 +45,11 @@ const storedOwner = async (id: number | string | undefined, req: PayloadRequest)
   return idOf(docs[0]?.contentOwner)
 }
 
-// A page's content owner and text (NF-15, ADR-0015). A page has at most one
-// entry, found by its key; the migration made one for every page, and a page
-// without one shows no owner and no intro. Administrators and
-// redaktører choose the owner, who may change the page's text but not pass the
-// page on.
+// A page's content owner and text (NF-15, ADR-0015), one entry per page, found
+// by its key. The pages are defined in the code, so their entries come from
+// migrations and the seed, never from the admin panel or the API. Administrators
+// and redaktører choose the owner, who may change the page's text but not pass
+// the page on.
 export const Pages: CollectionConfig = {
   slug: 'sider',
   dbName: 'pages',
@@ -75,9 +73,9 @@ export const Pages: CollectionConfig = {
   },
   access: {
     read: ({ req }) => isSignedIn(req.user),
-    create: ({ req }) => isAdmin(req.user),
+    create: () => false,
     update: ({ req }) => ownPages(req.user),
-    delete: ({ req }) => isAdmin(req.user),
+    delete: () => false,
   },
   versions: {
     maxPerDoc: 0,
@@ -91,7 +89,7 @@ export const Pages: CollectionConfig = {
       required: true,
       unique: true,
       options: PAGES.map(({ key, label }) => ({ value: key, label })),
-      access: { create: adminOnly, update: adminOnly },
+      access: { update: () => false },
       admin: { description: 'Hvilken side på nettstedet oppføringen gjelder.' },
     },
     {
@@ -99,7 +97,7 @@ export const Pages: CollectionConfig = {
       label: 'Navn',
       type: 'text',
       required: true,
-      access: { create: adminOnly, update: adminOnly },
+      access: { update: () => false },
     },
     {
       name: 'contentOwner',

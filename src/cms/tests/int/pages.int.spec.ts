@@ -122,11 +122,22 @@ describe('Sider', () => {
     expect(updated).toMatchObject({ contentOwner: person.id, key: 'prinsipper', title: 'Prinsipper' })
   })
 
-  it('NF-15: only administrators create and delete entries', async () => {
-    await expect(
-      payload.create({ collection: 'sider', data: { key: 'begreper', title: 'Begreper' }, ...as(editor) }),
-    ).rejects.toThrow()
-    await expect(payload.delete({ collection: 'sider', id: prinsipper.id, ...as(editor) })).rejects.toThrow()
+  it('NF-15: no one creates or deletes entries, or changes which page one is', async () => {
+    for (const u of [admin, editor]) {
+      await expect(
+        payload.create({ collection: 'sider', data: { key: 'begreper', title: 'Begreper' }, ...as(u) }),
+      ).rejects.toThrow()
+      await expect(payload.delete({ collection: 'sider', id: prinsipper.id, ...as(u) })).rejects.toThrow()
+    }
+
+    const updated = await payload.update({
+      collection: 'sider',
+      id: prinsipper.id,
+      data: { key: 'folk', title: 'Annet navn' },
+      depth: 0,
+      ...as(admin),
+    })
+    expect(updated).toMatchObject({ key: 'prinsipper', title: 'Prinsipper' })
   })
 
   it('NF-15: the content owner changes the page text kept in a global, but only on their own page', async () => {
