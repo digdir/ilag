@@ -1218,35 +1218,33 @@ Toppledergruppen er Digdirs porteføljestyre, og beslutter **strategisk retning*
 
 Porteføljestyringen skjer på tre nivåer. Hvert nivå prioriterer innenfor rammene fra nivået over, og porteføljekontoret støtter alle nivåene.`,
   model: {
-    levels: [
-      {
-        level: 'Strategisk nivå',
-        prioritizes: 'retning',
-        title: 'Porteføljestyret',
-        points: `Prioriterer samlet innsats og fastsetter overordnede rammer
+    level1: {
+      level: 'Strategisk nivå',
+      prioritizes: 'retning',
+      title: 'Porteføljestyret',
+      points: `Prioriterer samlet innsats og fastsetter overordnede rammer
 Sikrer en rød tråd fra føringer fra DFD og målbildet til faktisk ressursbruk
 Vedtar prioriterte områder og større tiltak på tvers, og ser utforsking, nyutvikling og drift og forvaltning i sammenheng
 Beslutter vesentlige nedprioriteringer, utsettelser og stans`,
-      },
-      {
-        level: 'Taktisk nivå',
-        prioritizes: 'ressurser',
-        title: 'Linjeorganisasjonen og Porteføljeforum',
-        points: `Omsetter porteføljestyrets føringer til gjennomførbare planer
+    },
+    level2: {
+      level: 'Taktisk nivå',
+      prioritizes: 'ressurser',
+      title: 'Linjeorganisasjonen og Porteføljeforum',
+      points: `Omsetter porteføljestyrets føringer til gjennomførbare planer
 Fordeler kapasitet og avklarer rekkefølge, avhengigheter og finansiering innenfor rammene
 Beslutter tiltak innenfor fullmakt og kvalitetssikrer beslutningsgrunnlag til Porteføljestyret
 Linjen stiller ressurser, og innsatsområder og programmer samordner arbeid på tvers`,
-      },
-      {
-        level: 'Operativt nivå',
-        prioritizes: 'oppgaver',
-        title: 'Team og medarbeidere',
-        points: `Planlegger og gjennomfører utforsking, nyutvikling og drift og forvaltning innenfor mandatet
+    },
+    level3: {
+      level: 'Operativt nivå',
+      prioritizes: 'oppgaver',
+      title: 'Team og medarbeidere',
+      points: `Planlegger og gjennomfører utforsking, nyutvikling og drift og forvaltning innenfor mandatet
 Prioriterer egen backlogg
 Følger opp resultater, kvalitet og gevinster
 Deler læring, innsikt og resultater oppover`,
-      },
-    ],
+    },
     support: {
       label: 'Støtte på tvers av alle nivåer',
       title: 'Porteføljekontoret',

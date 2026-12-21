@@ -1,13 +1,11 @@
 ---
-import type { PortfolioManagement } from '@ilag/shared'
+import type { PortfolioLevel } from '@ilag/shared'
 
 import ModelPoints from './ModelPoints.astro'
 
-type Level = NonNullable<NonNullable<PortfolioManagement['model']>['levels']>[number]
-
 interface Props {
   /** This level first, then the levels below it. */
-  levels: Level[]
+  levels: PortfolioLevel[]
   depth?: number
 }
 

@@ -27,10 +27,9 @@ const content = {
 
 // The global; the page's entry in Sider (NF-15) is empty.
 const model = {
-  levels: [
-    { level: 'Strategisk nivå', prioritizes: 'retning', title: 'Porteføljestyret', points: 'Prioriterer samlet innsats' },
-    { level: 'Taktisk nivå', prioritizes: 'ressurser', title: 'Linjeorganisasjonen', points: '- Fordeler kapasitet\n\nOmsetter føringer\n' },
-  ],
+  level1: { level: 'Strategisk nivå', prioritizes: 'retning', title: 'Porteføljestyret', points: 'Prioriterer samlet innsats' },
+  level2: { level: null, prioritizes: null, title: '', points: 'Uten hvem' },
+  level3: { level: 'Taktisk nivå', prioritizes: 'ressurser', title: 'Linjeorganisasjonen', points: '- Fordeler kapasitet\n\nOmsetter føringer\n' },
   support: { label: 'Støtte på tvers', title: 'Porteføljekontoret', points: 'Felles oversikt\nAnalyser' },
 }
 
@@ -75,7 +74,7 @@ describe('PS-01: the porteføljestyring page', () => {
     expect(page.queryByRole('region', { name: 'Lenker' })).toBeNull()
   })
 
-  it('PS-02: draws each level inside the one above, and the support across them', async () => {
+  it('PS-02: draws each level inside the one above, and the support across them, without a level that has no title', async () => {
     vi.stubGlobal('fetch', cms({ ...content, model }))
 
     const page = await render()
@@ -87,12 +86,13 @@ describe('PS-01: the porteføljestyring page', () => {
       'Fordeler kapasitet',
       'Omsetter føringer',
     ])
+    expect(page.queryByText('Uten hvem')).toBeNull()
     const support = page.getByRole('complementary', { name: 'Porteføljekontoret' })
     expect(within(support).getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('PS-02: leaves out the model when it has no levels', async () => {
-    vi.stubGlobal('fetch', cms({ ...content, model: { levels: [], support: model.support } }))
+  it('PS-02: leaves out the model when no level has a title', async () => {
+    vi.stubGlobal('fetch', cms({ ...content, model: { level1: { title: ' ' }, support: model.support } }))
 
     const page = await render()
 

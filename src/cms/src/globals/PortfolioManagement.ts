@@ -13,8 +13,32 @@ const pointsField: Field = {
   admin: { description: 'Ett punkt per linje.', rows: 5 },
 }
 
-// The page about porteføljestyring (PS-01): a text, a model of the levels
-// (PS-02) and links, until it is decided what the area will contain (open
+// One of the three levels of the model (PS-02), with an example of what it holds.
+const level = (name: string, label: string, example: { level: string; prioritizes: string; title: string }): Field => ({
+  name,
+  label,
+  type: 'group',
+  interfaceName: 'PortfolioLevel',
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'level', label: 'Nivå', type: 'text', admin: { placeholder: example.level } },
+        {
+          name: 'prioritizes',
+          label: 'Prioriterer',
+          type: 'text',
+          admin: { placeholder: example.prioritizes, description: 'Vises etter «prioriterer», som «prioriterer retning».' },
+        },
+      ],
+    },
+    { name: 'title', label: 'Hvem', type: 'text', admin: { placeholder: example.title } },
+    pointsField,
+  ],
+})
+
+// The page about porteføljestyring (PS-01): a text, a model of the three
+// levels (PS-02) and links, until it is decided what the area will contain (open
 // question 5). Administrators and redaktører maintain it, every change is kept
 // as a version, and readers see only the published one.
 export const PortfolioManagement: GlobalConfig = {
@@ -52,32 +76,12 @@ export const PortfolioManagement: GlobalConfig = {
       type: 'group',
       admin: {
         description:
-          'Figuren under teksten: nivåene i porteføljestyringen, hvert inne i nivået over, og støtten på tvers av dem. Uten nivåer vises ingen figur.',
+          'Figuren under teksten: de tre nivåene i porteføljestyringen, hvert inne i nivået over, og støtten på tvers av dem. Et nivå uten «Hvem» vises ikke, og uten noen nivåer vises ingen figur.',
       },
       fields: [
-        {
-          name: 'levels',
-          label: 'Nivåer',
-          type: 'array',
-          labels: { singular: 'Nivå', plural: 'Nivåer' },
-          admin: { description: 'Øverste nivå først.', initCollapsed: true },
-          fields: [
-            {
-              type: 'row',
-              fields: [
-                { name: 'level', label: 'Nivå', type: 'text', admin: { placeholder: 'Strategisk nivå' } },
-                {
-                  name: 'prioritizes',
-                  label: 'Prioriterer',
-                  type: 'text',
-                  admin: { placeholder: 'retning', description: 'Vises som «prioriterer retning».' },
-                },
-              ],
-            },
-            { name: 'title', label: 'Hvem', type: 'text', required: true, admin: { placeholder: 'Porteføljestyret' } },
-            pointsField,
-          ],
-        },
+        level('level1', 'Nivå 1 (øverst)', { level: 'Strategisk nivå', prioritizes: 'retning', title: 'Porteføljestyret' }),
+        level('level2', 'Nivå 2', { level: 'Taktisk nivå', prioritizes: 'ressurser', title: 'Porteføljeforum' }),
+        level('level3', 'Nivå 3 (nederst)', { level: 'Operativt nivå', prioritizes: 'oppgaver', title: 'Team' }),
         {
           name: 'support',
           label: 'Støtte på tvers',

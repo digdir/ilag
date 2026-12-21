@@ -1553,27 +1553,12 @@ export interface PortfolioManagement {
    */
   text?: string | null;
   /**
-   * Figuren under teksten: nivåene i porteføljestyringen, hvert inne i nivået over, og støtten på tvers av dem. Uten nivåer vises ingen figur.
+   * Figuren under teksten: de tre nivåene i porteføljestyringen, hvert inne i nivået over, og støtten på tvers av dem. Et nivå uten «Hvem» vises ikke, og uten noen nivåer vises ingen figur.
    */
   model?: {
-    /**
-     * Øverste nivå først.
-     */
-    levels?:
-      | {
-          level?: string | null;
-          /**
-           * Vises som «prioriterer retning».
-           */
-          prioritizes?: string | null;
-          title: string;
-          /**
-           * Ett punkt per linje.
-           */
-          points?: string | null;
-          id?: string | null;
-        }[]
-      | null;
+    level1?: PortfolioLevel;
+    level2?: PortfolioLevel;
+    level3?: PortfolioLevel;
     /**
      * Vises under nivåene. Uten navn vises den ikke.
      */
@@ -1606,6 +1591,22 @@ export interface PortfolioManagement {
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PortfolioLevel".
+ */
+export interface PortfolioLevel {
+  level?: string | null;
+  /**
+   * Vises etter «prioriterer», som «prioriterer retning».
+   */
+  prioritizes?: string | null;
+  title?: string | null;
+  /**
+   * Ett punkt per linje.
+   */
+  points?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1784,15 +1785,9 @@ export interface PortefoljestyringSelect<T extends boolean = true> {
   model?:
     | T
     | {
-        levels?:
-          | T
-          | {
-              level?: T;
-              prioritizes?: T;
-              title?: T;
-              points?: T;
-              id?: T;
-            };
+        level1?: T | PortfolioLevelSelect<T>;
+        level2?: T | PortfolioLevelSelect<T>;
+        level3?: T | PortfolioLevelSelect<T>;
         support?:
           | T
           | {
@@ -1813,6 +1808,16 @@ export interface PortefoljestyringSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PortfolioLevel_select".
+ */
+export interface PortfolioLevelSelect<T extends boolean = true> {
+  level?: T;
+  prioritizes?: T;
+  title?: T;
+  points?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

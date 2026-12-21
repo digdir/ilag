@@ -1,5 +1,5 @@
 ---
-import type { PortfolioManagement } from '@ilag/shared'
+import type { PortfolioLevel, PortfolioManagement } from '@ilag/shared'
 
 import ModelLevel from './ModelLevel.astro'
 import ModelPoints from './ModelPoints.astro'
@@ -8,13 +8,15 @@ interface Props {
   model: PortfolioManagement['model']
 }
 
-// The levels of porteføljestyring (PS-02), each inside the one above, and the
-// support across them, as administrators and redaktører fill them in.
-const { levels, support } = Astro.props.model ?? {}
+// The three levels of porteføljestyring (PS-02), each inside the one above,
+// and the support across them, as administrators and redaktører fill them in.
+// A level without a title is left out.
+const { level1, level2, level3, support } = Astro.props.model ?? {}
+const levels = [level1, level2, level3].filter((level) => level?.title?.trim()) as PortfolioLevel[]
 ---
 
 {
-  levels?.length ? (
+  levels.length ? (
     <section class="model" aria-label="Modell for porteføljestyring">
       <ModelLevel levels={levels} />
       {support?.title && (
