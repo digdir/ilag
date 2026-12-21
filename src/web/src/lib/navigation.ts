@@ -58,6 +58,22 @@ export const isWithin = (pathname: string, path: string) =>
 export const mainMenu = (nav: NavGroup[] = NAV) =>
   nav.filter((group) => group.pages.some((page) => page.built))
 
+/**
+ * «Mer under …» at the bottom of a page: the other built pages in the group
+ * of the menu page `pathname` is or is below. Null outside the menu, or when
+ * the group has no other page.
+ */
+export function moreUnder(pathname: string, nav: NavGroup[] = NAV): NavGroup | null {
+  const built = (page: NavPage) => page.built
+  for (const group of nav) {
+    const here = group.pages.find((page) => built(page) && isWithin(pathname, page.href))
+    if (!here) continue
+    const pages = group.pages.filter((page) => built(page) && page !== here)
+    return pages.length ? { label: group.label, pages } : null
+  }
+  return null
+}
+
 /** A link in the breadcrumbs. */
 export interface Crumb {
   label: string

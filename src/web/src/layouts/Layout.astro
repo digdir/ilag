@@ -5,13 +5,14 @@ import AnalyticsConsent from '../components/AnalyticsConsent.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CommandPalette from '../components/CommandPalette.astro'
 import ContentOwner from '../components/ContentOwner.astro'
+import MoreUnder from '../components/MoreUnder.astro'
 import PostHog from '../components/PostHog.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import { analyticsConfig } from '../lib/analytics'
 import type { PageEntry } from '../lib/cms/pages'
 import { colorSchemeFrom } from '../lib/colorScheme'
-import { breadcrumbs, type Crumb } from '../lib/navigation'
+import { breadcrumbs, type Crumb, moreUnder } from '../lib/navigation'
 
 interface Props {
   title: string
@@ -31,6 +32,7 @@ interface Props {
 
 const { title, wide = false, current, trail, page } = Astro.props
 const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
+const group = moreUnder(Astro.url.pathname)
 // Dark or light mode chosen with the switch in development; `auto` follows the device.
 const colorScheme = colorSchemeFrom(Astro.cookies)
 // Measuring use where PostHog is configured, in tt02 and production (NF-08).
@@ -60,7 +62,14 @@ const analytics = analyticsConfig()
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
       {crumbs && <Breadcrumbs items={crumbs} />}
       <slot />
-      {page?.contentOwner && <ContentOwner owner={page.contentOwner} />}
+      {
+        (page?.contentOwner || group) && (
+          <div class="page-end">
+            {page?.contentOwner && <ContentOwner owner={page.contentOwner} />}
+            {group && <MoreUnder group={group} />}
+          </div>
+        )
+      }
     </main>
     <SiteFooter signedIn={Boolean(Astro.locals.user)} url={Astro.url} title={title} analytics={Boolean(analytics)} />
     {analytics && <AnalyticsConsent />}
@@ -77,5 +86,15 @@ const analytics = analyticsConfig()
   /* As far from the page as the pages space their own parts. */
   main > :global(.ds-breadcrumbs) {
     margin-block-end: var(--ds-size-8);
+  }
+
+  /* The content owner, then «Mer under …», under one line. */
+  .page-end {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-10);
+    margin-block-start: var(--ds-size-12);
+    padding-block-start: var(--ds-size-7);
+    border-block-start: 1px solid var(--ds-color-neutral-border-subtle);
   }
 </style>

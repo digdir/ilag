@@ -1,0 +1,58 @@
+---
+import type { NavGroup } from '../lib/navigation'
+
+interface Props {
+  /** The page's group, with the group's other pages. */
+  group: NavGroup
+}
+
+const { group } = Astro.props
+---
+
+{/* The design's «Mer under …»: the other pages in the group, in place of a section menu. */}
+<nav aria-labelledby="mer-under">
+  <h2 id="mer-under">Mer under {group.label}</h2>
+  <ul>
+    {
+      group.pages.map((page) => (
+        <li>
+          <a class="ds-link" href={page.href}>
+            <span>{page.label}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  h2 {
+    margin: 0 0 var(--ds-size-4);
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--ds-size-3) var(--ds-size-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-size-2);
+    font-weight: 500;
+  }
+
+  svg {
+    flex: none;
+  }
+</style>

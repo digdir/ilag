@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { breadcrumbs, isWithin, mainMenu, type NavGroup } from '../src/lib/navigation'
+import { breadcrumbs, isWithin, mainMenu, moreUnder, type NavGroup } from '../src/lib/navigation'
 
 const nav: NavGroup[] = [
   {
@@ -8,6 +8,7 @@ const nav: NavGroup[] = [
     pages: [
       { label: 'Linjeorganisasjon', href: '/organisering/linjeorganisasjon', built: false },
       { label: 'Team', href: '/organisering/team', built: true },
+      { label: 'Roller', href: '/organisering/roller', built: true },
     ],
   },
   { label: 'Folk', pages: [{ label: 'Folk', href: '/folk', built: true }] },
@@ -52,6 +53,21 @@ describe('navigation', () => {
       expect(breadcrumbs('/folkemusikk/1', { current: 'x' }, nav)).toBeNull()
       expect(breadcrumbs('/organisering/linjeorganisasjon/2', { current: 'x' }, nav)).toBeNull()
       expect(breadcrumbs('/logg-inn', {}, nav)).toBeNull()
+    })
+  })
+
+  describe('«Mer under …»', () => {
+    it('lists the other built pages in the group, also below a page', () => {
+      const team = moreUnder('/organisering/team', nav)
+      expect(team?.label).toBe('Organisering')
+      expect(team?.pages.map((page) => page.label)).toEqual(['Roller'])
+      expect(moreUnder('/organisering/team/7', nav)?.pages.map((page) => page.label)).toEqual(['Roller'])
+    })
+
+    it('is none outside the menu or when the group has no other page', () => {
+      expect(moreUnder('/', nav)).toBeNull()
+      expect(moreUnder('/logg-inn', nav)).toBeNull()
+      expect(moreUnder('/folk/1', nav)).toBeNull()
     })
   })
 })
