@@ -12,6 +12,12 @@ export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string; 
   { value: 'annet', label: 'Annet' },
 ]
 
+/** What to do when a field in the form is left empty. */
+export const FEEDBACK_ERRORS = {
+  category: 'Velg hva tilbakemeldingen gjelder.',
+  text: 'Beskriv kort hva som er feil.',
+}
+
 /** Someone listed in a team they aren't in, sent from the icon by their name (TB-06). */
 export const MEMBERSHIP_CATEGORY: Feedback['category'] = 'medlemskap'
 

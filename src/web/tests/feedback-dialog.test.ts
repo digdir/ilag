@@ -51,6 +51,12 @@ describe('sendInDialog', () => {
 
   it.each([
     ['the error from the page', '/send', '<div role="alert"><p>Skriv navnet på teamet.</p></div>', 'Skriv navnet på teamet.'],
+    [
+      'the error under a field',
+      '/send',
+      '<p data-field-error hidden></p><p data-field-error>Beskriv kort hva som er feil.</p>',
+      'Beskriv kort hva som er feil.',
+    ],
     ['that it failed when the page gives no reason', '/send', 'Bad gateway', FAILED],
     ['that it failed when the visitor is logged out', '/logg-inn?redirect=%2Fsend', '<h1>Logg inn</h1>', FAILED],
   ])('shows %s, and keeps what was filled in', async (_, path, html, message) => {

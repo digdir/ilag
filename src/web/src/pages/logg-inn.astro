@@ -1,6 +1,7 @@
 ---
 import { login, loginProviders, providerLoginURL, type LoginProvider } from '@ilag/shared'
 
+import FieldError from '../components/FieldError.astro'
 import Layout from '../layouts/Layout.astro'
 import { flagCookie, LOGGED_OUT_COOKIE, SILENT_ATTEMPT_COOKIE, SILENT_ATTEMPT_MAX_AGE } from '../lib/login'
 import { sameSiteURL } from '../lib/paths'
@@ -78,6 +79,10 @@ if (
         <ds-field class="ds-field">
           <label class="ds-label" for="email">E-post</label>
           <input class="ds-input" id="email" name="email" type="email" autocomplete="username" required />
+          <FieldError
+            missing="Skriv inn e-postadressen din."
+            invalid="Skriv inn en gyldig e-postadresse, for eksempel navn@digdir.no."
+          />
         </ds-field>
         <ds-field class="ds-field">
           <label class="ds-label" for="password">Passord</label>
@@ -89,6 +94,7 @@ if (
             autocomplete="current-password"
             required
           />
+          <FieldError missing="Skriv inn passordet ditt." />
         </ds-field>
         <button class="ds-button" type="submit">Logg inn</button>
       </form>

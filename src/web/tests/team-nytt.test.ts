@@ -85,7 +85,10 @@ describe('report a new team (TB-07)', () => {
       expect(box.getAttribute('value')).toBe(value)
       expect(box.hasAttribute('required')).toBe(true)
     }
-    expect(getByRole('group', { name: 'Brukergrupper teamet leverer til (må fylles ut)' })).toBeTruthy()
+    // One tab stop, with the arrow keys between the chips, as for the radios.
+    expect(getByRole('group', { name: 'Brukergrupper teamet leverer til (må fylles ut)' }).getAttribute('focusgroup')).toBe(
+      'toolbar',
+    )
     expect(getByRole('radio', { name: 'Vet ikke' }).hasAttribute('checked')).toBe(true)
     expect(getByRole('radio', { name: 'Produktteam' }).hasAttribute('checked')).toBe(false)
   })

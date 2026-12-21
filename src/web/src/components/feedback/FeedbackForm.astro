@@ -1,7 +1,8 @@
 ---
 import type { Feedback } from '@ilag/shared'
 
-import { FEEDBACK_CATEGORIES, feedbackCategories, feedbackOwner } from '../../lib/feedback'
+import { FEEDBACK_CATEGORIES, FEEDBACK_ERRORS, feedbackCategories, feedbackOwner } from '../../lib/feedback'
+import FieldError from '../FieldError.astro'
 
 interface Props {
   /** The page the feedback is about, a path on this site. */
@@ -13,6 +14,8 @@ interface Props {
   category?: Feedback['category']
   text?: string
   contactMe?: boolean
+  /** What the server found wrong, shown under the fields. */
+  errors?: { category?: boolean; text?: boolean }
 }
 
 const {
@@ -22,6 +25,7 @@ const {
   category = FEEDBACK_CATEGORIES[0]!.value,
   text = '',
   contactMe = false,
+  errors = {},
 } = Astro.props
 // Posts to /meld-fra from any page, which sends it and comes back here (TB-01).
 const action = `/meld-fra?${new URLSearchParams({ side: page, tittel: pageTitle })}`
@@ -46,6 +50,7 @@ const id = dialogId ?? 'meld-fra'
         ))
       }
     </div>
+    <FieldError error={errors.category ? FEEDBACK_ERRORS.category : null} missing={FEEDBACK_ERRORS.category} />
   </fieldset>
   <ds-field class="ds-field">
     <label class="ds-label" for={`${id}-text`}>Beskriv kort hva som er feil</label>
@@ -57,6 +62,7 @@ const id = dialogId ?? 'meld-fra'
       maxlength="5000"
       placeholder="Hva er feil, og hva burde det stå?"
       required>{text}</textarea>
+    <FieldError error={errors.text ? FEEDBACK_ERRORS.text : null} missing={FEEDBACK_ERRORS.text} />
   </ds-field>
   <ds-field class="ds-field">
     <input class="ds-input" type="checkbox" name="contactMe" checked={contactMe} />

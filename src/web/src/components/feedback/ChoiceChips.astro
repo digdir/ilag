@@ -1,4 +1,6 @@
 ---
+import FieldError from '../FieldError.astro'
+
 interface Props {
   legend: string
   /** The form posts the chosen value under this name, or an empty one for «Vet ikke». */
@@ -15,8 +17,15 @@ interface Props {
 const { legend, name, options, multiple = false, required = false, validation } = Astro.props
 ---
 
-<!-- Pick one, or «Vet ikke», which is chosen at first. With `multiple`, pick any number. -->
-<fieldset class="ds-fieldset" data-choice-chips={multiple && required ? 'required' : undefined}>
+<!--
+  Pick one, or «Vet ikke», which is chosen at first. With `multiple`, pick any
+  number. Either way the group is one tab stop, and the arrow keys move between
+  the chips: radios do that themselves, and focusgroup does it for checkboxes.
+-->
+<fieldset
+  class="ds-fieldset"
+  data-choice-chips={multiple && required ? 'required' : undefined}
+  focusgroup={multiple ? 'toolbar' : undefined}>
   <legend class="ds-label">{legend}{required && <span class="required"> (må fylles ut)</span>}</legend>
   <div class="chips" data-size="sm">
     {
@@ -35,7 +44,7 @@ const { legend, name, options, multiple = false, required = false, validation } 
           ))
     }
   </div>
-  {validation && <p class="ds-validation-message" data-field="validation" hidden>{validation}</p>}
+  {validation && <FieldError missing={validation} />}
 </fieldset>
 
 <script>
@@ -54,9 +63,5 @@ const { legend, name, options, multiple = false, required = false, validation } 
   .required {
     font-weight: var(--ds-font-weight-regular);
     color: var(--ds-color-neutral-text-subtle);
-  }
-
-  .ds-validation-message[hidden] {
-    display: none;
   }
 </style>

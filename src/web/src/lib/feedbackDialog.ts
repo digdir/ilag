@@ -44,9 +44,9 @@ async function send(form: HTMLFormElement): Promise<string | null> {
     const res = await fetch(form.action, { method: 'POST', body: new FormData(form) })
     // Only a saved report leads here; a logged-out visitor is sent to the login page.
     if (new URL(res.url).search === `?${FEEDBACK_SENT}`) return null
-    // The page it posts to says what was wrong.
+    // The page it posts to says what was wrong, at the top or under a field.
     const page = new DOMParser().parseFromString(await res.text(), 'text/html')
-    return page.querySelector('[role="alert"]')?.textContent.trim() || fallback
+    return page.querySelector('[role="alert"], [data-field-error]:not([hidden])')?.textContent.trim() || fallback
   } catch {
     return fallback
   }

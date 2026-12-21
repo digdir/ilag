@@ -12,7 +12,7 @@ const { action, dialogId, intro } = Astro.props
 
 <!-- The fields go in the slot: TextField, ChoiceChips and PersonPicker. -->
 <p class="ds-paragraph intro">{intro}</p>
-<form method="post" action={action} data-report-form>
+<form method="post" action={action}>
   <slot />
   <div class="buttons">
     <button class="ds-button" type="submit">Send</button>
@@ -21,28 +21,6 @@ const { action, dialogId, intro } = Astro.props
     </button>
   </div>
 </form>
-
-<script>
-  // The fields' own messages under them, instead of the browser's.
-  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-report-form]')) {
-    const show = (input: Element, on: boolean) => {
-      const message = input.closest('ds-field, fieldset')?.querySelector<HTMLElement>('.ds-validation-message')
-      if (message) message.hidden = !on
-    }
-    form.addEventListener(
-      'invalid',
-      (event) => {
-        event.preventDefault()
-        const input = event.target as HTMLInputElement
-        const first = input === form.querySelector(':is(input, textarea):invalid')
-        show(input, true)
-        if (first) input.focus()
-      },
-      true,
-    )
-    form.addEventListener('input', (event) => show(event.target as Element, false))
-  }
-</script>
 
 <style>
   .intro {

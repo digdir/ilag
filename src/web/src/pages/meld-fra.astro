@@ -18,6 +18,7 @@ let error: string | null = null
 let category = FEEDBACK_CATEGORIES[0]!.value
 let text = ''
 let contactMe = false
+let errors: { category?: boolean; text?: boolean } = {}
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData()
   const value = form.get('category')
@@ -27,7 +28,7 @@ if (Astro.request.method === 'POST') {
   if (chosen) category = chosen
   if (!chosen || !text) {
     Astro.response.status = 400
-    error = 'Velg hva det gjelder, og beskriv hva som er feil.'
+    errors = { category: !chosen, text: !text }
   } else {
     try {
       const { team, unit } = feedbackOwner(page)
@@ -52,5 +53,12 @@ if (Astro.request.method === 'POST') {
       </div>
     )
   }
-  <FeedbackForm page={page} pageTitle={pageTitle} category={category} text={text} contactMe={contactMe} />
+  <FeedbackForm
+    page={page}
+    pageTitle={pageTitle}
+    category={category}
+    text={text}
+    contactMe={contactMe}
+    errors={errors}
+  />
 </Layout>

@@ -78,6 +78,9 @@ const analytics = analyticsConfig()
     <script>
       // Behaviour for Designsystemet's components, such as ds-field.
       import '@digdir/designsystemet-web'
+      import { chooseOnEnter } from '../lib/chips'
+
+      document.addEventListener('keydown', chooseOnEnter)
     </script>
   </body>
 </html>
