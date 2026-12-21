@@ -92,10 +92,12 @@ const back = path.length ? { value: path.slice(0, -1).join('.') || undefined } :
 </Layout>
 
 <script>
-  import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'
+  import { swapFunctions, type TransitionBeforeSwapEvent } from 'astro:transitions/client'
 
   // Between the wizard's steps the router swaps only the wizard, so the header,
   // footer and their scripts stay as they are, and the page keeps its place.
+  // The head is brought up to date too, or a page opened before a new version
+  // of ilag would show the new step without its styles.
   let scrollY: number | undefined
 
   document.addEventListener('astro:before-swap', (event) => {
@@ -104,7 +106,11 @@ const back = path.length ? { value: path.slice(0, -1).join('.') || undefined } :
     const next = newDocument.querySelector('[data-wizard]')
     if (from.pathname !== to.pathname || !current || !next) return
     scrollY = window.scrollY
-    ;(event as TransitionBeforeSwapEvent).swap = () => current.replaceWith(next)
+    ;(event as TransitionBeforeSwapEvent).swap = () => {
+      swapFunctions.deselectScripts(newDocument)
+      swapFunctions.swapHeadElements(newDocument)
+      current.replaceWith(next)
+    }
   })
 
   // The router scrolls to the top after a swap: go back, bring the step out
