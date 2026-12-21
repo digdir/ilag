@@ -59,27 +59,4 @@ const { legend, name, options, multiple = false, required = false, validation } 
   .ds-validation-message[hidden] {
     display: none;
   }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-size-2);
-  }
-
-  /* Outlined and without the radio circle or checkbox: the chosen one still has its colour.
-     The input stays for the keyboard and screen readers, just out of sight. */
-  .ds-chip {
-    --dsc-chip-background: var(--ds-color-neutral-background-default);
-    --dsc-chip-background--hover: var(--ds-color-neutral-surface-hover);
-    --dsc-chip-border-color: var(--ds-color-neutral-text-default);
-    --dsc-chip-color: var(--ds-color-neutral-text-default);
-  }
-
-  .ds-chip:has(input) {
-    padding-inline-start: var(--dsc-chip-padding-inline);
-  }
-
-  .ds-chip > input {
-    opacity: 0;
-  }
 </style>

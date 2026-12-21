@@ -55,6 +55,7 @@ describe('principles page', () => {
     const html = await render()
 
     expect(html).toContain('data-chip-row="area"')
+    expect(html).toContain('Gjelder for</legend>')
     for (const label of ['Alle i Digdir', 'Team', 'Ledelse', 'Arkitektur']) {
       expect(html).toMatch(new RegExp(`name="prinsipper-area" value="[a-z]+"[^>]*>\\s*${label}`))
     }

@@ -6,7 +6,7 @@ interface Chip {
   label: string
 }
 
-/** A row of chips to filter by, with «Alle» first. */
+/** The row of chips to filter by, with «Alle» first. One per page, as in the ilag 2.0 prototype. */
 interface ChipRow {
   /** Names the row. Items carry their values for it in `data-filter-<key>`. */
   key: string
@@ -34,11 +34,11 @@ interface Props {
   count: number
   /** The word for what is counted, such as `{ one: 'rolle', other: 'roller' }`. */
   noun: { one: string; other: string }
-  /** Optional rows of chips to filter by. An item must match the chosen chip in every row. */
-  chips?: ChipRow[]
+  /** Optional row of chips to filter by. */
+  chips?: ChipRow
 }
 
-const { list, empty, label, placeholder, count, noun, chips = [] } = Astro.props
+const { list, empty, label, placeholder, count, noun, chips } = Astro.props
 const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
 ---
 
@@ -46,8 +46,8 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
   Search and filter a list the page has already rendered, or only filter it
   when there is no search field. The script hides the
   items in the list that don't match: an item shows when every word searched
-  for is in its data-search and, in each row of chips where a chip is chosen,
-  the chip's value is one of the space-separated values in the item's
+  for is in its data-search and, when a chip other than «Alle» is chosen, the
+  chip's value is one of the space-separated values in the item's
   data-filter-<key>. Without JavaScript, all show.
 -->
 <div
@@ -64,21 +64,16 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
     )
   }
   {
-    chips.map((row) => (
-      <fieldset class="ds-fieldset" data-chip-row={row.key} data-count-suffix={row.countSuffix}>
-        {/* The legend names the chips for screen readers; the same word shows,
-            greyed, on the same line before them, where a legend can't be placed. */}
-        <legend class="ds-sr-only">{row.legend}</legend>
+    chips && (
+      <fieldset class="ds-fieldset" data-chip-row={chips.key} data-count-suffix={chips.countSuffix}>
+        <legend class="ds-label">{chips.legend}</legend>
         <div class="chips" data-size="sm">
-          <span class="chips-label" aria-hidden="true">
-            {row.legend}
-          </span>
-          {[{ value: '', label: 'Alle' }, ...row.options].map((chip) => (
+          {[{ value: '', label: 'Alle' }, ...chips.options].map((chip) => (
             <label class="ds-chip">
               <input
                 class="ds-input"
                 type="radio"
-                name={`${list}-${row.key}`}
+                name={`${list}-${chips.key}`}
                 value={chip.value}
                 checked={chip.value === ''}
               />
@@ -87,7 +82,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
           ))}
         </div>
       </fieldset>
-    ))
+    )
   }
   <p
     class="ds-paragraph count"
@@ -108,27 +103,24 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
     const message = empty ? document.getElementById(empty) : null
     const items = [...document.getElementById(list!)!.querySelectorAll<HTMLElement>('[data-search]')]
 
-    const rows = [...filter.querySelectorAll<HTMLElement>('[data-chip-row]')]
+    const row = filter.querySelector<HTMLElement>('[data-chip-row]')
 
     filter.addEventListener('input', () => {
       const words = (search?.value ?? '').trim().toLowerCase().split(/\s+/)
-      const chosen = rows.flatMap((row) => {
-        const input = row.querySelector<HTMLInputElement>('input[type=radio]:checked')
-        return input?.value ? [{ row, input }] : []
-      })
+      const input = row?.querySelector<HTMLInputElement>('input[type=radio]:checked')
+      const chosen = input?.value ? input : null
       let shown = 0
       for (const item of items) {
         const matches = words.every((word) => item.dataset.search!.includes(word))
-        const inChips = chosen.every(({ row, input }) =>
-          (item.getAttribute(`data-filter-${row.dataset.chipRow}`) ?? '').split(' ').includes(input.value),
-        )
+        const inChips =
+          !chosen || (item.getAttribute(`data-filter-${row!.dataset.chipRow}`) ?? '').split(' ').includes(chosen.value)
         item.hidden = !(matches && inChips)
         if (!item.hidden) shown++
       }
-      const chipNames = chosen
-        .filter(({ row }) => row.dataset.countSuffix)
-        .map(({ row, input }) => ` ${row.dataset.countSuffix} ${input.parentElement!.textContent!.trim().toLowerCase()}`)
-      count.textContent = `${shown} ${shown === 1 ? one : other}${chipNames.join('')}`
+      const suffix = row?.dataset.countSuffix
+      const chipName =
+        chosen && suffix ? ` ${suffix} ${chosen.parentElement!.textContent!.trim().toLowerCase()}` : ''
+      count.textContent = `${shown} ${shown === 1 ? one : other}${chipName}`
       if (message) message.hidden = shown > 0
     })
   }
@@ -143,29 +135,6 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
 
   .list-filter :global(.search) {
     max-width: 28rem;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ds-size-2);
-  }
-
-  .chips-label {
-    margin-inline-end: var(--ds-size-2);
-    color: var(--ds-color-neutral-text-subtle);
-    font-size: var(--ds-body-sm-font-size);
-  }
-
-  /* Chips without the radio circle: the chosen one still has its colour. The
-     input stays for the keyboard and screen readers, just out of sight. */
-  .ds-chip:has(input) {
-    padding-inline-start: var(--dsc-chip-padding-inline);
-  }
-
-  .ds-chip > input {
-    opacity: 0;
   }
 
   .count {

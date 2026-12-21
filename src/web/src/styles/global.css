@@ -6,6 +6,8 @@
 @import './interaction.css';
 /* Dark blue for the main action and what is selected. */
 @import './accent.css';
+/* One look for chips to choose with: filters and choices in forms. */
+@import './chips.css';
 
 /* Room for the scrollbar on every page, so short pages, such as a step in the
    veiviser, line up with long ones instead of sitting a little to the right. */

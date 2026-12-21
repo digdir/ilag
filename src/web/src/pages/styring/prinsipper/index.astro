@@ -11,13 +11,11 @@ const cookie = Astro.request.headers.get('cookie')
 const [principles, page] = await Promise.all([getPrinciples(cookie), getPage('prinsipper', cookie)])
 
 // Filter by area (PR-03). There are few principles, so no search.
-const chips = [
-  {
-    key: 'area',
-    legend: 'Område',
-    options: Object.entries(PRINCIPLE_AREA_LABELS).map(([value, label]) => ({ value, label })),
-  },
-]
+const chips = {
+  key: 'area',
+  legend: 'Gjelder for',
+  options: Object.entries(PRINCIPLE_AREA_LABELS).map(([value, label]) => ({ value, label })),
+}
 ---
 
 <Layout title="Prinsipper — ilag" page={page} wide>

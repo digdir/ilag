@@ -13,13 +13,11 @@ const [tools, page] = await Promise.all([getTools(cookie), getPage('verktoykasse
 
 // Search by name and description, and filter by tool type (VK-04). The tools
 // meant for a team type are on that type's page (VK-05), not a filter here.
-const chips = [
-  {
-    key: 'kind',
-    legend: 'Verktøytype',
-    options: Object.entries(TOOL_TYPE_LABELS).map(([value, label]) => ({ value, label })),
-  },
-]
+const chips = {
+  key: 'kind',
+  legend: 'Verktøytype',
+  options: Object.entries(TOOL_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+}
 ---
 
 <Layout title="Verktøykasse — ilag" page={page} wide>

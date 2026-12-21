@@ -36,7 +36,7 @@ const id = dialogId ?? 'meld-fra'
 <form method="post" action={action}>
   <fieldset class="ds-fieldset">
     <legend class="ds-label">Hva gjelder det?</legend>
-    <div class="chips">
+    <div class="chips" data-size="sm">
       {
         feedbackCategories(page).map(({ value, label }) => (
           <label class="ds-chip">
@@ -87,12 +87,6 @@ const id = dialogId ?? 'meld-fra'
     flex-direction: column;
     gap: var(--ds-size-6);
     margin-block-start: var(--ds-size-6);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-size-2);
   }
 
   .buttons {

@@ -210,7 +210,7 @@ Teamoversikt skal gi en oversikt over alle team i Digdir, deres leveranser og gr
 | TO-12 | Systemet skal vise om teamkontrakten er komplett, og hvilke felter som mangler.                                                                                            | Kan       |
 | TO-13 | Systemet skal vise feltet «Personlig bruksanvisning» i teamkontrakten bare for teamets medlemmer.                                                                          | Må        |
 | TO-14 | Systemet skal la teamet registrere hvilke brukergrupper det leverer til, valgt fra brukergruppene i styringsfundamentet. Alle team må ha minst én brukergruppe fra de registreres. Et team som leverer internt i Digdir, velger brukergruppen Interne. | Må        |
-| TO-15 | Systemet skal la brukeren filtrere teamoversikten etter brukergruppe.                                                                                                      | Kan       |
+| TO-15 | Systemet skal la brukeren søke etter team i teamoversikten på brukergruppe.                                                                                                | Kan       |
 | TO-16 | Systemet skal vise mandatets status (utkast, gjeldende eller utgått) og datoen det ble godkjent. Bare teameier kan godkjenne mandatet og gjøre det gjeldende.               | Må        |
 | TO-17 | Systemet skal ta vare på alle versjoner av et mandat, både utkast og godkjente versjoner.                                                                                  | Må        |
 | TO-18 | Systemet skal la teameier og teamleder registrere lenker til teamets egne ressurser, som kanaler i Slack, kodelager på GitHub og sider i Confluence, eventuelt med en type valgt fra en fast liste, og vise dem på teamets side. | Bør       |
