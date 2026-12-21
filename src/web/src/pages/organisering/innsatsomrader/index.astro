@@ -1,5 +1,4 @@
 ---
-import FocusAreaModel from '../../../components/innsatsomrader/FocusAreaModel.astro'
 import FocusAreaTable from '../../../components/innsatsomrader/FocusAreaTable.astro'
 import Markdown from '../../../components/Markdown.astro'
 import Layout from '../../../layouts/Layout.astro'
@@ -9,12 +8,19 @@ import { formatDate } from '../../../lib/dates'
 import { splitAtFirstHeading } from '../../../lib/markdown'
 
 // A text about innsatsområder (IO-07) and a table of them (IO-01), as
-// administrators and redaktører fill them in. A fixed figure of how an
-// innsatsområde works follows the text's introduction, before its first heading.
+// administrators and redaktører fill them in. A figure of how an innsatsområde
+// works follows the text's introduction, before its first heading. It is a
+// picture for now.
 const cookie = Astro.request.headers.get('cookie')
 const [{ text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
 const empty = !text?.trim() && !areas?.length
 const [intro, rest] = splitAtFirstHeading(text ?? '')
+const figure = '/innsatsomrade.svg'
+const figureText =
+  'Slik jobber vi i et innsatsområde: team med folk fra ulike divisjoner bidrar på tvers mot én felles effekt. ' +
+  'Team a har folk fra divisjon 1, 2 og 3, team b fra divisjon 1, 2 og 4, og team c fra divisjon 3. ' +
+  'Teamene jobber i innsatsområdet mot en felles effekt. Områdeansvarlig setter retning for nyutviklingsarbeid, ' +
+  'linjen og teameiere sikrer fag, kompetanse og drift, og teamledere og teammedlemmer bestemmer hvordan oppgaver løses.'
 ---
 
 <Layout title="Innsatsområder — ilag" page={page} wide>
@@ -27,7 +33,7 @@ const [intro, rest] = splitAtFirstHeading(text ?? '')
         </div>
       )
     }
-    <FocusAreaModel />
+    <img class="figure" src={figure} alt={figureText} width="1110" height="586" />
     {
       rest.trim() && (
         <div class="text">
@@ -59,6 +65,15 @@ const [intro, rest] = splitAtFirstHeading(text ?? '')
   /* The table uses the wide layout's full width; the text stays readable. */
   .text {
     max-width: 45rem;
+  }
+
+  /* The picture has its own white background, also in dark mode. */
+  .figure {
+    display: block;
+    width: 100%;
+    max-width: 75rem;
+    height: auto;
+    border-radius: var(--ds-border-radius-lg);
   }
 
   section {
