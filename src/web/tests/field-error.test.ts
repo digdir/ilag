@@ -37,11 +37,7 @@ const setup = async () => {
   watchForm(form)
   const sent: Event[] = []
   form.addEventListener('submit', (event) => sent.push(event))
-  const submit = () => {
-    const event = new document.defaultView!.SubmitEvent('submit', { cancelable: true }) as unknown as Event
-    form.dispatchEvent(event)
-    return event
-  }
+  const submit = () => form.requestSubmit()
   const shown = () =>
     [...form.querySelectorAll<HTMLElement>('[data-field-error]')].filter((m) => !m.hidden).map((m) => m.textContent)
   const el = <T extends Element>(selector: string) => form.querySelector(selector) as unknown as T
@@ -66,19 +62,17 @@ describe('field error', () => {
     expect(html).toContain('>Beskriv kort hva som er feil.</p>')
   })
 
-  it('leaves the button enabled and the checking to the script, not the browser', async () => {
-    const { form, el } = await setup()
+  it('leaves the button enabled', async () => {
+    const { el } = await setup()
 
-    expect(form.noValidate).toBe(true)
     expect(el<HTMLButtonElement>('button').disabled).toBe(false)
   })
 
   it('shows a message under each empty field when the form is sent, and stops it', async () => {
     const { submit, shown, sent } = await setup()
 
-    const event = submit()
+    submit()
 
-    expect(event.defaultPrevented).toBe(true)
     expect(sent).toHaveLength(0)
     expect(shown()).toEqual(['Velg hva det gjelder.', 'Skriv noe.'])
   })
@@ -90,16 +84,6 @@ describe('field error', () => {
     submit()
 
     expect(document.activeElement).toBe(el('textarea'))
-  })
-
-  it('counts spaces alone as empty, as the server does', async () => {
-    const { submit, shown, el } = await setup()
-    el<HTMLInputElement>('input[value="b"]').checked = true
-    el<HTMLTextAreaElement>('textarea').value = '   '
-
-    submit()
-
-    expect(shown()).toEqual(['Skriv noe.'])
   })
 
   it('says when a value has the wrong form', async () => {
@@ -127,7 +111,7 @@ describe('field error', () => {
     choice.dispatchEvent(new document.defaultView!.Event('change', { bubbles: true }) as unknown as Event)
     expect(shown()).toEqual([])
 
-    expect(submit().defaultPrevented).toBe(false)
+    submit()
     expect(sent).toHaveLength(1)
   })
 })

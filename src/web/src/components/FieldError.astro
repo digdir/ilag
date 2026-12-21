@@ -14,9 +14,10 @@ const { error, missing, invalid } = Astro.props
 <!--
   The error message for a field, the last child of its ds-field, or of its
   fieldset for a group of choices. ds-field marks the field aria-invalid and
-  describes it with the message while it shows. The script below shows it
-  when the form is sent and moves focus to the field, so buttons are never
-  disabled. Without JavaScript the browser checks `required` itself.
+  describes it with the message while it shows. The browser checks the
+  field when the form is sent; the script shows this message instead of the
+  browser's and moves focus to the first wrong field, so buttons are never
+  disabled.
 -->
 <p
   class="ds-validation-message"
@@ -35,6 +36,12 @@ const { error, missing, invalid } = Astro.props
     if (form) forms.add(form)
   }
   forms.forEach(watchForm)
+
+  // A message from the server: start on its field.
+  document
+    .querySelector(`${MESSAGE}:not([hidden])`)
+    ?.parentElement?.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select')
+    ?.focus()
 </script>
 
 <style>
