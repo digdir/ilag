@@ -1,0 +1,72 @@
+---
+import type { PortfolioManagement } from '@ilag/shared'
+
+import ModelPoints from './ModelPoints.astro'
+
+type Level = NonNullable<NonNullable<PortfolioManagement['model']>['levels']>[number]
+
+interface Props {
+  /** This level first, then the levels below it. */
+  levels: Level[]
+  depth?: number
+}
+
+// One level of the porteføljestyring model (PS-02), with the levels below it inside.
+const { levels, depth = 0 } = Astro.props
+const [level, ...below] = levels
+const id = `niva-${depth + 1}`
+---
+
+{
+  level && (
+    <section class="level" data-depth={Math.min(depth, 2)} aria-labelledby={id}>
+      {(level.level || level.prioritizes) && (
+        <p class="tag">
+          {level.level}
+          {level.level && level.prioritizes && ' · '}
+          {level.prioritizes && (
+            <>
+              prioriterer <strong>{level.prioritizes}</strong>
+            </>
+          )}
+        </p>
+      )}
+      <h2 class="ds-heading" data-size="xs" id={id}>
+        {level.title}
+      </h2>
+      <ModelPoints text={level.points} />
+      {below.length > 0 && <Astro.self levels={below} depth={depth + 1} />}
+    </section>
+  )
+}
+
+<style>
+  .level {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+    border: 1px solid var(--ds-color-accent-border-subtle);
+    border-radius: var(--ds-border-radius-lg);
+    padding: var(--ds-size-5) clamp(var(--ds-size-3), 2.5vw, var(--ds-size-6));
+    background: var(--ds-color-accent-background-tinted);
+  }
+
+  .level[data-depth='1'] {
+    background: var(--ds-color-accent-surface-tinted);
+  }
+
+  .level[data-depth='2'] {
+    background: var(--ds-color-accent-surface-hover);
+  }
+
+  .level .level {
+    margin-top: var(--ds-size-2);
+  }
+
+  .tag {
+    margin: 0;
+    font-size: var(--ds-body-sm-font-size);
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-color-accent-text-subtle);
+  }
+</style>

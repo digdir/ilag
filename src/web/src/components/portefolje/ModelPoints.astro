@@ -1,0 +1,41 @@
+---
+import { points } from '../../lib/portfolioModel'
+
+interface Props {
+  /** One point per line, as written in the admin panel. */
+  text: string | null | undefined
+  /** Flow the points into two columns where there is room. */
+  columns?: boolean
+}
+
+const { text, columns } = Astro.props
+const list = points(text)
+---
+
+{
+  list.length > 0 && (
+    <ul class:list={{ columns }}>
+      {list.map((point) => (
+        <li>{point}</li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  ul {
+    margin: 0;
+    padding-left: var(--ds-size-5);
+    max-width: 68ch;
+  }
+
+  li + li {
+    margin-top: var(--ds-size-1);
+  }
+
+  .columns {
+    max-width: none;
+    columns: 2 14rem;
+    column-gap: var(--ds-size-8);
+  }
+</style>
