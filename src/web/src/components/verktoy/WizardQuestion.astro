@@ -1,0 +1,100 @@
+---
+import type { TeamTypeWizardQuestion } from '@ilag/shared'
+
+import { lines } from '../../lib/cms/teamTypeWizard'
+
+// A question in the team type wizard (TK-03), inside the wizard's card and form.
+interface Props {
+  question: TeamTypeWizardQuestion
+  /** The answers' numbers so far, which each answer button adds its own to. */
+  path: number[]
+}
+
+const { question, path } = Astro.props
+const considerations = lines(question.considerations)
+---
+
+<h2 class="ds-heading" data-size="md" id="sporsmal" tabindex="-1">
+  {question.title}
+</h2>
+{
+  question.intro && (
+    <p class="ds-paragraph subtle" data-size="md">
+      {question.intro}
+    </p>
+  )
+}
+{
+  considerations.length > 0 && (
+    <div class="list">
+      <p class="ds-paragraph" data-size="sm">
+        <strong>Vurder:</strong>
+      </p>
+      <ul class="subtle">
+        {considerations.map((c) => (
+          <li class="ds-paragraph" data-size="md">
+            {c}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+<div class="answers">
+  {
+    (question.answers ?? []).map((answer, i) => (
+      <button class="ds-card answer" data-color="neutral" type="submit" name="svar" value={[...path, i + 1].join('.')}>
+        <span class="ds-heading" data-size="2xs">
+          {answer.label}
+        </span>
+        {answer.hint && (
+          <span class="ds-paragraph subtle" data-size="sm">
+            {answer.hint}
+          </span>
+        )}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .list > *,
+  .answer > * {
+    margin: 0;
+  }
+
+  h2 {
+    outline-offset: var(--ds-size-1);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+    padding-inline-start: var(--ds-size-5);
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+
+  .answer {
+    --dsc-card-padding: var(--ds-size-4) var(--ds-size-5);
+    text-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-1);
+  }
+
+  .subtle {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+</style>

@@ -2,6 +2,8 @@
 import { ClientRouter } from 'astro:transitions'
 
 import PageHeader from '../../../components/PageHeader.astro'
+import WizardQuestion from '../../../components/verktoy/WizardQuestion.astro'
+import WizardResult from '../../../components/verktoy/WizardResult.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { icons } from '../../../lib/icons'
 import { getPage } from '../../../lib/cms/pages'
@@ -43,8 +45,7 @@ const result = teamType
 
 // Answering, going back and starting over are buttons, as in the ilag 2.0
 // design, that submit the answers as `svar`; a button without it starts over.
-const answers = (answerNumbers: number[]) => (answerNumbers.length ? answerNumbers.join('.') : undefined)
-const back = path.length ? { value: answers(path.slice(0, -1)) } : null
+const back = path.length ? { value: path.slice(0, -1).join('.') || undefined } : null
 ---
 
 <Layout title="Veiviser for arbeidsform — ilag" page={page} wide>
@@ -66,86 +67,8 @@ const back = path.length ? { value: answers(path.slice(0, -1)) } : null
             data-color={result ? 'accent' : 'neutral'}
             aria-labelledby={result ? 'resultat' : 'sporsmal'}
           >
-            {question && (
-              <Fragment>
-                <h2 class="ds-heading" data-size="md" id="sporsmal" tabindex="-1">
-                  {question.title}
-                </h2>
-                {question.intro && (
-                  <p class="ds-paragraph subtle" data-size="md">
-                    {question.intro}
-                  </p>
-                )}
-                {lines(question.considerations).length > 0 && (
-                  <div class="list">
-                    <p class="ds-paragraph" data-size="sm">
-                      <strong>Vurder:</strong>
-                    </p>
-                    <ul class="subtle">
-                      {lines(question.considerations).map((c) => (
-                        <li class="ds-paragraph" data-size="md">{c}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <div class="answers">
-                  {(question.answers ?? []).map((answer, i) => (
-                    <button class="ds-card answer" data-color="neutral" type="submit" name="svar" value={answers([...path, i + 1])}>
-                      <span class="ds-heading" data-size="2xs">
-                        {answer.label}
-                      </span>
-                      {answer.hint && (
-                        <span class="ds-paragraph subtle" data-size="sm">
-                          {answer.hint}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </Fragment>
-            )}
-
-            {result && (
-              <Fragment>
-                <div class="heading">
-                  <p class="ds-paragraph kicker" data-size="xs">
-                    {result.kicker}
-                  </p>
-                  <h2 class="ds-heading" data-size="lg" id="resultat" tabindex="-1">
-                    {result.title}
-                  </h2>
-                  {result.text && (
-                    <p class="ds-paragraph text" data-size="md">
-                      {result.text}
-                    </p>
-                  )}
-                </div>
-                {result.points.length > 0 && (
-                  <div class="list">
-                    {result.listTitle && (
-                      <p class="ds-paragraph" data-size="sm">
-                        <strong>{result.listTitle}</strong>
-                      </p>
-                    )}
-                    <ul>
-                      {result.points.map((p) => (
-                        <li class="ds-paragraph" data-size="md">{p}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <div class="actions">
-                  {result.more && (
-                    <a class="ds-button" data-variant="primary" href={result.more.href}>
-                      {result.more.label}
-                    </a>
-                  )}
-                  <button class="ds-button restart" data-variant="secondary" type="submit">
-                    Start på nytt
-                  </button>
-                </div>
-              </Fragment>
-            )}
+            {question && <WizardQuestion question={question} path={path} />}
+            {result && <WizardResult {...result} />}
 
             {back && (
               <button
@@ -225,9 +148,8 @@ const back = path.length ? { value: answers(path.slice(0, -1)) } : null
     gap: var(--ds-size-5);
   }
 
-  section > *,
-  .heading > *,
-  .list > * {
+  /* The card's own margins between its parts, which come from the components too. */
+  section > :global(*) {
     margin: 0;
   }
 
@@ -236,71 +158,11 @@ const back = path.length ? { value: answers(path.slice(0, -1)) } : null
     --dsc-card-border-color: var(--ds-color-accent-border-strong);
   }
 
-  .heading,
-  .list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-2);
-  }
-
-  .answers {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-3);
-  }
-
-  .answer {
-    --dsc-card-padding: var(--ds-size-4) var(--ds-size-5);
-    text-align: start;
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-1);
-  }
-
-  .answer > * {
-    margin: 0;
-  }
-
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-2);
-    margin: 0;
-    padding-inline-start: var(--ds-size-5);
-  }
-
-  h2 {
-    outline-offset: var(--ds-size-1);
-  }
-
   .back {
     align-self: flex-start;
   }
 
   .subtle {
     color: var(--ds-color-neutral-text-subtle);
-  }
-
-  .kicker {
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ds-color-accent-text-subtle);
-  }
-
-  .text {
-    white-space: pre-line;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ds-size-3);
-  }
-
-  /* White, not the tinted card behind it. */
-  .restart {
-    --dsc-button-background: var(--ds-color-neutral-background-default);
   }
 </style>

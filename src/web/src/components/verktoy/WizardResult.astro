@@ -1,0 +1,109 @@
+---
+// Where the team type wizard ends (TK-04): a team type with what must be in
+// place, or advice. Inside the wizard's card and form, where «Start på nytt»
+// submits no answers.
+interface Props {
+  kicker: string
+  title: string
+  text?: string | null
+  listTitle?: string
+  points: string[]
+  more?: { href: string; label: string } | null
+}
+
+const { kicker, title, text, listTitle, points, more } = Astro.props
+---
+
+<div class="heading">
+  <p class="ds-paragraph kicker" data-size="xs">
+    {kicker}
+  </p>
+  <h2 class="ds-heading" data-size="lg" id="resultat" tabindex="-1">
+    {title}
+  </h2>
+  {
+    text && (
+      <p class="ds-paragraph text" data-size="md">
+        {text}
+      </p>
+    )
+  }
+</div>
+{
+  points.length > 0 && (
+    <div class="list">
+      {listTitle && (
+        <p class="ds-paragraph" data-size="sm">
+          <strong>{listTitle}</strong>
+        </p>
+      )}
+      <ul>
+        {points.map((p) => (
+          <li class="ds-paragraph" data-size="md">
+            {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+<div class="actions">
+  {
+    more && (
+      <a class="ds-button" data-variant="primary" href={more.href}>
+        {more.label}
+      </a>
+    )
+  }
+  <button class="ds-button restart" data-variant="secondary" type="submit">
+    Start på nytt
+  </button>
+</div>
+
+<style>
+  .heading > *,
+  .list > * {
+    margin: 0;
+  }
+
+  h2 {
+    outline-offset: var(--ds-size-1);
+  }
+
+  .heading,
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+    padding-inline-start: var(--ds-size-5);
+  }
+
+  .kicker {
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-color-accent-text-subtle);
+  }
+
+  .text {
+    white-space: pre-line;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-size-3);
+  }
+
+  /* White, not the tinted card behind it. */
+  .restart {
+    --dsc-button-background: var(--ds-color-neutral-background-default);
+  }
+</style>
