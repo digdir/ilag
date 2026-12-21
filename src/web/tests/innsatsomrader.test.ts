@@ -1,4 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { within } from '@testing-library/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import Innsatsomrader from '../src/pages/organisering/innsatsomrader/index.astro'
@@ -77,5 +78,41 @@ describe('the innsatsområder page', () => {
     expect(page.getByText('En områdeansvarlig.')).toBeTruthy()
     expect(page.getByText('Ingen innsatsområder er registrert ennå.')).toBeTruthy()
     expect(page.queryByRole('table')).toBeNull()
+  })
+
+  it('shows the figure of how an innsatsområde works after the introduction, before the text\'s first heading', async () => {
+    vi.stubGlobal('fetch', cms(content))
+
+    const page = await render()
+
+    const figure = page.getByRole('figure', { name: 'Slik jobber vi i et innsatsområde' })
+    // 4 is DOCUMENT_POSITION_FOLLOWING; the test environment has no `Node`.
+    const intro = page.getByText('kreftene')
+    const heading = page.getByRole('heading', { name: 'Hvem leder' })
+    expect(intro.compareDocumentPosition(figure) & 4).toBeTruthy()
+    expect(figure.compareDocumentPosition(heading) & 4).toBeTruthy()
+    const roles = within(figure).getByRole('list', { name: 'Roller' })
+    expect([...roles.querySelectorAll('strong')].map((s) => s.textContent)).toEqual([
+      'Områdeansvarlig',
+      'Linjen og teameiere',
+      'Teamledere og teammedlemmer',
+    ])
+    const teams = within(figure).getByRole('list', { name: 'Team i innsatsområdet' })
+    expect(within(teams).getAllByRole('listitem')[0].textContent).toContain(
+      'to fra divisjon 1, én fra divisjon 2 og én fra divisjon 3',
+    )
+  })
+
+  it('shows the figure after a text without headings, and also when nothing is registered', async () => {
+    vi.stubGlobal('fetch', cms({ ...content, text: 'Bare en innledning.' }))
+    const withIntro = await render()
+    const figure = withIntro.getByRole('figure', { name: 'Slik jobber vi i et innsatsområde' })
+    expect(withIntro.getByText('Bare en innledning.').compareDocumentPosition(figure) & 4).toBeTruthy()
+
+
+    vi.stubGlobal('fetch', cms({ id: 1, text: null, areas: [], updatedAt: null }))
+    const page = await render()
+
+    expect(page.getByRole('figure', { name: 'Slik jobber vi i et innsatsområde' })).toBeTruthy()
   })
 })

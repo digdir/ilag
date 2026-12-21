@@ -37,7 +37,7 @@ export const FocusAreas: GlobalConfig = {
       name: 'text',
       label: 'Tekst',
       type: 'textarea',
-      admin: { description: `Vises over tabellen med innsatsområdene. ${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 16 },
+      admin: { description: `Det som står før første overskrift, vises som innledning over figuren «Slik jobber vi i et innsatsområde». Resten vises under figuren, over tabellen med innsatsområdene. ${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 16 },
     },
     {
       name: 'areas',

@@ -1,25 +1,37 @@
 ---
+import FocusAreaModel from '../../../components/innsatsomrader/FocusAreaModel.astro'
 import FocusAreaTable from '../../../components/innsatsomrader/FocusAreaTable.astro'
 import Markdown from '../../../components/Markdown.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getFocusAreas } from '../../../lib/cms/focusAreas'
 import { getPage } from '../../../lib/cms/pages'
 import { formatDate } from '../../../lib/dates'
+import { splitAtFirstHeading } from '../../../lib/markdown'
 
 // A text about innsatsområder (IO-07) and a table of them (IO-01), as
-// administrators and redaktører fill them in.
+// administrators and redaktører fill them in. A fixed figure of how an
+// innsatsområde works follows the text's introduction, before its first heading.
 const cookie = Astro.request.headers.get('cookie')
 const [{ text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
 const empty = !text?.trim() && !areas?.length
+const [intro, rest] = splitAtFirstHeading(text ?? '')
 ---
 
 <Layout title="Innsatsområder — ilag" page={page} wide>
   <div class="page">
     <h1 class="ds-heading" data-size="lg">Innsatsområder</h1>
     {
-      text?.trim() && (
+      intro.trim() && (
         <div class="text">
-          <Markdown text={text} headings />
+          <Markdown text={intro} headings />
+        </div>
+      )
+    }
+    <FocusAreaModel />
+    {
+      rest.trim() && (
+        <div class="text">
+          <Markdown text={rest} headings />
         </div>
       )
     }

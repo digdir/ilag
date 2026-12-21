@@ -17,6 +17,7 @@ import MenuHamburger from '@navikt/aksel-icons/svg/MenuHamburger.svg'
 import Moon from '@navikt/aksel-icons/svg/Moon.svg'
 import OpenBook from '@navikt/aksel-icons/svg/OpenBook.svg'
 import PersonCross from '@navikt/aksel-icons/svg/PersonCross.svg'
+import PersonFill from '@navikt/aksel-icons/svg/PersonFill.svg'
 import PersonGroup from '@navikt/aksel-icons/svg/PersonGroup.svg'
 import Wrench from '@navikt/aksel-icons/svg/Wrench.svg'
 import XMark from '@navikt/aksel-icons/svg/XMark.svg'
@@ -35,6 +36,7 @@ export const icons = {
   Moon,
   OpenBook,
   PersonCross,
+  PersonFill,
   PersonGroup,
   Wrench,
   XMark,

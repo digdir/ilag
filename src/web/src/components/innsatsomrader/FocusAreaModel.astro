@@ -1,0 +1,383 @@
+---
+import { icons, type IconName } from '../../lib/icons'
+
+// A fixed illustration of how an innsatsområde works: teams with people from
+// several divisions work in the area towards one effect, and three roles share
+// the responsibility. The teams and divisions are examples, not data.
+
+const divisions = [
+  { name: 'Divisjon 1', color: 'brand1' },
+  { name: 'Divisjon 2', color: 'brand3' },
+  { name: 'Divisjon 3', color: 'success' },
+  { name: 'Divisjon 4', color: 'neutral' },
+]
+
+// Each member is the index of their division.
+const teams = [
+  { name: 'Team a', members: [0, 1, 2, 0] },
+  { name: 'Team b', members: [1, 3, 1, 0] },
+  { name: 'Team c', members: [2, 2, 2, 2] },
+]
+
+const roles: { title: string; text: string; icon: IconName; lead?: boolean }[] = [
+  { title: 'Områdeansvarlig', text: 'Setter retning for nyutviklingsarbeid', icon: 'Compass', lead: true },
+  { title: 'Linjen og teameiere', text: 'Sikrer fag, kompetanse og drift', icon: 'Cog' },
+  { title: 'Teamledere og teammedlemmer', text: 'Bestemmer hvordan oppgaver løses', icon: 'PersonGroup' },
+]
+
+const color = (index: number) => `--division: var(--ds-color-${divisions[index].color}-base-default)`
+
+const counts = ['', 'én', 'to', 'tre', 'fire']
+const list = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} og ${items.at(-1)}` : (items[0] ?? '')
+
+// What the coloured people say, for screen readers: «to fra divisjon 1 og én fra divisjon 2».
+const describe = (members: number[]) =>
+  list(
+    divisions.flatMap(({ name }, index) => {
+      const count = members.filter((member) => member === index).length
+      return count ? [`${counts[count]} fra ${name.toLowerCase()}`] : []
+    }),
+  )
+
+// The lines, in percent of the figure's width. The columns of `.flow` put the
+// teams' centres at these points, and the four divisions share the width with
+// gaps of 2.5 %.
+const divisionCentre = (index: number) => index * 25.625 + 11.5625
+const teamCentres = [29.5, 49.75, 70]
+const lines = teams.flatMap(({ members }, team) => {
+  const from = [...new Set(members)].sort()
+  return from.map((division, i) => {
+    const x1 = divisionCentre(division)
+    const x2 = teamCentres[team] + (i - (from.length - 1) / 2) * 1.6
+    return { division, d: `M ${x1} 0 C ${x1} 50, ${x2} 50, ${x2} 100` }
+  })
+})
+
+const Person = icons.PersonFill
+---
+
+<figure aria-labelledby="innsatsomrade-modell">
+  <div class="intro">
+    <h2 class="ds-heading" data-size="sm" id="innsatsomrade-modell">Slik jobber vi i et innsatsområde</h2>
+    <p class="ds-paragraph">Team med folk fra ulike divisjoner bidrar på tvers mot én felles effekt.</p>
+  </div>
+
+  <div class="map">
+    <p class="ds-paragraph label" data-size="sm" id="innsatsomrade-divisjoner">Divisjoner</p>
+    <ul class="divisions" aria-labelledby="innsatsomrade-divisjoner">
+      {
+        divisions.map(({ name }, index) => (
+          <li style={color(index)}>
+            <span class="dot" aria-hidden="true" />
+            {name}
+          </li>
+        ))
+      }
+    </ul>
+
+    <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {lines.map(({ division, d }) => <path d={d} style={color(division)} />)}
+    </svg>
+
+    <div class="flow">
+      <div class="band">
+        <span class="ds-heading" data-size="xs">Innsatsområde</span>
+      </div>
+      <ul class="teams" role="list" aria-label="Team i innsatsområdet">
+        {
+          teams.map(({ name, members }, index) => (
+            <li style={`--col: ${index * 2 + 2}; --row: ${index + 2}`}>
+              <span class="team-name">{name}</span>
+              <span class="ds-sr-only">: {describe(members)}</span>
+              <span class="people" aria-hidden="true">
+                {members.map((member) => (
+                  <Person style={color(member)} />
+                ))}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="effect">Felles effekt</p>
+    </div>
+  </div>
+
+  <ul class="roles" aria-label="Roller">
+    {
+      roles.map(({ title, text, icon, lead }) => {
+        const Icon = icons[icon]
+        return (
+          <li class:list={{ lead }}>
+            <span class="role-icon" aria-hidden="true">
+              <Icon />
+            </span>
+            <span>
+              <strong>{title}</strong>
+              <span class="role-text">{text}</span>
+            </span>
+          </li>
+        )
+      })
+    }
+  </ul>
+</figure>
+
+<style>
+  figure {
+    container-type: inline-size;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  .intro p,
+  .label {
+    margin: 0;
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  .label {
+    margin-bottom: var(--ds-size-2);
+  }
+
+  .divisions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 2.5%;
+  }
+
+  .divisions li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-size-3);
+    padding: var(--ds-size-4) var(--ds-size-5);
+    border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-default);
+    border-radius: var(--ds-border-radius-md);
+    background: var(--ds-color-neutral-background-default);
+    font-weight: 600;
+  }
+
+  .dot {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--division);
+  }
+
+  .lines {
+    display: block;
+    width: 100%;
+    height: 8rem;
+    overflow: visible;
+  }
+
+  .lines path {
+    fill: none;
+    stroke: var(--division);
+    stroke-width: 2.5;
+    stroke-opacity: 0.45;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The columns put the teams where the lines end: centres at 29.5, 49.75
+     and 70 % of the width. The band runs to 86 % and the effect box takes the
+     last 12 %. */
+  .flow {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 20.75fr) minmax(0, 17.5fr) minmax(0, 2.75fr) minmax(0, 17.5fr) minmax(0, 2.75fr)
+      minmax(0, 17.5fr) minmax(0, 7.25fr) minmax(0, 2fr) minmax(0, 12fr);
+  }
+
+  .band {
+    grid-row: 1;
+    grid-column: 1 / 8;
+    margin-top: var(--ds-size-18);
+    display: flex;
+    align-items: center;
+    padding-inline: var(--ds-size-6);
+    background: var(--ds-color-brand2-base-default);
+    color: var(--ds-color-brand2-base-contrast-default);
+    clip-path: polygon(0 0, calc(100% - 3rem) 0, 100% 50%, calc(100% - 3rem) 100%, 0 100%);
+  }
+
+  .band span {
+    max-width: 18%;
+  }
+
+  .teams {
+    display: contents;
+  }
+
+  .teams li {
+    position: relative;
+    grid-row: 1;
+    grid-column: var(--col);
+    margin-bottom: var(--ds-size-12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-size-5);
+    padding: var(--ds-size-6) var(--ds-size-3);
+    border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-default);
+    border-radius: var(--ds-border-radius-lg);
+    background: var(--ds-color-neutral-background-default);
+  }
+
+  .team-name {
+    font-weight: 600;
+    font-size: var(--ds-font-size-5);
+  }
+
+  .people {
+    display: flex;
+    gap: var(--ds-size-2);
+    font-size: var(--ds-size-9);
+    line-height: 1;
+  }
+
+  .people :global(svg) {
+    color: var(--division);
+  }
+
+  .effect {
+    grid-row: 1;
+    grid-column: 9;
+    margin: var(--ds-size-18) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--ds-size-3);
+    border-radius: var(--ds-border-radius-lg);
+    background: var(--ds-color-accent-base-default);
+    color: var(--ds-color-accent-base-contrast-default);
+    font-weight: 600;
+    font-size: var(--ds-font-size-5);
+    text-align: center;
+  }
+
+  .roles {
+    margin-top: var(--ds-size-2);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-size-5);
+  }
+
+  .roles li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-size-4);
+    padding: var(--ds-size-5);
+    border: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
+    border-radius: var(--ds-border-radius-lg);
+    background: var(--ds-color-neutral-background-default);
+  }
+
+  .roles li > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-1);
+  }
+
+  .roles .lead {
+    border-color: var(--ds-color-brand2-border-default);
+    background: var(--ds-color-brand2-surface-tinted);
+  }
+
+  .role-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--ds-size-14);
+    height: var(--ds-size-14);
+    border-radius: 50%;
+    background: var(--ds-color-neutral-surface-tinted);
+    font-size: var(--ds-size-8);
+  }
+
+  .lead .role-icon {
+    background: var(--ds-color-neutral-background-default);
+  }
+
+  .role-text {
+    color: var(--ds-color-neutral-text-subtle);
+  }
+
+  /* Too narrow for the map: the divisions wrap, the lines go, and the band
+     turns downwards with the teams stacked in it and the effect below. */
+  @container (max-width: 48rem) {
+    .divisions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--ds-size-3);
+    }
+
+    .divisions li {
+      padding: var(--ds-size-3) var(--ds-size-4);
+    }
+
+    .lines {
+      display: none;
+    }
+
+    .flow {
+      margin-top: var(--ds-size-6);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto repeat(3, auto) auto;
+    }
+
+    .band {
+      grid-row: 1 / 5;
+      grid-column: 1;
+      margin: 0;
+      align-items: flex-start;
+      padding: var(--ds-size-5);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 50% 100%, 0 calc(100% - 2.5rem));
+    }
+
+    .band span {
+      max-width: none;
+    }
+
+    .teams li {
+      grid-row: var(--row);
+      grid-column: 1;
+      margin: 0 var(--ds-size-5) var(--ds-size-4);
+      padding: var(--ds-size-4);
+    }
+
+    .teams li:first-child {
+      margin-top: var(--ds-size-15);
+    }
+
+    .teams li:last-child {
+      margin-bottom: var(--ds-size-15);
+    }
+
+    .effect {
+      grid-row: 5;
+      grid-column: 1;
+      margin: var(--ds-size-4) 0 0;
+      padding: var(--ds-size-5);
+    }
+
+    .roles {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ds-size-3);
+    }
+  }
+</style>
