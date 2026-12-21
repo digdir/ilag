@@ -1,0 +1,37 @@
+/* Chips to choose with, such as filters and «Type feil», look the same
+   everywhere, as in the ilag 2.0 prototype: white with a dark border and text,
+   grey with a thicker border on hover, and only the chosen one filled dark
+   blue (accent.css) with semibold text. No radio circle or checkbox: the input
+   stays for the keyboard and screen readers, just out of sight. */
+.ds-chip:has(input) {
+  --dsc-chip-background: var(--ds-color-neutral-background-default);
+  --dsc-chip-background--hover: var(--ds-color-neutral-surface-tinted);
+  --dsc-chip-background--active: var(--ds-color-neutral-surface-tinted);
+  --dsc-chip-border-color: var(--ds-color-neutral-text-default);
+  --dsc-chip-color: var(--ds-color-neutral-text-default);
+
+  padding-inline-start: var(--dsc-chip-padding-inline);
+}
+
+.ds-chip:has(input):not(:has(input:checked)):hover {
+  box-shadow: inset 0 0 0 1px var(--dsc-chip-border-color);
+}
+
+.ds-chip:has(input:checked) {
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.ds-chip > input {
+  opacity: 0;
+}
+
+/* A row of chips, close under its legend. */
+.ds-fieldset:has(> .chips) {
+  --dsc-fieldset-gap: var(--ds-size-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+}

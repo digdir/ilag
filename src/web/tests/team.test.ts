@@ -70,28 +70,23 @@ describe('team overview', () => {
     expect(html).toContain('Teamtype</legend>')
     expect(html).toMatch(/name="team-type" value="5"[^>]*>\s*Fagnettverk/)
     expect(html).toMatch(/name="team-type" value="1"[^>]*>\s*Produktteam/)
-    expect(html).toContain('data-search="team skjemabygger utvikler og forvalter verktøyet for å lage digitale skjema." data-filter-type="1"')
+    expect(html).toContain(
+      'data-search="team skjemabygger utvikler og forvalter verktøyet for å lage digitale skjema. næringslivet innbyggarar" data-filter-type="1"',
+    )
     expect(html).toMatch(/data-filter-count[^>]*>\s*2 team\s*</)
     expect(html).toMatch(/id="team-tom" hidden[^>]*>\s*Ingen team passer søket\./)
   })
 
-  it('TO-15: has a filter per user group, in the styringsfundament\'s order, marking each card for its groups', async () => {
+  it('TO-15: finds teams by user group in the search, with team type as the only filter', async () => {
     vi.stubGlobal('fetch', cms([skjemabygger, nettverk]))
 
     const html = await render()
 
-    expect(html).toContain('Brukergruppe</legend>')
-    expect(html).toContain('data-count-suffix="for"')
-    const chips = [...html.matchAll(/name="team-brukergruppe" value="([a-z-]+)"[^>]*>\s*([^<]+?)\s*</g)].map((m) => [m[1], m[2]])
-    expect(chips).toEqual([
-      ['offentleg-sektor', 'Offentleg sektor'],
-      ['innbyggarar', 'Innbyggarar'],
-      ['naeringslivet', 'Næringslivet'],
-      ['frivillig-sektor', 'Frivillig sektor'],
-      ['interne', 'Interne'],
-    ])
-    expect(html).toContain('data-filter-type="1" data-filter-brukergruppe="naeringslivet innbyggarar"')
-    expect(html).toContain('data-filter-type="5" data-filter-brukergruppe="interne"')
+    expect(html.match(/data-chip-row=/g)).toHaveLength(1)
+    expect(html).not.toContain('Brukergruppe</legend>')
+    expect(html).not.toContain('data-filter-brukergruppe')
+    expect(html).toContain('placeholder="Navn på team, leveranse eller brukergruppe"')
+    expect(html).toMatch(/data-search="[^"]* interne" data-filter-type="5"/)
   })
 
   it('says so when there are no teams', async () => {
