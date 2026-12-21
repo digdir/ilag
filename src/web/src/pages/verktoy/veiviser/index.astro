@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from 'astro:transitions'
+
 import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { icons } from '../../../lib/icons'
@@ -46,169 +48,237 @@ const back = path.length ? { value: answers(path.slice(0, -1)) } : null
 ---
 
 <Layout title="Veiviser for arbeidsform — ilag" page={page} wide>
-  <div class="page">
+  <ClientRouter slot="head" />
+  <div class="page" data-wizard>
     <PageHeader title="Veiviser for arbeidsform" intro={page.intro} />
 
     {!startQuestion && <p class="ds-paragraph">Veiviseren er ikke satt opp ennå.</p>}
 
-    <form class="step" method="get" action={Astro.url.pathname}>
-      {
-        back && (
-          <button
-            class="ds-button back"
-            data-variant="tertiary"
-            data-size="sm"
-            type="submit"
-            name={back.value && 'svar'}
-            value={back.value}
+    {
+      step && (
+        <form class="step" method="get" action={Astro.url.pathname}>
+          <p class="ds-paragraph subtle" data-size="sm">
+            {result ? 'Ferdig' : `Spørsmål ${path.length + 1}`}
+          </p>
+
+          <section
+            class:list={['ds-card', { result }]}
+            data-color={result ? 'accent' : 'neutral'}
+            aria-labelledby={result ? 'resultat' : 'sporsmal'}
           >
-            <icons.ArrowLeft aria-hidden="true" />
-            Forrige spørsmål
-          </button>
-        )
-      }
-
-      {
-        question && (
-          <section class="ds-card" data-color="neutral" aria-labelledby="sporsmal">
-            <div class="column">
-              <p class="ds-paragraph subtle" data-size="xs">
-                Spørsmål {path.length + 1}
-              </p>
-              <h2 class="ds-heading" data-size="sm" id="sporsmal">
-                {question.title}
-              </h2>
-              {question.intro && <p class="ds-paragraph" data-size="sm">{question.intro}</p>}
-              {lines(question.considerations).length > 0 && (
-                <div>
-                  <p class="ds-paragraph" data-size="sm">
-                    <strong>Vurder:</strong>
-                  </p>
-                  <ul>
-                    {lines(question.considerations).map((c) => (
-                      <li class="ds-paragraph" data-size="sm">{c}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-            <div class="column">
-              {(question.answers ?? []).map((answer, i) => (
-                <button class="ds-card answer" data-color="neutral" type="submit" name="svar" value={answers([...path, i + 1])}>
-                  <span class="ds-heading" data-size="2xs">
-                    {answer.label}
-                  </span>
-                  {answer.hint && (
-                    <span class="ds-paragraph" data-size="sm">
-                      {answer.hint}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </section>
-        )
-      }
-
-      {
-        result && (
-          <section class="ds-card" data-color="accent" aria-labelledby="resultat">
-            <div class="column">
-              <p class="ds-paragraph kicker" data-size="xs">
-                {result.kicker}
-              </p>
-              <h2 class="ds-heading" data-size="md" id="resultat">
-                {result.title}
-              </h2>
-              {result.text && <p class="ds-paragraph text" data-size="sm">{result.text}</p>}
-            </div>
-            {result.points.length > 0 && (
-              <div class="column">
-                {result.listTitle && (
-                  <p class="ds-paragraph" data-size="sm">
-                    <strong>{result.listTitle}</strong>
+            {question && (
+              <Fragment>
+                <h2 class="ds-heading" data-size="md" id="sporsmal" tabindex="-1">
+                  {question.title}
+                </h2>
+                {question.intro && (
+                  <p class="ds-paragraph subtle" data-size="md">
+                    {question.intro}
                   </p>
                 )}
-                <ul>
-                  {result.points.map((p) => (
-                    <li class="ds-paragraph" data-size="sm">{p}</li>
+                {lines(question.considerations).length > 0 && (
+                  <div class="list">
+                    <p class="ds-paragraph" data-size="sm">
+                      <strong>Vurder:</strong>
+                    </p>
+                    <ul class="subtle">
+                      {lines(question.considerations).map((c) => (
+                        <li class="ds-paragraph" data-size="md">{c}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div class="answers">
+                  {(question.answers ?? []).map((answer, i) => (
+                    <button class="ds-card answer" data-color="neutral" type="submit" name="svar" value={answers([...path, i + 1])}>
+                      <span class="ds-heading" data-size="2xs">
+                        {answer.label}
+                      </span>
+                      {answer.hint && (
+                        <span class="ds-paragraph subtle" data-size="sm">
+                          {answer.hint}
+                        </span>
+                      )}
+                    </button>
                   ))}
-                </ul>
-              </div>
+                </div>
+              </Fragment>
             )}
-            <div class="actions">
-              {result.more && (
-                <a class="ds-button" data-variant="primary" data-size="sm" href={result.more.href}>
-                  {result.more.label}
-                </a>
-              )}
-              <button class="ds-button" data-variant="secondary" data-size="sm" type="submit">
-                Start på nytt
+
+            {result && (
+              <Fragment>
+                <div class="heading">
+                  <p class="ds-paragraph kicker" data-size="xs">
+                    {result.kicker}
+                  </p>
+                  <h2 class="ds-heading" data-size="lg" id="resultat" tabindex="-1">
+                    {result.title}
+                  </h2>
+                  {result.text && (
+                    <p class="ds-paragraph text" data-size="md">
+                      {result.text}
+                    </p>
+                  )}
+                </div>
+                {result.points.length > 0 && (
+                  <div class="list">
+                    {result.listTitle && (
+                      <p class="ds-paragraph" data-size="sm">
+                        <strong>{result.listTitle}</strong>
+                      </p>
+                    )}
+                    <ul>
+                      {result.points.map((p) => (
+                        <li class="ds-paragraph" data-size="md">{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div class="actions">
+                  {result.more && (
+                    <a class="ds-button" data-variant="primary" href={result.more.href}>
+                      {result.more.label}
+                    </a>
+                  )}
+                  <button class="ds-button restart" data-variant="secondary" type="submit">
+                    Start på nytt
+                  </button>
+                </div>
+              </Fragment>
+            )}
+
+            {back && (
+              <button
+                class="ds-button back"
+                data-color="accent"
+                data-variant="tertiary"
+                data-size="sm"
+                type="submit"
+                name={back.value && 'svar'}
+                value={back.value}
+              >
+                <icons.ArrowLeft aria-hidden="true" />
+                Forrige spørsmål
               </button>
-            </div>
+            )}
           </section>
-        )
-      }
-    </form>
+        </form>
+      )
+    }
   </div>
 </Layout>
 
+<script>
+  import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'
+
+  // Between the wizard's steps the router swaps only the wizard, so the header,
+  // footer and their scripts stay as they are, and the page keeps its place.
+  let scrollY: number | undefined
+
+  document.addEventListener('astro:before-swap', (event) => {
+    const { from, to, newDocument } = event as TransitionBeforeSwapEvent
+    const current = document.querySelector('[data-wizard]')
+    const next = newDocument.querySelector('[data-wizard]')
+    if (from.pathname !== to.pathname || !current || !next) return
+    scrollY = window.scrollY
+    ;(event as TransitionBeforeSwapEvent).swap = () => current.replaceWith(next)
+  })
+
+  // The router scrolls to the top after a swap: go back, bring the step out
+  // from under the sticky header if it is hidden there, and move focus to the
+  // new question or result, so a screen reader reads it.
+  document.addEventListener('astro:after-swap', () => {
+    if (scrollY === undefined) return
+    window.scrollTo({ top: scrollY, behavior: 'instant' })
+    scrollY = undefined
+    const step = document.querySelector('[data-wizard] .step')
+    const headerBottom = document.querySelector('body > header')?.getBoundingClientRect().bottom ?? 0
+    const top = step?.getBoundingClientRect().top ?? headerBottom
+    if (top < headerBottom) window.scrollBy({ top: top - headerBottom - 16, behavior: 'instant' })
+    document.querySelector<HTMLElement>('[data-wizard] h2[tabindex]')?.focus({ preventScroll: true })
+  })
+</script>
+
 <style>
+  /* One column, as in the ilag 2.0 design. */
   .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-7);
+    max-width: 47.5rem;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-6);
+  }
+
+  .step > p {
+    margin: 0;
+  }
+
+  section {
+    --dsc-card-padding: var(--ds-size-8);
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-5);
   }
 
-  /* «Forrige spørsmål» just above the card, in the same place on every step. */
-  .step {
+  section > *,
+  .heading > *,
+  .list > * {
+    margin: 0;
+  }
+
+  .result {
+    --dsc-card-background: var(--ds-color-accent-background-tinted);
+    --dsc-card-border-color: var(--ds-color-accent-border-strong);
+  }
+
+  .heading,
+  .list {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-2);
   }
 
-  /* Two columns on wide screens, so a whole step fits on one screen. */
-  /* The cards' text is a size smaller than the page's (data-size="sm"), so a
-     whole step fits on one screen. */
-  section {
-    display: grid;
-    gap: var(--ds-size-5);
-  }
-
-  @media (min-width: 56rem) {
-    section {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-
-  .column {
+  .answers {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-3);
   }
 
-  .back {
-    align-self: flex-start;
-  }
-
   .answer {
+    --dsc-card-padding: var(--ds-size-4) var(--ds-size-5);
     text-align: start;
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-1);
   }
 
+  .answer > * {
+    margin: 0;
+  }
+
   ul {
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-2);
-    margin-block: var(--ds-size-2) 0;
-    padding-inline-start: var(--ds-size-6);
+    margin: 0;
+    padding-inline-start: var(--ds-size-5);
+  }
+
+  h2 {
+    outline-offset: var(--ds-size-1);
+  }
+
+  .back {
+    align-self: flex-start;
   }
 
   .subtle {
-    color: var(--ds-color-text-subtle);
+    color: var(--ds-color-neutral-text-subtle);
   }
 
   .kicker {
@@ -223,9 +293,14 @@ const back = path.length ? { value: answers(path.slice(0, -1)) } : null
   }
 
   .actions {
-    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--ds-size-2);
+    align-items: center;
+    gap: var(--ds-size-3);
+  }
+
+  /* White, not the tinted card behind it. */
+  .restart {
+    --dsc-button-background: var(--ds-color-neutral-background-default);
   }
 </style>

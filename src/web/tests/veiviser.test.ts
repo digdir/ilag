@@ -89,6 +89,8 @@ describe('team type wizard', () => {
 
     const html = await render('?svar=1.1')
 
+    expect(html).toContain('Ferdig')
+    expect(html).not.toContain('Spørsmål 3')
     expect(html).toContain('Teamtype')
     expect(html).toContain('Prosjektteam')
     expect(html).toContain('Løser en avgrenset oppgave.')
@@ -117,6 +119,14 @@ describe('team type wizard', () => {
     expect(html).toContain('Vurder individuelt ansvar.')
     expect(html).toContain('Start på nytt')
     expect(html).not.toContain('Les mer om')
+  })
+
+  it('moves between steps without loading the whole page, where JavaScript runs', async () => {
+    vi.stubGlobal('fetch', cms())
+
+    const html = await render()
+
+    expect(html).toMatch(/<meta[^>]*name="astro-view-transitions-enabled"/)
   })
 
   it('starts over when the answers in the URL no longer fit', async () => {

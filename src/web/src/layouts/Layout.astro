@@ -55,6 +55,7 @@ const analytics = analyticsConfig()
       crossorigin="anonymous"
     />
     {analytics && <PostHog config={analytics} />}
+    <slot name="head" />
   </head>
   <body data-color-scheme={colorScheme} data-size="sm">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
