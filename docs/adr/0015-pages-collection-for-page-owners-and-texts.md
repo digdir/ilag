@@ -1,6 +1,6 @@
 # ADR-0015: A collection of pages holds each page's content owner and text
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-21)
 - **Requirements:** NF-15 (proposed: innholdsansvarlig per side), NF-06
 - **Related:** VK-09 and VK-10, the responsible person for a tool
 
