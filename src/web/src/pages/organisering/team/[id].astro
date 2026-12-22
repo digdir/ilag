@@ -38,7 +38,7 @@ const compare = isComparing(Astro.url, team?.mandate)
         <>
           <header>
             <div class="kicker">
-              {team.teamType && <Tag href={teamTypeHref(team.teamType.id)}>{team.teamType.name}</Tag>}
+              {team.teamType && <Tag color="info" href={teamTypeHref(team.teamType.id)}>{team.teamType.name}</Tag>}
               {owners.length > 0 && (
                 <span class="ds-paragraph" data-size="sm">
                   Teameier: {owners.map((owner) => owner.name).join(', ')}

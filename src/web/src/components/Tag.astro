@@ -1,12 +1,15 @@
 ---
 interface Props {
-  /** Designsystemet colour: `info` for categories such as a team type, `neutral` for the rest. */
+  /**
+   * Designsystemet colour. Light grey (`neutral`) unless the colour means something:
+   * `info` for a team type, and a status colour for a status that is also written out.
+   */
   color?: 'info' | 'neutral' | 'success' | 'warning' | 'danger'
   /** The page about what the tag names, such as the team type's page. */
   href?: string
 }
 
-const { color = 'info', href } = Astro.props
+const { color = 'neutral', href } = Astro.props
 ---
 
 <!--

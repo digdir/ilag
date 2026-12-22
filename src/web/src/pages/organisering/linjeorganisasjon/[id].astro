@@ -1,7 +1,7 @@
 ---
 import Mandate from '../../../components/Mandate.astro'
 import Prose from '../../../components/Prose.astro'
-import Tag from '../../../components/Tag.astro'
+import Notice from '../../../components/Notice.astro'
 import SubUnits from '../../../components/linjeorganisasjon/SubUnits.astro'
 import UnitEmployees from '../../../components/linjeorganisasjon/UnitEmployees.astro'
 import UnitLeader from '../../../components/linjeorganisasjon/UnitLeader.astro'
@@ -48,7 +48,11 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
             </h1>
             <Prose text={unit.description} />
             {unit.advisesAllOfDigdir && (
-              <Tag>Bistår og rådgir hele Digdir</Tag>
+              <Notice color="info" size="sm">
+                <p class="ds-paragraph">
+                  <strong>Hele Digdir:</strong> Enheten bistår og rådgir hele Digdir, ikke bare sin egen divisjon.
+                </p>
+              </Notice>
             )}
           </header>
           <section aria-labelledby="mandat" data-color="neutral">

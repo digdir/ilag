@@ -21,7 +21,7 @@ const more = Boolean(document.details || readableFiles(document.files).length)
 <article class="ds-card" data-color="neutral">
   <div class="top">
     <h3 class="ds-heading" data-size="xs">{document.title}</h3>
-    {document.tag && <Tag color="neutral">{document.tag}</Tag>}
+    {document.tag && <Tag>{document.tag}</Tag>}
   </div>
   <div class="summary" data-size="sm"><Prose text={document.summary} /></div>
   {
