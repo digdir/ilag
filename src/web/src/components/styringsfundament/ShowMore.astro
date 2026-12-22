@@ -33,12 +33,13 @@ const { show, hide } = Astro.props
     display: none;
   }
 
+  /* Child selectors, since one ShowMore can sit inside another. */
   .open,
-  details[open] .closed {
+  details[open] > summary > .closed {
     display: none;
   }
 
-  details[open] .open {
+  details[open] > summary > .open {
     display: inline;
   }
 
@@ -46,12 +47,33 @@ const { show, hide } = Astro.props
     transition: transform 0.15s ease;
   }
 
-  details[open] .chevron {
+  details[open] > summary > .chevron {
     transform: rotate(180deg);
   }
 
+  /* Opens and closes like Designsystemet's ds-details, as on the goal cards. */
+  .show-more::details-content {
+    height: 0;
+    overflow: clip;
+    /* Room for focus outlines. */
+    overflow-clip-margin: var(--ds-size-2);
+    transition:
+      content-visibility 0.4s allow-discrete,
+      height 0.4s;
+  }
+
+  .show-more[open]::details-content {
+    height: auto;
+  }
+
   .content {
-    margin-block-start: var(--ds-size-4);
+    padding-block-start: var(--ds-size-4);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .show-more {
+      interpolate-size: allow-keywords;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
