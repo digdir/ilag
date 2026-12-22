@@ -43,6 +43,7 @@ describe('role page', () => {
     expect(cards.map((match) => match[1])).toEqual(['Rolle', 'Ansvar', 'Myndighet', 'Oppgaver'])
     expect(html).toContain('Definere mål og forventninger.\nTett dialog med teamleder.')
     expect(trail(html)).toEqual([
+      ['Hjem', '/'],
       ['Roller', '/organisering/roller'],
       ['Teameier', '/organisering/roller/1'],
     ])

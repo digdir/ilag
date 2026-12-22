@@ -2,14 +2,15 @@
 import type { Crumb } from '../lib/navigation'
 
 interface Props {
-  /** From the list page down to the current page, which comes last. */
+  /** From «Hjem» down to the current page, which comes last when it was found. */
   items: Crumb[]
 }
 
 const { items } = Astro.props
-// The page above this one. With a single crumb (the record wasn't found) it is
-// the only way out.
-const up = items.length > 1 ? items.at(-2)! : items[0]!
+const isCurrent = (item: Crumb) => item.href === Astro.url.pathname
+// The page above this one: the last crumb that isn't this page, such as the
+// list page when the record wasn't found.
+const up = items.findLast((item) => !isCurrent(item)) ?? items[0]!
 ---
 
 {/*
@@ -23,9 +24,9 @@ const up = items.length > 1 ? items.at(-2)! : items[0]!
   {
     items.length > 1 && (
       <ol>
-        {items.map((item, i) => (
+        {items.map((item) => (
           <li>
-            <a class="ds-link" href={item.href} aria-current={i === items.length - 1 ? 'page' : undefined}>
+            <a class="ds-link" href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>
               {item.label}
             </a>
           </li>

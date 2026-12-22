@@ -27,8 +27,11 @@ describe('navigation', () => {
   })
 
   describe('breadcrumbs', () => {
-    it('start from the menu page above, and end with the page itself', () => {
+    const home = { label: 'Hjem', href: '/' }
+
+    it('start from «Hjem» and the menu page above, and end with the page itself', () => {
       expect(breadcrumbs('/organisering/team/7', { current: 'Team Skjemabygger' }, nav)).toEqual([
+        home,
         { label: 'Team', href: '/organisering/team' },
         { label: 'Team Skjemabygger', href: '/organisering/team/7' },
       ])
@@ -38,21 +41,40 @@ describe('navigation', () => {
       const trail = [{ label: 'Divisjon', href: '/folk/divisjon' }]
 
       expect(breadcrumbs('/folk/1', { trail, current: 'Kari' }, nav)?.map((c) => c.label)).toEqual([
+        'Hjem',
         'Folk',
         'Divisjon',
         'Kari',
       ])
     })
 
-    it('are only the menu page when the page itself was not found', () => {
-      expect(breadcrumbs('/folk/42', {}, nav)).toEqual([{ label: 'Folk', href: '/folk' }])
+    it('end with the menu page when the page itself was not found, without the title', () => {
+      expect(breadcrumbs('/folk/42', { title: 'Fant ikke personen' }, nav)).toEqual([
+        home,
+        { label: 'Folk', href: '/folk' },
+      ])
     })
 
-    it('are none on a menu page, outside the menu or below a page not built yet', () => {
-      expect(breadcrumbs('/organisering/team', { current: 'Team' }, nav)).toBeNull()
-      expect(breadcrumbs('/folkemusikk/1', { current: 'x' }, nav)).toBeNull()
-      expect(breadcrumbs('/organisering/linjeorganisasjon/2', { current: 'x' }, nav)).toBeNull()
-      expect(breadcrumbs('/logg-inn', {}, nav)).toBeNull()
+    it('are «Hjem» and the page on a menu page', () => {
+      expect(breadcrumbs('/organisering/team', { title: 'Teamoversikt' }, nav)).toEqual([
+        home,
+        { label: 'Team', href: '/organisering/team' },
+      ])
+    })
+
+    it('name a page outside the menu, or below a page not built yet, by `current` or else its title', () => {
+      expect(breadcrumbs('/logg-inn', { title: 'Logg inn' }, nav)).toEqual([
+        home,
+        { label: 'Logg inn', href: '/logg-inn' },
+      ])
+      expect(breadcrumbs('/organisering/linjeorganisasjon/2', { current: 'FEL', title: 'x' }, nav)).toEqual([
+        home,
+        { label: 'FEL', href: '/organisering/linjeorganisasjon/2' },
+      ])
+    })
+
+    it('are none on the front page', () => {
+      expect(breadcrumbs('/', { title: 'ilag' }, nav)).toBeNull()
     })
   })
 

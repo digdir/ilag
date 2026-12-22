@@ -13,6 +13,14 @@
    veiviser, line up with long ones instead of sitting a little to the right. */
 html {
   scrollbar-gutter: stable;
+  /* Below the sticky header, so what gets focus or is linked to is never hidden under it. */
+  scroll-padding-block-start: 6rem;
+}
+
+/* The heading takes focus after a link (src/lib/pageFocus.ts) to tell where
+   reading starts, not to be clicked, so it has no ring. */
+main h1[tabindex='-1']:focus {
+  outline: none;
 }
 
 body {

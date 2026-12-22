@@ -65,6 +65,7 @@ describe('team type page', () => {
     expect(requirements).toMatch(/<li[^>]*>\s*Et tydelig mandat\s*<\/li>/)
     expect(requirements).toMatch(/<li[^>]*>\s*En teamkontrakt\s*<\/li>/)
     expect(trail(html)).toEqual([
+      ['Hjem', '/'],
       ['Teamtyper', '/organisering/teamtyper'],
       ['Produktteam', '/organisering/teamtyper/1'],
     ])
