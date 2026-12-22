@@ -120,6 +120,7 @@ describe('unit page', () => {
     expect(html).toContain('FEL · Divisjon')
     expect(html).toMatch(/<h1[^>]*>\s*Fellesløsninger\s*<\/h1>/)
     expect(trail(html)).toEqual([
+      ['Hjem', '/'],
       ['Linjeorganisasjon', '/organisering/linjeorganisasjon'],
       ['Digitaliseringsdirektoratet', '/organisering/linjeorganisasjon/1'],
       ['Fellesløsninger', '/organisering/linjeorganisasjon/2'],
@@ -253,6 +254,7 @@ describe('unit page', () => {
     const html = await (await render('9')).text()
 
     expect(trail(html).map(([label]) => label)).toEqual([
+      'Hjem',
       'Linjeorganisasjon',
       'Digitaliseringsdirektoratet',
       'Fellesløsninger',
@@ -269,7 +271,7 @@ describe('unit page', () => {
 
     const html = await (await render('3')).text()
 
-    expect(trail(html).map(([label]) => label)).toEqual(['Linjeorganisasjon', 'Fellesløsninger', 'FEL - Utvikling'])
+    expect(trail(html).map(([label]) => label)).toEqual(['Hjem', 'Linjeorganisasjon', 'Fellesløsninger', 'FEL - Utvikling'])
   })
 
   it('answers 404 when the CMS has no such unit, or it is closed', async () => {

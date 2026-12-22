@@ -45,6 +45,7 @@ describe('tool page', () => {
     expect([...html.matchAll(/<a class="ds-link"[^>]*href="\/organisering\/teamtyper\/\d+"[^>]*>\s*([^<]+?)\s*</g)].map((m) => m[1])).toEqual(['Produktteam', 'Prosjektteam'])
     expect(html).toContain('Beskriver formål, mål, rammer og myndighet')
     expect(trail(html)).toEqual([
+      ['Hjem', '/'],
       ['Verktøykasse', '/verktoy/verktoykasse'],
       ['Prosjektmandat', '/verktoy/verktoykasse/2'],
     ])

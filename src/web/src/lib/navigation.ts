@@ -80,24 +80,27 @@ export interface Crumb {
   href: string
 }
 
+/** The front page, where every trail starts. */
+export const HOME: Crumb = { label: 'Hjem', href: '/' }
+
 /**
- * The breadcrumbs for a page below a menu page, such as a team at
- * `/organisering/team/7`: the menu page, then `trail`, then the page itself
- * as `current`, if it was found. Null on the menu pages themselves and on
- * pages outside the menu, where the menu shows where you are.
+ * The breadcrumbs for every page but the front page, from «Hjem»: on a menu
+ * page, the page itself; below one, such as a team at
+ * `/organisering/team/7`, the menu page, then `trail`, then the page itself
+ * as `current`, if it was found; outside the menu, the page itself as
+ * `current`, or else as `title`. Null on the front page.
  */
 export function breadcrumbs(
   pathname: string,
-  { trail = [], current }: { trail?: Crumb[]; current?: string | null } = {},
+  { trail = [], current, title }: { trail?: Crumb[]; current?: string | null; title?: string } = {},
   nav: NavGroup[] = NAV,
 ): Crumb[] | null {
-  const above = nav
-    .flatMap((group) => group.pages)
-    .find((page) => page.built && pathname.startsWith(`${page.href}/`))
-  if (!above) return null
-  return [
-    { label: above.label, href: above.href },
-    ...trail,
-    ...(current ? [{ label: current, href: pathname }] : []),
-  ]
+  if (pathname === '/') return null
+  const here = (label: string | null | undefined) => (label ? [{ label, href: pathname }] : [])
+  const pages = nav.flatMap((group) => group.pages).filter((page) => page.built)
+  const menuPage = pages.find((page) => page.href === pathname)
+  if (menuPage) return [HOME, { label: menuPage.label, href: menuPage.href }]
+  const above = pages.find((page) => pathname.startsWith(`${page.href}/`))
+  if (!above) return [HOME, ...here(current ?? title)]
+  return [HOME, { label: above.label, href: above.href }, ...trail, ...here(current)]
 }

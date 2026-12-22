@@ -89,6 +89,7 @@ describe('person page', () => {
     expect(html).toMatch(/<h1[^>]*>\s*Åse Ødegård\s*<\/h1>/)
     expect(html).toContain('Seniorutvikler')
     expect(trail(html)).toEqual([
+      ['Hjem', '/'],
       ['Folk', '/folk'],
       ['Åse Ødegård', '/folk/1'],
     ])

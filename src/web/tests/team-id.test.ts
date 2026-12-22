@@ -42,6 +42,7 @@ describe('team page', () => {
     expect(html).toMatch(/<a class="ds-tag"[^>]*href="\/organisering\/teamtyper\/1"[^>]*>\s*Produktteam/)
     expect(html).toContain('Teamleder, Produkteier')
     expect(trail(html)).toEqual([
+      ['Hjem', '/'],
       ['Team', '/organisering/team'],
       ['Team Skjemabygger', '/organisering/team/7'],
     ])

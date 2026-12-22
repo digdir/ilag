@@ -31,7 +31,8 @@ interface Props {
 }
 
 const { title, wide = false, current, trail, page } = Astro.props
-const crumbs = breadcrumbs(Astro.url.pathname, { trail, current })
+// Outside the menu, the page is named by its title without « — ilag».
+const crumbs = breadcrumbs(Astro.url.pathname, { trail, current, title: title.replace(/ — ilag$/, '') })
 const group = moreUnder(Astro.url.pathname)
 // Dark or light mode chosen with the switch in development; `auto` follows the device.
 const colorScheme = colorSchemeFrom(Astro.cookies)
@@ -80,8 +81,10 @@ const analytics = analyticsConfig()
       // Behaviour for Designsystemet's components, such as ds-field.
       import '@digdir/designsystemet-web'
       import { chooseOnEnter } from '../lib/chips'
+      import { focusHeading } from '../lib/pageFocus'
 
       document.addEventListener('keydown', chooseOnEnter)
+      focusHeading()
     </script>
   </body>
 </html>
