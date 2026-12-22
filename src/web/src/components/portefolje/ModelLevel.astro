@@ -1,6 +1,7 @@
 ---
 import type { PortfolioLevel } from '@ilag/shared'
 
+import { renderInlineMarkdown } from '../../lib/markdown'
 import ModelPoints from './ModelPoints.astro'
 
 interface Props {
@@ -29,9 +30,7 @@ const id = `niva-${depth + 1}`
           )}
         </p>
       )}
-      <h2 class="ds-heading" data-size="xs" id={id}>
-        {level.title}
-      </h2>
+      <h2 class="ds-heading" data-size="xs" id={id} set:html={renderInlineMarkdown(level.title ?? '')} />
       <ModelPoints text={level.points} />
       {below.length > 0 && <Astro.self levels={below} depth={depth + 1} />}
     </section>

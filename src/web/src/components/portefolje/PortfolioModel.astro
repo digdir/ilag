@@ -1,6 +1,7 @@
 ---
 import type { PortfolioLevel, PortfolioManagement } from '@ilag/shared'
 
+import { renderInlineMarkdown } from '../../lib/markdown'
 import ModelLevel from './ModelLevel.astro'
 import ModelPoints from './ModelPoints.astro'
 
@@ -22,9 +23,7 @@ const levels = [level1, level2, level3].filter((level) => level?.title?.trim()) 
       {support?.title && (
         <aside class="box" aria-labelledby="stotte">
           {support.label && <p class="tag">{support.label}</p>}
-          <h2 class="ds-heading" data-size="xs" id="stotte">
-            {support.title}
-          </h2>
+          <h2 class="ds-heading" data-size="xs" id="stotte" set:html={renderInlineMarkdown(support.title)} />
           <ModelPoints text={support.points} columns />
         </aside>
       )}

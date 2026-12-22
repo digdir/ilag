@@ -1239,9 +1239,9 @@ Linjen stiller ressurser, og innsatsområder og programmer samordner arbeid på 
     level3: {
       level: 'Operativt nivå',
       prioritizes: 'oppgaver',
-      title: 'Team og medarbeidere',
+      title: '[Team](/organisering/team) og medarbeidere',
       points: `Planlegger og gjennomfører utforsking, nyutvikling og drift og forvaltning innenfor mandatet
-Prioriterer egen backlogg
+Prioriterer egen backlogg, ut fra [prinsippene](/styring/prinsipper)
 Følger opp resultater, kvalitet og gevinster
 Deler læring, innsikt og resultater oppover`,
     },

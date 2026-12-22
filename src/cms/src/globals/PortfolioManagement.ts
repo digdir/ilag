@@ -3,14 +3,14 @@ import type { Field, GlobalConfig } from 'payload'
 import { canEditPage } from '../access/pageOwner'
 import { isSignedIn } from '../access/isSignedIn'
 import { collectionGroups } from '../collections/groups'
-import { MARKDOWN_HELP } from '../utils/helptexts'
+import { INLINE_MARKDOWN_HELP, MARKDOWN_HELP } from '../utils/helptexts'
 import { validSiteLink } from '../utils/links'
 
 const pointsField: Field = {
   name: 'points',
   label: 'Punkter',
   type: 'textarea',
-  admin: { description: 'Ett punkt per linje.', rows: 5 },
+  admin: { description: `Ett punkt per linje. ${INLINE_MARKDOWN_HELP}`, rows: 5 },
 }
 
 // One of the three levels of the model (PS-02), with an example of what it holds.
@@ -32,7 +32,7 @@ const level = (name: string, label: string, example: { level: string; prioritize
         },
       ],
     },
-    { name: 'title', label: 'Hvem', type: 'text', admin: { placeholder: example.title } },
+    { name: 'title', label: 'Hvem', type: 'text', admin: { placeholder: example.title, description: INLINE_MARKDOWN_HELP } },
     pointsField,
   ],
 })
@@ -94,7 +94,7 @@ export const PortfolioManagement: GlobalConfig = {
               type: 'text',
               admin: { placeholder: 'Støtte på tvers av alle nivåer' },
             },
-            { name: 'title', label: 'Hvem', type: 'text', admin: { placeholder: 'Porteføljekontoret' } },
+            { name: 'title', label: 'Hvem', type: 'text', admin: { placeholder: 'Porteføljekontoret', description: INLINE_MARKDOWN_HELP } },
             pointsField,
           ],
         },

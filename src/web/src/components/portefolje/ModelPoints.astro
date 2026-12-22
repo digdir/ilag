@@ -1,8 +1,9 @@
 ---
+import { renderInlineMarkdown } from '../../lib/markdown'
 import { points } from '../../lib/portfolioModel'
 
 interface Props {
-  /** One point per line, as written in the admin panel. */
+  /** One point per line, each in inline markdown. */
   text: string | null | undefined
   /** Flow the points into two columns where there is room. */
   columns?: boolean
@@ -16,7 +17,7 @@ const list = points(text)
   list.length > 0 && (
     <ul class:list={{ columns }}>
       {list.map((point) => (
-        <li>{point}</li>
+        <li set:html={renderInlineMarkdown(point)} />
       ))}
     </ul>
   )
