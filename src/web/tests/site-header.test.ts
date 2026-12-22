@@ -112,10 +112,10 @@ describe('site header', () => {
       expect(links).toEqual(['/personvernerklaering', '/tilgjengelighetserklaering'])
     })
 
-    it("opens the footer's «Meld fra om feil» dialog", async () => {
+    it("opens the footer's «Gi tilbakemelding» dialog", async () => {
       const page = await render({ user: kari, pathname: '/' })
 
-      const report = page.getByRole('button', { name: 'Meld fra om feil' })
+      const report = page.getByRole('button', { name: 'Gi tilbakemelding' })
       expect(report.getAttribute('command')).toBe('show-modal')
       expect(report.getAttribute('commandfor')).toBe('meld-fra')
     })

@@ -33,7 +33,7 @@ const { pathname } = Astro.props
     <section>
       <h3>Om tjenesten</h3>
       <ul>
-        <MenuItem label="Meld fra om feil" opens="meld-fra" />
+        <MenuItem label="Gi tilbakemelding" opens="meld-fra" />
         {
           STATEMENTS.map(({ label, href }) => (
             <MenuItem label={label} href={href} current={isWithin(pathname, href)} />
