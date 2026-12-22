@@ -21,9 +21,11 @@ const render = async () => {
 // Whether `a` comes before `b` in the page.
 const before = (a: Node, b: Node) => (a.compareDocumentPosition(b) & 4) !== 0 // DOCUMENT_POSITION_FOLLOWING
 
-// The box at the top of a unit's column: code, size, name and leader.
-const head = (page: Awaited<ReturnType<typeof render>>, name: string) =>
-  within(page.getByRole('link', { name }).parentElement!)
+// The box at the top of a unit's column, one link named by the unit first.
+// Its parts are flex items, so the name may have a space before each comma.
+const headLink = (page: Awaited<ReturnType<typeof render>>, name: string) =>
+  page.getByRole('link', { name: new RegExp(`^${name} ?,`) })
+const head = (page: Awaited<ReturnType<typeof render>>, name: string) => within(headLink(page, name))
 
 type Level = 'directorate' | 'division' | 'support' | 'authority' | 'department' | 'section'
 const unit = (id: number, name: string, level: Level, parent: number | null, extra = {}) => ({
@@ -102,20 +104,27 @@ describe('organisation chart', () => {
     expect(fel.getByText('Kari Nordmann')).toBeTruthy()
     const divisions = within(page.getByRole('list', { name: 'Divisjoner' }))
     expect(
-      before(divisions.getByRole('link', { name: 'Digital strategi og samordning' }), fel.getByText('FEL')),
+      before(divisions.getByRole('link', { name: /^Digital strategi og samordning ?,/ }), fel.getByText('FEL')),
     ).toBe(true)
   })
 
-  it('LO-01: shows the size as a number, with «ansatte» for screen readers, and nothing when it is 0', async () => {
+  it('LO-01: shows the size as a number, and nothing when it is 0', async () => {
     vi.stubGlobal('fetch', cms({ units, people }))
 
     const page = await render()
 
-    const size = head(page, 'Fellesløsninger').getByTitle('Antall ansatte')
-    expect(size.firstChild!.textContent).toBe('4')
-    expect(size.textContent).toBe('4 ansatte')
-    expect(size.querySelector('.ds-sr-only')!.textContent).toBe(' ansatte')
+    expect(head(page, 'Fellesløsninger').getByTitle('Antall ansatte').textContent!.trim()).toBe('4')
     expect(head(page, 'Digital strategi og samordning').queryByTitle('Antall ansatte')).toBeNull()
+  })
+
+  it('LO-01: makes the whole box one link, read as name, leader, size and code', async () => {
+    vi.stubGlobal('fetch', cms({ units, people }))
+
+    const page = await render()
+
+    expect(headLink(page, 'Fellesløsninger').getAttribute('href')).toBe('/organisering/linjeorganisasjon/2')
+    expect(page.getByRole('link', { name: /^Fellesløsninger ?, Kari Nordmann ?, 4 ansatte, kode FEL$/ })).toBeTruthy()
+    expect(page.getByRole('link', { name: /^Digital strategi og samordning ?, Leder ikke registrert ?, kode DSS$/ })).toBeTruthy()
   })
 
   it('LO-01: says when a unit has no leader registered', async () => {
@@ -152,11 +161,11 @@ describe('organisation chart', () => {
     expect(before(director, tilsyn)).toBe(true)
     expect(before(tilsyn, stab)).toBe(true)
     expect(before(stab, divisions)).toBe(true)
-    expect(within(tilsyn).getByRole('link', { name: 'Tilsyn for universell utforming av IKT' })).toBeTruthy()
-    const kommunikasjon = within(stab).getByRole('link', { name: 'Kommunikasjon' })
+    expect(within(tilsyn).getByRole('link', { name: /^Tilsyn for universell utforming av IKT ?,/ })).toBeTruthy()
+    const kommunikasjon = within(stab).getByRole('link', { name: /^Kommunikasjon ?,/ })
     expect(kommunikasjon.closest('[data-variant]')!.getAttribute('data-variant')).toBe('light')
     expect(within(stab).getByRole('link', { name: 'Arrangement og produksjon' })).toBeTruthy()
-    expect(within(divisions).queryByRole('link', { name: 'Kommunikasjon' })).toBeNull()
+    expect(within(divisions).queryByRole('link', { name: /^Kommunikasjon/ })).toBeNull()
     expect(within(divisions).queryByRole('link', { name: /Tilsyn for universell/ })).toBeNull()
   })
 
