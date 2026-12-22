@@ -92,6 +92,9 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
 <style>
   /* Blåsvart with white text in light mode, as in the ilag 2.0 design. */
   footer {
+    /* Pushed to the bottom of the body on short pages; after the content on long ones. */
+    position: sticky;
+    top: 100vh;
     margin-block-start: var(--ds-size-12);
     background: var(--ds-color-neutral-base-default);
     color: var(--ds-color-neutral-base-contrast-default);
