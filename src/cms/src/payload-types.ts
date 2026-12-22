@@ -1642,6 +1642,10 @@ export interface FocusAreas {
          * Hva innsatsområdet skal oppnå, for eksempel ett mål per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
          */
         goals?: string | null;
+        /**
+         * Personen som leder innsatsområdet. Vises i tabellen, med lenke til personens side.
+         */
+        responsible?: (number | null) | Person;
         id?: string | null;
       }[]
     | null;
@@ -1838,6 +1842,7 @@ export interface InnsatsomraderSelect<T extends boolean = true> {
         name?: T;
         purpose?: T;
         goals?: T;
+        responsible?: T;
         id?: T;
       };
   _status?: T;

@@ -77,7 +77,7 @@ Follow the specification here, not the prototype, unless the specification is ch
 | Folk / allocation | Visible and editable by everyone; shows an even split when nothing is registered | Visible only to the employee, team lead, team owner and line manager (`AL-04`); show nothing until allocation is registered |
 | Team contract | Personal user manual visible to everyone | Visible only to team members (`TO-13`) |
 | Analytics | Sends names of viewed colleagues; tracks after the user declines | No personal data about others (`NF-09`); anonymous without identifiers after decline (`NF-10`) |
-| Innsatsområde | Status page about an ongoing decision | A text and an overview of focus areas, owner and linked teams (`IO-01`–`IO-07`); owner and linked teams are not built yet |
+| Innsatsområde | Status page about an ongoing decision | A text and an overview of focus areas, owner and linked teams (`IO-01`–`IO-07`); linked teams are not built yet |
 | Tools | «Ansvarlig» shows a unit and a contact person | One responsible person, who may edit the tool (`VK-09`, `VK-10`) |
 | Team data | Imported from Baksia | Baksia is not a data source; the data in the prototype is test data |
 | Employees and units | Built from team members; units mostly missing | Fetched automatically from the HR system or Entra ID (`NF-07`, open question 6) |

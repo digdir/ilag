@@ -223,4 +223,45 @@ describe('Test data', () => {
     const { records } = (await payload.kv.get<{ records: { id: number }[] }>(RECORDS_KEY))!
     expect(records.map((r) => r.id)).toEqual([type.id])
   })
+
+  it('IO-01: fills in the innsatsområder with who is responsible, and empties them again', async () => {
+    const slug = 'innsatsomrader'
+    await payload.updateGlobal({ slug, data: { intro: null, text: null, areas: [], _status: 'published' } })
+    const location = await payload.create({ collection: 'lokasjoner', data: { code: `${prefix}-SVG`, name: 'Stavanger' } })
+    // The first area's in the seed data.
+    const kari = await person(5, location.code)
+    await payload.update({ collection: 'personer', id: kari.id, data: { employeeNumber: '1009' } })
+
+    await seedTestData(payload, admin.id, quiet, [slug])
+    expect((await payload.findGlobal({ slug, depth: 0 })).areas?.[0].responsible).toBe(kari.id)
+
+    await clearTestData(payload, quiet, [slug])
+    expect((await payload.findGlobal({ slug, depth: 0 })).areas).toEqual([])
+  })
+
+  it('PS-02: empties a global with groups inside groups', async () => {
+    const slug = 'portefoljestyring'
+    await seedTestData(payload, admin.id, quiet, [slug])
+    const lines: string[] = []
+    await clearTestData(payload, (line) => lines.push(line), [slug])
+    expect(lines).toContain(`Emptied ${slug}`)
+  })
+
+  it('IO-01: keeps a person who is responsible for an innsatsområde', async () => {
+    const slug = 'innsatsomrader'
+    const location = await payload.create({ collection: 'lokasjoner', data: { code: `${prefix}-TRD`, name: 'Trondheim' } })
+    const responsible = await person(6, location.code)
+    await payload.updateGlobal({
+      slug,
+      data: { areas: [{ name: prefix, responsible: responsible.id }], _status: 'published' },
+      user: { ...admin, collection: 'brukere' },
+    })
+    await remember([['personer', responsible]])
+    try {
+      await clearTestData(payload, quiet)
+      expect(await exists('personer', responsible.id)).toBe(true)
+    } finally {
+      await payload.updateGlobal({ slug, data: { areas: [], _status: 'published' } })
+    }
+  })
 })

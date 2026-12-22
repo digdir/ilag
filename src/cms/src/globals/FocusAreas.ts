@@ -1,12 +1,20 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, PayloadRequest, Where } from 'payload'
 
 import { canEditPage } from '../access/pageOwner'
 import { isSignedIn } from '../access/isSignedIn'
 import { collectionGroups } from '../collections/groups'
 import { MARKDOWN_HELP } from '../utils/helptexts'
+import { idOf } from '../utils/ids'
+
+// The people saved as områdeansvarlig, so the page can still be saved after one
+// of them has left. As `storedResponsible` in Tools.
+const storedResponsible = async (req: PayloadRequest) => {
+  const { areas } = await req.payload.findGlobal({ slug: 'innsatsomrader', draft: true, depth: 0, req })
+  return (areas ?? []).flatMap((area) => idOf(area.responsible) ?? [])
+}
 
 // The page about innsatsområder: an intro, a text (IO-07) and the areas, with their
-// purpose and goals (IO-01). Administrators and redaktører maintain both
+// purpose, goals and områdeansvarlig (IO-01). Administrators and redaktører maintain both
 // (IO-06), every change is kept as a version, and readers see only the
 // published one. The areas are rows here for now; linking teams to them
 // (IO-03) needs a collection.
@@ -64,6 +72,18 @@ export const FocusAreas: GlobalConfig = {
           label: 'Mål',
           type: 'textarea',
           admin: { description: `Hva innsatsområdet skal oppnå, for eksempel ett mål per punkt. ${MARKDOWN_HELP}` },
+        },
+        {
+          name: 'responsible',
+          label: 'Områdeansvarlig',
+          type: 'relationship',
+          relationTo: 'personer',
+          filterOptions: async ({ req }) => {
+            const active: Where = { active: { equals: true } }
+            const current = await storedResponsible(req)
+            return current.length ? { or: [active, { id: { in: current } }] } : active
+          },
+          admin: { description: 'Personen som leder innsatsområdet. Vises i tabellen, med lenke til personens side.' },
         },
       ],
     },

@@ -13,7 +13,7 @@ import { formatDate } from '../../../lib/dates'
 // for now.
 const cookie = Astro.request.headers.get('cookie')
 const [{ intro, text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
-const empty = !intro?.trim() && !text?.trim() && !areas?.length
+const empty = !intro?.trim() && !text?.trim() && !areas.length
 const figure = '/innsatsomrade.svg'
 const figureText =
   'Slik jobber vi i et innsatsområde: team med folk fra ulike divisjoner bidrar på tvers mot én felles effekt. ' +
@@ -36,7 +36,7 @@ const figureText =
     <section aria-labelledby="innsatsomrader">
       <h2 class="ds-heading" data-size="sm" id="innsatsomrader">Digdirs innsatsområder</h2>
       {
-        areas?.length ? (
+        areas.length ? (
           <FocusAreaTable areas={areas} labelledby="innsatsomrader" />
         ) : (
           <p class="ds-paragraph">Ingen innsatsområder er registrert ennå.</p>
