@@ -49,3 +49,9 @@ const withHeadings = create().enable('heading')
  */
 export const renderMarkdown = (text: string, { headings = false } = {}): string =>
   (headings ? withHeadings : plain).render(text)
+
+/**
+ * HTML for a single line of markdown, such as a heading or a list item: links
+ * and emphasis, with no paragraph around it. Safe with `set:html`, as above.
+ */
+export const renderInlineMarkdown = (text: string): string => plain.renderInline(text)

@@ -1484,7 +1484,7 @@ export interface GovernanceFoundation {
         tag?: string | null;
         summary?: string | null;
         /**
-         * Vises bak «Les mer». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         * Vises bak «Les mer». Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
          */
         details?: string | null;
         /**
@@ -1502,7 +1502,7 @@ export interface GovernanceFoundation {
          */
         summary?: string | null;
         /**
-         * Vises når målet åpnes. Ta med lenken «Les meir om målet på digdir.no». Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         * Vises når målet åpnes. Ta med lenken «Les meir om målet på digdir.no». Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
          */
         details?: string | null;
         id?: string | null;
@@ -1511,7 +1511,7 @@ export interface GovernanceFoundation {
   plan?: {
     title?: string | null;
     /**
-     * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+     * Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
      */
     text?: string | null;
     /**
@@ -1527,11 +1527,11 @@ export interface GovernanceFoundation {
       }[]
     | null;
   /**
-   * For eksempel én brukargruppe per punkt, og en tekst under. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   * For eksempel én brukargruppe per punkt, og en tekst under. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
    */
   audiences?: string | null;
   /**
-   * For eksempel én rolle per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+   * For eksempel én rolle per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
    */
   roles?: string | null;
   /**
@@ -1549,7 +1549,7 @@ export interface GovernanceFoundation {
 export interface PortfolioManagement {
   id: number;
   /**
-   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   * Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1. Start en linje med ## for en overskrift.
    */
   text?: string | null;
   /**
@@ -1564,9 +1564,12 @@ export interface PortfolioManagement {
      */
     support?: {
       label?: string | null;
+      /**
+       * Kan ha **fet**, *kursiv* og lenker: [lenke](https://…) eller [side i ilag](/organisering/team/7).
+       */
       title?: string | null;
       /**
-       * Ett punkt per linje.
+       * Ett punkt per linje. Kan ha **fet**, *kursiv* og lenker: [lenke](https://…) eller [side i ilag](/organisering/team/7).
        */
       points?: string | null;
     };
@@ -1602,9 +1605,12 @@ export interface PortfolioLevel {
    * Vises etter «prioriterer», som «prioriterer retning».
    */
   prioritizes?: string | null;
+  /**
+   * Kan ha **fet**, *kursiv* og lenker: [lenke](https://…) eller [side i ilag](/organisering/team/7).
+   */
   title?: string | null;
   /**
-   * Ett punkt per linje.
+   * Ett punkt per linje. Kan ha **fet**, *kursiv* og lenker: [lenke](https://…) eller [side i ilag](/organisering/team/7).
    */
   points?: string | null;
 }
@@ -1619,7 +1625,7 @@ export interface FocusAreas {
    */
   intro?: string | null;
   /**
-   * Vises under figuren, over tabellen med innsatsområdene. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   * Vises under figuren, over tabellen med innsatsområdene. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1. Start en linje med ## for en overskrift.
    */
   text?: string | null;
   /**
@@ -1633,7 +1639,7 @@ export interface FocusAreas {
          */
         purpose?: string | null;
         /**
-         * Hva innsatsområdet skal oppnå, for eksempel ett mål per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1.
+         * Hva innsatsområdet skal oppnå, for eksempel ett mål per punkt. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1.
          */
         goals?: string | null;
         id?: string | null;
@@ -1688,7 +1694,7 @@ export interface FrontPage {
 export interface PrivacyStatement {
   id: number;
   /**
-   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   * Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1. Start en linje med ## for en overskrift.
    */
   text?: string | null;
   _status?: ('draft' | 'published') | null;
@@ -1702,7 +1708,7 @@ export interface PrivacyStatement {
 export interface AccessibilityStatement {
   id: number;
   /**
-   * Markdown: **fet**, *kursiv*, [lenke](https://…), og lister med - eller 1. Start en linje med ## for en overskrift.
+   * Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1. Start en linje med ## for en overskrift.
    */
   text?: string | null;
   _status?: ('draft' | 'published') | null;

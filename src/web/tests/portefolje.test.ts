@@ -91,6 +91,25 @@ describe('PS-01: the porteføljestyring page', () => {
     expect(within(support).getAllByRole('listitem')).toHaveLength(2)
   })
 
+  it('PS-02: links to pages in ilag from who a level is, its points and the support, without raw HTML', async () => {
+    const linked = {
+      level1: { title: '[Team Altinn](/organisering/team/11) og **linjen**', points: 'Som [Team Skjemabygger](/organisering/team/7)\n<b>Rå</b>' },
+      support: { title: '[Kontoret](/organisering/team/9)', points: '[Folk](/folk)' },
+    }
+    vi.stubGlobal('fetch', cms({ ...content, model: linked }))
+
+    const page = await render()
+
+    const level = page.getByRole('region', { name: 'Team Altinn og linjen' })
+    const href = (element: HTMLElement, name: string) => within(element).getByRole('link', { name }).getAttribute('href')
+    expect(href(level, 'Team Altinn')).toBe('/organisering/team/11')
+    expect(href(level, 'Team Skjemabygger')).toBe('/organisering/team/7')
+    expect(within(level).getByText('<b>Rå</b>')).toBeTruthy()
+    const support = page.getByRole('complementary', { name: 'Kontoret' })
+    expect(href(support, 'Kontoret')).toBe('/organisering/team/9')
+    expect(href(support, 'Folk')).toBe('/folk')
+  })
+
   it('PS-02: leaves out the model when no level has a title', async () => {
     vi.stubGlobal('fetch', cms({ ...content, model: { level1: { title: ' ' }, support: model.support } }))
 
