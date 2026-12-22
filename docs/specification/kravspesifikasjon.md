@@ -452,7 +452,7 @@ Porteføljestyring skal gi ansatte den informasjonen om porteføljestyringen som
 | ID    | Beskrivelse                                                                                                                                  | Prioritet |
 |-------|----------------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | PS-01 | Systemet skal vise en side om porteføljestyring med en tekst og en liste med lenker, som administrator og redaktør kan redigere og publisere. | Bør       |
-| PS-02 | Siden om porteføljestyring skal kunne vise en figur av de tre nivåene i porteføljestyringen, hvert inne i nivået over, og en støttefunksjon på tvers av dem. Hvert nivå har et navn, hva det prioriterer, hvem det er og noen punkter. Administrator og redaktør redigerer teksten i figuren sammen med resten av siden (jf. PS-01). | Bør       |
+| PS-02 | Siden om porteføljestyring skal kunne vise en figur av de tre nivåene i porteføljestyringen, hvert inne i nivået over, og en støttefunksjon på tvers av dem. Hvert nivå har et navn, hva det prioriterer, hvem det er og noen punkter. Hvem og punktene kan ha lenker, for eksempel til et team. Administrator og redaktør redigerer teksten i figuren sammen med resten av siden (jf. PS-01). | Bør       |
 
 ### 3.15 Forside
 Forsiden er inngangen til ilag for alle ansatte. Den skal gjøre det enkelt å finne en kollega, et team eller en enhet, og lede nye brukere til det som er mest nyttig å starte med.
