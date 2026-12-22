@@ -58,7 +58,7 @@ const rows = current.fields.map((field, i) => {
             </p>
             {row.unchanged && (
               <p class="unchanged">
-                <Tag color="neutral">Uendret</Tag>
+                <Tag>Uendret</Tag>
               </p>
             )}
             {row.draft ? <Markdown text={row.draft} /> : <p class="ds-paragraph empty">Ikke registrert</p>}

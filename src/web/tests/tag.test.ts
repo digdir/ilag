@@ -9,14 +9,14 @@ const render = async (props: Record<string, unknown> = {}) => {
 }
 
 describe('tag', () => {
-  it('is a small, non-interactive Designsystemet tag in the info colour', async () => {
+  it('is a small, non-interactive Designsystemet tag in light grey', async () => {
     const html = await render()
 
-    expect(html).toMatch(/<span class="ds-tag" data-color="info" data-size="sm"[^>]*>Produktteam<\/span>/)
+    expect(html).toMatch(/<span class="ds-tag" data-color="neutral" data-size="sm"[^>]*>Produktteam<\/span>/)
   })
 
   it('links to the page about what it names', async () => {
-    const html = await render({ href: '/organisering/teamtyper/1' })
+    const html = await render({ color: 'info', href: '/organisering/teamtyper/1' })
 
     expect(html).toMatch(
       /<a class="ds-tag" data-color="info" data-size="sm" href="\/organisering\/teamtyper\/1"[^>]*>\s*Produktteam\s*<\/a>/,
@@ -24,6 +24,6 @@ describe('tag', () => {
   })
 
   it('takes another colour', async () => {
-    expect(await render({ color: 'neutral' })).toContain('data-color="neutral"')
+    expect(await render({ color: 'success' })).toContain('data-color="success"')
   })
 })

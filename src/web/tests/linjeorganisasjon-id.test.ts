@@ -125,7 +125,7 @@ describe('unit page', () => {
       ['Fellesløsninger', '/organisering/linjeorganisasjon/2'],
     ])
     expect(backLink(html)).toEqual(['Digitaliseringsdirektoratet', '/organisering/linjeorganisasjon/1'])
-    expect(html).not.toContain('Bistår og rådgir hele Digdir')
+    expect(html).not.toContain('bistår og rådgir hele Digdir')
   })
 
   it('LO-02: shows the description under the name, a paragraph for each blank line', async () => {
@@ -240,7 +240,8 @@ describe('unit page', () => {
   it('LO-06: marks a unit that advises all of Digdir', async () => {
     vi.stubGlobal('fetch', cms({ ...fel, advisesAllOfDigdir: true }))
 
-    expect(await (await render('2')).text()).toContain('Bistår og rådgir hele Digdir')
+    const html = await (await render('2')).text()
+    expect(html).toMatch(/class="ds-alert" data-color="info"[^>]*>[\s\S]*Hele Digdir:<\/strong> Enheten bistår og rådgir hele Digdir/)
   })
 
   it('shows every unit above it in the breadcrumbs, from the directorate down', async () => {

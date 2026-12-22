@@ -24,7 +24,7 @@ const meta = team.members.length
 ---
 
 <LinkCard class="team-card" href={`/organisering/team/${team.id}`} title={team.name}>
-  {team.teamType && <Tag slot="before">{team.teamType.name}</Tag>}
+  {team.teamType && <Tag slot="before" color="info">{team.teamType.name}</Tag>}
   {team.description && <p class="ds-paragraph" data-size="sm">{team.description}</p>}
   <p class="ds-paragraph meta" data-size="xs">{meta}</p>
 </LinkCard>
