@@ -18,27 +18,35 @@ const href = (u: OrgUnit) => `/organisering/linjeorganisasjon/${u.id}`
 // directly under the director, the units are sections; under the tilsyn,
 // departments.
 const boxClass = (u: OrgUnit) => (u.level === 'section' ? 'section' : 'department')
+// What screen readers hear after the name and the leader, since the code and
+// size at the top of the box are hidden from them.
+const facts = [
+  unit.size > 0 && `${unit.size} ${unit.size === 1 ? 'ansatt' : 'ansatte'}`,
+  unit.code && `kode ${unit.code}`,
+].filter(Boolean)
 ---
 
 <!-- A unit under the director with its departments, and their sections under them (LO-01). -->
 <div class="unit">
-  <div class="head" data-variant={variant}>
-    <span class="top">
+  <!-- The whole box is the link. Screen readers hear the name first, then the leader, size and code. -->
+  <a class="head" data-variant={variant} href={href(unit)}>
+    <span class="top" aria-hidden="true">
       {unit.code && <span class="code">{unit.code}</span>}
       {
-        /* Only the number, as in the prototype; «ansatte» for screen readers.
-           Nothing when nobody is registered in the unit yet. */
+        /* Only the number, as in the prototype. Nothing when nobody is
+           registered in the unit yet. */
         unit.size > 0 && (
           <span class="size" title="Antall ansatte">
             {unit.size}
-            <span class="ds-sr-only">{unit.size === 1 ? ' ansatt' : ' ansatte'}</span>
           </span>
         )
       }
     </span>
-    <a class="name" href={href(unit)}>{unit.name}</a>
+    <span class="name">{unit.name}</span>
+    <span class="ds-sr-only">, </span>
     <span class="leader">{unit.leader ?? 'Leder ikke registrert'}</span>
-  </div>
+    {facts.length > 0 && <span class="ds-sr-only">, {facts.join(', ')}</span>}
+  </a>
   {
     unit.children.length > 0 && (
       <ul class:list={['departments', { tiles }]} aria-label={`Enheter i ${unit.name}`}>
@@ -75,7 +83,6 @@ const boxClass = (u: OrgUnit) => (u.level === 'section' ? 'section' : 'departmen
   }
 
   .head {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-1);
@@ -129,21 +136,12 @@ const boxClass = (u: OrgUnit) => (u.level === 'section' ? 'section' : 'departmen
     text-decoration: none;
   }
 
-  a:focus-visible,
-  .head:has(.name:focus-visible) {
+  /* Above the boxes around it, so the whole ring shows where they sit close. */
+  a:focus-visible {
+    position: relative;
+    z-index: 1;
     outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
     outline-offset: 2px;
-  }
-
-  /* In the unit's box the name is the link, and it covers the whole box. */
-  .name::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .name:focus-visible {
-    outline: none;
   }
 
   .name {
