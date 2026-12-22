@@ -47,9 +47,9 @@ const usedBy = tool && (await getTeamsUsingTool(tool.id, cookie))
                 </h2>
                 <ToolResources resources={tool.resources ?? []} />
               </section>
-              <section class="ds-card" data-color="neutral" aria-labelledby="ansvarlig">
-                <h2 class="ds-heading" data-size="sm" id="ansvarlig">
-                  Ansvarlig
+              <section class="ds-card" data-color="neutral" aria-labelledby="kontaktperson">
+                <h2 class="ds-heading" data-size="sm" id="kontaktperson">
+                  Kontaktperson
                 </h2>
                 <ToolResponsible responsible={tool.responsible} />
               </section>
