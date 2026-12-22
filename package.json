@@ -32,6 +32,7 @@
     "migrate:create": "pnpm --filter cms migrate:create",
     "generate:theme": "pnpm --filter web generate:theme",
     "make-admin": "pnpm --filter cms payload run scripts/make-admin.ts",
-    "import-mandates": "pnpm --filter cms exec tsx scripts/import-mandates.ts"
+    "import-mandates": "pnpm --filter cms exec tsx scripts/import-mandates.ts",
+    "build:copy-content": "pnpm --filter cms exec vite build --config scripts/copy-content/vite.config.mts"
   }
 }

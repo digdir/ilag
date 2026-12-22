@@ -13,3 +13,6 @@ dist/
 
 # logs
 *.log
+
+# exported content (src/cms/scripts/copy-content), which holds personal data
+*.json.gz
