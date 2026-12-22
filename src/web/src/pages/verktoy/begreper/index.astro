@@ -21,8 +21,8 @@ const [concepts, page] = await Promise.all([getConcepts(cookie), getPage('begrep
           <ListFilter
             list="begreper"
             empty="begreper-tom"
-            label="Søk i begrepene"
-            placeholder="Søk etter begrep eller forklaring"
+            label="Søk etter begrep"
+            placeholder="For eksempel OKR eller produktteam"
             count={concepts.length}
             noun={{ one: 'begrep', other: 'begreper' }}
           />

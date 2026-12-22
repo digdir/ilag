@@ -9,8 +9,8 @@ export type PersonRow = {
   name: string
   /** The job title, such as «Seniorrådgiver». */
   title: string | null
-  /** The names of the person's units in the line. */
-  units: string[]
+  /** The person's units in the line. */
+  units: { id: number; name: string }[]
   /** The active teams the person is a member of, by name. */
   teams: { id: number; name: string }[]
 }

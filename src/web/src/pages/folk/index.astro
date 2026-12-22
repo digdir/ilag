@@ -21,8 +21,8 @@ const [people, page] = await Promise.all([getPeople(cookie), getPage('folk', coo
           <ListFilter
             list="folk"
             empty="folk-tom"
-            label="Søk blant ansatte"
-            placeholder="Søk etter navn, rolle, enhet eller team"
+            label="Søk etter person"
+            placeholder="Navn, rolle, enhet eller team"
             count={people.length}
             noun={{ one: 'person', other: 'personer' }}
           />

@@ -72,7 +72,8 @@ describe('Folk', () => {
     const html = await render()
 
     expect(html).toContain('3 personer')
-    expect(html).toMatch(/<th scope="col"[^>]*>Navn og tittel<\/th>/)
+    expect(html).toMatch(/<th scope="col"[^>]*>Navn og rolle<\/th>/)
+    expect(html).toMatch(/<caption class="ds-sr-only"[^>]*>Ansatte i Digdir<\/caption>/)
     const names = [...html.matchAll(/href="\/folk\/\d+"[^>]*>\s*([^<]*?)\s*</g)].map((m) => m[1])
     expect(names).toEqual(['Emma Kristiansen', 'Ingrid Berg', 'Åse Ødegård'])
     expect(html).toContain('Utvikler')
@@ -88,13 +89,13 @@ describe('Folk', () => {
     expect(html).toMatch(/href="\/folk\/3"[^>]*>\s*Emma Kristiansen/)
   })
 
-  it('FO-02: shows the name of the unit, and says when there is none', async () => {
+  it('FO-02: links to the unit, and says when there is none', async () => {
     vi.stubGlobal('fetch', cms(people))
 
     const html = await render()
 
-    expect(html).toMatch(/<li[^>]*>FEL – Backend<\/li>/)
-    expect(html).toMatch(/<li[^>]*>Digitaliseringsdirektoratet<\/li>/)
+    expect(html).toMatch(/href="\/organisering\/linjeorganisasjon\/4"[^>]*>\s*FEL – Backend/)
+    expect(html).toMatch(/href="\/organisering\/linjeorganisasjon\/1"[^>]*>\s*Digitaliseringsdirektoratet/)
     expect(html).toContain('Ikke registrert')
   })
 
@@ -113,14 +114,23 @@ describe('Folk', () => {
 
     const html = await render()
 
-    expect(html).toMatch(/<label[^>]*for="folk-search"[^>]*>Søk blant ansatte<\/label>/)
-    expect(html).toContain('placeholder="Søk etter navn, rolle, enhet eller team"')
+    expect(html).toMatch(/<label[^>]*for="folk-search"[^>]*>Søk etter person<\/label>/)
+    expect(html).toContain('placeholder="Navn, rolle, enhet eller team"')
     expect(html).toContain('data-list="folk"')
     expect(html).toMatch(/<table[^>]*id="folk"/)
     expect(html).toContain('data-search="åse ødegård utvikler fel – backend team innlogging"')
     expect(html).toMatch(/data-filter-count[^>]*>\s*\d+ personer/)
     expect(html).not.toContain('type="radio"')
     expect(html).toMatch(/id="folk-tom" hidden[^>]*>\s*Ingen treff\./)
+  })
+
+  it('labels the line and the teams in each row, for the narrow layout without column headings', async () => {
+    vi.stubGlobal('fetch', cms(people))
+
+    const html = await render()
+
+    expect(html).toMatch(/class="cell-label"[^>]*aria-hidden="true"[^>]*>Linje</)
+    expect(html).toMatch(/class="cell-label"[^>]*aria-hidden="true"[^>]*>Team</)
   })
 
   it('AL-01: shows no allocation', async () => {
