@@ -105,7 +105,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
 
     const row = filter.querySelector<HTMLElement>('[data-chip-row]')
 
-    filter.addEventListener('input', () => {
+    const apply = () => {
       const words = (search?.value ?? '').trim().toLowerCase().split(/\s+/)
       const input = row?.querySelector<HTMLInputElement>('input[type=radio]:checked')
       const chosen = input?.value ? input : null
@@ -122,6 +122,17 @@ const countLabel = (n: number) => `${n} ${n === 1 ? noun.one : noun.other}`
         chosen && suffix ? ` ${suffix} ${chosen.parentElement!.textContent!.trim().toLowerCase()}` : ''
       count.textContent = `${shown} ${shown === 1 ? one : other}${chipName}`
       if (message) message.hidden = shown > 0
+    }
+
+    filter.addEventListener('input', apply)
+    // Filters again once «Tøm søket» has emptied the field.
+    filter.querySelector('button[type=reset]')?.addEventListener('click', () => setTimeout(apply))
+    // Esc empties the field also where the browser doesn't, as in Firefox.
+    search?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !search.value) return
+      event.preventDefault()
+      search.value = ''
+      apply()
     })
   }
 </script>

@@ -23,7 +23,7 @@ const { id, name, label, placeholder, required = false, multiple = false } = Ast
 -->
 <ds-field class="ds-field" data-person-picker>
   <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
-  <ds-suggestion class="ds-suggestion" data-multiple={multiple ? '' : undefined}>
+  <ds-suggestion class="ds-suggestion" data-multiple={multiple ? '' : undefined} data-sr-clear="Tøm søket">
     <input
       class="ds-input"
       id={id}
@@ -32,7 +32,7 @@ const { id, name, label, placeholder, required = false, multiple = false } = Ast
       autocomplete="off"
       required={required}
     />
-    <button type="reset" aria-label="Tøm" hidden></button>
+    <button type="reset" hidden></button>
     <u-datalist data-nofilter data-sr-singular="%d treff" data-sr-plural="%d treff"></u-datalist>
     <select name={name} multiple={multiple} hidden></select>
   </ds-suggestion>

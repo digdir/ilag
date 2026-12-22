@@ -12,9 +12,10 @@ const { id, people } = Astro.props
 ---
 
 <table class="ds-table people" id={id}>
+  <caption class="ds-sr-only">Ansatte i Digdir</caption>
   <thead>
     <tr>
-      <th scope="col">Navn og tittel</th>
+      <th scope="col">Navn og rolle</th>
       <th scope="col">Tilhørighet i linjen</th>
       <th scope="col">Team</th>
     </tr>
@@ -34,7 +35,8 @@ const { id, people } = Astro.props
   }
 
   /* On a narrow screen each person is a block, with the line and the teams
-     under the name and the column headings hidden but still read out. */
+     under the name, each with a visible label. The column headings are
+     hidden but still read out. */
   @media (max-width: 40rem) {
     .people thead {
       position: absolute;
@@ -63,9 +65,15 @@ const { id, people } = Astro.props
       border: none;
     }
 
-    /* Lines the unit and teams up with the name, past the avatar. */
     .people :global(td:not(:first-child)) {
-      padding-inline-start: calc(var(--ds-size-3) + var(--ds-size-12));
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      gap: var(--ds-size-3);
+    }
+
+    .people :global(.cell-label) {
+      display: block;
+      color: var(--ds-color-neutral-text-subtle);
     }
   }
 </style>

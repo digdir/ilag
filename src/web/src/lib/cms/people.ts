@@ -35,7 +35,7 @@ const toRow = ({ id, fullName, title, units, teams }: SelectedPerson): PersonRow
   id,
   name: fullName ?? '',
   title: title || null,
-  units: (units ?? []).flatMap((u) => (typeof u === 'object' ? [u.name] : [])),
+  units: (units ?? []).flatMap((u) => (typeof u === 'object' ? [{ id: u.id, name: u.name }] : [])),
   teams: (teams?.docs ?? [])
     .flatMap((m) => (typeof m === 'object' && typeof m.team === 'object' ? [m.team] : []))
     .filter((team) => team.active)

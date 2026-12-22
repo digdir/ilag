@@ -16,7 +16,7 @@ const { id, label, hideLabel = false, placeholder, size, class: className, ...re
 <!-- The search field used across ilag. Put a <u-datalist> in the slot for suggestions. -->
 <ds-field class:list={['ds-field', className]} data-size={size}>
   <label class:list={['ds-label', { 'ds-sr-only': hideLabel }]} for={id}>{label}</label>
-  <ds-suggestion class="ds-suggestion" {...rest}>
+  <ds-suggestion class="ds-suggestion" data-sr-clear="Tøm søket" {...rest}>
     <input class="ds-input" id={id} type="search" placeholder={placeholder} autocomplete="off" />
     <button type="reset" hidden></button>
     <slot />
