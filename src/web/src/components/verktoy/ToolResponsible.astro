@@ -12,31 +12,11 @@ const { responsible } = Astro.props
 
 {
   responsible ? (
-    <dl>
-      <dt class="ds-label" data-size="xs">
-        Kontaktperson
-      </dt>
-      <dd class="ds-paragraph">
-        <PersonLink id={responsible.id} name={responsible.name} />
-      </dd>
-    </dl>
+    <p class="ds-paragraph">
+      <PersonLink id={responsible.id} name={responsible.name} />
+    </p>
   ) : (
-    <p class="ds-paragraph">Ingen ansvarlig er registrert ennå.</p>
+    <p class="ds-paragraph">Ingen kontaktperson er registrert ennå.</p>
   )
 }
 
-<style>
-  dl,
-  dd {
-    margin: 0;
-  }
-
-  /* A small label over the name, as on the team page. */
-  dt {
-    margin-bottom: var(--ds-size-1);
-    font-size: var(--ds-body-xs-font-size);
-    color: var(--ds-color-text-subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-</style>

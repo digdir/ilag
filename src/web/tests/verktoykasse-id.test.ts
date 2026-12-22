@@ -100,7 +100,7 @@ describe('tool page', () => {
 
     const { getByRole } = parse(await (await render('1')).text())
 
-    const card = within(getByRole('region', { name: 'Ansvarlig' }))
+    const card = within(getByRole('region', { name: 'Kontaktperson' }))
     expect(card.getByRole('link', { name: 'Kari Nordmann' }).getAttribute('href')).toBe('/folk/102')
     // Asks for no more about the person than the page shows.
     const asked = [...new URL(fetchMock.mock.calls[0]![0]).searchParams.keys()].filter((key) => key.startsWith('populate[personer]'))
@@ -113,8 +113,8 @@ describe('tool page', () => {
 
       const { getByRole } = parse(await (await render('1')).text())
 
-      const card = within(getByRole('region', { name: 'Ansvarlig' }))
-      expect(card.getByText('Ingen ansvarlig er registrert ennå.')).toBeTruthy()
+      const card = within(getByRole('region', { name: 'Kontaktperson' }))
+      expect(card.getByText('Ingen kontaktperson er registrert ennå.')).toBeTruthy()
       expect(card.queryByRole('link')).toBeNull()
     }
   })
