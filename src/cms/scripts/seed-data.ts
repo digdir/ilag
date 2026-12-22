@@ -1298,7 +1298,7 @@ Les mer om kravene hos [Tilsynet for universell utforming av ikt](https://www.uu
 }
 
 // The page about innsatsområder. The text (IO-07) is shortened from the
-// prototype; the areas (IO-01) are made up.
+// prototype; the areas (IO-01) are made up. `responsible` is an employee number.
 export const focusAreas = {
   intro: 'Et innsatsområde samler mål, virkemidler og prioriteringer når flere team og fagmiljøer må dra i samme retning.',
   text: `## Når oppretter vi et innsatsområde?
@@ -1316,11 +1316,13 @@ Hvert innsatsområde ledes av en områdeansvarlig, som setter retningen for utvi
       name: 'Eksempel: Enklere innlogging',
       purpose: 'Innbyggere skal kunne logge inn på offentlige tjenester uten å måtte be om hjelp.',
       goals: '- Færre avbrutte innlogginger\n- Færre henvendelser til brukerstøtte',
+      responsible: '1009',
     },
     {
       name: 'Eksempel: Deling av data',
       purpose: 'Offentlige virksomheter skal kunne gjenbruke opplysninger i stedet for å spørre på nytt.',
       goals: '- Flere datasett er beskrevet og tilgjengelige\n- Flere virksomheter gjenbruker data',
+      responsible: '1014',
     },
   ],
 }

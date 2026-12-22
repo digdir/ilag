@@ -1,15 +1,15 @@
 ---
-import type { FocusAreas } from '@ilag/shared'
-
+import type { FocusArea } from '../../types/focusArea'
 import Markdown from '../Markdown.astro'
+import PersonLink from '../PersonLink.astro'
 
 interface Props {
-  areas: NonNullable<FocusAreas['areas']>
+  areas: FocusArea[]
   /** The id of the heading that names the table. */
   labelledby: string
 }
 
-// The innsatsområder with their purpose and goals (IO-01).
+// The innsatsområder with their purpose, goals and områdeansvarlig (IO-01).
 const { areas, labelledby } = Astro.props
 ---
 
@@ -19,11 +19,12 @@ const { areas, labelledby } = Astro.props
       <th scope="col">Innsatsområde</th>
       <th scope="col">Formål</th>
       <th scope="col">Mål</th>
+      <th scope="col">Områdeansvarlig</th>
     </tr>
   </thead>
   <tbody>
     {
-      areas.map(({ name, purpose, goals }) => (
+      areas.map(({ name, purpose, goals, responsible }) => (
         <tr>
           <th scope="row">{name}</th>
           <td>
@@ -33,6 +34,16 @@ const { areas, labelledby } = Astro.props
           <td>
             <span class="label">Mål</span>
             {goals ? <Markdown text={goals} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
+          </td>
+          <td>
+            <span class="label">Områdeansvarlig</span>
+            {responsible ? (
+              <p class="ds-paragraph">
+                <PersonLink id={responsible.id} name={responsible.name} />
+              </p>
+            ) : (
+              <p class="ds-paragraph empty">Ikke registrert ennå</p>
+            )}
           </td>
         </tr>
       ))
@@ -46,8 +57,8 @@ const { areas, labelledby } = Astro.props
     width: 100%;
   }
 
-  thead th:first-child {
-    width: 25%;
+  thead :is(th:first-child, th:last-child) {
+    width: 20%;
   }
 
   tbody :is(th, td) {

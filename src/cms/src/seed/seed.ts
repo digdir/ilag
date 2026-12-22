@@ -10,6 +10,7 @@ import type { ImportError } from '../imports/csv'
 import { readPeopleFile } from '../imports/people'
 import { runImport } from '../imports/run'
 import { readUnitFile } from '../imports/units'
+import { idOf } from '../utils/ids'
 import { partCollections, TEST_DATA_PARTS, withDependents, withNeeds } from './parts'
 
 // The test data: `pnpm db:seed` on a developer machine (scripts/seed.ts), and
@@ -501,7 +502,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
   for (const global of SEEDED_GLOBALS.filter((g) => want(g.slug))) {
     const state = await globalState(payload, global)
     if (state === 'empty') {
-      await publishGlobal(payload, global.slug, global.data)
+      await publishGlobal(payload, global.slug, (await global.withPeople?.(payload)) ?? global.data, adminId)
       log(`Filled in ${global.slug}`)
     } else if (state === 'edited') log(`Left ${global.slug} as it is: it has been edited`)
   }
@@ -539,7 +540,20 @@ interface SeededGlobal {
   slug: GlobalSlug
   data: Record<string, unknown>
   content?: (key: string, value: unknown) => unknown
+  // The same data with the people in it, who may not be there in a test
+  // environment.
+  withPeople?: (payload: Payload) => Promise<Record<string, unknown>>
 }
+
+const focusAreasWithPeople = async (payload: Payload) => ({
+  ...data.focusAreas,
+  areas: await Promise.all(
+    data.focusAreas.areas.map(async (area) => ({
+      ...area,
+      responsible: await findId(payload, 'personer', { employeeNumber: { equals: area.responsible } }),
+    })),
+  ),
+})
 
 const SEEDED_GLOBALS: SeededGlobal[] = [
   {
@@ -555,15 +569,27 @@ const SEEDED_GLOBALS: SeededGlobal[] = [
   },
   { slug: 'forside', data: data.frontPage },
   { slug: 'portefoljestyring', data: data.portfolioManagement },
-  { slug: 'innsatsomrader', data: data.focusAreas },
+  {
+    slug: 'innsatsomrader',
+    data: { ...data.focusAreas, areas: data.focusAreas.areas.map(({ responsible: _responsible, ...area }) => area) },
+    withPeople: focusAreasWithPeople,
+  },
   { slug: 'personvernerklaering', data: data.privacyStatement },
   { slug: 'tilgjengelighetserklaering', data: data.accessibilityStatement },
 ]
 
 // Publishes new content for a global. Its data type depends on which global
 // it is, which TypeScript can't follow through the list above.
-const publishGlobal = (payload: Payload, slug: GlobalSlug, content: Record<string, unknown>) =>
-  payload.updateGlobal({ slug, data: { ...content, _status: 'published' } as never })
+// Sent as `sender` when there are people in it: Payload checks the choice of a
+// person in a global with the user's access, even in the Local API.
+const publishGlobal = async (payload: Payload, slug: GlobalSlug, content: Record<string, unknown>, sender?: number) => {
+  const user = sender ? await payload.findByID({ collection: 'brukere', id: sender, depth: 0 }) : undefined
+  return payload.updateGlobal({
+    slug,
+    data: { ...content, _status: 'published' } as never,
+    user: user && { ...user, collection: 'brukere' },
+  })
+}
 
 // Whether a global's latest version, a draft included, is empty, still the
 // seed's, or edited since. Only the fields the seed fills in count.
@@ -574,7 +600,8 @@ const globalState = async (payload: Payload, global: SeededGlobal): Promise<'emp
     normalize(Object.fromEntries(Object.keys(global.data).map((key) => [key, pick(key, source[key])])))
   const current = content(stored)
   if (current === undefined) return 'empty'
-  return isDeepStrictEqual(current, content(global.data)) ? 'seed' : 'edited'
+  const seeded = [global.data, ...(global.withPeople ? [await global.withPeople(payload)] : [])]
+  return seeded.some((source) => isDeepStrictEqual(current, content(source))) ? 'seed' : 'edited'
 }
 
 // Deletes what the seed creates, matched on the same keys: the memberships
@@ -614,6 +641,14 @@ export const removeSeed = async (payload: Payload, log: Log = console.log) => {
   await emptyGlobals(payload, log)
 }
 
+// The same fields with nothing in them; a group keeps its fields, also inside
+// another group, since Payload can't save a group that is null.
+const emptied = (value: unknown): unknown => {
+  if (Array.isArray(value)) return []
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, emptied(item)]))
+  return null
+}
+
 // Empties every field of a global while its content is still the seed's,
 // keeping the versions. Content an administrator has written is left as it is.
 const emptyGlobals = async (payload: Payload, log: Log, slugs?: string[]) => {
@@ -621,13 +656,7 @@ const emptyGlobals = async (payload: Payload, log: Log, slugs?: string[]) => {
     const state = await globalState(payload, global)
     if (state === 'edited') log(`Left ${global.slug} as it is: it has been edited`)
     if (state !== 'seed') continue
-    const empty = Object.fromEntries(
-      Object.entries(global.data).map(([key, value]) => [
-        key,
-        Array.isArray(value) ? [] : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).map((k) => [k, null])) : null,
-      ]),
-    )
-    await publishGlobal(payload, global.slug, empty)
+    await publishGlobal(payload, global.slug, emptied(global.data) as Record<string, unknown>)
     log(`Emptied ${global.slug}`)
   }
 }
@@ -684,6 +713,14 @@ const IN_USE: Partial<Record<CollectionSlug, [CollectionSlug, string][]>> = {
   lokasjoner: [['personer', 'location']],
 }
 
+// The people who are områdeansvarlig, in the published innsatsområder or a draft.
+const focusAreaPeople = async (payload: Payload) => {
+  const versions = await Promise.all(
+    [false, true].map((draft) => payload.findGlobal({ slug: 'innsatsomrader', draft, depth: 0 })),
+  )
+  return new Set(versions.flatMap(({ areas }) => (areas ?? []).map((area) => idOf(area.responsible))))
+}
+
 // Deletes what a test environment's seeds created and nobody has touched
 // since, in the parts chosen and the parts that need them; all of it by
 // default. The records it keeps stay remembered, so a later clear can take
@@ -694,6 +731,9 @@ export const clearTestData = async (payload: Payload, log: Log = console.log, ch
   const records = await readRecords(payload)
   const kept: SeedRecord[] = records.filter((r) => !collections.includes(r.collection))
   const deleted: Partial<Record<CollectionSlug, number>> = {}
+  // First, so the seed's own innsatsområder don't keep the people in them.
+  await emptyGlobals(payload, log, parts)
+  const responsible = await focusAreaPeople(payload)
   for (const collection of CLEAR_ORDER.filter((c) => collections.includes(c))) {
     const ours = records.filter((r) => r.collection === collection)
     if (!ours.length) continue
@@ -717,7 +757,8 @@ export const clearTestData = async (payload: Payload, log: Log = console.log, ch
         keep('edited since it was seeded')
         continue
       }
-      let usedBy: CollectionSlug | undefined
+      let usedBy: CollectionSlug | GlobalSlug | undefined
+      if (collection === 'personer' && responsible.has(doc.id)) usedBy = 'innsatsomrader'
       for (const [other, field] of IN_USE[collection] ?? []) {
         if ((await payload.count({ collection: other, where: { [field]: { equals: doc.id } } })).totalDocs) usedBy = other
       }
@@ -735,7 +776,6 @@ export const clearTestData = async (payload: Payload, log: Log = console.log, ch
   }
   if (kept.length) await payload.kv.set(RECORDS_KEY, { records: kept })
   else await payload.kv.delete(RECORDS_KEY)
-  await emptyGlobals(payload, log, parts)
   const summary = Object.entries(deleted).map(([collection, n]) => `${n} ${collection}`)
   log(summary.length ? `Deleted ${summary.join(', ')}.` : 'Nothing to delete.')
   const keptHere = kept.filter((r) => collections.includes(r.collection)).length

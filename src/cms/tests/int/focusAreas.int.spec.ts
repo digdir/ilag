@@ -1,9 +1,9 @@
-import { getPayload, Payload } from 'payload'
+import { getPayload, Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import type { User } from '@/payload-types'
+import type { Person, User } from '@/payload-types'
 
 // The page about innsatsområder (IO-01, IO-06, IO-07): administrators and
 // redaktører edit it, and signed-in readers see only what is published.
@@ -12,6 +12,7 @@ let payload: Payload
 let admin: User
 let editor: User
 let user: User
+let person: Person
 
 const prefix = `int-focus-areas-${Date.now()}`
 const slug = 'innsatsomrader'
@@ -30,11 +31,22 @@ describe('Innsatsområder', () => {
     admin = await create('admin', ['admin'])
     editor = await create('editor', ['editor'])
     user = await create('user')
+    person = await payload.create({
+      collection: 'personer',
+      data: {
+        firstName: 'Kari',
+        lastName: 'Område',
+        email: `${prefix}-person@example.com`,
+        employeeNumber: `${prefix}-person`,
+        locationCode: 'LEIK',
+      } as RequiredDataFromCollectionSlug<'personer'>,
+    })
   })
 
   afterAll(async () => {
     await payload.updateGlobal({ slug, data: { text: null, areas: [], _status: 'published' } })
     await payload.delete({ collection: 'brukere', where: { email: { like: prefix } } })
+    await payload.delete({ collection: 'personer', where: { employeeNumber: { like: prefix } } })
   })
 
   it('IO-06, IO-07: administrators and redaktører publish the text and the areas, and readers see them', async () => {
@@ -82,5 +94,28 @@ describe('Innsatsområder', () => {
         ...as(editor),
       }),
     ).rejects.toThrow()
+  })
+
+  it('IO-01: an area has an områdeansvarlig, whom readers see', async () => {
+    await payload.updateGlobal({
+      slug,
+      data: { areas: [{ name: 'Innlogging', responsible: person.id }], _status: 'published' },
+      ...as(editor),
+    })
+    const read = await payload.findGlobal({ slug, depth: 1, ...as(user) })
+    expect(read.areas?.[0].responsible).toMatchObject({ id: person.id, fullName: 'Kari Område' })
+  })
+
+  it('IO-01: the områdeansvarlig works in Digdir, and doesn’t block saving the page after they leave', async () => {
+    const save = (areas: { name: string; responsible?: number }[]) =>
+      payload.updateGlobal({ slug, data: { areas, _status: 'published' }, ...as(editor) })
+    await save([{ name: 'Innlogging', responsible: person.id }])
+    await payload.update({ collection: 'personer', id: person.id, data: { active: false } })
+
+    const saved = await save([{ name: 'Nytt navn', responsible: person.id }])
+    expect(saved.areas?.[0].name).toBe('Nytt navn')
+    // Someone who has left can't be chosen anew.
+    await save([{ name: 'Innlogging' }])
+    await expect(save([{ name: 'Innlogging', responsible: person.id }])).rejects.toThrow()
   })
 })
