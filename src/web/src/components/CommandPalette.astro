@@ -56,7 +56,7 @@ const groups = paletteGroups()
       <div class="group-label" role="presentation" id={`${ID}-om`}>Om tjenesten</div>
       {/* Opens the footer's dialog where there is one, or else goes to its page. */}
       <a class="option" role="option" aria-selected="false" id={`${ID}-meld-fra`} href="/meld-fra" tabindex="-1" data-opens="meld-fra">
-        <span class="title">Meld fra om feil</span>
+        <span class="title">Gi tilbakemelding</span>
       </a>
       {
         STATEMENTS.map((page, p) => (
@@ -193,7 +193,7 @@ const groups = paletteGroups()
       }
     })
 
-    // «Meld fra om feil» opens the footer's dialog, which most pages have.
+    // «Gi tilbakemelding» opens the footer's dialog, which most pages have.
     dialog.addEventListener('click', (event) => {
       const option = (event.target as Element).closest<HTMLAnchorElement>('[data-opens]')
       const target = option && document.getElementById(option.dataset.opens!)

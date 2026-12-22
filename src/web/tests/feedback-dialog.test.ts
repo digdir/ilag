@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sendInDialog } from '../src/lib/feedbackDialog'
 
-// Sending from the dialogs «Meld fra om feil» and «Meld fra om nytt team» (TB-01, TB-07).
+// Sending from the dialogs «Gi tilbakemelding» and «Meld fra om nytt team» (TB-01, TB-07).
 
 const origin = 'http://localhost:4321'
 const FAILED = 'Meldingen ble ikke sendt. Prøv igjen om litt.'

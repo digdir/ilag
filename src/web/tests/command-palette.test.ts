@@ -55,8 +55,8 @@ describe('palette (FS-09)', () => {
     it('matches names that contain every word typed, in any case', () => {
       expect(matches('Porteføljestyring', 'styr')).toBe(true)
       expect(matches('Porteføljestyring', 'PORTEFØLJE')).toBe(true)
-      expect(matches('Meld fra om feil', 'feil meld')).toBe(true)
-      expect(matches('Meld fra om feil', 'meld team')).toBe(false)
+      expect(matches('Gi tilbakemelding', 'tilbake gi')).toBe(true)
+      expect(matches('Gi tilbakemelding', 'meld team')).toBe(false)
       expect(matches('Team', '  ')).toBe(true)
     })
   })
@@ -130,7 +130,7 @@ describe('palette (FS-09)', () => {
     it('can report an error, through the footer’s dialog or its page', async () => {
       const page = await render()
 
-      const option = page.getByRole('option', { name: 'Meld fra om feil', ...hidden })
+      const option = page.getByRole('option', { name: 'Gi tilbakemelding', ...hidden })
       expect(option.getAttribute('href')).toBe('/meld-fra')
       expect(option.getAttribute('data-opens')).toBe('meld-fra')
     })

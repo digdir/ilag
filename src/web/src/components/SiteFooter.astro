@@ -37,7 +37,7 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
     {
       canReport && (
         <button class="ds-link" data-size="sm" type="button" command="show-modal" commandfor="meld-fra">
-          Meld fra om feil
+          Gi tilbakemelding
         </button>
       )
     }
@@ -71,7 +71,7 @@ const sent = url.search.slice(1) === FEEDBACK_SENT
           commandfor="meld-fra"
         />
         <h2 class="ds-heading" data-size="md">
-          Meld fra om feil
+          Gi tilbakemelding
         </h2>
         <div data-step="form">
           <FeedbackForm page={page} pageTitle={pageTitle} dialogId="meld-fra" />
