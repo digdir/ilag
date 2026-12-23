@@ -1,47 +1,11 @@
 ---
-import { feedbackOwner } from '../lib/feedback'
-import FeedbackFailed from './feedback/FeedbackFailed.astro'
-import FeedbackForm from './feedback/FeedbackForm.astro'
-import FeedbackThanks from './feedback/FeedbackThanks.astro'
-
-// About ilag as a whole, so it goes to the administrators from every page (TB-09).
-const page = '/'
-const dialogId = 'tilbakemelding-ilag'
+import FirstVersionMessage from './FirstVersionMessage.astro'
 ---
 
-<!-- Says that this is the first version of ilag, and asks for feedback on it (TB-09). -->
+<!-- Says on the front page that this is the first version of ilag; other pages have FirstVersionTag (TB-09). -->
 <aside aria-label="Om denne versjonen av ilag" data-color="brand2">
-  <p class="ds-paragraph" data-size="sm">
-    <strong>Dette er første versjon av ilag!</strong> Endringer og mye nytt skal komme. Hjelp oss å gjøre ilag best
-    mulig for alle.{' '}
-    <button class="ds-link" type="button" command="show-modal" commandfor={dialogId}>
-      Gi tilbakemelding på ilag
-    </button>
-  </p>
+  <FirstVersionMessage />
 </aside>
-<dialog class="ds-dialog" id={dialogId} aria-labelledby={`${dialogId}-tittel`} data-modal="true" closedby="any">
-  <button
-    class="ds-button"
-    data-icon="true"
-    data-variant="tertiary"
-    data-color="neutral"
-    type="button"
-    aria-label="Lukk dialogvindu"
-    command="close"
-    commandfor={dialogId}></button>
-  <h2 class="ds-heading" id={`${dialogId}-tittel`} data-size="md">Gi tilbakemelding på ilag</h2>
-  <div data-step="form">
-    <FeedbackForm page={page} pageTitle="ilag" dialogId={dialogId} category="annet" general />
-    <FeedbackFailed />
-  </div>
-  <FeedbackThanks dialogId={dialogId} recipient={feedbackOwner(page).label} />
-</dialog>
-
-<script>
-  import { sendInDialog } from '../lib/feedbackDialog'
-
-  sendInDialog(document.querySelector<HTMLDialogElement>('dialog#tilbakemelding-ilag'))
-</script>
 
 <style>
   /* The light yellow of the notes in the ilag 2.0 design. */
@@ -51,24 +15,9 @@ const dialogId = 'tilbakemelding-ilag'
     color: var(--ds-color-neutral-text-default);
   }
 
-  aside p {
+  aside > :global(p) {
     max-width: 72rem;
     margin-inline: auto;
     padding: var(--ds-size-3) var(--ds-size-4);
-  }
-
-  aside .ds-link {
-    --dsc-link-color: var(--ds-color-neutral-text-default);
-    --dsc-link-color--hover: var(--ds-color-neutral-text-default);
-    --dsc-link-color--active: var(--ds-color-neutral-text-default);
-  }
-
-  /* Room for the whole form on a laptop screen, as the footer's dialog. */
-  dialog {
-    --dsc-dialog-max-height: 90dvh;
-  }
-
-  dialog h2 {
-    margin-block-end: var(--ds-size-4);
   }
 </style>

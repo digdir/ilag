@@ -1,0 +1,44 @@
+---
+import FirstVersionMessage from './FirstVersionMessage.astro'
+---
+
+<!-- A tag by the logo that opens what the banner on the front page says (TB-09). -->
+<button class="ds-tag" data-color="brand2" data-size="sm" type="button" popovertarget="forste-versjon">
+  Første versjon
+</button>
+<div class="ds-popover" id="forste-versjon" data-color="brand2" data-placement="bottom" popover>
+  <FirstVersionMessage />
+</div>
+
+<style>
+  .ds-tag {
+    --dsc-tag-border-radius: var(--ds-border-radius-full);
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-tag:hover {
+    text-decoration: underline;
+  }
+
+  .ds-tag:focus-visible {
+    outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
+    outline-offset: var(--ds-border-width-focus);
+  }
+
+  @media (width <= 520px) {
+    .ds-tag {
+      padding-inline: var(--ds-size-1);
+      font-size: 0.6875rem;
+    }
+  }
+
+  /* No room by the header's buttons; the front page still says it. */
+  @media (width <= 350px) {
+    .ds-tag {
+      display: none;
+    }
+  }
+</style>

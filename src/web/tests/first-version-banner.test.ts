@@ -21,21 +21,42 @@ const render = async (path: string, locals: App.Locals = { user: kari }) => {
 const banner = (page: Awaited<ReturnType<typeof render>>) =>
   page.queryByRole('complementary', { name: 'Om denne versjonen av ilag' })
 
-describe('first version banner (TB-09)', () => {
-  it('says this is the first version, and opens a form about ilag that goes to the administrators', async () => {
+/** The form the button in `message` opens. */
+const dialogOf = (page: Awaited<ReturnType<typeof render>>, message: HTMLElement) => {
+  // The tag's box is closed until it is clicked.
+  const opener = within(message).getByRole('button', { name: 'Gi tilbakemelding på ilag', hidden: true })
+  expect(opener.getAttribute('command')).toBe('show-modal')
+  return page.container.querySelector<HTMLElement>(`dialog#${opener.getAttribute('commandfor')}`)!
+}
+
+const tag = (page: Awaited<ReturnType<typeof render>>) => page.queryByRole('button', { name: 'Første versjon' })
+
+describe('first version of ilag (TB-09)', () => {
+  it('has a banner on the front page, with a form that goes to the administrators', async () => {
+    const page = await render('/')
+
+    expect(banner(page)!.textContent).toContain('Dette er første versjon av ilag!')
+    expect(dialogOf(page, banner(page)!).textContent).toContain('Går til: administratorene i ilag')
+    expect(tag(page)).toBeNull()
+  })
+
+  it('has a tag by the logo on other pages, which opens the same message and form', async () => {
     // A team's page, where feedback on the page itself goes to the team.
     const page = await render('/organisering/team/7')
 
-    expect(banner(page)!.textContent).toContain('Dette er første versjon av ilag!')
-    const opener = within(banner(page)!).getByRole('button', { name: 'Gi tilbakemelding på ilag' })
-    expect(opener.getAttribute('command')).toBe('show-modal')
-    const dialog = page.container.querySelector<HTMLElement>(`dialog#${opener.getAttribute('commandfor')}`)!
+    expect(banner(page)).toBeNull()
+    const box = page.container.querySelector<HTMLElement>(`#${tag(page)!.getAttribute('popovertarget')}`)!
+    expect(box.hasAttribute('popover')).toBe(true)
+    expect(box.textContent).toContain('Dette er første versjon av ilag!')
+    const dialog = dialogOf(page, box)
     expect(dialog.querySelector('form')!.getAttribute('action')).toBe('/meld-fra?side=%2F&tittel=ilag')
     expect(dialog.textContent).toContain('Går til: administratorene i ilag')
   })
 
   it('is left out before login and on the feedback page', async () => {
-    expect(banner(await render('/logg-inn', {}))).toBeNull()
-    expect(banner(await render('/meld-fra'))).toBeNull()
+    for (const page of [await render('/logg-inn', {}), await render('/meld-fra')]) {
+      expect(banner(page)).toBeNull()
+      expect(tag(page)).toBeNull()
+    }
   })
 })
