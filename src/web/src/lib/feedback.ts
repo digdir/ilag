@@ -16,6 +16,7 @@ export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string; 
 export const FEEDBACK_ERRORS = {
   category: 'Velg hva tilbakemeldingen gjelder.',
   text: 'Beskriv kort hva som er feil.',
+  generalText: 'Skriv tilbakemeldingen din.',
 }
 
 /** Someone listed in a team they aren't in, sent from the icon by their name (TB-06). */

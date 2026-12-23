@@ -5,6 +5,7 @@ import AnalyticsConsent from '../components/AnalyticsConsent.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CommandPalette from '../components/CommandPalette.astro'
 import ContentOwner from '../components/ContentOwner.astro'
+import FirstVersionBanner from '../components/FirstVersionBanner.astro'
 import MoreUnder from '../components/MoreUnder.astro'
 import PostHog from '../components/PostHog.astro'
 import SiteFooter from '../components/SiteFooter.astro'
@@ -60,6 +61,8 @@ const analytics = analyticsConfig()
   </head>
   <body data-color-scheme={colorScheme} data-size="sm">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
+    {/* Not on the feedback page itself, which has the form. */}
+    {Astro.locals.user && Astro.url.pathname !== '/meld-fra' && <FirstVersionBanner />}
     <SiteHeader user={Astro.locals.user} pathname={Astro.url.pathname} colorScheme={colorScheme} />
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
       {crumbs && <Breadcrumbs items={crumbs} />}
