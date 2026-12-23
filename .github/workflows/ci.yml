@@ -41,9 +41,8 @@ jobs:
               # Documentation, the prototype and the sandbox agent are not
               # built or tested.
               *.md | docs/* | prototype/* | agent/* | .claude/* | .mcp.json) ;;
-              # Not used in CI: Postgres is a service below, and the
-              # prototype deploys from its own workflow.
-              docker-compose.yml | scripts/dev-switch.mjs | renovate.json | .gitignore | .github/workflows/deploy-prototype.yml) ;;
+              # Not used in CI: Postgres is a service below.
+              docker-compose.yml | scripts/dev-switch.mjs | renovate.json | .gitignore) ;;
               # The shared package is used by both.
               src/shared/*) cms=true web=true ;;
               src/cms/*) cms=true ;;

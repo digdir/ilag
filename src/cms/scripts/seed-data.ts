@@ -1004,9 +1004,10 @@ export const feedback = [
 ] as const
 
 // The styringsfundament (SF-01), with the prototype's texts. The prototype's
-// PDFs are linked in the markdown where GitHub Pages publishes the prototype,
+// PDFs are linked in the markdown where GitHub shows them in the repository,
 // so the seed needs no uploads.
-const prototypeDoc = (name: string) => `https://digdir.github.io/ilag/assets/docs/${name}.pdf`
+const prototypeDoc = (name: string) =>
+  `https://github.com/digdir/ilag/blob/main/prototype/assets/docs/${name}.pdf`
 const link = (label: string, href: string) => `[${label}](${href})`
 const bullets = (...items: string[]) => items.map((item) => `- ${item}`).join('\n')
 const paragraphs = (...items: string[]) => items.join('\n\n')
