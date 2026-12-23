@@ -439,7 +439,7 @@ Innsatsområder skal gi en oversikt over Digdirs innsatsområder, hvem som leder
 | IO-04 | Systemet skal vise hvilke innsatsområder et team er tilknyttet på teamsiden.                                            | Kan       |
 | IO-05 | Systemet skal vise innsatsområdets mål og nøkkelresultater (OKR).                                                       | Kan       |
 | IO-06 | Systemet skal la administrator og redaktør opprette, endre og avvikle innsatsområder.                                   | Bør       |
-| IO-07 | Systemet skal vise en tekst om innsatsområder over oversikten, som administrator og redaktør kan redigere og publisere. | Bør       |
+| IO-07 | Systemet skal vise en tekst om innsatsområder over oversikten, som administrator og redaktør kan redigere og publisere. Siden er merket «Under arbeid» inntil innholdet er avklart. | Bør       |
 
 ### 3.14 Porteføljestyring
 Toppledergruppen er Digdirs porteføljestyre, og beslutter strategisk retning og prioriteringer. ilag skal ha et eget funksjonsområde for porteføljestyring, men modellen for porteføljestyring i Digdir er fortsatt under utarbeidelse.
@@ -451,7 +451,7 @@ Porteføljestyring skal gi ansatte den informasjonen om porteføljestyringen som
 
 | ID    | Beskrivelse                                                                                                                                  | Prioritet |
 |-------|----------------------------------------------------------------------------------------------------------------------------------------------|-----------|
-| PS-01 | Systemet skal vise en side om porteføljestyring med en tekst og en liste med lenker, som administrator og redaktør kan redigere og publisere. | Bør       |
+| PS-01 | Systemet skal vise en side om porteføljestyring med en tekst og en liste med lenker, som administrator og redaktør kan redigere og publisere. Siden er merket «Under arbeid» inntil innholdet er avklart. | Bør       |
 | PS-02 | Siden om porteføljestyring skal kunne vise en figur av de tre nivåene i porteføljestyringen, hvert inne i nivået over, og en støttefunksjon på tvers av dem. Hvert nivå har et navn, hva det prioriterer, hvem det er og noen punkter. Hvem og punktene kan ha lenker, for eksempel til et team. Administrator og redaktør redigerer teksten i figuren sammen med resten av siden (jf. PS-01). | Bør       |
 
 ### 3.15 Forside
