@@ -1621,9 +1621,13 @@ export interface PortfolioLevel {
 export interface FocusAreas {
   id: number;
   /**
-   * Vises under overskriften, over figuren «Slik jobber vi i et innsatsområde».
+   * Vises under overskriften.
    */
   intro?: string | null;
+  /**
+   * Vises over figuren av et innsatsområde. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1. Start en linje med ## for en overskrift.
+   */
+  textBeforeFigure?: string | null;
   /**
    * Vises under figuren, over tabellen med innsatsområdene. Markdown: **fet**, *kursiv*, [lenke](https://…) eller [side i ilag](/organisering/team/7), og lister med - eller 1. Start en linje med ## for en overskrift.
    */
@@ -1835,6 +1839,7 @@ export interface PortfolioLevelSelect<T extends boolean = true> {
  */
 export interface InnsatsomraderSelect<T extends boolean = true> {
   intro?: T;
+  textBeforeFigure?: T;
   text?: T;
   areas?:
     | T

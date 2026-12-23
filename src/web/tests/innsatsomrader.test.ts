@@ -92,19 +92,18 @@ describe('the innsatsområder page', () => {
     expect(page.queryByRole('table')).toBeNull()
   })
 
-  it('IO-07: shows the intro, then the figure of how an innsatsområde works, then the text', async () => {
-    vi.stubGlobal('fetch', cms(content))
+  it('IO-07: shows the figure between the two texts', async () => {
+    vi.stubGlobal('fetch', cms({ ...content, textBeforeFigure: '## Hva er et innsatsområde?\n\nEt felles løft.' }))
 
     const page = await render()
 
     const figure = page.getByRole('img', { name: /^Slik jobber vi i et innsatsområde/ })
     expect(figure.getAttribute('alt')).toContain('Områdeansvarlig setter retning for nyutviklingsarbeid')
     expect(figure.closest('a')).toBeNull()
-    const intro = page.getByText('Et innsatsområde samler kreftene.')
-    const text = page.getByText('kreftene')
+    expect(page.getByRole('heading', { level: 2, name: 'Hva er et innsatsområde?' })).toBeTruthy()
     // 4 is DOCUMENT_POSITION_FOLLOWING; the test environment has no `Node`.
-    expect(intro.compareDocumentPosition(figure) & 4).toBeTruthy()
-    expect(figure.compareDocumentPosition(text) & 4).toBeTruthy()
+    expect(page.getByText('Et felles løft.').compareDocumentPosition(figure) & 4).toBeTruthy()
+    expect(figure.compareDocumentPosition(page.getByRole('heading', { name: 'Hvem leder' })) & 4).toBeTruthy()
   })
 
   it('shows the figure also when nothing is registered', async () => {
