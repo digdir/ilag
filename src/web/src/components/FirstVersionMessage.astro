@@ -1,0 +1,20 @@
+---
+import { FIRST_VERSION_DIALOG } from '../lib/feedback'
+---
+
+<!-- What the banner and the tag in the header say; the button opens FirstVersionDialog (TB-09). -->
+<p class="ds-paragraph" data-size="sm">
+  <strong>Dette er første versjon av ilag!</strong> Endringer og mye nytt skal komme. Hjelp oss å gjøre ilag best mulig for
+  alle.{' '}
+  <button class="ds-link" type="button" command="show-modal" commandfor={FIRST_VERSION_DIALOG}>
+    Gi tilbakemelding på ilag
+  </button>
+</p>
+
+<style>
+  .ds-link {
+    --dsc-link-color: var(--ds-color-neutral-text-default);
+    --dsc-link-color--hover: var(--ds-color-neutral-text-default);
+    --dsc-link-color--active: var(--ds-color-neutral-text-default);
+  }
+</style>

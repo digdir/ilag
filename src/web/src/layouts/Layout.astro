@@ -5,6 +5,8 @@ import AnalyticsConsent from '../components/AnalyticsConsent.astro'
 import Breadcrumbs from '../components/Breadcrumbs.astro'
 import CommandPalette from '../components/CommandPalette.astro'
 import ContentOwner from '../components/ContentOwner.astro'
+import FirstVersionBanner from '../components/FirstVersionBanner.astro'
+import FirstVersionDialog from '../components/feedback/FirstVersionDialog.astro'
 import MoreUnder from '../components/MoreUnder.astro'
 import PostHog from '../components/PostHog.astro'
 import SiteFooter from '../components/SiteFooter.astro'
@@ -38,6 +40,10 @@ const group = moreUnder(Astro.url.pathname)
 const colorScheme = colorSchemeFrom(Astro.cookies)
 // Measuring use where PostHog is configured, in tt02 and production (NF-08).
 const analytics = analyticsConfig()
+// That this is the first version (TB-09): a banner on the front page, a tag in the
+// header elsewhere. Not on the feedback page itself, which has the form.
+const frontPage = Astro.url.pathname === '/'
+const firstVersion = Boolean(Astro.locals.user) && Astro.url.pathname !== '/meld-fra'
 ---
 
 <html lang="no">
@@ -60,7 +66,13 @@ const analytics = analyticsConfig()
   </head>
   <body data-color-scheme={colorScheme} data-size="sm">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
-    <SiteHeader user={Astro.locals.user} pathname={Astro.url.pathname} colorScheme={colorScheme} />
+    {firstVersion && frontPage && <FirstVersionBanner />}
+    <SiteHeader
+      user={Astro.locals.user}
+      pathname={Astro.url.pathname}
+      colorScheme={colorScheme}
+      firstVersion={firstVersion && !frontPage}
+    />
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
       {crumbs && <Breadcrumbs items={crumbs} />}
       <slot />
@@ -74,6 +86,7 @@ const analytics = analyticsConfig()
       }
     </main>
     <SiteFooter signedIn={Boolean(Astro.locals.user)} url={Astro.url} title={title} analytics={Boolean(analytics)} />
+    {firstVersion && <FirstVersionDialog />}
     {analytics && <AnalyticsConsent />}
     {/* Ctrl+K anywhere, for those logged in, as the search in the header (FS-09). */}
     {Astro.locals.user && <CommandPalette />}

@@ -1,0 +1,23 @@
+---
+import FirstVersionMessage from './FirstVersionMessage.astro'
+---
+
+<!-- Says on the front page that this is the first version of ilag; other pages have FirstVersionTag (TB-09). -->
+<aside aria-label="Om denne versjonen av ilag" data-color="brand2">
+  <FirstVersionMessage />
+</aside>
+
+<style>
+  /* The light yellow of the notes in the ilag 2.0 design. */
+  aside {
+    background: var(--ds-color-background-tinted);
+    border-block-end: 1px solid var(--ds-color-border-subtle);
+    color: var(--ds-color-neutral-text-default);
+  }
+
+  aside > :global(p) {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--ds-size-3) var(--ds-size-4);
+  }
+</style>

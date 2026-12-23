@@ -10,6 +10,8 @@ interface Props {
   pageTitle: string
   /** In a dialog, «Avbryt» closes it; on its own page, it goes back to the page. */
   dialogId?: string
+  /** About ilag as a whole, not only what is wrong on a page (TB-09). */
+  general?: boolean
   /** What was typed, shown again when sending failed. */
   category?: Feedback['category']
   text?: string
@@ -22,6 +24,7 @@ const {
   page,
   pageTitle,
   dialogId,
+  general = false,
   category = FEEDBACK_CATEGORIES[0]!.value,
   text = '',
   contactMe = false,
@@ -30,6 +33,7 @@ const {
 // Posts to /meld-fra from any page, which sends it and comes back here (TB-01).
 const action = `/meld-fra?${new URLSearchParams({ side: page, tittel: pageTitle })}`
 const id = dialogId ?? 'meld-fra'
+const textError = general ? FEEDBACK_ERRORS.generalText : FEEDBACK_ERRORS.text
 ---
 
 <p class="ds-paragraph">
@@ -53,16 +57,16 @@ const id = dialogId ?? 'meld-fra'
     <FieldError error={errors.category ? FEEDBACK_ERRORS.category : null} missing={FEEDBACK_ERRORS.category} />
   </fieldset>
   <ds-field class="ds-field">
-    <label class="ds-label" for={`${id}-text`}>Beskriv kort hva som er feil</label>
+    <label class="ds-label" for={`${id}-text`}>{general ? 'Hva vil du si til oss?' : 'Beskriv kort hva som er feil'}</label>
     <textarea
       class="ds-input"
       id={`${id}-text`}
       name="text"
       rows="5"
       maxlength="5000"
-      placeholder="Hva er feil, og hva burde det stå?"
+      placeholder={general ? 'Hva fungerer bra, hva savner du, og hva kan bli bedre?' : 'Hva er feil, og hva burde det stå?'}
       required>{text}</textarea>
-    <FieldError error={errors.text ? FEEDBACK_ERRORS.text : null} missing={FEEDBACK_ERRORS.text} />
+    <FieldError error={errors.text ? textError : null} missing={textError} />
   </ds-field>
   <ds-field class="ds-field">
     <input class="ds-input" type="checkbox" name="contactMe" checked={contactMe} />

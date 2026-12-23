@@ -16,6 +16,7 @@ export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string; 
 export const FEEDBACK_ERRORS = {
   category: 'Velg hva tilbakemeldingen gjelder.',
   text: 'Beskriv kort hva som er feil.',
+  generalText: 'Skriv tilbakemeldingen din.',
 }
 
 /** Someone listed in a team they aren't in, sent from the icon by their name (TB-06). */
@@ -40,6 +41,9 @@ export function feedbackOwner(path: string): { team?: number; unit?: number; lab
   if (unit) return { unit: Number(unit[1]), label: 'lederen for enheten' }
   return { label: 'administratorene i ilag' }
 }
+
+/** The dialog for feedback on ilag as a whole, opened from the banner and the tag in the header (TB-09). */
+export const FIRST_VERSION_DIALOG = 'tilbakemelding-ilag'
 
 /** The query /meld-fra adds to the page it sends the visitor back to, so the footer can thank them. */
 export const FEEDBACK_SENT = 'tilbakemelding=sendt'

@@ -3,6 +3,7 @@ import type { User } from '@ilag/shared'
 
 import type { ColorScheme } from '../lib/colorScheme'
 import { icons } from '../lib/icons'
+import FirstVersionTag from './FirstVersionTag.astro'
 import HeaderPanel from './HeaderPanel.astro'
 import SiteMenu from './SiteMenu.astro'
 import SiteSearch from './SiteSearch.astro'
@@ -14,17 +15,22 @@ interface Props {
   pathname: string
   /** Dark or light mode chosen with the switch in development; `auto` follows the device. */
   colorScheme?: ColorScheme
+  /** Whether to say by the logo that this is the first version of ilag (TB-09). */
+  firstVersion?: boolean
 }
 
-const { user, pathname, colorScheme = 'auto' } = Astro.props
+const { user, pathname, colorScheme = 'auto', firstVersion = false } = Astro.props
 ---
 
 <header>
   <div class="row">
-    <a class="brand" href="/">
-      <img src="/digdir-logo.svg" alt="" width="30" height="30" />
-      <span class="name">ilag</span>
-    </a>
+    <div class="start">
+      <a class="brand" href="/">
+        <img src="/digdir-logo.svg" alt="" width="30" height="30" />
+        <span class="name">ilag</span>
+      </a>
+      {firstVersion && <FirstVersionTag />}
+    </div>
     {
       user && (
         <>
@@ -112,8 +118,14 @@ const { user, pathname, colorScheme = 'auto' } = Astro.props
     padding: var(--ds-size-3) var(--ds-size-4);
   }
 
-  .brand {
+  .start {
     grid-area: brand;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-size-3);
+  }
+
+  .brand {
     display: flex;
     align-items: center;
     gap: var(--ds-size-3);
@@ -182,6 +194,13 @@ const { user, pathname, colorScheme = 'auto' } = Astro.props
   @media (width <= 520px) {
     .row {
       column-gap: var(--ds-size-2);
+    }
+
+    /* No room beside the logo for the tag, so it goes under. */
+    .start {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--ds-size-1);
     }
 
     .actions {
