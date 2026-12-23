@@ -66,13 +66,13 @@ const firstVersion = Boolean(Astro.locals.user) && Astro.url.pathname !== '/meld
   </head>
   <body data-color-scheme={colorScheme} data-size="sm">
     <a class="ds-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
-    {firstVersion && frontPage && <FirstVersionBanner />}
     <SiteHeader
       user={Astro.locals.user}
       pathname={Astro.url.pathname}
       colorScheme={colorScheme}
       firstVersion={firstVersion && !frontPage}
     />
+    {firstVersion && frontPage && <FirstVersionBanner />}
     <main id="hovedinnhold" tabindex="-1" class:list={{ wide }}>
       {crumbs && <Breadcrumbs items={crumbs} />}
       <slot />
