@@ -13,8 +13,9 @@ const storedResponsible = async (req: PayloadRequest) => {
   return (areas ?? []).flatMap((area) => idOf(area.responsible) ?? [])
 }
 
-// The page about innsatsområder: an intro, a text (IO-07) and the areas, with their
-// purpose, goals and områdeansvarlig (IO-01). Administrators and redaktører maintain both
+// The page about innsatsområder: an intro, a text before and one
+// after the figure (IO-07), and the areas, with their purpose, goals and
+// områdeansvarlig (IO-01). Administrators and redaktører maintain it all
 // (IO-06), every change is kept as a version, and readers see only the
 // published one. The areas are rows here for now; linking teams to them
 // (IO-03) needs a collection.
@@ -45,11 +46,17 @@ export const FocusAreas: GlobalConfig = {
       name: 'intro',
       label: 'Innledning',
       type: 'textarea',
-      admin: { description: 'Vises under overskriften, over figuren «Slik jobber vi i et innsatsområde».' },
+      admin: { description: 'Vises under overskriften.' },
+    },
+    {
+      name: 'textBeforeFigure',
+      label: 'Tekst før figuren',
+      type: 'textarea',
+      admin: { description: `Vises over figuren av et innsatsområde. ${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 8 },
     },
     {
       name: 'text',
-      label: 'Tekst',
+      label: 'Tekst etter figuren',
       type: 'textarea',
       admin: { description: `Vises under figuren, over tabellen med innsatsområdene. ${MARKDOWN_HELP} Start en linje med ## for en overskrift.`, rows: 16 },
     },

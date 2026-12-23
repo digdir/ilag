@@ -1301,6 +1301,9 @@ Les mer om kravene hos [Tilsynet for universell utforming av ikt](https://www.uu
 // prototype; the areas (IO-01) are made up. `responsible` is an employee number.
 export const focusAreas = {
   intro: 'Et innsatsområde samler mål, virkemidler og prioriteringer når flere team og fagmiljøer må dra i samme retning.',
+  textBeforeFigure: `## Hva er et innsatsområde?
+
+Et innsatsområde er et prioritert strategisk område som porteføljestyret oppretter. Team fra ulike divisjoner bidrar på tvers mot én felles effekt.`,
   text: `## Når oppretter vi et innsatsområde?
 
 - **Dokumentert behov og målbar effekt:** det finnes et dokumentert brukerbehov, og effekten kan følges opp over tid.

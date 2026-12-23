@@ -7,13 +7,12 @@ import { getFocusAreas } from '../../../lib/cms/focusAreas'
 import { getPage } from '../../../lib/cms/pages'
 import { formatDate } from '../../../lib/dates'
 
-// An intro and a text about innsatsområder (IO-07) and a table of them
+// An intro and two texts about innsatsområder (IO-07) and a table of them
 // (IO-01), as administrators and redaktører fill them in. A figure of how an
-// innsatsområde works sits between the intro and the text; it is a picture
-// for now.
+// innsatsområde works sits between the texts; it is a picture for now.
 const cookie = Astro.request.headers.get('cookie')
-const [{ intro, text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
-const empty = !intro?.trim() && !text?.trim() && !areas.length
+const [{ intro, textBeforeFigure, text, areas, updatedAt }, page] = await Promise.all([getFocusAreas(cookie), getPage('innsatsomrader', cookie)])
+const empty = !intro?.trim() && !textBeforeFigure?.trim() && !text?.trim() && !areas.length
 const figure = '/innsatsomrade.svg'
 const figureText =
   'Slik jobber vi i et innsatsområde: team med folk fra ulike divisjoner bidrar på tvers mot én felles effekt. ' +
@@ -25,7 +24,14 @@ const figureText =
 <Layout title="Innsatsområder — ilag" page={page} wide>
   <div class="page">
     <PageHeader title="Innsatsområder" intro={intro} />
-    <img class="figure" src={figure} alt={figureText} width="1110" height="586" />
+    {
+      textBeforeFigure?.trim() && (
+        <div class="text">
+          <Markdown text={textBeforeFigure} headings />
+        </div>
+      )
+    }
+    <img class="figure" src={figure} alt={figureText} width="1110" height="496" />
     {
       text?.trim() && (
         <div class="text">

@@ -22,6 +22,7 @@ import * as migration_20261221_122440_add_focus_areas_intro from './20261221_122
 import * as migration_20261221_124252_add_portfolio_model from './20261221_124252_add_portfolio_model';
 import * as migration_20261221_130559_portfolio_fixed_levels from './20261221_130559_portfolio_fixed_levels';
 import * as migration_20261222_113456_add_focus_area_responsible from './20261222_113456_add_focus_area_responsible';
+import * as migration_20261223_074336_add_focus_areas_text_before_figure from './20261223_074336_add_focus_areas_text_before_figure';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261222_113456_add_focus_area_responsible.up,
     down: migration_20261222_113456_add_focus_area_responsible.down,
-    name: '20261222_113456_add_focus_area_responsible'
+    name: '20261222_113456_add_focus_area_responsible',
+  },
+  {
+    up: migration_20261223_074336_add_focus_areas_text_before_figure.up,
+    down: migration_20261223_074336_add_focus_areas_text_before_figure.down,
+    name: '20261223_074336_add_focus_areas_text_before_figure'
   },
 ];
