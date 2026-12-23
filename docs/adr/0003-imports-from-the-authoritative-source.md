@@ -4,6 +4,7 @@
 - **Requirements:** NF-07, LO-01, LO-02, FO-02
 - **Related:** [ADR-0001](0001-login-and-sessions.md),
   [ADR-0002](0002-password-login-only-for-break-glass-accounts.md),
+  [ADR-0016](0016-delete-people-who-have-left.md) (deleting people who have left),
   [unit import contract](../integrations/unit-import.md),
   [people import contract](../integrations/people-import.md),
   [architecture overview](../diagrams/architecture.md), #30
