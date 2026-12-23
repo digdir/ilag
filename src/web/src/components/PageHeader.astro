@@ -1,20 +1,26 @@
 ---
 // The heading of a page that lists a collection, with its intro from the
 // global «Sidetekster» (NF-06).
+import Tag from './Tag.astro'
 
 interface Props {
   title: string
   /** Plain text; line breaks are kept. */
-  intro: string | null | undefined
+  intro?: string | null
+  /** Shows the tag «Under arbeid» beside the heading. */
+  workInProgress?: boolean
 }
 
-const { title, intro } = Astro.props
+const { title, intro, workInProgress = false } = Astro.props
 ---
 
 <!-- A button for the page goes in the slot, beside the heading. -->
 <header>
   <div class="text">
-    <h1 class="ds-heading" data-size="lg">{title}</h1>
+    <div class="title">
+      <h1 class="ds-heading" data-size="lg">{title}</h1>
+      {workInProgress && <Tag color="warning">Under arbeid</Tag>}
+    </div>
     {intro?.trim() && <p class="ds-paragraph">{intro.trim()}</p>}
   </div>
   <slot />
@@ -36,7 +42,15 @@ const { title, intro } = Astro.props
     max-width: 45rem;
   }
 
-  .text > * {
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2) var(--ds-size-3);
+    align-items: center;
+  }
+
+  .text > *,
+  h1 {
     margin: 0;
   }
 
