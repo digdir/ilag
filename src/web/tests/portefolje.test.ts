@@ -52,6 +52,14 @@ describe('PS-01: the porteføljestyring page', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
   })
 
+  it('says that the content is work in progress', async () => {
+    vi.stubGlobal('fetch', cms(content))
+
+    const page = await render()
+
+    expect(page.getByText('Under arbeid')).toBeTruthy()
+  })
+
   it('shows the text with its headings, and the links with their descriptions', async () => {
     vi.stubGlobal('fetch', cms(content))
 

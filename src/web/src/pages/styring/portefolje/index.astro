@@ -1,5 +1,6 @@
 ---
 import Markdown from '../../../components/Markdown.astro'
+import PageHeader from '../../../components/PageHeader.astro'
 import PortfolioModel from '../../../components/portefolje/PortfolioModel.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getPage } from '../../../lib/cms/pages'
@@ -16,7 +17,7 @@ const empty = !text?.trim() && !hasModel && !links?.length
 
 <Layout title="Porteføljestyring — ilag" page={page} wide>
   <div class="page">
-    <h1 class="ds-heading" data-size="lg">Porteføljestyring</h1>
+    <PageHeader title="Porteføljestyring" workInProgress />
     {empty && <p class="ds-paragraph">Innholdet om porteføljestyring er ikke klart ennå.</p>}
     {
       text?.trim() && (

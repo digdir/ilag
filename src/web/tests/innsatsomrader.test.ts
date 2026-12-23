@@ -45,6 +45,14 @@ describe('the innsatsområder page', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
   })
 
+  it('IO-07: says that the content is work in progress', async () => {
+    vi.stubGlobal('fetch', cms(content))
+
+    const page = await render()
+
+    expect(page.getByText('Under arbeid')).toBeTruthy()
+  })
+
   it('IO-07: shows the text with its headings', async () => {
     vi.stubGlobal('fetch', cms(content))
 
