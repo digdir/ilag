@@ -7,15 +7,13 @@ import type { Change } from '../src/types/frontPage'
 const change = (id: string): Change => ({ id, date: `${id.slice(0, 10)}T00:00:00.000Z`, title: id })
 
 describe('the changes in ilag (FS-06)', () => {
-  it('takes the five newest, newest first', () => {
+  it('takes the three newest, newest first', () => {
     const changes = ['2026-11-01-a', '2026-11-20-b', '2026-11-05-c', '2026-11-30-d', '2026-11-10-e', '2026-11-15-f'].map(change)
 
     expect(newestChanges(changes).map(({ id }) => id)).toEqual([
       '2026-11-30-d',
       '2026-11-20-b',
       '2026-11-15-f',
-      '2026-11-10-e',
-      '2026-11-05-c',
     ])
   })
 

@@ -1,4 +1,5 @@
 ---
+import DailyConcept from '../components/forside/DailyConcept.astro'
 import Entries from '../components/forside/Entries.astro'
 import FrontCard from '../components/forside/FrontCard.astro'
 import FrontCardRow from '../components/forside/FrontCardRow.astro'
@@ -6,20 +7,22 @@ import Hero from '../components/forside/Hero.astro'
 import MyArea from '../components/forside/MyArea.astro'
 import Layout from '../layouts/Layout.astro'
 import { getChanges } from '../lib/changes'
+import { getConcepts } from '../lib/cms/concepts'
 import { getFrontPage } from '../lib/cms/frontPage'
 import { getPage } from '../lib/cms/pages'
 import { getMyTeams } from '../lib/cms/teams'
 import { getMyTools, getNewestTools } from '../lib/cms/tools'
 import { getMyUnits } from '../lib/cms/units'
+import { dailyConcept } from '../lib/dailyConcept'
 import { readableFiles } from '../lib/files'
 import { newestChanges } from '../lib/frontPage'
 import { toolHref } from '../lib/tools'
 
 // The front page (3.15), in the prototype's layout: the texts at the top,
 // the visitor's area below them, their teams, units and the tools they are
-// responsible for (FS-08, not in the prototype), the
-// newest tools in the toolbox (FS-05) and the changes in ilag (FS-06) as
-// cards side by side, and the entrances for new employees (FS-02) and for
+// responsible for (FS-08, not in the prototype), the concept of the day
+// (FS-04), the newest tools in the toolbox (FS-05) and the changes in ilag
+// (FS-06) as cards side by side, and the entrances for new employees (FS-02) and for
 // those who are to set up a team (FS-03). Administrators write the texts and entrances in the global
 // «Forside»; the changes are markdown files in src/content/endringer/,
 // written with each feature (ADR-0011). A section with nothing in it is left
@@ -30,22 +33,24 @@ const cookie = Astro.request.headers.get('cookie')
 // person when populated.
 const person = Astro.locals.user?.person
 const personId = typeof person === 'object' ? (person?.id ?? null) : (person ?? null)
-const [page, entry, myTeams, myUnits, myTools, tools, allChanges] = await Promise.all([
+const [page, entry, myTeams, myUnits, myTools, concepts, tools, allChanges] = await Promise.all([
   getFrontPage(cookie),
   getPage('forside', cookie),
   getMyTeams(personId, cookie),
   getMyUnits(personId, cookie),
   getMyTools(personId, cookie),
+  getConcepts(cookie),
   getNewestTools(cookie),
   getChanges(),
 ])
 const { eyebrow, title, intro, entries } = page
+const concept = dailyConcept(concepts)
 const changes = newestChanges(allChanges)
 // Without an illustration of its own, or one the visitor may read, the page shows ilag's.
 const image = readableFiles(page.image ? [page.image] : [])[0]?.url ?? '/forside-illustrasjon.png'
 const hasHero = Boolean(eyebrow || title || intro)
 const hasArea = myTeams.length > 0 || myUnits.length > 0 || myTools.length > 0
-const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entries?.length
+const empty = !hasHero && !hasArea && !concept && !tools.length && !changes.length && !entries?.length
 ---
 
 <Layout title="ilag" page={entry} wide>
@@ -54,8 +59,9 @@ const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entri
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {hasArea && <MyArea teams={myTeams} units={myUnits} tools={myTools} />}
     {
-      (tools.length > 0 || changes.length > 0) && (
+      (concept || tools.length > 0 || changes.length > 0) && (
         <div class="cards">
+          {concept && <DailyConcept concept={concept} />}
           {tools.length > 0 && (
             <FrontCard id="nye-verktoy" heading="Nytt i verktøykassen" more={{ label: 'Hele verktøykassen', href: '/verktoy/verktoykasse' }}>
               {tools.map((tool) => (
@@ -84,9 +90,10 @@ const empty = !hasHero && !hasArea && !tools.length && !changes.length && !entri
     gap: var(--ds-size-4);
   }
 
+  /* Three cards side by side on a wide screen, as in the 2.0 design. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: var(--ds-size-4);
   }
 </style>

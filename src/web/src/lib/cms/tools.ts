@@ -93,7 +93,7 @@ export async function getMyTools(personId: number | null, cookie: string | null)
 }
 
 /** The tools most recently added to the toolbox, newest first (FS-05). */
-export async function getNewestTools(cookie: string | null, limit = 3): Promise<NewTool[]> {
+export async function getNewestTools(cookie: string | null, limit = 2): Promise<NewTool[]> {
   const { docs } = await sdk.find(
     {
       collection: 'verktoy',
