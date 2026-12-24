@@ -1,0 +1,54 @@
+---
+import { linkHost } from '../../lib/teamLinks'
+import type { ConceptSummary } from '../../types/concept'
+import FrontHeader from './FrontHeader.astro'
+
+interface Props {
+  concept: ConceptSummary
+}
+
+// «Dagens begrep» on the front page (FS-04), as in the 2.0 design: the
+// concept, its definition and source, with a link to the whole list.
+const { concept } = Astro.props
+---
+
+<section class="ds-card" data-color="neutral" aria-labelledby="dagens-begrep">
+  <FrontHeader id="dagens-begrep" heading="Dagens begrep" more={{ label: 'Alle begreper', href: '/verktoy/begreper' }} />
+  <div class="concept">
+    <h3 class="ds-heading" data-size="md">{concept.name}</h3>
+    <p class="ds-paragraph">{concept.definition}</p>
+    {
+      concept.sourceUrl && (
+        <p class="ds-paragraph" data-size="sm">
+          Kilde:{' '}
+          <a class="ds-link" data-color="neutral" href={concept.sourceUrl}>
+            {linkHost(concept.sourceUrl)}
+          </a>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .ds-card,
+  .concept {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+  }
+
+  .concept {
+    gap: var(--ds-size-2);
+  }
+
+  .concept > * {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ds-paragraph {
+    color: var(--ds-color-neutral-text-subtle);
+    text-wrap: pretty;
+  }
+</style>

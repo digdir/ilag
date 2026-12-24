@@ -1,7 +1,7 @@
 import type { Change } from '../types/frontPage'
 
 /** How many changes the front page shows (FS-06). */
-export const CHANGES_SHOWN = 5
+export const CHANGES_SHOWN = 3
 
 /**
  * The newest changes, newest first (FS-06). Changes on the same day come in

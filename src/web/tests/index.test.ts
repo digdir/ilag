@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getChanges } from '../src/lib/changes'
 import Index from '../src/pages/index.astro'
 import type { Change } from '../src/types/frontPage'
+import { concepts, okr } from './concepts'
 import { parse } from './dom'
 import { cookie, json } from './teams'
 
@@ -86,12 +87,12 @@ const led = [{ id: 5, name: 'Analyse', level: 'department', active: true, parent
 const responsibleFor = [{ id: 21, name: 'Figma', toolType: 'verktoy' }]
 
 // The page asks for the global, the visitor's memberships, person, led units
-// and own tools, and the newest tools.
+// and own tools, the concepts and the newest tools.
 const cms = (
   global: unknown,
   docs: unknown[] = tools,
   mine: unknown[] = memberships,
-  { units = [section], leads = led, own = [] }: { units?: unknown[]; leads?: unknown[]; own?: unknown[] } = {},
+  { units = [section], leads = led, own = [], terms = concepts }: { units?: unknown[]; leads?: unknown[]; own?: unknown[]; terms?: unknown[] } = {},
 ) =>
   vi.fn(async (url: string, _init?: RequestInit) =>
     json(
@@ -103,9 +104,11 @@ const cms = (
             ? { id: 102, units }
             : url.includes('/api/enheter')
               ? { docs: leads }
-              : new URL(url).searchParams.has('where[responsible][equals]')
-                ? { docs: own }
-                : { docs },
+              : url.includes('/api/begreper')
+                ? { docs: terms }
+                : new URL(url).searchParams.has('where[responsible][equals]')
+                  ? { docs: own }
+                  : { docs },
     ),
   )
 
@@ -168,7 +171,25 @@ describe('front page', () => {
     expect(getByRole('heading', { level: 2, name: 'Start veiviseren' })).toBeTruthy()
   })
 
-  it('FS-05: asks for the three newest tools and shows them with the day they were added', async () => {
+  it('FS-04: shows the concept of the day with its source, before the newest tools', async () => {
+    const fetchMock = cms(frontPage, tools, [], { terms: [{ ...okr, sourceUrl: 'https://www.data.norge.no/okr' }] })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { getByRole } = parse(await render())
+
+    const [, init] = fetchMock.mock.calls.find(([url]) => url.includes('/api/begreper'))!
+    expect(new Headers(init?.headers).get('Authorization')).toBe('JWT visitor-token')
+    const region = getByRole('region', { name: 'Dagens begrep' })
+    const card = within(region)
+    expect(card.getByRole('heading', { level: 3, name: 'OKR' })).toBeTruthy()
+    expect(card.getByText(okr.definition)).toBeTruthy()
+    expect(card.getByRole('link', { name: 'data.norge.no' }).getAttribute('href')).toBe('https://www.data.norge.no/okr')
+    expect(card.getByRole('link', { name: 'Alle begreper' }).getAttribute('href')).toBe('/verktoy/begreper')
+    const next = getByRole('region', { name: 'Nytt i verktøykassen' })
+    expect(region.compareDocumentPosition(next) & region.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('FS-05: asks for the two newest tools and shows them with the day they were added', async () => {
     const fetchMock = cms(frontPage)
     vi.stubGlobal('fetch', fetchMock)
 
@@ -177,7 +198,7 @@ describe('front page', () => {
     const [url] = fetchMock.mock.calls.find(([url]) => url.includes('/api/verktoy'))!
     const params = new URL(url).searchParams
     expect(params.get('sort')).toBe('-createdAt')
-    expect(params.get('limit')).toBe('3')
+    expect(params.get('limit')).toBe('2')
     const card = within(getByRole('region', { name: 'Nytt i verktøykassen' }))
     expect(card.getByRole('link', { name: 'Hele verktøykassen' }).getAttribute('href')).toBe('/verktoy/verktoykasse')
     // Newest first. Each row: the name as a link, the day in short with the
@@ -193,7 +214,7 @@ describe('front page', () => {
     expect(within(second).getByRole('link', { name: 'DevOps' })).toBeTruthy()
   })
 
-  it('FS-06: shows the five newest changes, newest first, linking those that have a link', async () => {
+  it('FS-06: shows the three newest changes, newest first, linking those that have a link', async () => {
     vi.stubGlobal('fetch', cms(frontPage))
 
     const { getByRole, queryByText } = parse(await render())
@@ -205,8 +226,6 @@ describe('front page', () => {
       ['Prinsippene kan filtreres.', '24. november 2026'],
       ['Verktøy på teamtypens side.', '20. november 2026'],
       ['Veiviseren er på plass.', '18. november 2026'],
-      ['Team har fått mandat.', '16. november 2026'],
-      ['Saman har byttet navn til ilag.', '6. november 2026'],
     ]
     expect(items).toHaveLength(rows.length)
     rows.forEach(([title, date], i) => {
@@ -217,7 +236,7 @@ describe('front page', () => {
     expect(card.getByText('24. nov.')).toBeTruthy()
     expect(queryByText('Den eldste endringen.')).toBeNull()
     expect(getByRole('link', { name: 'Prinsippene kan filtreres.' }).getAttribute('href')).toBe('/styring/prinsipper')
-    expect(card.queryByRole('link', { name: 'Saman har byttet navn til ilag.' })).toBeNull()
+    expect(card.queryByRole('link', { name: 'Verktøy på teamtypens side.' })).toBeNull()
   })
 
   it('FS-08: shows the visitor\'s area above the other cards, with no card around it or its groups', async () => {
@@ -343,12 +362,13 @@ describe('front page', () => {
 
   it('leaves out what has no content, and says so when nothing is filled in', async () => {
     vi.mocked(getChanges).mockResolvedValue([])
-    vi.stubGlobal('fetch', cms({ id: 1, entries: [] }, []))
+    vi.stubGlobal('fetch', cms({ id: 1, entries: [] }, [], [], { terms: [] }))
 
     const html = await render()
 
     expect(html).toContain('Forsiden er ikke fylt ut ennå.')
     expect(html).toMatch(/<h1[^>]*>ilag<\/h1>/)
+    expect(html).not.toContain('Dagens begrep')
     expect(html).not.toContain('Nytt i verktøykassen')
     expect(html).not.toContain('Endringer i ilag')
     expect(html).not.toContain('forside-illustrasjon')
