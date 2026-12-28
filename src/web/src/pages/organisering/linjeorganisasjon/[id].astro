@@ -1,5 +1,5 @@
 ---
-import Mandate from '../../../components/Mandate.astro'
+import MandateSummary from '../../../components/MandateSummary.astro'
 import Prose from '../../../components/Prose.astro'
 import Notice from '../../../components/Notice.astro'
 import SubUnits from '../../../components/linjeorganisasjon/SubUnits.astro'
@@ -7,7 +7,6 @@ import UnitEmployees from '../../../components/linjeorganisasjon/UnitEmployees.a
 import UnitLeader from '../../../components/linjeorganisasjon/UnitLeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getUnit, levelLabels } from '../../../lib/cms/units'
-import { isComparing } from '../../../lib/mandates'
 
 const cookie = Astro.request.headers.get('cookie')
 const unit = await getUnit(Astro.params.id!, cookie)
@@ -18,9 +17,6 @@ const trail = unit?.ancestors.map(({ id, name }) => ({
   label: name,
   href: `/organisering/linjeorganisasjon/${id}`,
 }))
-
-// The approved mandate and its draft side by side (TO-19).
-const compare = isComparing(Astro.url, unit?.mandate)
 
 const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
 ---
@@ -59,7 +55,7 @@ const count = (n: number) => (n === 1 ? '1 ansatt' : `${n} ansatte`)
             <h2 class="ds-heading" data-size="sm" id="mandat">
               Mandat
             </h2>
-            <Mandate mandate={unit.mandate} owner="unit" compare={compare} />
+            <MandateSummary mandate={unit.mandate} href={`/organisering/linjeorganisasjon/${unit.id}/mandat`} />
           </section>
           <section aria-labelledby="leder" data-color="neutral">
             <h2 class="ds-heading" data-size="sm" id="leder">

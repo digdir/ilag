@@ -1,6 +1,6 @@
 ---
 import { formatDate } from '../lib/dates'
-import { comparisonHref } from '../lib/mandates'
+import { comparisonHref, isComparing } from '../lib/mandates'
 import type { MandateSection } from '../types/mandate'
 import MandateComparison from './MandateComparison.astro'
 import MandateFields from './MandateFields.astro'
@@ -12,15 +12,13 @@ interface Props {
   mandate: MandateSection
   /** Whose mandate it is, for the texts. */
   owner: 'team' | 'unit'
-  /** The level of the fields' headings, one below the section's. */
-  headingLevel?: 3 | 4
-  /** Show the approved mandate and the draft side by side, when there are both. */
-  compare?: boolean
 }
 
-const { mandate, owner, headingLevel = 3, compare = false } = Astro.props
+const { mandate, owner } = Astro.props
 const { current, draft } = mandate
-const href = (on: boolean) => comparisonHref(Astro.url, on)
+// The approved mandate and its draft side by side (TO-19).
+const compare = isComparing(Astro.url, mandate)
+const href = (on: boolean) => comparisonHref(Astro.url.pathname, on)
 ---
 
 <!--
@@ -28,12 +26,12 @@ const href = (on: boolean) => comparisonHref(Astro.url, on)
   is missing (TO-10), and the four fields from the template (TO-09). A draft
   the visitor may see (TO-19) is shown on its own when nothing is approved
   yet, marked by its status and an edge along it; otherwise the approved mandate is shown, with a
-  link to compare it with the draft side by side. The page gives the section
-  and its heading.
+  link to compare it with the draft side by side. MandatePage gives the
+  heading, and MandateSummary shows only the start of it.
 -->
 {
   current && draft && compare ? (
-    <MandateComparison current={current} draft={draft} headingLevel={headingLevel} closeHref={href(false)} />
+    <MandateComparison current={current} draft={draft} closeHref={href(false)} />
   ) : current ? (
     <div class="mandate">
       <MandateStatus mandate={current} />
@@ -50,12 +48,12 @@ const href = (on: boolean) => comparisonHref(Astro.url, on)
           </div>
         </Notice>
       )}
-      <MandateFields mandate={current} owner={owner} headingLevel={headingLevel} />
+      <MandateFields mandate={current} owner={owner} />
     </div>
   ) : draft ? (
     <div class="mandate draft">
       <MandateStatus mandate={draft} />
-      <MandateFields mandate={draft} owner={owner} headingLevel={headingLevel} />
+      <MandateFields mandate={draft} owner={owner} />
     </div>
   ) : (
     <p class="ds-paragraph">Mandat ikke registrert.</p>

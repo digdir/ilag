@@ -9,14 +9,11 @@ interface Props {
   current: MandateView
   /** The draft of the next version. */
   draft: MandateDraftView
-  /** The level of the fields' headings. */
-  headingLevel: 3 | 4
   /** The page without the comparison. */
   closeHref: string
 }
 
-const { current, draft, headingLevel, closeHref } = Astro.props
-const Heading = `h${headingLevel}` as const
+const { current, draft, closeHref } = Astro.props
 
 // Field by field, so each row compares the same field (TO-19).
 const rows = current.fields.map((field, i) => {
@@ -42,9 +39,9 @@ const rows = current.fields.map((field, i) => {
   {
     rows.map((row) => (
       <div class="row">
-        <Heading class="ds-heading" data-size="2xs">
+        <h2 class="ds-heading" data-size="xs">
           {row.label}
-        </Heading>
+        </h2>
         <div class="pair">
           <div class="cell">
             <p class="ds-paragraph label" data-size="sm">

@@ -1,0 +1,33 @@
+---
+import MandatePage from '../../../../components/MandatePage.astro'
+import Layout from '../../../../layouts/Layout.astro'
+import { getTeam } from '../../../../lib/cms/teams'
+import { teamHref } from '../../../../lib/teams'
+
+const team = await getTeam(Astro.params.id!, Astro.request.headers.get('cookie'))
+if (!team) Astro.response.status = 404
+---
+
+<!-- A team's whole mandate (TO-04), or its comparison with a draft (TO-19). -->
+<Layout
+  title={team ? `Mandat for ${team.name} — ilag` : 'Fant ikke teamet — ilag'}
+  wide
+  current={team && 'Mandat'}
+  trail={team ? [{ label: team.name, href: teamHref(team.id) }] : []}
+>
+  {
+    team ? (
+      <MandatePage
+        mandate={team.mandate}
+        owner="team"
+        meta={[team.name, team.teamType?.name]}
+        backHref={teamHref(team.id)}
+      />
+    ) : (
+      <>
+        <h1 class="ds-heading" data-size="lg">Fant ikke teamet</h1>
+        <p class="ds-paragraph">Teamet finnes ikke, eller du har ikke tilgang til det.</p>
+      </>
+    )
+  }
+</Layout>

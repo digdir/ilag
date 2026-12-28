@@ -1,0 +1,55 @@
+---
+import type { MandateSection } from '../types/mandate'
+import MandateField from './MandateField.astro'
+import MandateStatus from './MandateStatus.astro'
+
+interface Props {
+  /** The approved mandate and the latest draft the visitor may see. */
+  mandate: MandateSection
+  /** The address of the page with the whole mandate. */
+  href: string
+}
+
+const { mandate, href } = Astro.props
+const { current, draft } = mandate
+// A draft is shown on its own only when nothing is approved (TO-19).
+const shown = current ?? draft
+const lead = shown?.fields.find((field) => field.text)
+---
+
+<!--
+  The start of a mandate on the team's or the unit's page (TO-04, LO-02): its
+  status and the first field that is filled in, with a link to the rest.
+-->
+{
+  shown ? (
+    <div class="summary">
+      <MandateStatus mandate={shown} />
+      {shown.missing.length > 0 && <p class="ds-paragraph incomplete">Mandatet er ikke komplett.</p>}
+      {lead && <MandateField field={lead} headingLevel={3} />}
+      <a class="ds-link more" href={href}>
+        Se hele mandatet
+      </a>
+    </div>
+  ) : (
+    <p class="ds-paragraph">Mandat ikke registrert.</p>
+  )
+}
+
+<style>
+  .summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-4);
+    max-width: 48rem;
+  }
+
+  .incomplete {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
+  }
+
+  .more {
+    align-self: flex-start;
+  }
+</style>

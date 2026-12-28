@@ -1,6 +1,6 @@
 ---
 import type { MandateView } from '../types/mandate'
-import Markdown from './Markdown.astro'
+import MandateField from './MandateField.astro'
 import Notice from './Notice.astro'
 
 interface Props {
@@ -8,12 +8,9 @@ interface Props {
   mandate: MandateView
   /** Whose mandate it is, for the texts. */
   owner: 'team' | 'unit'
-  /** The level of the fields' headings. */
-  headingLevel: 3 | 4
 }
 
-const { mandate, owner, headingLevel } = Astro.props
-const Heading = `h${headingLevel}` as const
+const { mandate, owner } = Astro.props
 const who = owner === 'team' ? 'Teamet' : 'Enheten'
 ---
 
@@ -33,30 +30,10 @@ const who = owner === 'team' ? 'Teamet' : 'Enheten'
     </Notice>
   )
 }
-{
-  mandate.fields.map((field) => (
-    <div class="field">
-      <Heading class="ds-heading" data-size="2xs">
-        {field.label}
-      </Heading>
-      {field.text ? <Markdown text={field.text} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
-    </div>
-  ))
-}
+{mandate.fields.map((field) => <MandateField field={field} headingLevel={2} />)}
 
 <style>
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-size-2);
-  }
-
   .missing {
     margin: var(--ds-size-2) 0 0;
-  }
-
-  .empty {
-    margin: 0;
-    color: var(--ds-color-text-subtle);
   }
 </style>
