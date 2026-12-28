@@ -1,6 +1,6 @@
 # ADR-0017: The break-glass login gets its own page
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-28)
 - **Requirements:** NF-02 (log in with Entra ID, Digdir's existing login), NF-12
   (Payload's own email and password login as the fallback when Entra ID doesn't
   work)
@@ -82,5 +82,3 @@ itself with the provider button and the alert, and the form is reachable at
   its button and its form.
 - The page is only as safe as ADR-0002's restrictions. Until they are built,
   any user with a password can log in on it, as on `/logg-inn` today.
-- When this is accepted, ADR-0012's status notes that its point 5 is replaced
-  by this record.

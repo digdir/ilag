@@ -1,6 +1,6 @@
 # ADR-0012: Silent login with Entra ID
 
-- **Status:** Accepted (2026-12-18)
+- **Status:** Accepted (2026-12-18); point 5 replaced by [ADR-0017](0017-break-glass-login-on-its-own-page.md)
 - **Requirements:** NF-02 (log in with Entra ID, Digdir's existing login), NF-11
   (nothing without logging in), NF-12 (Payload's own email and password login
   as the fallback when Entra ID doesn't work)
