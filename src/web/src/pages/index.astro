@@ -55,7 +55,7 @@ const empty = !hasHero && !hasArea && !concept && !tools.length && !changes.leng
 
 <Layout title="ilag" page={entry} wide>
   <div class="page">
-    {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
+    {hasHero ? <Hero eyebrow={eyebrow} title={title} intro={intro} image={image} compact={hasArea} /> : <h1 class="ds-heading" data-size="xl">ilag</h1>}
     {empty && <p class="ds-paragraph">Forsiden er ikke fylt ut ennå.</p>}
     {hasArea && <MyArea teams={myTeams} units={myUnits} tools={myTools} />}
     {
@@ -85,6 +85,8 @@ const empty = !hasHero && !hasArea && !concept && !tools.length && !changes.leng
 
 <style>
   .page {
+    /* Shared by the cards and «Ditt område», so their columns line up. */
+    --column-min-width: 22rem;
     display: flex;
     flex-direction: column;
     gap: var(--ds-size-4);
@@ -93,7 +95,7 @@ const empty = !hasHero && !hasArea && !concept && !tools.length && !changes.leng
   /* Three cards side by side on a wide screen, as in the 2.0 design. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min-width)), 1fr));
     gap: var(--ds-size-4);
   }
 </style>

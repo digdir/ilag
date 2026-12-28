@@ -5,6 +5,8 @@ interface Props {
   intro: string | null | undefined
   /** The illustration's address. */
   image: string
+  /** Less space and a smaller illustration, when the visitor's area follows. */
+  compact?: boolean
 }
 
 // The top of the front page, as in the prototype: the texts on the left and
@@ -12,10 +14,10 @@ interface Props {
 // illustration wraps below the texts. The illustration is decoration, so it
 // has no alternative text. The intro is not a single item's text, so its
 // concepts aren't marked (BG-06).
-const { eyebrow, title, intro, image } = Astro.props
+const { eyebrow, title, intro, image, compact = false } = Astro.props
 ---
 
-<div class="hero">
+<div class:list={['hero', { compact }]}>
   <img src={image} alt="" />
   <section>
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
@@ -70,6 +72,29 @@ const { eyebrow, title, intro, image } = Astro.props
     flex-direction: column;
     gap: var(--ds-size-4);
     padding-block: var(--ds-size-14) var(--ds-size-10);
+  }
+
+  .compact {
+    align-items: center;
+    margin-block-end: var(--ds-size-2);
+    padding-block-end: 0;
+  }
+
+  .compact img {
+    flex-basis: 260px;
+    max-width: 260px;
+    margin-block-end: 0;
+  }
+
+  .compact section {
+    gap: var(--ds-size-3);
+    padding-block: var(--ds-size-8) var(--ds-size-4);
+  }
+
+  @media (min-width: 900px) {
+    .compact img {
+      margin-block-start: var(--ds-size-6);
+    }
   }
 
   .eyebrow {
