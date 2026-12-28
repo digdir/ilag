@@ -46,13 +46,31 @@ describe('concept list page', () => {
     expect(html).toContain('Beskriver hvorfor teamet finnes, teamets ansvar og handlingsrom.')
   })
 
-  it('BG-04: links to the source of a concept that has one', async () => {
-    vi.stubGlobal('fetch', cms([{ ...okr, sourceUrl: 'https://www.digdir.no/okr/1' }, { ...teammandat, sourceUrl: null }]))
+  it('BG-04: says where a concept is from, without a link', async () => {
+    vi.stubGlobal('fetch', cms([{ ...okr, sources: ['ilag', 'produktveilederen'] }, { ...teammandat, sources: null }]))
 
-    const { getByRole, getAllByText } = parse(await render())
+    const { getByText } = parse(await render())
 
-    expect(getByRole('link', { name: 'digdir.no' }).getAttribute('href')).toBe('https://www.digdir.no/okr/1')
-    expect(getAllByText(/Kilde:/)).toHaveLength(1)
+    const source = getByText('Definert i ilag | Produktveilederen')
+    expect(source.closest('li')!.querySelector('a')).toBeNull()
+  })
+
+  it('BG-07: filters by source, with the smidige begreper under Prosjektveiviseren too', async () => {
+    vi.stubGlobal('fetch', cms([{ ...okr, sources: ['smidige-begreper', 'produktveilederen'] }, { ...teammandat, sources: null }]))
+
+    const { getByRole, getByText } = parse(await render())
+
+    const group = getByRole('group', { name: 'Kilde' })
+    expect([...group.querySelectorAll('label')].map((label) => label.textContent!.trim())).toEqual([
+      'Alle',
+      'ilag',
+      'Prosjektveiviseren',
+      'Smidige begreper',
+      'Produktveilederen',
+    ])
+    const filterValues = (name: string) => getByText(name).closest('li')!.getAttribute('data-filter-source')
+    expect(filterValues('OKR')).toBe('prosjektveiviseren smidige-begreper produktveilederen')
+    expect(filterValues('Teammandat')).toBe('')
   })
 
   it('BG-03: searches the name, the other forms and the definition', async () => {

@@ -575,9 +575,10 @@ export interface Concept {
    */
   definition: string;
   /**
-   * Kildehenvisning, hvis definisjonen bygger på en kilde. Vises under definisjonen i begrepslisten.
+   * Hvor definisjonen er hentet fra. Vises under definisjonen, og begrepslisten kan filtreres på kilde.
    */
-  sourceUrl?: string | null;
+  sources?:
+    ('ilag' | 'digdir-2-0' | 'team-agile' | 'prosjektveiviseren' | 'smidige-begreper' | 'produktveilederen')[] | null;
   /**
    * Bøyningsformer og andre skrivemåter som skal forklares som dette begrepet, som «teamet» og «teamene». Navnet er alltid med.
    */
@@ -1163,7 +1164,7 @@ export interface VerktoySelect<T extends boolean = true> {
 export interface BegreperSelect<T extends boolean = true> {
   name?: T;
   definition?: T;
-  sourceUrl?: T;
+  sources?: T;
   variants?: T;
   autoLink?: T;
   updatedAt?: T;

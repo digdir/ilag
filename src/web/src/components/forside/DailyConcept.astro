@@ -1,5 +1,5 @@
 ---
-import { linkHost } from '../../lib/teamLinks'
+import { sourceLabel } from '../../lib/conceptSources'
 import type { ConceptSummary } from '../../types/concept'
 import FrontHeader from './FrontHeader.astro'
 
@@ -18,12 +18,9 @@ const { concept } = Astro.props
     <h3 class="ds-heading" data-size="md">{concept.name}</h3>
     <p class="ds-paragraph">{concept.definition}</p>
     {
-      concept.sourceUrl && (
+      concept.sources.length > 0 && (
         <p class="ds-paragraph" data-size="sm">
-          Kilde:{' '}
-          <a class="ds-link" data-color="neutral" href={concept.sourceUrl}>
-            {linkHost(concept.sourceUrl)}
-          </a>
+          {sourceLabel(concept.sources)}
         </p>
       )
     }

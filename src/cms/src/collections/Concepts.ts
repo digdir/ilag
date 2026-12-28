@@ -2,8 +2,19 @@ import type { CollectionConfig } from 'payload'
 
 import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
-import { validHttpUrl } from '../utils/links'
 import { collectionGroups } from './groups'
+
+// Where a definition comes from (BG-04), in the order they are shown. A fixed
+// list, so the concept list can be filtered by source. The value is stored and
+// stays the same if the label changes.
+export const CONCEPT_SOURCES = [
+  { value: 'ilag', label: 'Definert i ilag' },
+  { value: 'digdir-2-0', label: 'Digdir 2.0' },
+  { value: 'team-agile', label: 'Team Agile' },
+  { value: 'prosjektveiviseren', label: 'Prosjektveiviseren' },
+  { value: 'smidige-begreper', label: 'Prosjektveiviseren · smidige begreper' },
+  { value: 'produktveilederen', label: 'Produktveilederen' },
+] as const
 
 // The concept list (BG-01, BG-02). Administrators and redaktører maintain it. The frontend
 // marks a concept where its name or one of its variants is used in text from
@@ -48,12 +59,13 @@ export const Concepts: CollectionConfig = {
     },
     {
       // BG-04.
-      name: 'sourceUrl',
-      label: 'Lenke til kilden',
-      type: 'text',
-      validate: validHttpUrl,
+      name: 'sources',
+      label: 'Kilder',
+      type: 'select',
+      options: [...CONCEPT_SOURCES],
+      hasMany: true,
       admin: {
-        description: 'Kildehenvisning, hvis definisjonen bygger på en kilde. Vises under definisjonen i begrepslisten.',
+        description: 'Hvor definisjonen er hentet fra. Vises under definisjonen, og begrepslisten kan filtreres på kilde.',
       },
     },
     {
