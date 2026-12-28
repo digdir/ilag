@@ -21,7 +21,7 @@ if (Astro.request.method === 'POST') {
 const back = `/logg-inn${redirect === '/' ? '' : `?redirect=${encodeURIComponent(redirect)}`}`
 ---
 
-<Layout title="Reserveinnlogging — ilag">
+<Layout title="Reserveinnlogging — ilag" hideBreadcrumbs>
   <LoginCard heading="Reserveinnlogging for administratorer" error={error}>
     <p class="ds-paragraph">Bare for administratorer, når innlogging med Digdir-bruker ikke virker.</p>
     <PasswordLoginForm />

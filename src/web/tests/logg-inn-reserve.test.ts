@@ -43,6 +43,14 @@ describe('break-glass login page (NF-12, ADR-0017)', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('has no breadcrumbs', async () => {
+    vi.stubGlobal('fetch', loginAnswers())
+
+    const { queryByRole } = parse(await (await render('/logg-inn/reserve')).text())
+
+    expect(queryByRole('navigation', { name: 'Du er her:' })).toBeNull()
+  })
+
   it('links back to the ordinary login, keeping where the user was going', async () => {
     vi.stubGlobal('fetch', loginAnswers())
 

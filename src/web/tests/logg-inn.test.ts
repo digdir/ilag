@@ -45,6 +45,14 @@ describe('login page', () => {
     expect(getByText(/den samme som du logger inn på PC-en, Teams og Outlook med/)).toBeTruthy()
   })
 
+  it('has no breadcrumbs, since there is nowhere to go back to before logging in', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => providers([entra])))
+
+    const { queryByRole } = parse(await (await render('/logg-inn')).text())
+
+    expect(queryByRole('navigation', { name: 'Du er her:' })).toBeNull()
+  })
+
   it('sends those who cannot log in to operations, not to a password form (NF-12, ADR-0017)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => providers([entra])))
 

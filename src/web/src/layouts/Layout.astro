@@ -30,11 +30,13 @@ interface Props {
   trail?: Crumb[]
   /** The page's entry in the CMS, for its content owner at the end of the page (NF-15). Pages about one thing have none. */
   page?: PageEntry
+  /** Leave out the breadcrumbs, on pages where there is nowhere to go back to, such as the login pages. */
+  hideBreadcrumbs?: boolean
 }
 
-const { title, wide = false, current, trail, page } = Astro.props
+const { title, wide = false, current, trail, page, hideBreadcrumbs = false } = Astro.props
 // Outside the menu, the page is named by its title without « — ilag».
-const crumbs = breadcrumbs(Astro.url.pathname, { trail, current, title: title.replace(/ — ilag$/, '') })
+const crumbs = hideBreadcrumbs ? null : breadcrumbs(Astro.url.pathname, { trail, current, title: title.replace(/ — ilag$/, '') })
 const group = moreUnder(Astro.url.pathname)
 // Dark or light mode chosen with the switch in development; `auto` follows the device.
 const colorScheme = colorSchemeFrom(Astro.cookies)
