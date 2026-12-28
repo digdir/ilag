@@ -1,0 +1,95 @@
+---
+import { loginProviders, providerLoginURL, type LoginProvider } from '@ilag/shared'
+
+import LoginCard from '../../components/logg-inn/LoginCard.astro'
+import PasswordLoginForm from '../../components/logg-inn/PasswordLoginForm.astro'
+import Layout from '../../layouts/Layout.astro'
+import {
+  flagCookie,
+  LOGGED_OUT_COOKIE,
+  LOGIN_HELP_EMAIL,
+  loginRedirect,
+  PASSWORD_LOGIN_FAILED,
+  passwordLogin,
+  SILENT_ATTEMPT_COOKIE,
+  SILENT_ATTEMPT_MAX_AGE,
+} from '../../lib/login'
+
+const redirect = loginRedirect(Astro.url)
+
+let providers: LoginProvider[] = []
+try {
+  providers = await loginProviders()
+} catch {
+  // The CMS can't say which providers there are. Without them, the page
+  // offers email and password, as when none is configured.
+}
+
+let error = Astro.url.searchParams.has('feil')
+  ? `Innloggingen mislyktes. Prøv igjen, eller kontakt ${LOGIN_HELP_EMAIL} hvis det fortsatt ikke går.`
+  : null
+
+// Email and password is only offered here when no provider is configured, as
+// in local development and the end-to-end tests. Otherwise the break-glass
+// account logs in on /logg-inn/reserve (ADR-0017).
+const passwordOnly = providers.length === 0
+if (Astro.request.method === 'POST' && passwordOnly) {
+  const response = await passwordLogin(Astro.request, redirect)
+  if (response) return response
+  Astro.response.status = 401
+  error = PASSWORD_LOGIN_FAILED
+}
+
+// Someone already signed in with Entra ID gets straight in, without a button
+// to press (NF-02). Not after a failed login, after logging out, or when a
+// silent login was just tried, which then didn't end in a session (ADR-0012).
+const silent = providers.find((provider) => provider.silent)
+if (
+  silent &&
+  Astro.request.method === 'GET' &&
+  !error &&
+  !Astro.cookies.has(LOGGED_OUT_COOKIE) &&
+  !Astro.cookies.has(SILENT_ATTEMPT_COOKIE)
+) {
+  const location = providerLoginURL(silent.id, new URL(redirect, Astro.url).href, { silent: true })
+  const attempt = flagCookie(SILENT_ATTEMPT_COOKIE, Astro.url, { path: '/logg-inn', maxAge: SILENT_ATTEMPT_MAX_AGE })
+  return new Response(null, { status: 302, headers: { Location: location, 'Set-Cookie': attempt } })
+}
+---
+
+<Layout title="Logg inn — ilag">
+  <LoginCard heading="Logg inn i ilag" error={error}>
+    {
+      passwordOnly ? (
+        <PasswordLoginForm />
+      ) : (
+        <>
+          <p class="ds-paragraph">
+            Bruk Digdir-brukeren din, den samme som du logger inn på PC-en, Teams og Outlook med.
+          </p>
+          <div class="providers">
+            {providers.map(({ id, label }) => (
+              <a class="ds-button" href={providerLoginURL(id, new URL(redirect, Astro.url).href)}>
+                Logg inn med {label}
+              </a>
+            ))}
+          </div>
+          <p class="ds-paragraph" data-size="sm">
+            Får du ikke logget inn? Kontakt{' '}
+            <a class="ds-link" href={`mailto:${LOGIN_HELP_EMAIL}`}>
+              {LOGIN_HELP_EMAIL}
+            </a>
+            .
+          </p>
+        </>
+      )
+    }
+  </LoginCard>
+</Layout>
+
+<style>
+  .providers {
+    display: grid;
+    gap: var(--ds-size-3);
+  }
+</style>

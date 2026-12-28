@@ -92,7 +92,7 @@ Why it is designed this way is in
 
 1. An employee opens the frontend. Its middleware finds no session and sends
    them to `/logg-inn`.
-2. «Logg inn med Entra ID» goes to the CMS's login endpoint, which sends the
+2. «Logg inn med Digdir-bruker» goes to the CMS's login endpoint, which sends the
    browser to Entra ID (authorization code flow with PKCE).
 3. Entra ID sends the browser back to the CMS with a code. The CMS exchanges it
    for an ID token, checks the token against Entra ID's signing keys and

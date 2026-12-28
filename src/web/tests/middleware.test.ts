@@ -122,13 +122,14 @@ describe('middleware', () => {
     expect(response.status).toBe(503)
   })
 
-  it('leaves the login page open', async () => {
+  it('leaves the login pages open, including the break-glass one (ADR-0017)', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
 
-    const { next } = await run('/logg-inn')
-
-    expect(next).toHaveBeenCalledOnce()
+    for (const path of ['/logg-inn', '/logg-inn/reserve']) {
+      const { next } = await run(path)
+      expect(next, path).toHaveBeenCalledOnce()
+    }
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

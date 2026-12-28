@@ -1,3 +1,7 @@
+import { login } from '@ilag/shared'
+
+import { sameSiteURL } from './paths'
+
 // Silent login: someone already signed in with Entra ID is logged in to ilag
 // without pressing a button. The login page sends them to the provider with
 // `prompt=none` and comes back to the page they asked for. These cookies stop
@@ -33,3 +37,34 @@ export const flagCookie = (name: string, url: URL, { path, maxAge }: { path: str
     'SameSite=Lax',
     ...(url.protocol === 'https:' ? ['Secure'] : []),
   ].join('; ')
+
+// Logging in with email and password, which only the break-glass account may
+// do (NF-12, ADR-0002). Its form is on /logg-inn/reserve, and on /logg-inn
+// only when no provider is configured (ADR-0017).
+
+/** Who people who can't log in should contact. */
+export const LOGIN_HELP_EMAIL = 'drift@digdir.no'
+
+/**
+ * Where to go after logging in: the page in `redirect`, but only on this
+ * site, so a crafted link can't send people elsewhere.
+ */
+export const loginRedirect = (url: URL): string => {
+  const target = sameSiteURL(url.searchParams.get('redirect'), url)
+  return target ? target.pathname + target.search + target.hash : '/'
+}
+
+export const PASSWORD_LOGIN_FAILED = 'Feil e-post eller passord. Etter fem forsøk blir kontoen låst i ti minutter.'
+
+/**
+ * Logs in with the email and password posted by the form. Returns a redirect
+ * to `redirect` that passes the session on, or null if Payload refused.
+ */
+export const passwordLogin = async (request: Request, redirect: string): Promise<Response | null> => {
+  const form = await request.formData()
+  const cookies = await login(String(form.get('email') ?? ''), String(form.get('password') ?? ''))
+  if (!cookies) return null
+  const headers = new Headers({ Location: redirect })
+  for (const cookie of cookies) headers.append('Set-Cookie', cookie)
+  return new Response(null, { status: 303, headers })
+}

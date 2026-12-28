@@ -123,10 +123,16 @@ logged-in user may see is decided by the collections' access functions.
 
 - **Entra ID** (NF-02) is the main way in. The CMS runs the OpenID Connect flow
   (`src/cms/src/auth/`) and creates the user on their first login. Someone whose
-  email matches an existing user gets linked to that user.
+  email matches an existing user gets linked to that user. Its button reads
+  «Logg inn med Digdir-bruker», the name people know the account by.
 - **Email and password** (NF-12) is Payload's own login, the fallback for when
-  Entra ID doesn't work. Users created by Entra ID have a random password, so
-  this only works for users an administrator has given a password.
+  Entra ID doesn't work, meant for the break-glass account (ADR-0002). Users
+  created by Entra ID have a random password, so this only works for users an
+  administrator has given a password. Its form is on `/logg-inn/reserve`,
+  which nothing links to; `/logg-inn` only shows it when no provider is
+  configured, as in local development. People who can't log in are told to
+  contact drift@digdir.no. The reasons are in
+  [ADR-0017](docs/adr/0017-break-glass-login-on-its-own-page.md).
 
 Someone already signed in to Microsoft doesn't see `/logg-inn`: it sends them
 to Entra ID with `prompt=none`, and they come back logged in. Anyone else lands

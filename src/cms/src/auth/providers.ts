@@ -40,7 +40,8 @@ export type OidcProvider = {
 
 export const entra: OidcProvider = {
   id: 'entra',
-  label: 'Entra ID',
+  // What people at Digdir call the account, on the login buttons (ADR-0017).
+  label: 'Digdir-bruker',
   scope: 'openid profile email',
   // People at Digdir are nearly always signed in to Microsoft already.
   silent: true,
