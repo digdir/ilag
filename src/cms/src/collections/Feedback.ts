@@ -248,7 +248,7 @@ export const Feedback: CollectionConfig = {
         },
         {
           name: 'url',
-          label: 'Lenke',
+          label: 'Lenke til verktøyet',
           type: 'text',
           maxLength: 2000,
           validate: validHttpUrl,

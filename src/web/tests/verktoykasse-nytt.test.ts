@@ -60,10 +60,10 @@ describe('report a new tool (TB-08)', () => {
     const { getByLabelText, getByRole } = parse(container.querySelector('dialog#nytt-verktoy')!.innerHTML)
 
     expect(getByLabelText('Navn på verktøyet (må fylles ut)').hasAttribute('required')).toBe(true)
-    for (const label of ['Kort beskrivelse', 'Foreslått ansvarlig', 'Lenke']) {
+    for (const label of ['Kort beskrivelse', 'Foreslått ansvarlig', 'Lenke til verktøyet']) {
       expect(getByLabelText(label).hasAttribute('required')).toBe(false)
     }
-    expect(getByLabelText('Lenke').getAttribute('type')).toBe('url')
+    expect(getByLabelText('Lenke til verktøyet').getAttribute('type')).toBe('url')
     expect(getByRole('radio', { name: 'Vet ikke' }).hasAttribute('checked')).toBe(true)
     for (const type of ['Mal', 'Metode', 'Veileder', 'Verktøy']) {
       expect(getByRole('radio', { name: type }).hasAttribute('checked')).toBe(false)
