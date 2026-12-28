@@ -112,7 +112,7 @@ export const createFromRequest = async (req: PayloadRequest, id: number | string
         toolType: tool.toolType!,
         description: tool.description!,
         responsible: idOf(tool.responsible),
-        resources: tool.url ? [{ label: tool.name!, url: tool.url }] : [],
+        resources: tool.url ? [{ label: tool.linkLabel || tool.name!, url: tool.url }] : [],
       },
       ...as,
     })

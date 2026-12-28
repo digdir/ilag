@@ -247,11 +247,21 @@ export const Feedback: CollectionConfig = {
           relationTo: 'personer',
         },
         {
+          name: 'linkLabel',
+          label: 'Tekst på lenken',
+          type: 'text',
+          maxLength: 200,
+          admin: { description: 'Lenken får verktøyets navn hvis teksten er tom.' },
+        },
+        {
           name: 'url',
-          label: 'Lenke til verktøyet',
+          label: 'Lenke',
           type: 'text',
           maxLength: 2000,
-          validate: validHttpUrl,
+          validate: (value: string | null | undefined, options: Parameters<typeof validHttpUrl>[1]) =>
+            !value && (options.siblingData as { linkLabel?: string | null }).linkLabel
+              ? 'Legg inn lenken som teksten hører til.'
+              : validHttpUrl(value, options),
         },
       ],
     },

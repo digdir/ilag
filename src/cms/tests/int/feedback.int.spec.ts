@@ -339,6 +339,7 @@ describe('Feedback', () => {
       toolType: 'verktoy' as const,
       description: 'Digital tavle',
       responsible: teamLeadPerson.id,
+      linkLabel: 'Kom i gang',
       url: 'https://miro.com',
     }
     const created = await report(reporter, {
@@ -382,8 +383,14 @@ describe('Feedback', () => {
     for (const { id } of created) expect(visible).not.toContain(id)
   })
 
-  it('TB-08: refuses a new tool without a name, or with a link that is not http(s)', async () => {
-    for (const incomplete of [undefined, { name: '' }, { name: `${prefix} Miro`, url: 'javascript:alert(1)' }]) {
+  it('TB-08: refuses a new tool without a name, with a link that is not http(s), or with a link text and no link', async () => {
+    const name = `${prefix} Miro`
+    for (const incomplete of [
+      undefined,
+      { name: '' },
+      { name, url: 'javascript:alert(1)' },
+      { name, linkLabel: 'Kom i gang' },
+    ]) {
       await expect(report(reporter, { category: 'nytt-verktoy', newTool: incomplete })).rejects.toThrow()
     }
   })
@@ -538,6 +545,22 @@ describe('Feedback', () => {
       resources: [expect.objectContaining({ label: `${prefix} Figma`, url: 'https://figma.com' })],
     })
     expect((await payload.findByID({ collection: 'tilbakemeldinger', id: created.id })).status).toBe('rettet')
+  })
+
+  it('TB-08: gives the link the text from the report', async () => {
+    const created = await report(reporter, {
+      category: 'nytt-verktoy',
+      newTool: {
+        name: `${prefix} Miro`,
+        toolType: 'verktoy',
+        description: 'Tavle',
+        linkLabel: 'Kom i gang',
+        url: 'https://miro.com',
+      },
+    })
+    const { body } = await createFrom(editor, created.id)
+    const tool = await payload.findByID({ collection: 'verktoy', id: body.id, depth: 0 })
+    expect(tool.resources).toMatchObject([{ label: 'Kom i gang', url: 'https://miro.com' }])
   })
 
   it('TB-08: creates no tool without a type and a description', async () => {

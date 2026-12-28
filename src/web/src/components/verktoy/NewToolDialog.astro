@@ -49,15 +49,38 @@ const id = 'nytt-verktoy'
       label="Foreslått ansvarlig"
       placeholder="Navn på den som kan ha ansvar for verktøyet"
     />
-    <TextField
-      id={`${id}-lenke`}
-      name="url"
-      type="url"
-      label="Lenke til verktøyet"
-      description="Vises under «Ressurser og maler» på verktøyets side. Flere lenker kan legges til der senere."
-      placeholder="https://"
-      maxlength={2000}
-      validation="Skriv en lenke som starter med https://"
-    />
+    <fieldset class="ds-fieldset" data-link-fields>
+      <legend class="ds-label">Ressurser og maler</legend>
+      <p class="ds-paragraph">
+        Legg gjerne ved en lenke til verktøyet, en mal eller en veiledning. Flere lenker kan legges til senere.
+      </p>
+      <TextField
+        id={`${id}-lenketekst`}
+        name="linkLabel"
+        label="Tekst"
+        placeholder="For eksempel Kom i gang med Miro"
+        maxlength={200}
+      />
+      <TextField
+        id={`${id}-lenke`}
+        name="url"
+        type="url"
+        label="Lenke"
+        placeholder="https://"
+        maxlength={2000}
+        validation="Skriv en lenke som starter med https://"
+      />
+    </fieldset>
   </ReportForm>
 </ReportDialog>
+
+<script>
+  // A text needs a link to go with it.
+  for (const fields of document.querySelectorAll('[data-link-fields]')) {
+    const text = fields.querySelector<HTMLInputElement>('input[name=linkLabel]')!
+    const url = fields.querySelector<HTMLInputElement>('input[name=url]')!
+    text.addEventListener('input', () => {
+      url.required = text.value.trim() !== ''
+    })
+  }
+</script>
