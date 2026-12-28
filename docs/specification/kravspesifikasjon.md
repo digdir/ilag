@@ -484,7 +484,7 @@ Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikr
 
 | ID    | Beskrivelse                                                                                                                                                                       | Prioritet |
 |-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
-| TB-01 | Systemet skal la brukeren melde inn feil og mangler fra hver side, med kategori (faktafeil, utdatert, uklart, mangler, annet).                                                    | Bør       |
+| TB-01 | Systemet skal la brukeren melde inn feil og mangler fra hver side. Brukeren skriver selv hva tilbakemeldingen gjelder, og velger ingen kategori. Tilbakemeldingen får automatisk kategorien generelt.                                                    | Bør       |
 | TB-02 | Systemet skal gi tilbakemeldingen til den som eier innholdet: teameier og teamleder for teamets innhold, enhetsleder for enhetens innhold og administratorene for felles innhold. En melding om et nytt verktøy går også til redaktørene (jf. TB-08). Bare eieren, administratorene og innmelderen kan lese tilbakemeldingen. | Bør |
 | TB-03 | Systemet skal la eieren av innholdet og administratorene sette status på tilbakemeldingen (ny, under arbeid, rettet, avvist). | Kan |
 | TB-04 | *Fjernet.* Tilbakemeldingene vises ikke i en oversikt for alle ansatte; se TB-02. | – |
@@ -532,7 +532,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Innholdstype** – definert type innhold f eks strategi
 
-- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Gjelder et team, en enhet eller felles innhold, og det avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05). En melding om et nytt team har i tillegg teamets navn, teameier og eventuelt teamleder, teammedlemmer, teamtype og beskrivelse (jf. TB-07). En melding om et nytt verktøy har i tillegg verktøyets navn og eventuelt verktøytype, beskrivelse, foreslått ansvarlig og lenke (jf. TB-08).
+- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Kategorien settes automatisk: generelt, medlemskap, nytt team eller nytt verktøy. En generell tilbakemelding har også hva den gjelder, skrevet av innmelderen. Gjelder et team, en enhet eller felles innhold, og det avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05). En melding om et nytt team har i tillegg teamets navn, teameier og eventuelt teamleder, teammedlemmer, teamtype og beskrivelse (jf. TB-07). En melding om et nytt verktøy har i tillegg verktøyets navn og eventuelt verktøytype, beskrivelse, foreslått ansvarlig og lenke (jf. TB-08).
 
 ### 4.2 Logisk datamodell
 Den logiske datamodell viser entitetene og relasjonene imellom dem, samt hva relasjonen er.
