@@ -203,7 +203,7 @@ describe('Login with Entra ID', () => {
     it('tells the login page to try Entra ID without asking', async () => {
       const res = await providersEndpoint([entra]).handler(request(`${payload.config.serverURL}/api/brukere/oauth/providers`))
 
-      expect(await res.json()).toEqual({ providers: [{ id: 'entra', label: 'Entra ID', silent: true }] })
+      expect(await res.json()).toEqual({ providers: [{ id: 'entra', label: 'Digdir-bruker', silent: true }] })
     })
 
     it('asks Entra ID not to show anything, and only when asked to', async () => {

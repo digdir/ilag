@@ -1,0 +1,37 @@
+---
+interface Props {
+  heading: string
+  /** What went wrong, shown as an error alert above the rest. */
+  error?: string | null
+}
+
+const { heading, error } = Astro.props
+---
+
+<!-- The login pages' content: a narrow card in the middle of the page. -->
+<div class="ds-card login-card">
+  <h1 class="ds-heading" data-size="lg">{heading}</h1>
+  {
+    error && (
+      <div class="ds-alert" data-color="danger" role="alert">
+        <p class="ds-paragraph">{error}</p>
+      </div>
+    )
+  }
+  <slot />
+</div>
+
+<style>
+  .login-card {
+    display: grid;
+    gap: var(--ds-size-6);
+    max-width: 28rem;
+    margin-inline: auto;
+    margin-block: var(--ds-size-12);
+    padding: var(--ds-size-8);
+  }
+
+  .login-card :global(> *) {
+    margin: 0;
+  }
+</style>

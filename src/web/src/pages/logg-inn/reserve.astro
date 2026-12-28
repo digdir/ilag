@@ -1,0 +1,32 @@
+---
+import LoginCard from '../../components/logg-inn/LoginCard.astro'
+import PasswordLoginForm from '../../components/logg-inn/PasswordLoginForm.astro'
+import Layout from '../../layouts/Layout.astro'
+import { loginRedirect, PASSWORD_LOGIN_FAILED, passwordLogin } from '../../lib/login'
+
+// The break-glass login: email and password for the account the
+// administrators share, for when Entra ID doesn't work (NF-12, ADR-0002).
+// Nothing links here; the administrators know the address (ADR-0017). It
+// never tries a silent login, so it works while Entra ID is down.
+const redirect = loginRedirect(Astro.url)
+
+let error: string | null = null
+if (Astro.request.method === 'POST') {
+  const response = await passwordLogin(Astro.request, redirect)
+  if (response) return response
+  Astro.response.status = 401
+  error = PASSWORD_LOGIN_FAILED
+}
+
+const back = `/logg-inn${redirect === '/' ? '' : `?redirect=${encodeURIComponent(redirect)}`}`
+---
+
+<Layout title="Reserveinnlogging — ilag" hideBreadcrumbs>
+  <LoginCard heading="Reserveinnlogging for administratorer" error={error}>
+    <p class="ds-paragraph">Bare for administratorer, når innlogging med Digdir-bruker ikke virker.</p>
+    <PasswordLoginForm />
+    <p class="ds-paragraph" data-size="sm">
+      <a class="ds-link" href={back}>Tilbake til innlogging med Digdir-bruker</a>
+    </p>
+  </LoginCard>
+</Layout>

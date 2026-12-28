@@ -30,10 +30,8 @@ test.describe('Full stack', () => {
   })
 
   test('logs in with email and password and out again (NF-12)', async ({ page }) => {
-    await page.goto('http://localhost:4321/')
-
-    // Folded away when a provider such as Entra ID is configured.
-    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    // The break-glass page, which has the form whether or not Entra ID is configured (ADR-0017).
+    await page.goto('http://localhost:4321/logg-inn/reserve')
     await page.getByLabel('E-post').fill(testUser.email)
     await page.getByLabel('Passord').fill(testUser.password)
     await page.getByRole('button', { name: 'Logg inn' }).click()
@@ -55,8 +53,7 @@ test.describe('Full stack', () => {
   })
 
   test('goes to a page from the keyboard with the palette (FS-09)', async ({ page }) => {
-    await page.goto('http://localhost:4321/')
-    await page.locator('details').evaluate((details: HTMLDetailsElement) => (details.open = true))
+    await page.goto('http://localhost:4321/logg-inn/reserve')
     await page.getByLabel('E-post').fill(testUser.email)
     await page.getByLabel('Passord').fill(testUser.password)
     await page.getByRole('button', { name: 'Logg inn' }).click()

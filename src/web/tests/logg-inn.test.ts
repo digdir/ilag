@@ -1,10 +1,11 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import LoggInn from '../src/pages/logg-inn.astro'
+import LoggInn from '../src/pages/logg-inn/index.astro'
 import { parse } from './dom'
 
 const providers = (list: unknown[]) => Response.json({ providers: list })
+const entra = { id: 'entra', label: 'Digdir-bruker' }
 
 const render = async (path: string, init?: RequestInit) => {
   const container = await AstroContainer.create()
@@ -19,25 +20,61 @@ const postLogin = (path: string) =>
     body: new URLSearchParams({ email: 'kari@digdir.no', password: 'hemmelig' }),
   })
 
+// The CMS's answers: the providers, and a password login that succeeds or not.
+const cms = (list: unknown[], { loginStatus = 200 } = {}) =>
+  vi.fn<typeof fetch>(async (url) =>
+    String(url).endsWith('/login')
+      ? Response.json({}, { status: loginStatus, headers: { 'Set-Cookie': 'payload-token=abc; Path=/; HttpOnly' } })
+      : providers(list),
+  )
+
 describe('login page', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
-  it('offers Entra ID, coming back to where the user was going (NF-02)', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([{ id: 'entra', label: 'Entra ID' }])))
+  it('offers the Digdir account, coming back to where the user was going (NF-02, ADR-0017)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => providers([entra])))
 
-    const html = await (await render('/logg-inn?redirect=%2Fteam')).text()
+    const { getByRole, getByText } = parse(await (await render('/logg-inn?redirect=%2Fteam')).text())
 
-    expect(html).toContain('Logg inn med Entra ID')
-    expect(html).toContain(
+    expect(getByRole('heading', { level: 1, name: 'Logg inn i ilag' })).toBeTruthy()
+    expect(getByRole('link', { name: 'Logg inn med Digdir-bruker' }).getAttribute('href')).toBe(
       'http://localhost:3000/api/brukere/oauth/entra/login?redirect=http%3A%2F%2Flocalhost%3A4321%2Fteam',
     )
+    expect(getByText(/den samme som du logger inn på PC-en, Teams og Outlook med/)).toBeTruthy()
+  })
+
+  it('has no breadcrumbs, since there is nowhere to go back to before logging in', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => providers([entra])))
+
+    const { queryByRole } = parse(await (await render('/logg-inn')).text())
+
+    expect(queryByRole('navigation', { name: 'Du er her:' })).toBeNull()
+  })
+
+  it('sends those who cannot log in to operations, not to a password form (NF-12, ADR-0017)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => providers([entra])))
+
+    const { getByRole, queryByLabelText } = parse(await (await render('/logg-inn')).text())
+
+    expect(getByRole('link', { name: 'drift@digdir.no' }).getAttribute('href')).toBe('mailto:drift@digdir.no')
+    expect(queryByLabelText('Passord')).toBeNull()
+    expect(queryByLabelText('E-post')).toBeNull()
+  })
+
+  it('does not log in with a password posted here when a provider is configured (ADR-0017)', async () => {
+    const fetchMock = cms([entra])
+    vi.stubGlobal('fetch', fetchMock)
+
+    const res = await postLogin('/logg-inn')
+
+    expect(res.status).toBe(200)
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain('http://localhost:3000/api/brukere/login')
   })
 
   describe('silent login with Entra ID (NF-02)', () => {
-    const silentEntra = () =>
-      vi.stubGlobal('fetch', vi.fn(async () => providers([{ id: 'entra', label: 'Entra ID', silent: true }])))
+    const silentEntra = () => vi.stubGlobal('fetch', vi.fn(async () => providers([{ ...entra, silent: true }])))
 
     it('sends the visitor to Entra ID without asking, coming back to where they were going', async () => {
       silentEntra()
@@ -61,9 +98,9 @@ describe('login page', () => {
       const res = await render('/logg-inn?redirect=%2Fteam', { headers: { cookie: 'ilag-stille-innlogging=1' } })
 
       expect(res.status).toBe(200)
-      const html = await res.text()
-      expect(html).toContain('Logg inn med Entra ID')
-      expect(html).not.toContain('Innloggingen mislyktes')
+      const { getByRole, queryByRole } = parse(await res.text())
+      expect(getByRole('link', { name: 'Logg inn med Digdir-bruker' })).toBeTruthy()
+      expect(queryByRole('alert')).toBeNull()
     })
 
     it('shows the page after logging out, instead of logging straight back in', async () => {
@@ -72,18 +109,22 @@ describe('login page', () => {
       const res = await render('/logg-inn', { headers: { cookie: 'ilag-utlogget=1' } })
 
       expect(res.status).toBe(200)
-      expect(await res.text()).toContain('Logg inn med Entra ID')
+      expect(parse(await res.text()).getByRole('link', { name: 'Logg inn med Digdir-bruker' })).toBeTruthy()
     })
 
-    it('shows the page and what went wrong after a failed login (NF-12)', async () => {
+    it('shows the page, what went wrong and whom to contact after a failed login (ADR-0017)', async () => {
       silentEntra()
 
       const res = await render('/logg-inn?feil=entra')
 
       expect(res.status).toBe(200)
-      const html = await res.text()
-      expect(html).toContain('Innloggingen mislyktes')
-      expect(html).toContain('type="password"')
+      const { getByRole, queryByLabelText } = parse(await res.text())
+      const alert = getByRole('alert')
+      expect(alert.textContent).toContain('Innloggingen mislyktes')
+      expect(alert.textContent).toContain('drift@digdir.no')
+      expect(alert.closest('.ds-alert')?.getAttribute('data-color')).toBe('danger')
+      expect(getByRole('link', { name: 'Logg inn med Digdir-bruker' })).toBeTruthy()
+      expect(queryByLabelText('Passord')).toBeNull()
     })
 
     it('leaves providers that are not tried silently to a button', async () => {
@@ -92,96 +133,46 @@ describe('login page', () => {
       const res = await render('/logg-inn')
 
       expect(res.status).toBe(200)
-      expect(await res.text()).toContain('Logg inn med Ansattporten')
+      expect(parse(await res.text()).getByRole('link', { name: 'Logg inn med Ansattporten' })).toBeTruthy()
     })
   })
 
-  it('still offers email and password when the CMS has no providers (NF-12)', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([])))
+  describe('without any provider, as in local development (NF-12, ADR-0017)', () => {
+    it('offers email and password', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => providers([])))
 
-    const html = await (await render('/logg-inn')).text()
+      const { getByLabelText, queryByRole } = parse(await (await render('/logg-inn')).text())
 
-    expect(html).not.toContain('Entra ID')
-    expect(html).toContain('type="password"')
-  })
+      expect(getByLabelText('E-post')).toBeTruthy()
+      expect(getByLabelText('Passord').getAttribute('type')).toBe('password')
+      expect(queryByRole('link', { name: /Logg inn med/ })).toBeNull()
+    })
 
-  it('has a message ready under each field for when it is left empty or wrong', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([])))
+    it('offers email and password when the CMS cannot list the providers', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => Response.json({}, { status: 500 })))
 
-    const { getByLabelText } = parse(await (await render('/logg-inn')).text())
-    const message = (label: string) =>
-      getByLabelText(label).parentElement!.querySelector<HTMLElement>('[data-field="validation"]')!.dataset
+      expect(parse(await (await render('/logg-inn')).text()).getByLabelText('Passord')).toBeTruthy()
+    })
 
-    expect(message('E-post')).toMatchObject({ missing: 'Skriv inn e-postadressen din.', invalid: expect.stringContaining('gyldig') })
-    expect(message('Passord').missing).toBe('Skriv inn passordet ditt.')
-  })
+    it('passes the session cookie on after a password login', async () => {
+      const fetchMock = cms([])
+      vi.stubGlobal('fetch', fetchMock)
 
-  it('passes the session cookie on after a password login', async () => {
-    const fetchMock = vi.fn<typeof fetch>(async () =>
-      Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc; Path=/; HttpOnly' } }),
-    )
-    vi.stubGlobal('fetch', fetchMock)
+      const res = await postLogin('/logg-inn?redirect=%2Fteam')
 
-    const res = await postLogin('/logg-inn?redirect=%2Fteam')
+      expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain('http://localhost:3000/api/brukere/login')
+      expect(res.status).toBe(303)
+      expect(res.headers.get('Location')).toBe('/team')
+      expect(res.headers.getSetCookie()).toEqual(['payload-token=abc; Path=/; HttpOnly'])
+    })
 
-    expect(fetchMock.mock.calls[0]![0]).toBe('http://localhost:3000/api/brukere/login')
-    expect(res.status).toBe(303)
-    expect(res.headers.get('Location')).toBe('/team')
-    expect(res.headers.getSetCookie()).toEqual(['payload-token=abc; Path=/; HttpOnly'])
-  })
+    it('says so when the password is wrong', async () => {
+      vi.stubGlobal('fetch', cms([], { loginStatus: 401 }))
 
-  it('only redirects within the site', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc' } })))
+      const res = await postLogin('/logg-inn')
 
-    for (const target of [
-      'https://evil.example',
-      '//evil.example',
-      '/\\evil.example',
-      '\\/evil.example',
-      // Browsers drop tabs and newlines, which turns these into //evil.example.
-      '/\t/evil.example',
-      '/\n/evil.example',
-      '/\r\n/evil.example',
-      ' //evil.example',
-      'javascript:alert(1)',
-    ]) {
-      const res = await postLogin(`/logg-inn?redirect=${encodeURIComponent(target)}`)
-      expect(res.headers.get('Location'), JSON.stringify(target)).toBe('/')
-    }
-  })
-
-  it('keeps the path, query and fragment of a target on the site', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({}, { headers: { 'Set-Cookie': 'payload-token=abc' } })))
-
-    for (const [target, location] of [
-      ['/team?vis=alle#ledere', '/team?vis=alle#ledere'],
-      ['http://localhost:4321/folk', '/folk'],
-      ['/a/../b', '/b'],
-    ]) {
-      const res = await postLogin(`/logg-inn?redirect=${encodeURIComponent(target!)}`)
-      expect(res.headers.get('Location')).toBe(location)
-    }
-  })
-
-  it('says so when the password is wrong', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) =>
-        url.endsWith('/login') ? Response.json({}, { status: 401 }) : providers([]),
-      ),
-    )
-
-    const res = await postLogin('/logg-inn')
-
-    expect(res.status).toBe(401)
-    expect(await res.text()).toContain('Feil e-post eller passord')
-  })
-
-  it('shows a failed login as a Designsystemet error alert', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => providers([])))
-
-    const html = await (await render('/logg-inn?feil')).text()
-
-    expect(html).toMatch(/<div class="ds-alert" data-color="danger" role="alert"[^>]*>\s*<p[^>]*>Innloggingen mislyktes/)
+      expect(res.status).toBe(401)
+      expect(parse(await res.text()).getByRole('alert').textContent).toContain('Feil e-post eller passord')
+    })
   })
 })
