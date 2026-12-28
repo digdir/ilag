@@ -32,7 +32,7 @@ describe('finding concepts in text', () => {
   it('BG-06: matches whole words only, with æ, ø and å counting as letters', () => {
     const matcher = conceptMatcher([
       okr,
-      { id: 9, name: 'Mål', definition: 'Det vi vil oppnå.', variants: [], autoLink: true },
+      { id: 9, name: 'Mål', definition: 'Det vi vil oppnå.', sources: [], variants: [], autoLink: true },
     ])
 
     expect(marked(markConcepts('OKR-arbeid, OKRene, måling og målå.', matcher))).toEqual([])
@@ -53,7 +53,7 @@ describe('finding concepts in text', () => {
   })
 
   it('BG-06: explains every concept that shares a form, in one mark', () => {
-    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver enheten.', variants: ['mandatet'], autoLink: true }
+    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver enheten.', sources: [], variants: ['mandatet'], autoLink: true }
     const matcher = conceptMatcher([{ ...teammandat, variants: ['mandatet'] }, enhetsmandat])
 
     expect(marked(markConcepts('Mandatet er godkjent. Mandatet gjelder.', matcher))).toEqual([
@@ -62,7 +62,7 @@ describe('finding concepts in text', () => {
   })
 
   it('BG-06: marks a shared form while one of its concepts is still unexplained', () => {
-    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver enheten.', variants: ['mandatet'], autoLink: true }
+    const enhetsmandat = { id: 6, name: 'Enhetsmandat', definition: 'Beskriver enheten.', sources: [], variants: ['mandatet'], autoLink: true }
     const matcher = conceptMatcher([{ ...teammandat, variants: ['mandatet'] }, enhetsmandat])
 
     expect(marked(markConcepts('Teammandat først, så mandatet.', matcher))).toEqual([
@@ -73,7 +73,7 @@ describe('finding concepts in text', () => {
 
   it('BG-06: treats characters in a concept’s name as text, not as a pattern', () => {
     const matcher = conceptMatcher([
-      { id: 5, name: 'C++ (språk)', definition: 'Et programmeringsspråk.', variants: [], autoLink: true },
+      { id: 5, name: 'C++ (språk)', definition: 'Et programmeringsspråk.', sources: [], variants: [], autoLink: true },
     ])
 
     expect(marked(markConcepts('Skrevet i C++ (språk) og C.', matcher))).toEqual(['C++ (språk)→C++ (språk)'])
@@ -99,6 +99,7 @@ describe('finding concepts in text', () => {
       id: 100 + i,
       name: `begrep${i}`,
       definition: '',
+      sources: [],
       variants: [`begrep${i}et`, `begrep${i}ene`],
       autoLink: true,
     }))

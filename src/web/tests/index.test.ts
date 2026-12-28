@@ -172,7 +172,7 @@ describe('front page', () => {
   })
 
   it('FS-04: shows the concept of the day with its source, before the newest tools', async () => {
-    const fetchMock = cms(frontPage, tools, [], { terms: [{ ...okr, sourceUrl: 'https://www.data.norge.no/okr' }] })
+    const fetchMock = cms(frontPage, tools, [], { terms: [{ ...okr, sources: ['ilag'] }] })
     vi.stubGlobal('fetch', fetchMock)
 
     const { getByRole } = parse(await render())
@@ -183,7 +183,7 @@ describe('front page', () => {
     const card = within(region)
     expect(card.getByRole('heading', { level: 3, name: 'OKR' })).toBeTruthy()
     expect(card.getByText(okr.definition)).toBeTruthy()
-    expect(card.getByRole('link', { name: 'data.norge.no' }).getAttribute('href')).toBe('https://www.data.norge.no/okr')
+    expect(card.getByText('Definert i ilag')).toBeTruthy()
     expect(card.getByRole('link', { name: 'Alle begreper' }).getAttribute('href')).toBe('/verktoy/begreper')
     const next = getByRole('region', { name: 'Nytt i verktøykassen' })
     expect(region.compareDocumentPosition(next) & region.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

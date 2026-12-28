@@ -1,9 +1,9 @@
 ---
-import { linkHost } from '../../lib/teamLinks'
+import { sourceLabel } from '../../lib/conceptSources'
 import type { ConceptSummary } from '../../types/concept'
 
 // A concept in the list (BG-01): its name beside its definition (BG-02), as
-// in the prototype, with a link to the definition's source (BG-04).
+// in the prototype, with where the definition is from (BG-04).
 // Lists don't explain concepts in the text (ADR-0009).
 
 interface Props {
@@ -18,12 +18,9 @@ const { concept } = Astro.props
   <div class="text">
     <p class="ds-paragraph">{concept.definition}</p>
     {
-      concept.sourceUrl && (
-        <p class="ds-paragraph" data-size="sm">
-          Kilde:{' '}
-          <a class="ds-link" href={concept.sourceUrl}>
-            {linkHost(concept.sourceUrl)}
-          </a>
+      concept.sources.length > 0 && (
+        <p class="ds-paragraph source" data-size="sm">
+          {sourceLabel(concept.sources)}
         </p>
       )
     }
@@ -52,6 +49,10 @@ const { concept } = Astro.props
   .ds-paragraph {
     max-width: 45rem;
     text-wrap: pretty;
+  }
+
+  .source {
+    color: var(--ds-color-neutral-text-subtle);
   }
 
   @media (max-width: 40rem) {

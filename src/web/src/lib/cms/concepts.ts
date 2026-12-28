@@ -6,7 +6,7 @@ import { conceptMatcher, type ConceptMatcher } from '../concepts'
 // The concept queries (BG-01, BG-02, BG-04, BG-06). Reads as the visitor, so
 // Payload's access control decides what comes back.
 
-const select = { name: true, definition: true, sourceUrl: true, variants: true, autoLink: true } as const
+const select = { name: true, definition: true, sources: true, variants: true, autoLink: true } as const
 
 /** All concepts by name (BG-01). */
 export async function getConcepts(cookie: string | null): Promise<ConceptSummary[]> {
@@ -39,12 +39,12 @@ async function getConceptMatcher(cookie: string | null): Promise<ConceptMatcher>
 }
 
 const summary = (
-  concept: Pick<Concept, 'id' | 'name' | 'definition' | 'sourceUrl' | 'variants' | 'autoLink'>,
+  concept: Pick<Concept, 'id' | 'name' | 'definition' | 'sources' | 'variants' | 'autoLink'>,
 ): ConceptSummary => ({
   id: concept.id,
   name: concept.name,
   definition: concept.definition,
-  sourceUrl: concept.sourceUrl,
+  sources: concept.sources ?? [],
   variants: concept.variants ?? [],
   autoLink: concept.autoLink,
 })

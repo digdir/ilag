@@ -5,11 +5,15 @@ import PageHeader from '../../../components/PageHeader.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { getPage } from '../../../lib/cms/pages'
 import { getConcepts } from '../../../lib/cms/concepts'
+import { SOURCE_FILTERS, sourceFilterValues } from '../../../lib/conceptSources'
 
 // The concept list (BG-01): each concept's name, definition (BG-02)
-// and source (BG-04), searchable by name, other forms and definition (BG-03).
+// and source (BG-04), searchable by name, other forms and definition (BG-03)
+// and filtered by source (BG-07).
 const cookie = Astro.request.headers.get('cookie')
 const [concepts, page] = await Promise.all([getConcepts(cookie), getPage('begreper', cookie)])
+
+const chips = { key: 'source', legend: 'Kilde', options: SOURCE_FILTERS }
 ---
 
 <Layout title="Begreper — ilag" page={page} wide>
@@ -25,16 +29,20 @@ const [concepts, page] = await Promise.all([getConcepts(cookie), getPage('begrep
             placeholder="For eksempel OKR eller produktteam"
             count={concepts.length}
             noun={{ one: 'begrep', other: 'begreper' }}
+            chips={chips}
           />
           <ul class="concepts" id="begreper">
             {concepts.map((concept) => (
-              <li data-search={[concept.name, ...concept.variants, concept.definition].join(' ').toLowerCase()}>
+              <li
+                data-search={[concept.name, ...concept.variants, concept.definition].join(' ').toLowerCase()}
+                data-filter-source={sourceFilterValues(concept.sources).join(' ')}
+              >
                 <ConceptRow concept={concept} />
               </li>
             ))}
           </ul>
           <p class="ds-paragraph empty" id="begreper-tom" hidden>
-            Ingen begreper passer søket. Prøv et annet ord.
+            Ingen begreper passer søket. Prøv et annet ord eller en annen kilde.
           </p>
         </>
       ) : (

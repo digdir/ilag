@@ -771,6 +771,7 @@ export const concepts = [
     name: 'Rammeverk',
     definition:
       'En overordnet struktur, et sett med regler, retningslinjer eller standarder som brukes som grunnlag for å bygge eller organisere noe annet. ilag beskriver hvordan vi i Digdir ønsker å jobbe for best mulig å levere på formålet vårt.',
+    sources: ['ilag'],
     variants: ['rammeverket'],
     autoLink: true,
   },
@@ -778,6 +779,7 @@ export const concepts = [
     name: 'Team',
     definition:
       'En gruppe Digdir-medarbeidere, og eventuelt eksterne, som arbeider sammen om leveranser.',
+    sources: ['ilag'],
     variants: ['teamet', 'teamene'],
     autoLink: false,
   },
@@ -785,6 +787,7 @@ export const concepts = [
     name: 'Enhet',
     definition:
       'En gruppe Digdir-medarbeidere i linjeorganisasjonen: divisjon, avdeling eller seksjon.',
+    sources: ['ilag'],
     variants: ['enheten', 'enheter', 'enhetene'],
     autoLink: false,
   },
@@ -792,6 +795,7 @@ export const concepts = [
     name: 'Leveranse',
     definition:
       'Alt som skapes av eller kommer ut av et team eller prosjekt. Kan være et digitalt produkt, en rapport, et arrangement, en prosess eller daglig drift.',
+    sources: ['ilag'],
     variants: ['leveransen', 'leveranser', 'leveransene'],
     autoLink: false,
   },
@@ -799,6 +803,7 @@ export const concepts = [
     name: 'Teammandat',
     definition:
       'Beskriver hvorfor teamet finnes, teamets ansvar, handlingsrom og hvordan det skal skape verdi over tid.',
+    sources: ['ilag'],
     variants: ['teammandatet', 'teammandater'],
     autoLink: true,
   },
@@ -806,6 +811,7 @@ export const concepts = [
     name: 'Teamkontrakt',
     definition:
       'Beskriver samarbeidet innad i teamet: hvordan medlemmene skal jobbe sammen for å lykkes med mandatet.',
+    sources: ['team-agile'],
     variants: ['teamkontrakten', 'teamkontrakter'],
     autoLink: true,
   },
@@ -813,6 +819,7 @@ export const concepts = [
     name: 'RAMO',
     definition:
       'Rolle, ansvar, myndighet og oppgaver. Strukturmodell som gir en tydelig beskrivelse av hva en rolle innebærer.',
+    sources: ['ilag'],
     variants: [],
     autoLink: true,
   },
@@ -820,6 +827,7 @@ export const concepts = [
     name: 'OKR',
     definition:
       'Objectives and key results. Målstyringsverktøy som hjelper team å fokusere på hva de ønsker å oppnå og hvordan suksess måles.',
+    sources: ['ilag', 'produktveilederen'],
     variants: [],
     autoLink: true,
   },
@@ -827,6 +835,7 @@ export const concepts = [
     name: 'Innsatsområde',
     definition:
       'Prioritert strategisk område opprettet av porteføljestyret, med egen områdeansvarlig som koordinerer relevante tverrgående team mot felles mål.',
+    sources: ['digdir-2-0'],
     variants: ['innsatsområdet', 'innsatsområder', 'innsatsområdene'],
     autoLink: true,
   },
@@ -834,6 +843,7 @@ export const concepts = [
     name: 'Tverrgående team',
     definition:
       'Team satt sammen av ressurser fra flere divisjoner, for eksempel et produktteam med medlemmer fra PRT og TDU.',
+    sources: ['digdir-2-0'],
     variants: ['tverrgående teamet', 'tverrgående teamene'],
     autoLink: true,
   },
@@ -841,6 +851,7 @@ export const concepts = [
     name: 'Porteføljestyret',
     definition:
       'Toppledergruppen i rollen der de beslutter strategisk retning og prioriteringer, og oppretter, følger opp og legger ned innsatsområder og programmer.',
+    sources: ['digdir-2-0'],
     variants: [],
     autoLink: true,
   },
@@ -848,6 +859,7 @@ export const concepts = [
     name: 'Tight-loose-tight',
     definition:
       'Ledelsesform der mål og rammer er tydelige, mens teamet selv velger hvordan arbeidet gjøres, og resultatet følges opp.',
+    sources: ['ilag', 'produktveilederen'],
     variants: [],
     autoLink: true,
   },
@@ -855,6 +867,7 @@ export const concepts = [
     name: 'Produkteier',
     definition:
       'En produkteier har ansvar for å sikre at produktteamet jobber med de riktige behovene og prioriteringene innenfor produktets mål, mandat og rammer. Produkteieren har vanligvis ansvar for å forvalte og prioritere produktkøen, avklare behov og forventninger med interessenter, og sørge for at teamets arbeid henger sammen med produktstrategien og virksomhetens mål.',
+    sources: ['produktveilederen'],
     variants: ['produkteieren', 'produkteiere'],
     autoLink: true,
   },
@@ -862,6 +875,7 @@ export const concepts = [
     name: 'Retrospektiv',
     definition:
       'Retrospektiv er en metode der teamet ser tilbake på arbeidet og arbeidsmetode for å lære og forbedre seg. Teamet vurderer hva som fungerte godt, hva som bør forbedres, og hvilke tiltak som kan gjøre neste arbeidsrunde bedre.',
+    sources: ['smidige-begreper', 'produktveilederen'],
     variants: ['retrospektivet', 'retrospektiver'],
     autoLink: true,
   },
@@ -869,6 +883,7 @@ export const concepts = [
     name: 'Produkttrio',
     definition:
       'Et produktteam bør normalt dekke minst tre perspektiver: fag/forvaltning, brukeropplevelse/design og teknologi/data. I offentlig tjenesteutvikling er det ofte også behov for juridisk kompetanse, og når dette perspektivet legges til omtales det noen ganger som en produktkvartett.',
+    sources: ['produktveilederen'],
     variants: ['produkttrioen'],
     autoLink: true,
   },
@@ -876,6 +891,7 @@ export const concepts = [
     name: 'Teknisk gjeld',
     definition:
       'Vedlikeholdsetterslep som oppstår over tid dersom man ikke setter av nok tid og ressurser til å forbedre og rydde opp i den tekniske løsningen fortløpende. Teknisk gjeld gjør det gradvis vanskeligere og dyrere å endre eller videreutvikle produktet.',
+    sources: ['produktveilederen'],
     variants: [],
     autoLink: true,
   },
@@ -883,6 +899,7 @@ export const concepts = [
     name: 'Smidig styring',
     definition:
       'En måte å lede og prioritere utviklingsarbeid på der en styrer etter mål og effekt, fremfor detaljerte planer og milepæler. Målet er å få bedre flyt, raskere forbedringer og mer kontroll gjennom hyppig oppfølging og brukerinnsikt.',
+    sources: ['produktveilederen'],
     variants: [],
     autoLink: true,
   },
@@ -890,8 +907,7 @@ export const concepts = [
     name: 'Produktorganisering',
     definition:
       'Tverrfaglig organisering av utvikling og forvaltning rundt et produkt, eller tjeneste, istedenfor funksjonelle avdelinger eller midlertidige strukturer som prosjekter. Produktorganisering skifter fokus fra funksjonelle siloer og midlertidige prosjekter til varige, autonome produktteam som trinnvis forbedrer helhetlige produkter basert på brukernes tilbakemeldinger.',
-    sourceUrl:
-      'https://www.digdir.no/digitalisering-og-samordning/anbefaling-produktorganisering-i-offentlig-sektor/7742',
+    sources: ['produktveilederen'],
     variants: [],
     autoLink: true,
   },
@@ -899,6 +915,7 @@ export const concepts = [
     name: 'Helsesjekk',
     definition:
       'En regelmessig evaluering av teamets trivsel, samarbeid og arbeidsforhold. Teamet vurderer ulike områder som motivasjon, kommunikasjon, kvalitet og flyt, for å avdekke utfordringer tidlig og iverksette forbedringstiltak.',
+    sources: ['produktveilederen'],
     variants: ['helsesjekken', 'helsesjekker'],
     autoLink: true,
   },
@@ -906,6 +923,7 @@ export const concepts = [
     name: 'Kanban',
     definition:
       'Kanban er en smidig metode som brukes for å visualisere arbeid, begrense pågående arbeid og skape bedre flyt. Arbeidet vises ofte på en tavle der oppgaver flyttes mellom ulike steg.',
+    sources: ['smidige-begreper'],
     variants: [],
     autoLink: false,
   },
@@ -913,6 +931,7 @@ export const concepts = [
     name: 'Sprint',
     definition:
       'En sprint er en fast tidsboks i Scrum. I løpet av sprinten prioriterer, planlegger og leverer teamet et inkrement eller en del av en større løsning. En sprint varer ofte to, tre eller fire uker.',
+    sources: ['smidige-begreper', 'produktveilederen'],
     variants: ['sprinten', 'sprinter'],
     autoLink: false,
   },

@@ -318,7 +318,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
 
   for (const concept of want('begreper') ? data.concepts : []) {
     if (!(await findId(payload, 'begreper', { name: { equals: concept.name } }))) {
-      const { id } = await payload.create({ collection: 'begreper', data: { ...concept, variants: [...concept.variants] } })
+      const { id } = await payload.create({ collection: 'begreper', data: { ...concept, sources: [...concept.sources], variants: [...concept.variants] } })
       count('begreper', id)
     }
   }
