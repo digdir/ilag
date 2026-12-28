@@ -199,7 +199,7 @@ Teamoversikt skal gi en oversikt over alle team i Digdir, deres leveranser og gr
 | TO-01 | Systemet skal vise en liste over alle registrerte team i Digdir.                                                                                                           | Må        |
 | TO-02 | Systemet skal for hvert team vise hvilken teamtype teamet tilhører.                                                                                                        | Må        |
 | TO-03 | Systemet skal for hvert team vise teamets medlemmer og deres roller.                                                                                                       | Må        |
-| TO-04 | Systemet skal vise teamets mandat, der dette er registrert.                                                                                                                | Bør       |
+| TO-04 | Systemet skal vise teamets mandat, der dette er registrert. Teamets side viser status og det første utfylte feltet, med lenke til en egen side med hele mandatet. | Bør       |
 | TO-05 | Systemet skal la brukeren søke og filtrere team etter teamtype.                                                                                                            | Bør       |
 | TO-06 | Systemet skal la brukeren filtrere team etter medlemmenes lokasjon.                                                                                                        | Kan       |
 | TO-07 | Systemet skal vise hvilke verktøy et team bruker, der dette er registrert.                                                                                                 | Kan       |
@@ -415,7 +415,7 @@ Linjeorganisasjon skal gi alle ansatte en oppdatert oversikt over Digdirs enhete
 | ID    | Beskrivelse                                                                                                                  | Prioritet |
 |-------|------------------------------------------------------------------------------------------------------------------------------|-----------|
 | LO-01 | Systemet skal vise et organisasjonskart over Digdirs linjeorganisasjon med divisjoner, avdelinger og seksjoner.              | Må        |
-| LO-02 | Systemet skal ha en side per enhet som viser mandat, leder med kontaktinformasjon, ansatte og underenheter.                  | Må        |
+| LO-02 | Systemet skal ha en side per enhet som viser mandat, leder med kontaktinformasjon, ansatte og underenheter. Mandatet vises som for team, med hele mandatet på en egen side (jf. TO-04). | Må        |
 | LO-03 | Systemet skal la enhetsleder redigere mandat og øvrig innhold for egen enhet.                                                | Må        |
 | LO-04 | Systemet skal vise status for enhetens mandat (utkast, gjeldende eller utgått), og om det er komplett (jf. TO-10). Et utkast vises for alle når det er valgt, som for team (jf. TO-19). | Bør       |
 | LO-05 | Systemet skal la brukeren navigere fra organisasjonskartet til enhetssider og videre til teamene som er knyttet til enheten. | Bør       |
