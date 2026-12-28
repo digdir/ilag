@@ -304,15 +304,16 @@ describe('unit page', () => {
     expect(mandate).toMatch(/data-color="success"[^>]*>\s*Gjeldende/)
     expect(mandate).toContain('Godkjent 20. august 2026')
     expect(mandate).toContain('<strong>gode</strong>')
+    expect(mandate).toContain('href="/organisering/linjeorganisasjon/2/mandat"')
+    expect(mandate).not.toContain('Hva skal vi oppnå?')
   })
 
-  it('LO-04: says the unit\'s mandate is incomplete, and what is missing', async () => {
+  it('LO-04: says the unit\'s mandate is incomplete', async () => {
     vi.stubGlobal('fetch', cms({ ...fel, mandate: joined(approvedMandate({ expectations: '' })) }))
 
     const mandate = mandateSection(await (await render('2')).text())
 
-    expect(mandate).toContain('Mandatet er ikke komplett. Enheten fyller ut resten selv.')
-    expect(mandate).toMatch(/<li[^>]*>Hva forventes av oss\?<\/li>/)
+    expect(mandate).toContain('Mandatet er ikke komplett.')
   })
 
   it('says so when the unit has no mandate the visitor may see', async () => {
@@ -331,20 +332,6 @@ describe('unit page', () => {
     expect(versions.searchParams.get('where[version.unit][equals]')).toBe('2')
     expect(mandate.getByText('Utkast')).toBeTruthy()
     expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
-  })
-
-  it('TO-19: compares the unit\'s approved mandate with the draft side by side', async () => {
-    vi.stubGlobal('fetch', cms({ ...fel, mandate: joined(approvedMandate()) }, people, children, [draftVersion()]))
-
-    const mandate = within(
-      parse(await (await render('2', '?mandat=sammenlign')).text()).getByRole('region', { name: 'Mandat' }),
-    )
-
-    expect(mandate.getByText('Det er fortsatt vanskelig å lage skjema, og nå også å endre dem.')).toBeTruthy()
-    expect(mandate.getAllByText('Uendret')).toHaveLength(3)
-    expect(mandate.getByRole('link', { name: 'Lukk sammenligningen' }).getAttribute('href')).toBe(
-      '/organisering/linjeorganisasjon/2#mandat',
-    )
   })
 
   it('answers 404 without asking the CMS when the id is not a number', async () => {

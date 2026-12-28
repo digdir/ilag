@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { feedbackOwner } from '../src/lib/feedback'
 import MeldFra from '../src/pages/meld-fra.astro'
 import SiteFooter from '../src/components/SiteFooter.astro'
 import { parse } from './dom'
@@ -63,6 +64,13 @@ describe('report an error page', () => {
     const { getByRole, queryByRole } = parse(html)
     expect(getByRole('textbox', { name: 'Hva vil du gi tilbakemelding om?' }).hasAttribute('required')).toBe(true)
     expect(queryByRole('radio')).toBeNull()
+  })
+
+  it('TB-02: sends feedback on a mandate page to those who own the team or the unit', () => {
+    expect(feedbackOwner('/organisering/team/7/mandat')).toEqual(feedbackOwner('/organisering/team/7'))
+    expect(feedbackOwner('/organisering/linjeorganisasjon/2/mandat')).toEqual(feedbackOwner('/organisering/linjeorganisasjon/2'))
+    expect(feedbackOwner('/organisering/team/7/mandat').team).toBe(7)
+    expect(feedbackOwner('/organisering/linjeorganisasjon/2/mandat').unit).toBe(2)
   })
 
   it('TB-06: sends a report on membership without a subject, in its own category', async () => {

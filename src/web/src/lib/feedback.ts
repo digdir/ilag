@@ -15,13 +15,13 @@ export const MEMBERSHIP_CATEGORY: Feedback['category'] = 'medlemskap'
 
 /**
  * What a page is about decides who gets feedback on it (TB-02): the team on a
- * team's page, the unit on a unit's page, and the administrators everywhere
+ * team's page and its mandate's, the unit on a unit's, and the administrators everywhere
  * else.
  */
 export function feedbackOwner(path: string): { team?: number; unit?: number; label: string } {
-  const team = path.match(/^\/organisering\/team\/(\d+)\/?$/)
+  const team = path.match(/^\/organisering\/team\/(\d+)(?:\/mandat)?\/?$/)
   if (team) return { team: Number(team[1]), label: 'teameier og teamleder for teamet' }
-  const unit = path.match(/^\/organisering\/linjeorganisasjon\/(\d+)\/?$/)
+  const unit = path.match(/^\/organisering\/linjeorganisasjon\/(\d+)(?:\/mandat)?\/?$/)
   if (unit) return { unit: Number(unit[1]), label: 'lederen for enheten' }
   return { label: 'administratorene i ilag' }
 }

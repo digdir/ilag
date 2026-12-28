@@ -1,5 +1,5 @@
 ---
-import Mandate from '../../../components/Mandate.astro'
+import MandateSummary from '../../../components/MandateSummary.astro'
 import Prose from '../../../components/Prose.astro'
 import Tag from '../../../components/Tag.astro'
 import MemberList from '../../../components/team/MemberList.astro'
@@ -9,8 +9,8 @@ import TeamUserGroups from '../../../components/team/TeamUserGroups.astro'
 import ToolList from '../../../components/verktoy/ToolList.astro'
 import Layout from '../../../layouts/Layout.astro'
 import { ROLE_CODES } from '../../../lib/cms/roles'
-import { isComparing } from '../../../lib/mandates'
 import { getTeam } from '../../../lib/cms/teams'
+import { teamHref } from '../../../lib/teams'
 import { teamTypeHref } from '../../../lib/teamTypes'
 
 const cookie = Astro.request.headers.get('cookie')
@@ -25,10 +25,6 @@ const owners = team?.members.filter(isOwner) ?? []
 // in the team (TB-06). Payload gives the ID, or the person when populated.
 const person = Astro.locals.user?.person
 const visitorPersonId = typeof person === 'object' ? (person?.id ?? null) : (person ?? null)
-
-// Comparing the mandate with its draft side by side (TO-19) needs the page's
-// whole width, so the mandate moves out of its column above both.
-const compare = isComparing(Astro.url, team?.mandate)
 ---
 
 <Layout title={team ? `${team.name} — ilag` : 'Fant ikke teamet — ilag'} wide current={team?.name}>
@@ -50,20 +46,12 @@ const compare = isComparing(Astro.url, team?.mandate)
               <Prose text={team.description} />
             </div>
           </header>
-          {compare && (
-            <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
-              <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
-              <Mandate mandate={team.mandate} owner="team" compare />
-            </section>
-          )}
           <div class="columns">
             <div class="column">
-              {!compare && (
-                <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
-                  <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
-                  <Mandate mandate={team.mandate} owner="team" />
-                </section>
-              )}
+              <section class="ds-card" data-color="neutral" aria-labelledby="mandat">
+                <h2 class="ds-heading" data-size="sm" id="mandat">Mandat</h2>
+                <MandateSummary mandate={team.mandate} href={`${teamHref(team.id)}/mandat`} />
+              </section>
               <section class="ds-card" data-color="neutral" aria-labelledby="lenker">
                 <h2 class="ds-heading" data-size="sm" id="lenker">Lenker</h2>
                 <TeamLinks links={team.links ?? []} />

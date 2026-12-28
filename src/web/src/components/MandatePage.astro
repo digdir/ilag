@@ -1,0 +1,65 @@
+---
+import { icons } from '../lib/icons'
+import type { MandateSection } from '../types/mandate'
+import Mandate from './Mandate.astro'
+
+interface Props {
+  mandate: MandateSection
+  /** Whose mandate it is, for the texts. */
+  owner: 'team' | 'unit'
+  /** The team's or unit's name and what it is, such as «Team Innlogging» and «Leveranseteam». */
+  meta: (string | null | undefined)[]
+  /** The team's or unit's page. */
+  backHref: string
+}
+
+const { mandate, owner, meta, backHref } = Astro.props
+const texts = {
+  team: {
+    lead: 'Mandatet er avtalen mellom teamet og den som har gitt oppdraget. Det sier hvorfor teamet finnes, hva det har ansvar for og hvilket handlingsrom det har.',
+    back: 'Tilbake til teamet',
+  },
+  unit: {
+    lead: 'Mandatet er avtalen mellom enheten og den som har gitt oppdraget. Det sier hvorfor enheten finnes, hva den skal oppnå og hvilket handlingsrom den har.',
+    back: 'Tilbake til enheten',
+  },
+}[owner]
+---
+
+<!-- The whole mandate of a team or a unit on a page of its own (TO-04, LO-02), as in the ilag 2.0 design. -->
+<div class="page" data-color="neutral">
+  <header>
+    <p class="ds-paragraph subtle" data-size="sm">{meta.filter(Boolean).join(' · ')}</p>
+    <h1 class="ds-heading" data-size="lg">Mandat</h1>
+    <p class="ds-paragraph subtle" data-size="lg">{texts.lead}</p>
+  </header>
+  <Mandate mandate={mandate} owner={owner} />
+  <a class="ds-link back" href={backHref}>
+    <icons.ArrowLeft aria-hidden="true" />
+    {texts.back}
+  </a>
+</div>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-8);
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-3);
+    max-width: 48rem;
+  }
+
+  .subtle {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
+  }
+
+  .back {
+    align-self: flex-start;
+  }
+</style>

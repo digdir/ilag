@@ -1,0 +1,34 @@
+---
+import type { MandateField } from '../types/mandate'
+import Markdown from './Markdown.astro'
+
+interface Props {
+  field: MandateField
+  /** The level of the field's heading. */
+  headingLevel: 2 | 3
+}
+
+const { field, headingLevel } = Astro.props
+const Heading = `h${headingLevel}` as const
+---
+
+<!-- One of the mandate's four fields (TO-09), from markdown. -->
+<div class="field">
+  <Heading class="ds-heading" data-size={headingLevel === 2 ? 'xs' : '2xs'}>
+    {field.label}
+  </Heading>
+  {field.text ? <Markdown text={field.text} /> : <p class="ds-paragraph empty">Ikke registrert ennå</p>}
+</div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-size-2);
+  }
+
+  .empty {
+    margin: 0;
+    color: var(--ds-color-text-subtle);
+  }
+</style>
