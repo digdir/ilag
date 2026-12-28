@@ -64,7 +64,7 @@ const rows = [short, ...long.map((group) => [group])].filter((row) => row.length
         {row.map((group) => (
           <section class="group" aria-labelledby={group.id}>
             <FrontHeader id={group.id} heading={group.heading} level={3} icon={group.icon} iconColor={group.color} />
-            <LinkTiles tiles={group.tiles} limit={8} id={`${group.id}-liste`} />
+            <LinkTiles tiles={group.tiles} limit={8} compact id={`${group.id}-liste`} />
           </section>
         ))}
       </div>
@@ -74,10 +74,10 @@ const rows = [short, ...long.map((group) => [group])].filter((row) => row.length
 
 <style>
   .my-area {
-    --tile-min-width: 16rem;
+    --tile-min-width: var(--column-min-width);
     display: flex;
     flex-direction: column;
-    gap: var(--ds-size-4);
+    gap: var(--ds-size-3);
     /* Apart from the cards below, so it doesn't read as one of them. */
     margin-block-end: var(--ds-size-4);
   }
@@ -86,7 +86,7 @@ const rows = [short, ...long.map((group) => [group])].filter((row) => row.length
     display: grid;
     /* The same columns as the tiles have, so groups that share a row are one tile wide. */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min-width)), 1fr));
-    gap: var(--ds-size-5) var(--ds-size-3);
+    gap: var(--ds-size-4);
   }
 
   .group:only-child {
@@ -96,6 +96,6 @@ const rows = [short, ...long.map((group) => [group])].filter((row) => row.length
   .group {
     display: flex;
     flex-direction: column;
-    gap: var(--ds-size-3);
+    gap: var(--ds-size-2);
   }
 </style>

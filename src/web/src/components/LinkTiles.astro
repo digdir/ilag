@@ -8,6 +8,8 @@ interface Props {
   limit?: number
   /** The id of the list, which the button refers to. Needed with `limit`. */
   id?: string
+  /** Less space in and between the tiles. */
+  compact?: boolean
 }
 
 // Small linked cards in a grid, used for the visitor's teams and units on the
@@ -15,10 +17,10 @@ interface Props {
 // teams that use a tool (VK-11). Still a list for screen readers, but laid out
 // as tiles. The name is the link; the line below it is not part of its name. A tile is at least `--tile-min-width` wide, 11rem unless the parent
 // sets it.
-const { tiles, limit = Infinity, id } = Astro.props
+const { tiles, limit = Infinity, id, compact = false } = Astro.props
 ---
 
-<ul class="tiles" id={id}>
+<ul class:list={['tiles', { compact }]} id={id}>
   {
     tiles.map((tile, index) => (
       <li hidden={index >= limit}>
@@ -97,6 +99,20 @@ const { tiles, limit = Infinity, id } = Astro.props
     gap: var(--ds-size-2);
     flex: 1;
     padding: var(--ds-size-4);
+  }
+
+  .tiles.compact {
+    gap: var(--ds-size-3) var(--ds-size-4);
+  }
+
+  .compact .tile {
+    gap: 0;
+    padding: var(--ds-size-3) var(--ds-size-4);
+  }
+
+  /* Without Designsystemet's space between a card's parts. */
+  .compact .tile > :global(*) {
+    margin-block: 0;
   }
 
   .meta {
