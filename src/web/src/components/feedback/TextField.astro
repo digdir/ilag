@@ -5,6 +5,8 @@ interface Props {
   id: string
   name: string
   label: string
+  /** Help text between the label and the field. */
+  description?: string
   placeholder?: string
   required?: boolean
   maxlength: number
@@ -15,11 +17,12 @@ interface Props {
   validation?: string
 }
 
-const { id, name, label, placeholder, required = false, maxlength, rows, type = 'text', validation } = Astro.props
+const { id, name, label, description, placeholder, required = false, maxlength, rows, type = 'text', validation } = Astro.props
 ---
 
 <ds-field class="ds-field">
   <label class="ds-label" for={id}>{label}{required && <span class="required"> (må fylles ut)</span>}</label>
+  {description && <div data-field="description">{description}</div>}
   {
     rows ? (
       <textarea class="ds-input" {id} {name} {rows} {maxlength} {placeholder} {required} />
