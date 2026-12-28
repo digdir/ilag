@@ -445,6 +445,35 @@ describe('The import endpoints and jobs', () => {
     expect(await personByNumber('4730')).toMatchObject({ active: true, externalId: 'SAP4730-NY' })
   })
 
+  it('NF-07: records when a person became inactive, until they return', async () => {
+    const importPeople = async (lines: string[]) => {
+      const response = await receivePeople!.handler(request(csv(lines), integration))
+      await runJobs()
+      return (await findRun((await response.json()).importRunId)).result
+    }
+    const without = PEOPLE.filter((l) => !l.startsWith('4730;'))
+    expect((await personByNumber('4730'))!.inactiveSince).toBeNull()
+
+    const before = Date.now()
+    expect(await importPeople(without)).toMatchObject({ deactivated: 1 })
+    const left = (await personByNumber('4730'))!
+    expect(new Date(left.inactiveSince!).getTime()).toBeGreaterThanOrEqual(before)
+    expect(new Date(left.inactiveSince!).getTime()).toBeLessThanOrEqual(Date.now())
+
+    // Later files without the person keep the first date.
+    expect(await importPeople(without)).toMatchObject({ deactivated: 0 })
+    expect((await personByNumber('4730'))!.inactiveSince).toBe(left.inactiveSince)
+
+    // Someone who became inactive before the field existed gets a date, but
+    // isn't counted as deactivated again.
+    await payload.update({ collection: 'personer', id: left.id, data: { inactiveSince: null } })
+    expect(await importPeople(without)).toMatchObject({ deactivated: 0 })
+    expect((await personByNumber('4730'))!.inactiveSince).toBeTruthy()
+
+    await importPeople(PEOPLE)
+    expect(await personByNumber('4730')).toMatchObject({ active: true, inactiveSince: null })
+  })
+
   it('replaces a queued file with a newer one', async () => {
     const first = await (await receiveUnits!.handler(request(csv(UNITS), integration))).json()
     const second = await (await receiveUnits!.handler(request(csv(UNITS), integration))).json()

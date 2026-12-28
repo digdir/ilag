@@ -261,6 +261,7 @@ export interface Person {
   units?: (number | Unit)[] | null;
   isEmployee: boolean;
   active: boolean;
+  inactiveSince?: string | null;
   mobile?: string | null;
   photo?: (number | null) | Media;
   teams?: {
@@ -1208,6 +1209,7 @@ export interface PersonerSelect<T extends boolean = true> {
   units?: T;
   isEmployee?: T;
   active?: T;
+  inactiveSince?: T;
   mobile?: T;
   photo?: T;
   teams?: T;

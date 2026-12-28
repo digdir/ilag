@@ -246,6 +246,7 @@ describe('HR', () => {
           externalUnitIds: ['123'],
           isEmployee: true,
           active: false,
+          inactiveSince: '2026-01-01T00:00:00.000Z',
           mobile: '99999999',
         },
         depth: 0,
@@ -268,6 +269,16 @@ describe('HR', () => {
       expect(updated.manager ?? null).toBeNull()
       expect(updated.externalUnitIds ?? []).toEqual([])
       expect(updated.mobile ?? null).toBeNull()
+      expect(updated.inactiveSince ?? null).toBeNull()
+    })
+
+    it('NF-07: shows when a person became inactive only to administrators and HR', async () => {
+      const inactiveSince = '2026-01-01T00:00:00.000Z'
+      const { id } = await person(20, { active: false, inactiveSince })
+      const readAs = (user: User) => payload.findByID({ collection: 'personer', id, depth: 0, ...as(user) })
+
+      expect((await readAs(hr)).inactiveSince).toBe(inactiveSince)
+      expect((await readAs(editor)).inactiveSince).toBeUndefined()
     })
 
     it('never lets HR create or delete people', async () => {

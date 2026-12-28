@@ -116,10 +116,11 @@ linked by the first import after the location is registered.
 ilag matches people on the employee number.
 
 - **Someone who leaves** is missing from the file, and ilag marks them as no
-  longer working in Digdir.
+  longer working in Digdir, with the time of the first import they were
+  missing from.
 - **Someone who comes back** keeps their employee number. ilag finds them
-  again, marks them as active and keeps their history in teams. A new SAP user
-  ID replaces the old one, and an empty one removes it.
+  again, marks them as active, clears that time and keeps their history in
+  teams. A new SAP user ID replaces the old one, and an empty one removes it.
 - **A contractor who becomes an employee** gets a new SAP user ID and a new
   employee number, but keeps their email. ilag then sees a new person, and
   marks the contractor as no longer working in Digdir. Their history in teams
