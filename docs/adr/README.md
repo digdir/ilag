@@ -52,6 +52,7 @@ exploit a weakness that hasn't been fixed yet.
 | [0013](0013-mandate-drafts-shown-to-readers.md) | Mandate drafts shown to readers when chosen | Accepted |
 | [0014](0014-usage-analytics-with-posthog.md) | Usage analytics with PostHog, cookieless until the visitor accepts | Accepted |
 | [0015](0015-pages-collection-for-page-owners-and-texts.md) | A collection of pages holds each page's content owner and text | Accepted |
+| [0017](0017-break-glass-login-on-its-own-page.md) | The break-glass login gets its own page | Proposed |
 
 ## Template
 
