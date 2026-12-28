@@ -129,7 +129,7 @@ ilag inngår i og må sees i sammenheng med følgende:
 
 - **Ressursstyring/porteføljestyring** — ilag viser hvordan den enkelte ansatte er allokert på tvers av team og prosjekter (jf. Allokering), men selve prioriteringen og fordelingen av ressurser håndteres i egne prosesser/systemer for porteføljestyring.
 
-- **Ekstern begrepskatalog (data.norge.no)** — begreper i ilag kan kobles mot denne katalogen (jf. BG-04).
+- **Ekstern begrepskatalog (data.norge.no)** — begreper i ilag kan kobles mot denne katalogen.
 
 - **Digdirs designsystem** — det visuelle uttrykket i ilag skal følge Digdirs etablerte designsystem.
 
@@ -298,9 +298,10 @@ Begreper skal gi et samlet og søkbart begrepsapparat for team- og leveransearbe
 | BG-01 | Systemet skal vise en liste over definerte begreper.                                                                                 | Må        |
 | BG-02 | Systemet skal for hvert begrep vise navn og beskrivelse.                                                                             | Må        |
 | BG-03 | Systemet skal la brukeren søke i begrepslisten.                                                                                      | Bør       |
-| BG-04 | Systemet skal vise en lenke til kilden for begrepet, som en ekstern begrepskatalog (f.eks. data.norge.no) eller en veileder, der dette er registrert. | Bør       |
+| BG-04 | Systemet skal vise hvor begrepet er hentet fra, som ilag, Prosjektveiviseren eller Produktveilederen, der dette er registrert. Et begrep kan ha flere kilder. Kildene er en fast liste og vises som tekst, ikke som lenker. | Bør       |
 | BG-05 | Systemet skal vise ytterligere metadata for begrepet utover beskrivelsen, der dette er registrert.                                   | Kan       |
 | BG-06 | Systemet skal, der begreper brukes i tekst, gi brukeren en «inline» forklaring uten at brukeren må forlate siden/konteksten man står i. Begrepene finnes automatisk ut fra navnet og registrerte bøyningsformer. Administrator bestemmer hvilke begreper som forklares slik. Forklaringen gis første gang begrepet brukes i hver tekst, på sider for ett team, én enhet, én rolle, én teamtype eller ett verktøy, ikke i lister. | Må        |
+| BG-07 | Systemet skal la brukeren filtrere begrepslisten på kilde (BG-04).                                                                   | Bør       |
 
 ### 3.6 Prinsipper
 Prinsipper beskriver de grunnleggende føringene for hvordan vi organiserer team, følger dem opp og hvilke rammer teamet skal forholde seg til. De gir teamene et felles utgangspunkt for prioriteringer, beslutninger og samarbeid.
@@ -522,7 +523,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Prinsipp** – kan knyttes til et område (generell kategori, f.eks. arkitektur eller ledelse) og/eller til en spesifikk enhet, et prosjekt eller et team
 
-- **Begrep** – definert begrep fra begrepsapparatet, med navn, definisjon, andre former (som bøyningsformer) og om begrepet skal forklares automatisk der det brukes (BG-06), med mulig lenke til kilden, som en ekstern begrepskatalog (data.norge.no), og egne metadata utover beskrivelsen
+- **Begrep** – definert begrep fra begrepsapparatet, med navn, definisjon, andre former (som bøyningsformer) og om begrepet skal forklares automatisk der det brukes (BG-06), med mulige kilder fra en fast liste (BG-04), og egne metadata utover beskrivelsen
 
 - **Mandat** – hvorfor et team eller en enhet finnes, hva det skal oppnå og hva som forventes, i de fire faste feltene fra mandatmalen (jf. Vedlegg 3), skrevet i markdown. Et mandat hører til ett team eller én enhet, og et team eller en enhet har høyst ett mandat. Enheter deler ikke mandat; enheter som har et felles mandat, får hvert sitt. Mandatet har status utkast, gjeldende eller utgått, og datoen det ble godkjent. En godkjent versjon er gjeldende til en ny versjon godkjennes; da er den utgått, fra datoen den ble erstattet. Alle versjoner tas vare på, også utkast (jf. TO-16, TO-17). Et utkast vises bare for dem som kan redigere mandatet, med mindre de velger å vise det for alle innloggede; da vises det merket som utkast, og ved siden av det gjeldende mandatet når det finnes (jf. TO-19).
 
