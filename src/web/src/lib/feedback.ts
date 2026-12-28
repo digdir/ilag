@@ -1,33 +1,17 @@
 import type { Feedback } from '@ilag/shared'
 
-// The categories the form offers, as in FEEDBACK_CATEGORIES in the CMS's
-// Feedback collection (TB-01). Medlemskap only on a team's page (TB-06).
-// «Nytt team» has a form of its own on Teamoversikt (TB-07).
-export const FEEDBACK_CATEGORIES: { value: Feedback['category']; label: string; teamOnly?: boolean }[] = [
-  { value: 'faktafeil', label: 'Faktafeil' },
-  { value: 'utdatert', label: 'Utdatert' },
-  { value: 'uklart', label: 'Uklart' },
-  { value: 'mangler', label: 'Mangler' },
-  { value: 'medlemskap', label: 'Medlemskap', teamOnly: true },
-  { value: 'annet', label: 'Annet' },
-]
+/** Everything from the ordinary form; the CMS shows it as «Generelt» (TB-01). */
+export const GENERAL_CATEGORY: Feedback['category'] = 'annet'
 
 /** What to do when a field in the form is left empty. */
 export const FEEDBACK_ERRORS = {
-  category: 'Velg hva tilbakemeldingen gjelder.',
+  subject: 'Skriv hva du vil gi tilbakemelding om.',
   text: 'Beskriv kort hva som er feil.',
   generalText: 'Skriv tilbakemeldingen din.',
 }
 
 /** Someone listed in a team they aren't in, sent from the icon by their name (TB-06). */
 export const MEMBERSHIP_CATEGORY: Feedback['category'] = 'medlemskap'
-
-/** The categories the form offers, and /meld-fra accepts, about a page. */
-export const feedbackCategories = (page: string) =>
-  FEEDBACK_CATEGORIES.filter((c) => !c.teamOnly || feedbackOwner(page).team !== undefined)
-
-export const isFeedbackCategory = (value: unknown, page: string): value is Feedback['category'] =>
-  feedbackCategories(page).some((c) => c.value === value)
 
 /**
  * What a page is about decides who gets feedback on it (TB-02): the team on a

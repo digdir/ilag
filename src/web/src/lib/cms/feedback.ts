@@ -2,7 +2,7 @@ import { authHeaders, sdk, type Feedback, type Tool } from '@ilag/shared'
 
 import type { UserGroup } from '../../types/team'
 
-type NewFeedback = Pick<Feedback, 'category' | 'text' | 'page' | 'contactMe'> & { team?: number; unit?: number }
+type NewFeedback = Pick<Feedback, 'category' | 'subject' | 'text' | 'page' | 'contactMe'> & { team?: number; unit?: number }
 
 /** A team to create, as the form on Teamoversikt describes it (TB-07). */
 export type NewTeam = {

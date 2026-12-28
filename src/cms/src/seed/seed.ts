@@ -482,6 +482,7 @@ export const seed = async (payload: Payload, { log = console.log, parts, testEnv
       collection: 'tilbakemeldinger',
       data: {
         category: item.category,
+        subject: 'subject' in item ? item.subject : undefined,
         text: item.text,
         status: 'ny',
         page: page!,

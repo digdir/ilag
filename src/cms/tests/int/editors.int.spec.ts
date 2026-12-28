@@ -355,7 +355,8 @@ describe('Redaktører', () => {
         payload.create({
           collection: 'tilbakemeldinger',
           data: {
-            category: 'uklart',
+            category: 'annet',
+            subject: 'Verktøykassen',
             text: `${prefix} ${extra.page}`,
             page: '/',
             contactMe: false,

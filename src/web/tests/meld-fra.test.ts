@@ -56,36 +56,26 @@ describe('report an error page', () => {
     expect(await footer('/logg-inn', false)).not.toContain('meld-fra')
   })
 
-  it('TB-02: says who gets feedback on a team, and offers the categories', async () => {
+  it('TB-02: says who gets feedback on a team, and asks what it is about in a text box', async () => {
     const html = await (await render(`/meld-fra?${new URLSearchParams({ side: '/organisering/team/7', tittel: 'Team Skjemabygger — ilag' })}`)).text()
     expect(html).toContain('Team Skjemabygger')
     expect(html).toContain('teameier og teamleder for teamet')
-    for (const label of ['Faktafeil', 'Utdatert', 'Uklart', 'Mangler', 'Annet']) expect(html).toContain(label)
+    const { getByRole, queryByRole } = parse(html)
+    expect(getByRole('textbox', { name: 'Hva vil du gi tilbakemelding om?' }).hasAttribute('required')).toBe(true)
+    expect(queryByRole('radio')).toBeNull()
   })
 
-  it('TB-06: offers membership in the form on a team page, and nowhere else', async () => {
-    const team = await footer('/organisering/team/7')
-    expect(team).toMatch(/<input[^>]*value="medlemskap"[^>]*>\s*Medlemskap/)
-    // Unchecked, and before «Annet».
-    expect(team).not.toMatch(/value="medlemskap"[^>]*checked/)
-    expect(team.indexOf('Medlemskap')).toBeLessThan(team.indexOf('Annet'))
-
-    for (const page of ['/organisering/linjeorganisasjon/3', '/organisering/team', '/']) {
-      expect(await footer(page)).not.toContain('medlemskap')
-    }
-  })
-
-  it('TB-06: sends a report on membership from the form to the team, anonymous unless the visitor may be contacted', async () => {
+  it('TB-06: sends a report on membership without a subject, in its own category', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
     vi.stubGlobal('fetch', fetchMock)
 
-    const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Kari mangler i teamet' })
+    const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Kari er ikke med', contactMe: 'on' })
 
     expect(res.status).toBe(303)
     expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({
       category: 'medlemskap',
       team: 7,
-      contactMe: false,
+      contactMe: true,
     })
   })
 
@@ -99,41 +89,31 @@ describe('report an error page', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('TB-06: keeps the membership category checked when the CMS refuses it', async () => {
+  it('TB-06: keeps the membership category when the CMS refuses it', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)))
 
     const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Ola mangler' })
 
     expect(res.status).toBe(400)
-    expect(await res.text()).toMatch(/value="medlemskap"[^>]*checked/)
+    const html = await res.text()
+    expect(html).toMatch(/<input[^>]*type="hidden"[^>]*value="medlemskap"/)
+    expect(parse(html).queryByRole('textbox', { name: 'Hva vil du gi tilbakemelding om?' })).toBeNull()
   })
 
-  it('TB-07: leaves new teams to the form on Teamoversikt', async () => {
-    const fetchMock = vi.fn<typeof fetch>()
+  it.each(['nytt-team', 'nytt-verktoy', 'tull'])('TB-01: sends feedback as general, whatever category is posted (%s)', async (category) => {
+    const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
     vi.stubGlobal('fetch', fetchMock)
 
-    expect(await footer('/organisering/team')).not.toContain('nytt-team')
-    const res = await post('/organisering/team', { category: 'nytt-team', text: 'Hei' })
+    await post('/organisering/team', { category, subject: 'Teamtyper', text: 'Hei' })
 
-    expect(res.status).toBe(400)
-    expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('refuses a category that does not exist without asking the CMS', async () => {
-    const fetchMock = vi.fn<typeof fetch>()
-    vi.stubGlobal('fetch', fetchMock)
-
-    const res = await post('/organisering/team/7', { category: 'tull', text: 'Hei' })
-
-    expect(res.status).toBe(400)
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({ category: 'annet', subject: 'Teamtyper' })
   })
 
   it('TB-01, TB-02: sends the feedback as the visitor, with the team the page is about', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
     vi.stubGlobal('fetch', fetchMock)
 
-    const res = await post('/organisering/team/7', { category: 'uklart', text: ' Feil leder ', contactMe: 'on' })
+    const res = await post('/organisering/team/7', { subject: ' Lederen ', text: ' Feil leder ', contactMe: 'on' })
 
     expect(res.status).toBe(303)
     expect(res.headers.get('location')).toBe('/organisering/team/7?tilbakemelding=sendt')
@@ -141,7 +121,8 @@ describe('report an error page', () => {
     expect(String(url)).toBe('http://localhost:3000/api/tilbakemeldinger')
     expect(new Headers(init?.headers).get('authorization')).toBe('JWT visitor-token')
     expect(JSON.parse(String(init?.body))).toMatchObject({
-      category: 'uklart',
+      category: 'annet',
+      subject: 'Lederen',
       text: 'Feil leder',
       page: '/organisering/team/7',
       contactMe: true,
@@ -153,7 +134,7 @@ describe('report an error page', () => {
     const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
     vi.stubGlobal('fetch', fetchMock)
 
-    await post('https://evil.example/organisering/team/7', { category: 'annet', text: 'Hei' })
+    await post('https://evil.example/organisering/team/7', { subject: 'Forsiden', text: 'Hei' })
 
     const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))
     expect(body).toMatchObject({ page: '/', contactMe: false })
@@ -163,20 +144,23 @@ describe('report an error page', () => {
   it('keeps what was typed when the CMS refuses it', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)))
 
-    const res = await post('/organisering/linjeorganisasjon/3', { category: 'mangler', text: 'Mangler leder' })
+    const res = await post('/organisering/linjeorganisasjon/3', { subject: 'Enheten', text: 'Mangler leder' })
 
     expect(res.status).toBe(400)
     const html = await res.text()
     expect(html).toContain('ble ikke sendt')
     expect(html).toContain('Mangler leder</textarea>')
-    expect(html).toMatch(/value="mangler"[^>]*checked/)
+    expect(html).toMatch(/name="subject"[^>]*value="Enheten"/)
   })
 
-  it('refuses an empty description without asking the CMS', async () => {
+  it.each([
+    ['description', { subject: 'Forsiden', text: '   ' }],
+    ['subject', { subject: '   ', text: 'Hei' }],
+  ])('refuses an empty %s without asking the CMS', async (_, form) => {
     const fetchMock = vi.fn<typeof fetch>()
     vi.stubGlobal('fetch', fetchMock)
 
-    const res = await post('/', { category: 'annet', text: '   ' })
+    const res = await post('/', form)
 
     expect(res.status).toBe(400)
     expect(fetchMock).not.toHaveBeenCalled()
@@ -185,13 +169,13 @@ describe('report an error page', () => {
   it('says under the field what is missing, instead of an alert at the top', async () => {
     vi.stubGlobal('fetch', vi.fn())
 
-    const { getByRole, queryByRole } = parse(await (await post('/', { category: 'annet', text: '   ' })).text())
+    const { getByRole, queryByRole } = parse(await (await post('/', { subject: 'Forsiden', text: '   ' })).text())
 
     const text = getByRole('textbox', { name: 'Beskriv kort hva som er feil' })
     expect(text.parentElement!.querySelector('[data-field="validation"]:not([hidden])')!.textContent).toBe(
       'Beskriv kort hva som er feil.',
     )
-    expect(getByRole('group', { name: 'Hva gjelder det?' }).querySelector('[data-field="validation"]')!.hasAttribute('hidden')).toBe(true)
+    expect(getByRole('textbox', { name: 'Hva vil du gi tilbakemelding om?' }).parentElement!.querySelector('[data-field="validation"]')!.hasAttribute('hidden')).toBe(true)
     expect(queryByRole('alert')).toBeNull()
   })
 
