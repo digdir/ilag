@@ -1,5 +1,5 @@
-import type { Access, CollectionBeforeChangeHook, CollectionConfig, Where } from 'payload'
-import { select } from 'payload/shared'
+import type { Access, CollectionBeforeChangeHook, CollectionConfig, TextFieldSingleValidation, Where } from 'payload'
+import { select, text } from 'payload/shared'
 
 import { adminOnly } from '../access/fields'
 import { canEditSharedContent, isEditor } from '../access/isEditor'
@@ -11,21 +11,18 @@ import { createFromRequestEndpoint } from '../feedback/createFromRequest'
 import { validHttpUrl } from '../utils/links'
 import { USER_GROUPS } from './Teams'
 import { TOOL_TYPES } from './Tools'
+import type { Feedback as FeedbackDoc } from '../payload-types'
 import { collectionGroups } from './groups'
 
 export const FEEDBACK_CATEGORIES = [
-  { value: 'faktafeil', label: 'Faktafeil' },
-  { value: 'utdatert', label: 'Utdatert' },
-  { value: 'uklart', label: 'Uklart' },
-  { value: 'mangler', label: 'Mangler' },
-  // Only on a team's page (TB-06): from the icon by the visitor's own name,
-  // and in the general form there, so these are easy to find.
+  // Everything from the ordinary form (TB-01), with what it is about in `subject`.
+  { value: 'annet', label: 'Generelt' },
+  // Only from the icon by the visitor's own name on a team's page (TB-06).
   { value: 'medlemskap', label: 'Medlemskap' },
   // Only from the button on Teamoversikt (TB-07), with the team in `newTeam`.
   { value: 'nytt-team', label: 'Nytt team' },
   // Only from the button in Verktøykassen (TB-08), with the tool in `newTool`.
   { value: 'nytt-verktoy', label: 'Nytt verktøy' },
-  { value: 'annet', label: 'Annet' },
 ] as const
 
 export type FeedbackCategory = (typeof FEEDBACK_CATEGORIES)[number]['value']
@@ -38,6 +35,7 @@ export const FEEDBACK_STATUSES = [
   { value: 'avvist', label: 'Avvist' },
 ] as const
 
+const GENERAL = 'annet'
 const NEW_TEAM = 'nytt-team'
 const NEW_TOOL = 'nytt-verktoy'
 
@@ -103,7 +101,7 @@ export const Feedback: CollectionConfig = {
   admin: {
     group: collectionGroups.system,
     useAsTitle: 'text',
-    defaultColumns: ['text', 'category', 'status', 'team', 'unit', 'createdAt'],
+    defaultColumns: ['text', 'subject', 'category', 'status', 'team', 'unit', 'createdAt'],
     // Opens on a card per category, which leads to that category's list.
     components: {
       beforeListTable: ['/components/feedback/FeedbackCategoryBar#FeedbackCategoryBar'],
@@ -127,8 +125,24 @@ export const Feedback: CollectionConfig = {
       label: 'Kategori',
       type: 'select',
       required: true,
+      defaultValue: GENERAL,
       options: [...FEEDBACK_CATEGORIES],
       access: { update: adminOnly },
+    },
+    {
+      // In the reporter's own words. Required when it is sent, not after:
+      // feedback sent before the field existed can still be given a status.
+      name: 'subject',
+      label: 'Hva tilbakemeldingen gjelder',
+      type: 'text',
+      maxLength: 200,
+      access: { update: adminOnly },
+      admin: { condition: (data) => data?.category === GENERAL },
+      validate: (value: string | null | undefined, options: Parameters<TextFieldSingleValidation>[1]) =>
+        text(value, {
+          ...options,
+          required: options.operation === 'create' && (options.data as Partial<FeedbackDoc>)?.category === GENERAL,
+        }),
     },
     {
       name: 'text',

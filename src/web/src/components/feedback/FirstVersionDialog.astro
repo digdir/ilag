@@ -21,7 +21,7 @@ const page = '/'
     commandfor={dialogId}></button>
   <h2 class="ds-heading" id={`${dialogId}-tittel`} data-size="md">Gi tilbakemelding på ilag</h2>
   <div data-step="form">
-    <FeedbackForm page={page} pageTitle="ilag" dialogId={dialogId} category="annet" general />
+    <FeedbackForm page={page} pageTitle="ilag" dialogId={dialogId} general />
     <FeedbackFailed />
   </div>
   <FeedbackThanks dialogId={dialogId} recipient={feedbackOwner(page).label} />

@@ -937,7 +937,8 @@ export const feedback = [
   {
     team: 'Team Skjemabygger',
     reporter: 'ihaugen@example.com',
-    category: 'faktafeil',
+    category: 'annet',
+    subject: 'Verktøyene til teamet',
     status: 'ny',
     text: 'Teamet bruker ikke lenger Figma, men Penpot.',
   },
@@ -951,21 +952,24 @@ export const feedback = [
   },
   {
     unit: '10008675', // Digital strategi og samordning
-    category: 'utdatert',
+    category: 'annet',
+    subject: 'Beskrivelsen av enheten',
     status: 'under-arbeid',
     text: 'Beskrivelsen nevner en seksjon som ble lagt ned i fjor.',
   },
   {
     page: '/verktoy/verktoykasse',
     reporter: 'teamleder@example.com',
-    category: 'mangler',
+    category: 'annet',
+    subject: 'Maler i verktøykassen',
     status: 'ny',
     text: 'Verktøykassen mangler en mal for retrospektiv.',
   },
   {
-    // Already handled, so the admin overview has a category with nothing open.
+    // Already handled, so it isn't among the open feedback.
     page: '/organisering/team',
-    category: 'uklart',
+    category: 'annet',
+    subject: 'Teamtypene',
     status: 'rettet',
     text: 'Det var uklart hva forskjellen på et team og et fagnettverk er.',
   },

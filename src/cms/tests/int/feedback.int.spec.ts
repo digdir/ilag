@@ -41,7 +41,8 @@ const report = (u: User, extra: Partial<Feedback> = {}) =>
   payload.create({
     collection: 'tilbakemeldinger',
     data: {
-      category: 'faktafeil',
+      category: 'annet',
+      subject: `${prefix} emne`,
       text: `${prefix} feil`,
       page: '/',
       contactMe: true,
@@ -555,11 +556,30 @@ describe('Feedback', () => {
     expect(await mayUseAdminPanel(unitLeader)).toBe(true)
     expect(await mayUseAdminPanel(reporter)).toBe(false)
   })
+
+  it('TB-01: files feedback without a category as general, and requires what it is about', async () => {
+    expect(await report(reporter, { category: undefined })).toMatchObject({ category: 'annet', subject: `${prefix} emne` })
+    await expect(report(reporter, { subject: undefined })).rejects.toThrow()
+    await expect(report(reporter, { category: 'medlemskap', subject: undefined })).resolves.toBeTruthy()
+  })
+
+  it('TB-01: lets the owner set the status on feedback from before it had a subject', async () => {
+    const old = await report(reporter, { team: team.id })
+    await payload.db.updateOne({ collection: 'tilbakemeldinger', id: old.id, data: { subject: null } })
+    const updated = await payload.update({
+      collection: 'tilbakemeldinger',
+      id: old.id,
+      data: { status: 'rettet' },
+      ...as(teamOwner),
+    })
+    expect(updated.status).toBe('rettet')
+  })
+
   it('TB-02: counts in the overview only the feedback the user may read, by category', async () => {
     const text = `${prefix} oversikt`
     const open = await report(reporter, { team: team.id, text })
     const inProgress = await report(reporter, { team: team.id, text })
-    const fixed = await report(reporter, { team: team.id, text, category: 'utdatert' })
+    const fixed = await report(reporter, { team: team.id, text, category: 'medlemskap' })
     await report(otherUser, { text, category: 'nytt-verktoy', newTool: { name: `${prefix} Miro` } })
     expect(open.status).toBe('ny')
     await payload.update({ collection: 'tilbakemeldinger', id: inProgress.id, data: { status: 'under-arbeid' } })
@@ -569,11 +589,11 @@ describe('Feedback', () => {
       countFeedback(payload, { ...u, collection: 'brukere' }, { text: { equals: text } })
 
     expect(await counts(admin)).toEqual([
-      { category: 'faktafeil', label: 'Faktafeil', new: 1, inProgress: 1, total: 2 },
-      { category: 'utdatert', label: 'Utdatert', new: 0, inProgress: 0, total: 1 },
+      { category: 'annet', label: 'Generelt', new: 1, inProgress: 1, total: 2 },
+      { category: 'medlemskap', label: 'Medlemskap', new: 0, inProgress: 0, total: 1 },
       { category: 'nytt-verktoy', label: 'Nytt verktøy', new: 1, inProgress: 0, total: 1 },
     ])
-    expect((await counts(teamOwner)).map((c) => c.category)).toEqual(['faktafeil', 'utdatert'])
+    expect((await counts(teamOwner)).map((c) => c.category)).toEqual(['annet', 'medlemskap'])
     expect((await counts(editor)).map((c) => c.category)).toEqual(['nytt-verktoy'])
     expect((await counts(otherUser)).map((c) => c.category)).toEqual(['nytt-verktoy'])
     expect(await counts(unitLeader)).toEqual([])
@@ -591,7 +611,7 @@ describe('Feedback', () => {
     expect(JSON.parse(open.columns)).toContain('newTeam.name')
 
     for (const status of ['rettet', 'avvist', 'all'] as const) {
-      const query = params(feedbackListURL('/admin', { category: 'faktafeil', status }))
+      const query = params(feedbackListURL('/admin', { category: 'annet', status }))
       expect(statusFilterOf(query)).toBe(status)
     }
 

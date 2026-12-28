@@ -694,7 +694,8 @@ export interface User {
  */
 export interface Feedback {
   id: number;
-  category: 'faktafeil' | 'utdatert' | 'uklart' | 'mangler' | 'medlemskap' | 'nytt-team' | 'nytt-verktoy' | 'annet';
+  category: 'annet' | 'medlemskap' | 'nytt-team' | 'nytt-verktoy';
+  subject?: string | null;
   text: string;
   newTeam?: {
     name: string;
@@ -1304,6 +1305,7 @@ export interface BrukereSelect<T extends boolean = true> {
  */
 export interface TilbakemeldingerSelect<T extends boolean = true> {
   category?: T;
+  subject?: T;
   text?: T;
   newTeam?:
     | T

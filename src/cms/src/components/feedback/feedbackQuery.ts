@@ -10,18 +10,13 @@ export type StatusFilter = 'open' | 'rettet' | 'avvist' | 'all'
 export const OPEN_STATUSES = ['ny', 'under-arbeid'] as const
 
 // The columns that suit each category in the list.
-const ERROR_COLUMNS = ['text', 'status', 'page', 'team', 'unit', 'createdAt']
 export const CATEGORY_COLUMNS: Record<FeedbackCategory, string[]> = {
-  faktafeil: ERROR_COLUMNS,
-  utdatert: ERROR_COLUMNS,
-  uklart: ERROR_COLUMNS,
-  mangler: ERROR_COLUMNS,
-  annet: ERROR_COLUMNS,
+  annet: ['text', 'subject', 'status', 'page', 'team', 'unit', 'createdAt'],
   medlemskap: ['text', 'status', 'team', 'reporter', 'createdAt'],
   'nytt-team': ['newTeam.name', 'newTeam.owner', 'status', 'reporter', 'createdAt'],
   'nytt-verktoy': ['newTool.name', 'newTool.toolType', 'status', 'reporter', 'createdAt'],
 }
-const ALL_COLUMNS = ['text', 'category', 'status', 'team', 'unit', 'createdAt']
+const ALL_COLUMNS = ['text', 'subject', 'category', 'status', 'team', 'unit', 'createdAt']
 
 export const isCategory = (value: unknown): value is FeedbackCategory =>
   FEEDBACK_CATEGORIES.some((c) => c.value === value)

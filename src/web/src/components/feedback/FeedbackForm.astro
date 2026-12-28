@@ -1,7 +1,5 @@
 ---
-import type { Feedback } from '@ilag/shared'
-
-import { FEEDBACK_CATEGORIES, FEEDBACK_ERRORS, feedbackCategories, feedbackOwner } from '../../lib/feedback'
+import { FEEDBACK_ERRORS, feedbackOwner, MEMBERSHIP_CATEGORY } from '../../lib/feedback'
 import FieldError from '../FieldError.astro'
 
 interface Props {
@@ -12,12 +10,14 @@ interface Props {
   dialogId?: string
   /** About ilag as a whole, not only what is wrong on a page (TB-09). */
   general?: boolean
+  /** A report on membership that failed (TB-06), which has no subject to fill in. */
+  membership?: boolean
   /** What was typed, shown again when sending failed. */
-  category?: Feedback['category']
+  subject?: string
   text?: string
   contactMe?: boolean
   /** What the server found wrong, shown under the fields. */
-  errors?: { category?: boolean; text?: boolean }
+  errors?: { subject?: boolean; text?: boolean }
 }
 
 const {
@@ -25,7 +25,8 @@ const {
   pageTitle,
   dialogId,
   general = false,
-  category = FEEDBACK_CATEGORIES[0]!.value,
+  membership = false,
+  subject = '',
   text = '',
   contactMe = false,
   errors = {},
@@ -42,20 +43,19 @@ const textError = general ? FEEDBACK_ERRORS.generalText : FEEDBACK_ERRORS.text
   Går til: {feedbackOwner(page).label}
 </p>
 <form method="post" action={action}>
-  <fieldset class="ds-fieldset">
-    <legend class="ds-label">Hva gjelder det?</legend>
-    <div class="chips" data-size="sm">
-      {
-        feedbackCategories(page).map(({ value, label }) => (
-          <label class="ds-chip">
-            <input class="ds-input" type="radio" name="category" value={value} checked={value === category} required />
-            {label}
-          </label>
-        ))
-      }
-    </div>
-    <FieldError error={errors.category ? FEEDBACK_ERRORS.category : null} missing={FEEDBACK_ERRORS.category} />
-  </fieldset>
+  {
+    membership ? (
+      <input type="hidden" name="category" value={MEMBERSHIP_CATEGORY} />
+    ) : (
+      <ds-field class="ds-field">
+        <label class="ds-label" for={`${id}-subject`}>
+          Hva vil du gi tilbakemelding om?
+        </label>
+        <input class="ds-input" type="text" id={`${id}-subject`} name="subject" maxlength="200" value={subject} required />
+        <FieldError error={errors.subject ? FEEDBACK_ERRORS.subject : null} missing={FEEDBACK_ERRORS.subject} />
+      </ds-field>
+    )
+  }
   <ds-field class="ds-field">
     <label class="ds-label" for={`${id}-text`}>{general ? 'Hva vil du si til oss?' : 'Beskriv kort hva som er feil'}</label>
     <textarea
