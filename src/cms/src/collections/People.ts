@@ -179,6 +179,15 @@ export const People: CollectionConfig = {
       defaultValue: true,
     },
     {
+      // When an import first found the person missing from the file. Empty
+      // while they are active. Only administrators and HR see it.
+      name: 'inactiveSince',
+      label: 'Inaktiv siden',
+      type: 'date',
+      access: { read: ({ req }) => canEditOrganisation(req.user), update: importOnly },
+      admin: { date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
       name: 'mobile',
       type: 'text',
       access: { update: importOnly },

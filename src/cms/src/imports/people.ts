@@ -177,6 +177,7 @@ export const applyPeople = async (file: PeopleFile, req: PayloadRequest): Promis
       units: person.externalUnitIds.flatMap((id) => unitIdOf.get(id) ?? []),
       location: locationIdOf.get(person.locationCode) ?? null,
       active: true,
+      inactiveSince: null,
     }
     const found = byEmployeeNumber.get(person.employeeNumber)
     const saved = found
@@ -204,12 +205,14 @@ export const applyPeople = async (file: PeopleFile, req: PayloadRequest): Promis
     }
   }
 
+  // Also dates people who became inactive before ilag recorded when.
+  const inactiveSince = new Date().toISOString()
   let deactivated = 0
   for (const person of existing.docs) {
-    if (person.active && !idByEmployeeNumber.has(person.employeeNumber)) {
-      await payload.update({ collection: 'personer', id: person.id, data: { active: false }, depth: 0, req })
-      deactivated++
-    }
+    if (idByEmployeeNumber.has(person.employeeNumber)) continue
+    if (!person.active && person.inactiveSince) continue
+    await payload.update({ collection: 'personer', id: person.id, data: { active: false, inactiveSince }, depth: 0, req })
+    if (person.active) deactivated++
   }
 
   return {

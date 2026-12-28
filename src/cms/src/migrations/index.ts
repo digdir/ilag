@@ -25,6 +25,7 @@ import * as migration_20261222_113456_add_focus_area_responsible from './2026122
 import * as migration_20261223_074336_add_focus_areas_text_before_figure from './20261223_074336_add_focus_areas_text_before_figure';
 import * as migration_20261228_061006_feedback_subject from './20261228_061006_feedback_subject';
 import * as migration_20261228_072525_new_tool_link_label from './20261228_072525_new_tool_link_label';
+import * as migration_20261228_103505_add_person_inactive_since from './20261228_103505_add_person_inactive_since';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261228_072525_new_tool_link_label.up,
     down: migration_20261228_072525_new_tool_link_label.down,
-    name: '20261228_072525_new_tool_link_label'
+    name: '20261228_072525_new_tool_link_label',
+  },
+  {
+    up: migration_20261228_103505_add_person_inactive_since.up,
+    down: migration_20261228_103505_add_person_inactive_since.down,
+    name: '20261228_103505_add_person_inactive_since'
   },
 ];
