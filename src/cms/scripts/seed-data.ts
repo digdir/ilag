@@ -1002,6 +1002,7 @@ export const feedback = [
       toolType: 'verktoy',
       description: 'Digital tavle for workshops og planlegging, som flere team allerede bruker.',
       responsible: '1016',
+      linkLabel: 'Åpne Miro',
       url: 'https://miro.com',
     },
   },

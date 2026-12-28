@@ -31,7 +31,15 @@ export async function sendNewTeam(newTeam: NewTeam, page: string, cookie: string
 }
 
 /** A tool to add to the toolbox, as the form in Verktøykassen describes it (TB-08). */
-export type ReportedTool = { name: string; toolType?: Tool['toolType']; description?: string; responsible?: number; url?: string }
+export type ReportedTool = {
+  name: string
+  toolType?: Tool['toolType']
+  description?: string
+  responsible?: number
+  /** The text of the link; without one, the link gets the tool's name. */
+  linkLabel?: string
+  url?: string
+}
 
 /**
  * Reports a new tool (TB-08) as the visitor. The CMS gives it to the

@@ -11,8 +11,10 @@ import type { ToolType } from '../../../types/tool'
 const toolbox = '/verktoy/verktoykasse'
 const result = await receiveReport(Astro.request, toolbox, async ({ text, ids }) => {
   const name = text('name')
+  const linkLabel = text('linkLabel')
   const url = text('url')
   if (!name) return 'Skriv navnet på verktøyet.'
+  if (linkLabel && !url) return 'Skriv lenken som teksten hører til, eller la begge feltene stå tomme.'
   if (url && !isHttpUrl(url)) return 'Lenken må starte med https://, som «https://www.figma.com».'
   const toolType = text('toolType')
   const newTool = {
@@ -20,6 +22,7 @@ const result = await receiveReport(Astro.request, toolbox, async ({ text, ids })
     toolType: Object.hasOwn(TOOL_TYPE_LABELS, toolType) ? (toolType as ToolType) : undefined,
     description: text('description') || undefined,
     responsible: ids('responsible')[0],
+    linkLabel: linkLabel || undefined,
     url: url || undefined,
   }
   await sendNewTool(newTool, toolbox, Astro.request.headers.get('cookie'))

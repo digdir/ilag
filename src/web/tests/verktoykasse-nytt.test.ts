@@ -34,6 +34,7 @@ const filledIn = [
   ['name', ' Miro '],
   ['description', 'Digital tavle'],
   ['responsible', '16'],
+  ['linkLabel', ' Kom i gang '],
   ['url', 'https://miro.com'],
 ]
 
@@ -60,10 +61,11 @@ describe('report a new tool (TB-08)', () => {
     const { getByLabelText, getByRole } = parse(container.querySelector('dialog#nytt-verktoy')!.innerHTML)
 
     expect(getByLabelText('Navn på verktøyet (må fylles ut)').hasAttribute('required')).toBe(true)
-    for (const label of ['Kort beskrivelse', 'Foreslått ansvarlig', 'Lenke til verktøyet']) {
+    for (const label of ['Kort beskrivelse', 'Foreslått ansvarlig', 'Tekst', 'Lenke']) {
       expect(getByLabelText(label).hasAttribute('required')).toBe(false)
     }
-    expect(getByLabelText('Lenke til verktøyet').getAttribute('type')).toBe('url')
+    expect(getByRole('group', { name: 'Ressurser og maler' })).toBeTruthy()
+    expect(getByLabelText('Lenke').getAttribute('type')).toBe('url')
     expect(getByRole('radio', { name: 'Vet ikke' }).hasAttribute('checked')).toBe(true)
     for (const type of ['Mal', 'Metode', 'Veileder', 'Verktøy']) {
       expect(getByRole('radio', { name: type }).hasAttribute('checked')).toBe(false)
@@ -84,14 +86,21 @@ describe('report a new tool (TB-08)', () => {
       category: 'nytt-verktoy',
       text: 'Nytt verktøy: Miro',
       page: '/verktoy/verktoykasse',
-      newTool: { name: 'Miro', toolType: 'verktoy', description: 'Digital tavle', responsible: 16, url: 'https://miro.com' },
+      newTool: {
+        name: 'Miro',
+        toolType: 'verktoy',
+        description: 'Digital tavle',
+        responsible: 16,
+        linkLabel: 'Kom i gang',
+        url: 'https://miro.com',
+      },
     })
   })
 
   it('sends only the name when nothing else is filled in, and leaves out a type it does not know', async () => {
     const posted = stubCms()
 
-    await post([['toolType', 'toString'], ['name', 'Miro'], ['description', ' '], ['url', '']])
+    await post([['toolType', 'toString'], ['name', 'Miro'], ['description', ' '], ['linkLabel', ' '], ['url', '']])
 
     const { newTool } = JSON.parse(String(posted()[0][1]?.body))
     expect(newTool).toEqual({ name: 'Miro' })
@@ -100,6 +109,7 @@ describe('report a new tool (TB-08)', () => {
   it.each([
     ['without a name', filledIn.filter(([field]) => field !== 'name'), 'navnet på verktøyet'],
     ['with a link that is not http(s)', [['name', 'Miro'], ['url', 'javascript:alert(1)']], 'https://'],
+    ['with a text but no link', [['name', 'Miro'], ['linkLabel', 'Kom i gang']], 'lenken som teksten hører til'],
   ])('refuses it %s, without asking the CMS to save it', async (_, form, message) => {
     const posted = stubCms()
 

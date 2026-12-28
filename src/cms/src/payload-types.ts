@@ -711,6 +711,10 @@ export interface Feedback {
     toolType?: ('mal' | 'metode' | 'veileder' | 'verktoy') | null;
     description?: string | null;
     responsible?: (number | null) | Person;
+    /**
+     * Lenken får verktøyets navn hvis teksten er tom.
+     */
+    linkLabel?: string | null;
     url?: string | null;
   };
   status: 'ny' | 'under-arbeid' | 'rettet' | 'avvist';
@@ -1325,6 +1329,7 @@ export interface TilbakemeldingerSelect<T extends boolean = true> {
         toolType?: T;
         description?: T;
         responsible?: T;
+        linkLabel?: T;
         url?: T;
       };
   status?: T;
