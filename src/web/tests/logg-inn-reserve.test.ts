@@ -109,6 +109,13 @@ describe('break-glass login page (NF-12, ADR-0017)', () => {
       '/\r\n/evil.example',
       ' //evil.example',
       'javascript:alert(1)',
+      // On this site, but with a path that is an address elsewhere.
+      '/.//evil.example',
+      '/a/..//evil.example',
+      '/%2e//evil.example',
+      '/.\\/evil.example',
+      '/.\t//evil.example',
+      'http://localhost:4321//evil.example',
     ]) {
       const res = await postLogin(`/logg-inn/reserve?redirect=${encodeURIComponent(target)}`)
       expect(res.headers.get('Location'), JSON.stringify(target)).toBe('/')
