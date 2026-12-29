@@ -13,13 +13,13 @@ interface Props {
   /** Who is logged in. Without one (the login page) only the logo shows. */
   user?: User
   pathname: string
-  /** Dark or light mode chosen with the switch in development; `auto` follows the device. */
+  /** Light, or dark when chosen with the switch in development. */
   colorScheme?: ColorScheme
   /** Whether to say by the logo that this is the first version of ilag (TB-09). */
   firstVersion?: boolean
 }
 
-const { user, pathname, colorScheme = 'auto', firstVersion = false } = Astro.props
+const { user, pathname, colorScheme = 'light', firstVersion = false } = Astro.props
 ---
 
 <header>
@@ -49,7 +49,7 @@ const { user, pathname, colorScheme = 'auto', firstVersion = false } = Astro.pro
                 type="button"
                 aria-label="Mørk modus"
                 aria-pressed={colorScheme === 'dark' ? 'true' : 'false'}
-                data-color-scheme-toggle={colorScheme}
+                data-color-scheme-toggle
               >
                 <icons.Moon aria-hidden="true" />
               </button>
@@ -77,19 +77,10 @@ const { user, pathname, colorScheme = 'auto', firstVersion = false } = Astro.pro
   // this keeps the toggle in step and remembers a new choice in a cookie.
   const toggle = document.querySelector<HTMLButtonElement>('[data-color-scheme-toggle]')
   if (toggle) {
-    const deviceIsDark = matchMedia('(prefers-color-scheme: dark)')
-    const show = (dark: boolean) => toggle.setAttribute('aria-pressed', String(dark))
-    // Without a choice the page follows the device, so the toggle shows what it is.
-    const following = () => document.body.dataset.colorScheme === 'auto'
-    if (following()) show(deviceIsDark.matches)
-    deviceIsDark.addEventListener('change', () => {
-      if (following()) show(deviceIsDark.matches)
-    })
-
     toggle.addEventListener('click', () => {
       const dark = toggle.getAttribute('aria-pressed') !== 'true'
       const scheme = dark ? 'dark' : 'light'
-      show(dark)
+      toggle.setAttribute('aria-pressed', String(dark))
       document.body.dataset.colorScheme = scheme
       document.cookie = colorSchemeCookie(scheme)
     })
