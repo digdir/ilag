@@ -6,12 +6,12 @@ import { onRequest } from '../src/middleware'
 
 const user = { id: 1, email: 'kari@digdir.no', firstName: 'Kari', lastName: 'Nordmann' }
 
-const run = async (path: string, cookie?: string) => {
+const run = async (path: string, cookie?: string, headers: Record<string, string> = {}) => {
   const url = new URL(path, 'http://localhost:4321')
   const names = (cookie ?? '').split(';').map((c) => c.split('=')[0]!.trim())
   const context = {
     url,
-    request: new Request(url, { headers: cookie ? { cookie } : {} }),
+    request: new Request(url, { headers: cookie ? { cookie, ...headers } : headers }),
     cookies: { has: (name: string) => names.includes(name), delete: vi.fn() },
     locals: {} as App.Locals,
     redirect: (location: string) =>
@@ -111,6 +111,30 @@ describe('middleware', () => {
 
     expect(next).not.toHaveBeenCalled()
     expect(response.headers.get('Location')).toBe('/logg-inn?redirect=%2F')
+  })
+
+  // How a <link rel="prefetch"> and Safari's fetch() instead of it look here.
+  const preloads: Record<string, string>[] = [{ 'Sec-Purpose': 'prefetch' }, { 'Sec-Fetch-Dest': 'empty' }]
+
+  it('lets the browser keep a preloaded page for a moment, but not one opened with a click', async () => {
+    vi.stubGlobal('fetch', me({ user }))
+
+    for (const headers of preloads) {
+      const { response } = await run('/folk', 'payload-token=abc', headers)
+      expect(response.headers.get('Cache-Control')).toBe('private, max-age=30')
+    }
+    const { response } = await run('/folk', 'payload-token=abc', { 'Sec-Fetch-Dest': 'document' })
+    expect(response.headers.get('Cache-Control')).toBeNull()
+  })
+
+  it('NF-02: does not send a preload without a session on to the login', async () => {
+    vi.stubGlobal('fetch', me({ user: null }))
+
+    for (const headers of preloads) {
+      const { response } = await run('/folk', 'payload-token=expired', headers)
+      expect(response.status).toBe(401)
+      expect(response.headers.get('Cache-Control')).toBe('no-store')
+    }
   })
 
   it('lets nobody in when the CMS is unreachable', async () => {

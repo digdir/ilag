@@ -15,6 +15,9 @@ export default defineConfig({
   redirects: {
     '/organisering/team/typer/[id]': '/organisering/teamtyper/[id]',
   },
+  // Which links to preload is decided in src/lib/preload.ts, also on pages with
+  // ClientRouter, which otherwise preloads them all.
+  prefetch: { prefetchAll: false },
   adapter: node({
     mode: 'standalone',
   }),
