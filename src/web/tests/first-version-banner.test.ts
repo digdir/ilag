@@ -37,10 +37,11 @@ describe('first version of ilag (TB-09)', () => {
 
     expect(banner(page)!.textContent).toContain('Dette er første versjon av ilag!')
     expect(dialogOf(page, banner(page)!).textContent).toContain('Går til: administratorene i ilag')
-    expect(tag(page)).toBeNull()
+    // The tag too, so the header is the same as on other pages.
+    expect(tag(page)).not.toBeNull()
   })
 
-  it('has a tag by the logo on other pages, which opens the same message and form', async () => {
+  it('has only a tag by the logo on other pages, which opens the same message and form', async () => {
     // A team's page, where feedback on the page itself goes to the team.
     const page = await render('/organisering/team/7')
 

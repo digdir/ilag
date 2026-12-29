@@ -26,6 +26,8 @@ describe('logout page', () => {
     expect(fetchMock.mock.calls[0]![0]).toBe('http://localhost:3000/api/brukere/logout')
     expect(res.status).toBe(303)
     expect(res.headers.get('Location')).toBe('/logg-inn')
+    // Pages preloaded for this user are gone for the next.
+    expect(res.headers.get('Clear-Site-Data')).toBe('"cache"')
     const cookies = res.headers.getSetCookie()
     expect(cookies).toContain('payload-token=; Path=/; Max-Age=0')
     // Until the browser closes, or the next login.

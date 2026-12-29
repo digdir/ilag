@@ -17,6 +17,22 @@ html {
   scroll-padding-block-start: 6rem;
 }
 
+/* A short fade from one page to the next, instead of a flash, with the header
+   held still. Browsers without support for it change page as before. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.15s;
+  }
+
+  body > header {
+    view-transition-name: site-header;
+  }
+}
+
 /* The heading takes focus after a link (src/lib/pageFocus.ts) to tell where
    reading starts, not to be clicked, so it has no ring. */
 main h1[tabindex='-1']:focus {

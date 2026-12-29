@@ -34,10 +34,11 @@ const page = '/'
   sendInDialog(dialog)
 
   // Opening the dialog closes the tag's box, so focus has no button to return to there.
-  // The front page has no tag; its banner's button gets focus back by itself.
-  dialog?.addEventListener('close', () =>
-    document.querySelector<HTMLElement>('[popovertarget="forste-versjon"]')?.focus(),
-  )
+  // The button in the front page's banner gets focus back by itself.
+  dialog?.addEventListener('close', () => {
+    if (document.activeElement?.closest('aside')) return
+    document.querySelector<HTMLElement>('[popovertarget="forste-versjon"]')?.focus()
+  })
 </script>
 
 <style>

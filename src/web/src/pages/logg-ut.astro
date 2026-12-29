@@ -6,7 +6,8 @@ import { flagCookie, LOGGED_OUT_COOKIE } from '../lib/login'
 // A form post, so a link or an image elsewhere can't log people out.
 if (Astro.request.method !== 'POST') return Astro.redirect('/')
 
-const headers = new Headers({ Location: '/logg-inn' })
+// Clears the pages preloaded for this user, so the next one can't be shown them.
+const headers = new Headers({ Location: '/logg-inn', 'Clear-Site-Data': '"cache"' })
 // Stay logged out until choosing to log in again, rather than being logged
 // straight back in with Entra ID.
 headers.append('Set-Cookie', flagCookie(LOGGED_OUT_COOKIE, Astro.url, { path: '/' }))
