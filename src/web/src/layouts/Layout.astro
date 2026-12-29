@@ -38,7 +38,7 @@ const { title, wide = false, current, trail, page, hideBreadcrumbs = false } = A
 // Outside the menu, the page is named by its title without « — ilag».
 const crumbs = hideBreadcrumbs ? null : breadcrumbs(Astro.url.pathname, { trail, current, title: title.replace(/ — ilag$/, '') })
 const group = moreUnder(Astro.url.pathname)
-// Dark or light mode chosen with the switch in development; `auto` follows the device.
+// Always light, except when dark is chosen with the switch in development.
 const colorScheme = colorSchemeFrom(Astro.cookies)
 // Measuring use where PostHog is configured, in tt02 and production (NF-08).
 const analytics = analyticsConfig()
