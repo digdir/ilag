@@ -40,6 +40,26 @@ describe('preloading links', () => {
     expect(prefetch).not.toHaveBeenCalled()
   })
 
+  const card = '<div data-clickdelegatefor="kort"><a id="kort" href="/folk/7">Kari</a><p>Leder</p><button>Mer</button></div>'
+
+  it('fetches the page of a card when the pointer rests anywhere on it', () => {
+    const { prefetch, over } = setup(card)
+
+    over('p')
+    vi.advanceTimersByTime(100)
+
+    expect(prefetch).toHaveBeenCalledExactlyOnceWith(`${ORIGIN}/folk/7`)
+  })
+
+  it('fetches nothing for a button on a card, which a click does not pass on', () => {
+    const { prefetch, over } = setup(card)
+
+    over('button')
+    vi.advanceTimersByTime(100)
+
+    expect(prefetch).not.toHaveBeenCalled()
+  })
+
   it.each([
     '/admin',
     '/api/brukere/oauth/entra/login?redirect=%2F',

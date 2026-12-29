@@ -18,14 +18,22 @@ export const isPageLink = (link: HTMLAnchorElement, here: { origin: string }) =>
   return url.origin === here.origin && !NOT_PAGES.test(url.pathname)
 }
 
+/** The link a click on `target` opens: the one it is in, or the one its card passes clicks on to. */
+function linkAt(target: Element): HTMLAnchorElement | null {
+  const hit = target.closest('a[href], button, input, select, textarea, label, summary, [data-clickdelegatefor]')
+  const id = hit?.getAttribute('data-clickdelegatefor')
+  const link = id ? hit!.ownerDocument.getElementById(id) : hit
+  return link?.matches('a[href]') ? (link as HTMLAnchorElement) : null
+}
+
 /** Calls `prefetch`, from `astro:prefetch`, for page links the visitor seems about to open. */
 export function preloadLinks(prefetch: (url: string) => void, doc: Document = document, here: { origin: string } = location) {
   let resting: HTMLAnchorElement | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const rest = (event: Event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]')
-    // Moving between the parts of one link, such as its icon and text.
+    const link = linkAt(event.target as Element)
+    // Moving between the parts of one link or card, such as its icon and text.
     if (link === resting) return
     clearTimeout(timer)
     resting = link
