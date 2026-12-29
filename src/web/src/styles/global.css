@@ -33,6 +33,44 @@ html {
   }
 }
 
+/* A line at the top while the next page loads (src/lib/opening.ts). It waits a
+   moment, so it doesn't flash when the page is there already, and slows down
+   towards the end, since nobody knows how long is left. */
+html[data-opening]::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: 3px;
+  background: var(--ds-color-accent-base-default);
+  transform-origin: left;
+  animation: opening-appear 0.1s 0.1s backwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-opening]::before {
+    animation:
+      opening-appear 0.1s 0.1s backwards,
+      opening-grow 8s 0.1s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes opening-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes opening-grow {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
 /* The heading takes focus after a link (src/lib/pageFocus.ts) to tell where
    reading starts, not to be clicked, so it has no ring. */
 main h1[tabindex='-1']:focus {
