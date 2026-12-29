@@ -1,0 +1,29 @@
+---
+import Hero from '../components/forside/Hero.astro'
+import Layout from '../layouts/Layout.astro'
+
+// Shown for every address without a page, instead of Astro's own, in the look
+// of the front page. A page whose record is missing, such as a team, has its
+// own message.
+const title = 'Vi finner ikke siden'
+---
+
+<Layout title={`${title} — ilag`} wide>
+  <Hero
+    eyebrow="404"
+    title={title}
+    intro="Siden kan være flyttet eller slettet, eller det kan være en skrivefeil i adressen. Prøv søket eller menyen øverst."
+    image="/forside-illustrasjon.png"
+    compact
+  />
+  <p class="ds-paragraph">
+    Du kan også <a class="ds-link" href="/">gå til forsiden</a>. Førte en lenke i ilag deg hit?{' '}
+    <button class="ds-link" type="button" command="show-modal" commandfor="meld-fra">Si fra</button>, så retter vi den.
+  </p>
+</Layout>
+
+<style>
+  p {
+    margin-block: var(--ds-size-8) 0;
+  }
+</style>
