@@ -13,7 +13,7 @@ import type { Identity, OidcProvider, OidcSettings } from './providers'
 // user, the callback issues the same payload-token cookie as a password login,
 // so access control works the same whichever way someone logged in.
 //
-//   GET /api/brukere/oauth/<provider>/login?redirect=<url>[&silent]
+//   GET /api/brukere/oauth/<provider>/login?redirect=<path or url>[&silent]
 //   GET /api/brukere/oauth/<provider>/callback
 //
 // With `silent`, the provider is asked not to show anything (`prompt=none`).
@@ -92,11 +92,12 @@ function stateCookie(payload: Payload, provider: OidcProvider, value: string, ma
 }
 
 // Only send people on to the CMS or the web frontend, never to another site.
+// A path is a page on the web frontend.
 export function safeRedirect(target: string | null, payload: Payload): string {
   const fallback = `${webURL}/`
   if (!target) return fallback
   try {
-    const url = new URL(target, payload.config.serverURL)
+    const url = new URL(target, webURL)
     const allowed = [payload.config.serverURL, webURL].map((u) => new URL(u).origin)
     return allowed.includes(url.origin) ? url.href : fallback
   } catch {
@@ -113,9 +114,13 @@ const redirect = (location: string, cookies: string[] = []) => {
 const loginFailed = (provider: OidcProvider, cookies: string[] = []) =>
   redirect(`${webURL}/logg-inn?feil=${encodeURIComponent(provider.id)}`, cookies)
 
-// The login page, without an error, still on the way to where the user was going.
-const loginPage = (target: string, cookies: string[] = []) =>
-  redirect(`${webURL}/logg-inn?redirect=${encodeURIComponent(target)}`, cookies)
+// The login page, without an error, still on the way to where the user was
+// going. It gets a path, since it doesn't know its own address behind a proxy.
+const loginPage = (target: string, cookies: string[] = []) => {
+  const { origin, pathname, search, hash } = new URL(target)
+  const path = origin === new URL(webURL).origin ? pathname + search + hash : '/'
+  return redirect(`${webURL}/logg-inn?redirect=${encodeURIComponent(path)}`, cookies)
+}
 
 // The active person with the user's email, if there is exactly one. Email
 // isn't unique among people: a contractor who becomes an employee keeps the

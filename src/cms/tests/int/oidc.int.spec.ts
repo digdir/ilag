@@ -1,11 +1,13 @@
 import { OAuth2Server } from 'oauth2-mock-server'
-import { getPayload, type Payload, type PayloadRequest } from 'payload'
+import { getPayload, type Payload, type PayloadRequest, type ServerProps } from 'payload'
+import { renderToStaticMarkup as render } from 'react-dom/server'
 import config from '@/payload.config'
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { oidcEndpoints, providersEndpoint, safeRedirect } from '@/auth/oidc'
 import { entra } from '@/auth/providers'
+import { ProviderLoginButtons } from '@/components/ProviderLoginButtons'
 import { webURL } from '@/urls'
 
 // The Entra ID login (NF-02) against a mock OpenID provider, from the
@@ -102,6 +104,21 @@ describe('Login with Entra ID', () => {
     expect(user).toMatchObject({ email: email(1), firstName: 'Kari', lastName: 'Nordmann' })
     expect(user?.roles ?? []).toEqual([])
     expect(user?.identities).toMatchObject([{ provider: 'entra', subject: `${prefix}-oid-1` }])
+  })
+
+  it('sends them back to the path and query the login page asked for (NF-02)', async () => {
+    const res = await logIn('/team?vis=alle')
+
+    expect(res.headers.get('Location')).toBe(`${webURL}/team?vis=alle`)
+  })
+
+  it('sends them back to the admin panel from its login button', async () => {
+    const button = render(ProviderLoginButtons({ i18n: { language: 'nb' }, payload } as unknown as ServerProps))
+    const href = /href="([^"]+)"/.exec(button)![1]!.replaceAll('&amp;', '&')
+
+    const res = await logIn(new URL(href, payload.config.serverURL).searchParams.get('redirect')!)
+
+    expect(res.headers.get('Location')).toBe(`${payload.config.serverURL}/admin`)
   })
 
   it('finds the same user by oid when the email has changed', async () => {
@@ -236,7 +253,7 @@ describe('Login with Entra ID', () => {
         const res = await answer(error)
 
         expect(res.headers.get('Location'), error).toBe(
-          `${webURL}/logg-inn?redirect=${encodeURIComponent(`${webURL}/team?vis=alle`)}`,
+          `${webURL}/logg-inn?redirect=${encodeURIComponent('/team?vis=alle')}`,
         )
         expect(cookiesOf(res)).toEqual(['ilag-oauth-entra='])
       }
@@ -262,10 +279,13 @@ describe('Login with Entra ID', () => {
   })
 
   it('only redirects to the CMS or the web frontend after login', () => {
-    expect(safeRedirect('/admin', payload)).toBe(`${payload.config.serverURL}/admin`)
+    expect(safeRedirect('/folk?enhet=1', payload)).toBe(`${webURL}/folk?enhet=1`)
+    expect(safeRedirect(`${payload.config.serverURL}/admin`, payload)).toBe(`${payload.config.serverURL}/admin`)
     expect(safeRedirect(`${webURL}/folk`, payload)).toBe(`${webURL}/folk`)
     expect(safeRedirect('https://evil.example/', payload)).toBe(`${webURL}/`)
-    expect(safeRedirect('//evil.example/', payload)).toBe(`${webURL}/`)
+    for (const target of ['//evil.example/', '/\\evil.example/', '/\t/evil.example/', 'javascript:alert(1)']) {
+      expect(safeRedirect(target, payload), target).toBe(`${webURL}/`)
+    }
   })
 
   it('is off when Entra ID is not configured', async () => {

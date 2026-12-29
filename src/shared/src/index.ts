@@ -90,7 +90,9 @@ export async function loginProviders(): Promise<LoginProvider[]> {
 }
 
 /**
- * The CMS's URL for logging in with a provider and coming back to `redirect`.
+ * The CMS's URL for logging in with a provider and coming back to `redirect`,
+ * a path on the frontend. The CMS knows the frontend's public address; behind a
+ * proxy, the frontend itself doesn't.
  * With `silent`, the provider shows nothing: someone already signed in with it
  * comes straight back logged in, and anyone else lands on the login page.
  */
