@@ -95,15 +95,14 @@ const firstVersion = Boolean(Astro.locals.user) && Astro.url.pathname !== '/meld
     <script>
       // Behaviour for Designsystemet's components, such as ds-field.
       import '@digdir/designsystemet-web'
+      import { prefetch } from 'astro:prefetch'
       import { chooseOnEnter } from '../lib/chips'
-      import { showOpening } from '../lib/opening'
       import { focusHeading } from '../lib/pageFocus'
       import { preloadLinks } from '../lib/preload'
 
       document.addEventListener('keydown', chooseOnEnter)
       focusHeading()
-      preloadLinks()
-      showOpening()
+      preloadLinks(prefetch)
     </script>
   </body>
 </html>

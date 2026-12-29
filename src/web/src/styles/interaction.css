@@ -20,9 +20,7 @@
   background: var(--ds-color-neutral-surface-hover);
 }
 
-/* `data-opening` is on the link while its page loads (src/lib/opening.ts). */
-.row-link:has(a):active,
-.row-link:has(a[data-opening]) {
+.row-link:has(a):active {
   background: var(--ds-color-neutral-surface-active);
 }
 
@@ -59,8 +57,7 @@
   background: var(--ds-color-surface-hover);
 }
 
-.ds-card[data-clickdelegatefor]:active,
-.ds-card[data-clickdelegatefor]:has(a[data-opening]) {
+.ds-card[data-clickdelegatefor]:active {
   background: var(--ds-color-surface-active);
 }
 
