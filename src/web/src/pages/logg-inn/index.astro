@@ -51,7 +51,7 @@ if (
   !Astro.cookies.has(LOGGED_OUT_COOKIE) &&
   !Astro.cookies.has(SILENT_ATTEMPT_COOKIE)
 ) {
-  const location = providerLoginURL(silent.id, new URL(redirect, Astro.url).href, { silent: true })
+  const location = providerLoginURL(silent.id, redirect, { silent: true })
   const attempt = flagCookie(SILENT_ATTEMPT_COOKIE, Astro.url, { path: '/logg-inn', maxAge: SILENT_ATTEMPT_MAX_AGE })
   return new Response(null, { status: 302, headers: { Location: location, 'Set-Cookie': attempt } })
 }
@@ -69,7 +69,7 @@ if (
           </p>
           <div class="providers">
             {providers.map(({ id, label }) => (
-              <a class="ds-button" href={providerLoginURL(id, new URL(redirect, Astro.url).href)}>
+              <a class="ds-button" href={providerLoginURL(id, redirect)}>
                 Logg inn med {label}
               </a>
             ))}

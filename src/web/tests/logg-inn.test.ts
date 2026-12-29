@@ -36,11 +36,11 @@ describe('login page', () => {
   it('offers the Digdir account, coming back to where the user was going (NF-02, ADR-0017)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => providers([entra])))
 
-    const { getByRole, getByText } = parse(await (await render('/logg-inn?redirect=%2Fteam')).text())
+    const { getByRole, getByText } = parse(await (await render('/logg-inn?redirect=%2Fteam%3Fvis%3Dalle')).text())
 
     expect(getByRole('heading', { level: 1, name: 'Logg inn i ilag' })).toBeTruthy()
     expect(getByRole('link', { name: 'Logg inn med Digdir-bruker' }).getAttribute('href')).toBe(
-      'http://localhost:3000/api/brukere/oauth/entra/login?redirect=http%3A%2F%2Flocalhost%3A4321%2Fteam',
+      'http://localhost:3000/api/brukere/oauth/entra/login?redirect=%2Fteam%3Fvis%3Dalle',
     )
     expect(getByText(/den samme som du logger inn på PC-en, Teams og Outlook med/)).toBeTruthy()
   })
@@ -79,11 +79,11 @@ describe('login page', () => {
     it('sends the visitor to Entra ID without asking, coming back to where they were going', async () => {
       silentEntra()
 
-      const res = await render('/logg-inn?redirect=%2Fteam')
+      const res = await render('/logg-inn?redirect=%2Fteam%3Fvis%3Dalle')
 
       expect(res.status).toBe(302)
       expect(res.headers.get('Location')).toBe(
-        'http://localhost:3000/api/brukere/oauth/entra/login?redirect=http%3A%2F%2Flocalhost%3A4321%2Fteam&silent',
+        'http://localhost:3000/api/brukere/oauth/entra/login?redirect=%2Fteam%3Fvis%3Dalle&silent',
       )
       const [attempt] = res.headers.getSetCookie()
       expect(attempt).toMatch(/^ilag-stille-innlogging=1;/)
