@@ -149,6 +149,15 @@ describe('report an error page', () => {
     expect(body.team).toBeUndefined()
   })
 
+  it('TB-01: goes back to a page on this site after sending, never to another', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ doc: { id: 1 } }, 201)))
+    const sent = async (side: string) =>
+      (await post(side, { subject: 'Siden', text: 'Hei' })).headers.get('Location')
+
+    expect(await sent('/organisering/team/7')).toBe('/organisering/team/7?tilbakemelding=sendt')
+    expect(await sent('/.//evil.example')).toBe('/?tilbakemelding=sendt')
+  })
+
   it('keeps what was typed when the CMS refuses it', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ errors: [{ message: 'Nei' }] }, 400)))
 
