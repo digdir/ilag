@@ -406,6 +406,11 @@ export interface Team {
   userGroups: ('offentleg-sektor' | 'innbyggarar' | 'naeringslivet' | 'frivillig-sektor' | 'interne')[];
   active: boolean;
   tools?: (number | Tool)[] | null;
+  members?: {
+    docs?: (number | TeamMembership)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * Teamets egne ressurser, som kanal i Slack, kodelager på GitHub eller side i Confluence.
    */
@@ -420,11 +425,6 @@ export interface Team {
         id?: string | null;
       }[]
     | null;
-  members?: {
-    docs?: (number | TeamMembership)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   mandate?: {
     docs?: (number | Mandate)[];
     hasNextPage?: boolean;
@@ -1108,6 +1108,7 @@ export interface TeamSelect<T extends boolean = true> {
   userGroups?: T;
   active?: T;
   tools?: T;
+  members?: T;
   links?:
     | T
     | {
@@ -1116,7 +1117,6 @@ export interface TeamSelect<T extends boolean = true> {
         type?: T;
         id?: T;
       };
-  members?: T;
   mandate?: T;
   updatedAt?: T;
   createdAt?: T;
