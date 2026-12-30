@@ -1,11 +1,10 @@
-import type { CollectionBeforeDeleteHook } from 'payload'
+import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownTeams } from '../access/teamEditor'
 import { validHttpUrl } from '../utils/links'
 import type { SearchSubtitle } from '../search/subtitle'
-import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // A team's memberships and mandate mean nothing without the team, and point
@@ -62,9 +61,10 @@ const teamTypeName: SearchSubtitle = async ({ teamType }, req) => {
 // Teams in Digdir (TO-01). Administrators create and delete them. A team's
 // teameier and teamleder may change it (TO-08), and see only their own teams
 // in the admin panel; everyone signed in still reads all teams.
-export const Teams = withTrash({
+export const Teams: CollectionConfig = {
   slug: 'team',
   dbName: 'teams',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Team',
     plural: 'Team',
@@ -205,4 +205,4 @@ export const Teams = withTrash({
       defaultLimit: 1,
     },
   ],
-})
+}

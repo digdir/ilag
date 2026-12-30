@@ -1,6 +1,7 @@
+import type { CollectionConfig } from 'payload'
+
 import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
-import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // The areas a principle belongs to (PR-02). For now a fixed list, like the
@@ -17,9 +18,10 @@ export const PRINCIPLE_AREAS = [
 // Digdir's principles (PR-01, Vedlegg 6): the basic rules for how we organise
 // and follow up teams. Administrators and redaktører maintain them; everyone signed in reads
 // them. A team's, unit's or project's own principles (PR-04, PR-05) come later.
-export const Principles = withTrash({
+export const Principles: CollectionConfig = {
   slug: 'prinsipper',
   dbName: 'principles',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Prinsipp',
     plural: 'Prinsipper',
@@ -78,4 +80,4 @@ export const Principles = withTrash({
       },
     },
   ],
-})
+}

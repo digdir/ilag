@@ -1,13 +1,15 @@
+import type { CollectionConfig } from 'payload'
+
 import { isAdmin } from '../access/isAdmin'
 import { canEditOrganisation } from '../access/isHr'
 import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isSignedIn } from '../access/isSignedIn'
-import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
-export const Media = withTrash({
+export const Media: CollectionConfig = {
   slug: 'medier',
   dbName: 'media',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Media',
     plural: 'Medier',
@@ -41,4 +43,4 @@ export const Media = withTrash({
     // Defaults to the slug; keep the folder that .gitignore already covers.
     staticDir: 'media',
   },
-})
+}

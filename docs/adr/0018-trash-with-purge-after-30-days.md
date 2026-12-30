@@ -44,14 +44,14 @@ For which collections:
 ## Decision
 
 1. **These collections have a trash:** team, prinsipper, begreper, verktoy,
-   teamtype-veiviser, roller, lokasjoner and medier. `withTrash` in
-   `src/cms/src/trash/withTrash.ts` turns it on and adds points 4 and 5, so
-   they are the same everywhere.
+   teamtype-veiviser, roller, lokasjoner and medier. Each sets Payload's
+   `trash: true`, and the plugin `trashRules` in `src/cms/src/trash/plugin.ts`
+   adds points 4 and 5 to every collection that does.
 2. **These don't, and are deleted at once:**
    - *Mandater.* Restoring a document with drafts in Payload also sets whether
      it is published. A mandate would lose its approval, or get a new one with
      today's date, outside the rules in ADR-0007. Only administrators delete
-     mandates. `withTrash` refuses a collection with versions.
+     mandates. The plugin refuses a trash for a collection with versions.
    - *Teamtyper.* Every team must have one. A team type in use can't be
      deleted, and the message says how many teams use it, including those in
      the trash.
@@ -66,8 +66,8 @@ For which collections:
    so `beforeDelete` hooks run then, and files are removed. The number of days
    is `TRASH_RETENTION_DAYS`, the same for all collections.
 4. **Only those who may delete a document can see it in the trash, change it
-   or restore it.** This is in the collections' access functions, so it covers
-   the API too.
+   or restore it.** The plugin adds this to the collections' access functions,
+   so it covers the API too.
 5. **Unique values stay taken while a document is in the trash.** Saving
    another document with the same value gives a message that names the one in
    the trash.
@@ -94,5 +94,5 @@ For which collections:
 - Photos and other files stay on disk for up to 30 days after they are deleted,
   readable only for administrators. Someone who needs a file gone at once must
   delete it for good.
-- A new collection with content people can delete should use `withTrash`,
+- A new collection with content people can delete should set `trash: true`,
   unless one of the reasons in point 2 applies.

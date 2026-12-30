@@ -2,6 +2,7 @@ import {
   APIError,
   type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
+  type CollectionConfig,
   type FieldHook,
   type PayloadRequest,
   type Validate,
@@ -14,7 +15,6 @@ import { isAdmin } from '../access/isAdmin'
 import { TEAM_EDITOR_ROLES } from '../access/teamEditor'
 import type { Role } from '../payload-types'
 import { codeFromName, isCode } from '../utils/codes'
-import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // A role without a code gets one from its name. beforeChange, since Payload
@@ -58,9 +58,10 @@ const keepWhenTrashed: CollectionBeforeChangeHook<Role> = ({ data, originalDoc, 
 // Administrators and redaktører maintain them (RO-07), and link each role to
 // the team types it is relevant for (RO-03). Only administrators choose a
 // role's code or delete the roles that decide who edits a team.
-export const Roles = withTrash({
+export const Roles: CollectionConfig = {
   slug: 'roller',
   dbName: 'roles',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Rolle',
     plural: 'Roller',
@@ -145,4 +146,4 @@ export const Roles = withTrash({
       hasMany: true,
     },
   ],
-})
+}

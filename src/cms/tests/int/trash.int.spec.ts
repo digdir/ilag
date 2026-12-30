@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 
-import { type CollectionSlug, getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { type CollectionSlug, type Config, getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import config from '@/payload.config'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Role, Team, TeamType, User } from '@/payload-types'
-import { TRASH_RETENTION_DAYS, withTrash } from '@/trash/withTrash'
+import { TRASH_RETENTION_DAYS, trashRules } from '@/trash/plugin'
 
 // The trash and its nightly purge (NF-17, ADR-0018).
 
@@ -128,7 +128,8 @@ describe('Trash', () => {
   })
 
   it('refuses a trash for a collection with versions', () => {
-    expect(() => withTrash({ slug: 'mandater', fields: [], versions: { drafts: true } })).toThrow('versions')
+    const mandates = { slug: 'mandater', fields: [], trash: true, versions: { drafts: true } }
+    expect(() => trashRules({ collections: [mandates] } as unknown as Config)).toThrow('versions')
   })
 
   it('brings a restored team back with its members, mandate and search hit', async () => {

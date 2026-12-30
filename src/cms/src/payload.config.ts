@@ -33,6 +33,7 @@ import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
 import { isHr } from './access/isHr'
 import { importTasks } from './imports/tasks'
+import { trashRules } from './trash/plugin'
 import { purgeTrash } from './trash/purge'
 import { health } from './endpoints/health'
 import { testDataEnabled, testDataEndpoints } from './seed/endpoints'
@@ -177,5 +178,5 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
-  plugins: [search],
+  plugins: [search, trashRules],
 })

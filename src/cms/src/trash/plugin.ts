@@ -2,6 +2,7 @@ import {
   type Access,
   type CollectionBeforeValidateHook,
   type CollectionConfig,
+  type Plugin,
   ValidationError,
   type Where,
 } from 'payload'
@@ -58,14 +59,8 @@ const notTakenInTrash =
     return data
   }
 
-// Gives a collection a trash (ADR-0018): «Slett» in the admin panel moves a
-// document there, and the nightly purge deletes it after TRASH_RETENTION_DAYS.
-// Only those who may delete see what is in the trash and restore it.
-//
-// Moving to the trash is an update to Payload, so `beforeDelete` hooks run
-// only when the document is deleted for good. A rule for who may delete which
-// document needs a `beforeChange` hook too, as in Roles.ts.
-export const withTrash = (collection: CollectionConfig): CollectionConfig => {
+// Adds what a trash needs in ilag to a collection with `trash: true`.
+const withTrashRules = (collection: CollectionConfig): CollectionConfig => {
   const { access, admin, fields, hooks, indexes, slug, versions } = collection
   // Trashing and restoring a collection with drafts also changes what is
   // published, which would go past the approval of mandates (ADR-0007).
@@ -78,7 +73,6 @@ export const withTrash = (collection: CollectionConfig): CollectionConfig => {
   ]
   return {
     ...collection,
-    trash: true,
     access: {
       ...access,
       read: outsideTrash(access.read, access.delete),
@@ -90,3 +84,16 @@ export const withTrash = (collection: CollectionConfig): CollectionConfig => {
     },
   }
 }
+
+// The rules for every collection with `trash: true` (ADR-0018). «Slett» in the
+// admin panel moves a document to the trash, and the nightly purge deletes it
+// after TRASH_RETENTION_DAYS. Only those who may delete see what is in the
+// trash and restore it, on top of the collection's own access functions.
+//
+// Moving to the trash is an update to Payload, so `beforeDelete` hooks run
+// only when the document is deleted for good. A rule for who may delete which
+// document needs a `beforeChange` hook too, as in Roles.ts.
+export const trashRules: Plugin = (config) => ({
+  ...config,
+  collections: config.collections?.map((collection) => (collection.trash ? withTrashRules(collection) : collection)),
+})

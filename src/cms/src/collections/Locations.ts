@@ -1,10 +1,9 @@
-import type { NumberFieldSingleValidation } from 'payload'
+import type { CollectionConfig, NumberFieldSingleValidation } from 'payload'
 import { number } from 'payload/shared'
 
 import { isAdmin } from '../access/isAdmin'
 import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isSignedIn } from '../access/isSignedIn'
-import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // A coordinate needs the other one too: an office has both or neither.
@@ -20,9 +19,10 @@ const bothOrNeither =
 // no list of locations. People come from the source with the location's
 // code in locationCode, and the people import links them by it. An office
 // may have coordinates, for what is shown per office.
-export const Locations = withTrash({
+export const Locations: CollectionConfig = {
   slug: 'lokasjoner',
   dbName: 'locations',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Lokasjon',
     plural: 'Lokasjoner',
@@ -88,4 +88,4 @@ export const Locations = withTrash({
       on: 'location',
     },
   ],
-})
+}

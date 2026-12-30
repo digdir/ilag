@@ -1,6 +1,6 @@
 import type { CollectionSlug, TaskConfig } from 'payload'
 
-import { TRASH_RETENTION_DAYS } from './withTrash'
+import { TRASH_RETENTION_DAYS } from './plugin'
 
 // Deletes what has been in the trash longer than TRASH_RETENTION_DAYS, in
 // every collection with a trash (ADR-0018). In the «imports» queue, the one

@@ -1,6 +1,7 @@
+import type { CollectionConfig } from 'payload'
+
 import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
-import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // Where a definition comes from (BG-04), in the order they are shown. A fixed
@@ -20,9 +21,10 @@ export const CONCEPT_SOURCES = [
 // the CMS, and explains it in a popover (BG-06, ADR-0009). Two concepts may
 // share a form; the popover then explains both.
 
-export const Concepts = withTrash({
+export const Concepts: CollectionConfig = {
   slug: 'begreper',
   dbName: 'concepts',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Begrep',
     plural: 'Begreper',
@@ -92,4 +94,4 @@ export const Concepts = withTrash({
       },
     },
   ],
-})
+}
