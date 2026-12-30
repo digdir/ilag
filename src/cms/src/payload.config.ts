@@ -56,7 +56,8 @@ export default buildConfig({
     },
     components: {
       afterLogin: ['/components/ProviderLoginButtons#ProviderLoginButtons'],
-      actions: ['/components/MenuSearch#MenuSearch', '/components/GoToWebsite#GoToWebsite'],
+      // The search is the first on screen, but Payload shows the last one here first.
+      actions: ['/components/GoToWebsite#GoToWebsite', '/components/MenuSearch#MenuSearch'],
       beforeNavLinks: ['/components/feedback/FeedbackNav#FeedbackNav'],
       // The Testdata page, only in a test environment and for administrators.
       afterNavLinks: ['/components/TestData#TestDataNav'],

@@ -53,6 +53,23 @@ test.describe('Admin Panel', () => {
       await expect(page).toHaveURL(url)
     }
 
+    // Tab goes through the results without opening one, and out of the field after the last.
+    await page.keyboard.press('ControlOrMeta+k')
+    await search.fill('nytt ')
+    const highlighted = page.locator('.rs__option--is-focused')
+    await expect(highlighted).toHaveText('Nytt team')
+    const before = page.url()
+    await page.keyboard.press('Tab')
+    await expect(highlighted).toHaveText('Nytt verktøy')
+    await page.keyboard.press('Shift+Tab')
+    await expect(highlighted).toHaveText('Nytt team')
+    await expect(search).toBeFocused()
+    await search.fill('nytt verktøy')
+    await expect(page.getByRole('option')).toHaveText(['Nytt verktøy'])
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: /^(Gå til|Go to) ilag$/ })).toBeFocused()
+    expect(page.url()).toBe(before)
+
     // Content too, from the search index.
     const payload = await getPayload({ config })
     const name = `e2e-begrepsverktoy-${Date.now()}`

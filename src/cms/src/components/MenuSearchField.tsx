@@ -50,6 +50,29 @@ const sortByMatch = (groups: { label: string; options: MenuOption[] }[], query: 
     .sort((a, b) => rank(a.options[0].label, query) - rank(b.options[0].label, query))
 }
 
+// Tab goes to the next result and Shift+Tab to the previous one, as the arrow
+// keys do. From the last or first result they leave the field, so the keyboard
+// is never trapped in it.
+const tabThroughResults = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  if (event.key !== 'Tab') return
+  const press = (key: string) =>
+    event.target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }))
+  const results = [...event.currentTarget.querySelectorAll('.rs__option')]
+  if (!results.length) return
+  const current = results.findIndex((result) => result.classList.contains('rs__option--is-focused'))
+  if (!results[current + (event.shiftKey ? -1 : 1)]) {
+    // Closes the list first: it scrolls, so the browser would stop at it.
+    press('Escape')
+    return
+  }
+  event.preventDefault()
+  event.stopPropagation()
+  press(event.shiftKey ? 'ArrowUp' : 'ArrowDown')
+}
+
+// Without it, Tab opens the result. A setting of react-select that Payload passes on, but has no type for.
+const tabOpensNothing = { tabSelectsValue: false } as object
+
 const shortcut = () => (/mac|iphone|ipad/i.test(globalThis.navigator?.platform ?? '') ? '⌘K' : 'Ctrl+K')
 
 // Norwegian in both languages, like the names it finds. Grouped as in the menu, with only what the user sees there.
@@ -128,11 +151,12 @@ export function MenuSearchField({ feedback, own }: { feedback: MenuOption[]; own
   )
 
   return (
-    <div className="menu-search">
+    <div className="menu-search" onKeyDownCapture={tabThroughResults}>
       <label className="menu-search__hidden" htmlFor={INPUT_ID}>
         Søk
       </label>
       <ReactSelect
+        {...tabOpensNothing}
         blurInputOnSelect
         components={{ DropdownIndicator: SearchIndicator }}
         // By the name only; the default also matches the URL.
