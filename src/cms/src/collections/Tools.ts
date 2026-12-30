@@ -1,10 +1,11 @@
-import type { CollectionConfig, PayloadRequest, Where } from 'payload'
+import type { PayloadRequest, Where } from 'payload'
 
 import { canEditSharedContent, sharedContentAccess } from '../access/isEditor'
 import { ownTools } from '../access/toolEditor'
 import type { SearchSubtitle } from '../search/subtitle'
 import { idOf } from '../utils/ids'
 import { validHttpUrl } from '../utils/links'
+import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // The tool types in the toolbox (VK-02). Only the tools use them, so they are
@@ -36,7 +37,7 @@ const storedResponsible = async (id: number | string | undefined, req: PayloadRe
 // working in teams and projects. Administrators and redaktører maintain it, and
 // the person responsible for a tool may change that tool (VK-10). A team's
 // teameier and teamleder choose the tools the team uses on the team (VK-06).
-export const Tools: CollectionConfig = {
+export const Tools = withTrash({
   slug: 'verktoy',
   dbName: 'tools',
   labels: {
@@ -161,4 +162,4 @@ export const Tools: CollectionConfig = {
       },
     },
   ],
-}
+})

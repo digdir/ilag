@@ -1,8 +1,9 @@
 import {
   APIError,
+  type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
-  type CollectionConfig,
   type FieldHook,
+  type PayloadRequest,
   type Validate,
 } from 'payload'
 
@@ -11,7 +12,9 @@ import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { TEAM_EDITOR_ROLES } from '../access/teamEditor'
+import type { Role } from '../payload-types'
 import { codeFromName, isCode } from '../utils/codes'
+import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // A role without a code gets one from its name. beforeChange, since Payload
@@ -32,9 +35,8 @@ const validCode: Validate = (value) =>
 // may delete them (RO-07), as before redaktører could change roles; a
 // redaktør can still change their name and description, and the code never
 // changes. Scripts on the server, which run without a user, still can.
-const keepTeamEditorRoles: CollectionBeforeDeleteHook = async ({ id, req }) => {
+const keepTeamEditorRole = (role: Pick<Role, 'code' | 'name'>, req: PayloadRequest) => {
   if (!req.user || isAdmin(req.user)) return
-  const role = await req.payload.findByID({ collection: 'roller', id, depth: 0, req })
   if (role.code && TEAM_EDITOR_ROLES.includes(role.code)) {
     throw new APIError(
       `Rollen «${role.name}» styrer hvem som kan redigere team, og kan bare slettes av en administrator.`,
@@ -43,12 +45,20 @@ const keepTeamEditorRoles: CollectionBeforeDeleteHook = async ({ id, req }) => {
   }
 }
 
+const keepWhenDeleted: CollectionBeforeDeleteHook = async ({ id, req }) =>
+  keepTeamEditorRole(await req.payload.findByID({ collection: 'roller', id, depth: 0, trash: true, req }), req)
+
+const keepWhenTrashed: CollectionBeforeChangeHook<Role> = ({ data, originalDoc, req }) => {
+  if (data.deletedAt && originalDoc) keepTeamEditorRole(originalDoc, req)
+  return data
+}
+
 // Roles a person can have in a team (RO-01), such as teamleder or produkteier,
 // described after RAMO: rolle, ansvar, myndighet og oppgaver (RO-02).
 // Administrators and redaktører maintain them (RO-07), and link each role to
 // the team types it is relevant for (RO-03). Only administrators choose a
 // role's code or delete the roles that decide who edits a team.
-export const Roles: CollectionConfig = {
+export const Roles = withTrash({
   slug: 'roller',
   dbName: 'roles',
   labels: {
@@ -66,7 +76,8 @@ export const Roles: CollectionConfig = {
     defaultColumns: ['name', 'code'],
   },
   hooks: {
-    beforeDelete: [keepTeamEditorRoles],
+    beforeChange: [keepWhenTrashed],
+    beforeDelete: [keepWhenDeleted],
   },
   access: sharedContentAccess,
   defaultSort: 'name',
@@ -134,4 +145,4 @@ export const Roles: CollectionConfig = {
       hasMany: true,
     },
   ],
-}
+})

@@ -635,7 +635,7 @@ export const removeSeed = async (payload: Payload, log: Log = console.log) => {
     ['brukere', { email: { in: [ADMIN.email, ...data.users.map((u) => u.email)] } }],
   ]
   for (const [collection, where] of deletes) {
-    const { docs, errors } = await payload.delete({ collection, where })
+    const { docs, errors } = await payload.delete({ collection, where, trash: true })
     if (docs.length) log(`Deleted ${docs.length} from ${collection}`)
     for (const { message } of errors) log(`  ${collection}: ${message}`)
   }
@@ -761,7 +761,7 @@ export const clearTestData = async (payload: Payload, log: Log = console.log, ch
       let usedBy: CollectionSlug | GlobalSlug | undefined
       if (collection === 'personer' && responsible.has(doc.id)) usedBy = 'innsatsomrader'
       for (const [other, field] of IN_USE[collection] ?? []) {
-        if ((await payload.count({ collection: other, where: { [field]: { equals: doc.id } } })).totalDocs) usedBy = other
+        if ((await payload.count({ collection: other, where: { [field]: { equals: doc.id } }, trash: true })).totalDocs) usedBy = other
       }
       if (usedBy) {
         keep(`still used in ${usedBy}`)

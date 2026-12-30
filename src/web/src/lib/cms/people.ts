@@ -1,6 +1,7 @@
 import { authHeaders, PayloadSDKError, sdk, type Person } from '@ilag/shared'
 
 import type { PersonDetail, PersonRow } from '../../types/person'
+import { isPopulated } from '../populated'
 
 // The queries the Folk pages use. Reads as the visitor, so Payload's access
 // control decides what comes back.
@@ -37,7 +38,7 @@ const toRow = ({ id, fullName, title, units, teams }: SelectedPerson): PersonRow
   title: title || null,
   units: (units ?? []).flatMap((u) => (typeof u === 'object' ? [{ id: u.id, name: u.name }] : [])),
   teams: (teams?.docs ?? [])
-    .flatMap((m) => (typeof m === 'object' && typeof m.team === 'object' ? [m.team] : []))
+    .flatMap((m) => (typeof m === 'object' && isPopulated(m.team) ? [m.team] : []))
     .filter((team) => team.active)
     .map((team) => ({ id: team.id, name: team.name }))
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
@@ -104,12 +105,12 @@ const toDetail = (person: SelectedDetail): PersonDetail => ({
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
   teams: (person.teams?.docs ?? [])
     .flatMap((m) =>
-      typeof m === 'object' && typeof m.team === 'object' && m.team.active
+      typeof m === 'object' && isPopulated(m.team) && m.team.active
         ? [
             {
               id: m.team.id,
               name: m.team.name,
-              roles: m.roles.flatMap((r) => (typeof r === 'object' ? [r.name] : [])),
+              roles: m.roles.flatMap((r) => (isPopulated(r) ? [r.name] : [])),
             },
           ]
         : [],

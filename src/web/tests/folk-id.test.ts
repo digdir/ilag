@@ -126,6 +126,15 @@ describe('person page', () => {
     expect(section.queryByText('Team Nedlagt')).toBeNull()
   })
 
+  it('NF-17: leaves out a team in the trash, which comes as null or only its ID', async () => {
+    const docs = [...ase.teams.docs, { id: 4, team: null, roles: [] }, { id: 5, team: 12, roles: [] }]
+    vi.stubGlobal('fetch', cms({ ...ase, teams: { docs } }))
+
+    const { getByRole } = parse(await (await render('1')).text())
+
+    expect(within(getByRole('region', { name: 'Team' })).getAllByRole('listitem')).toHaveLength(2)
+  })
+
   it('FO-02, VK-09: shows the tools the person is responsible for, linked to their pages', async () => {
     vi.stubGlobal('fetch', cms(ase))
 

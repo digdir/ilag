@@ -1,14 +1,16 @@
-import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeDeleteHook } from 'payload'
 
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownTeams } from '../access/teamEditor'
 import { validHttpUrl } from '../utils/links'
 import type { SearchSubtitle } from '../search/subtitle'
+import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // A team's memberships and mandate mean nothing without the team, and point
-// at it, so they go first. Deleting the mandate deletes its history too;
+// at it, so they go first. They stay while the team is in the trash, so a
+// restored team still has them. Deleting the mandate deletes its history too;
 // teams are normally closed (`active`) rather than deleted.
 const deleteMembershipsAndMandate: CollectionBeforeDeleteHook = async ({ id, req }) => {
   await req.payload.delete({
@@ -60,7 +62,7 @@ const teamTypeName: SearchSubtitle = async ({ teamType }, req) => {
 // Teams in Digdir (TO-01). Administrators create and delete them. A team's
 // teameier and teamleder may change it (TO-08), and see only their own teams
 // in the admin panel; everyone signed in still reads all teams.
-export const Teams: CollectionConfig = {
+export const Teams = withTrash({
   slug: 'team',
   dbName: 'teams',
   labels: {
@@ -203,4 +205,4 @@ export const Teams: CollectionConfig = {
       defaultLimit: 1,
     },
   ],
-}
+})

@@ -1,14 +1,13 @@
-import type { CollectionConfig } from 'payload'
-
 import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
+import { withTrash } from '../trash/withTrash'
 import { collectionGroups } from './groups'
 
 // The questions in the team type wizard (TK-03). Each answer leads to another
 // question, to a team type, which is the result, or nowhere, which ends the
 // wizard with the answer itself as advice. VSU owns the content (Vedlegg 1)
 // and administrators and redaktører edit it; the frontend shows it at /verktoy/veiviser.
-export const TeamTypeWizard: CollectionConfig = {
+export const TeamTypeWizard = withTrash({
   slug: 'teamtype-veiviser',
   dbName: 'team_type_wizard_questions',
   labels: {
@@ -64,4 +63,4 @@ export const TeamTypeWizard: CollectionConfig = {
       ],
     },
   ],
-}
+})
