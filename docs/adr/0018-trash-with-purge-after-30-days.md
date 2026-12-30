@@ -84,8 +84,9 @@ For which collections:
   who may see the trash, and as only the ID for everyone else, also where the
   field is required. The generated types don't say so. The frontend checks
   with `isPopulated` before it uses a linked document.
-- A rule about who may delete which document needs a `beforeChange` hook as
-  well as a `beforeDelete` hook, as for the roles that decide who edits a team.
+- A rule about who may delete which document belongs in `access.delete`, as for
+  the roles that decide who edits a team. Payload checks it both for the trash
+  and for deleting for good, while a `beforeDelete` hook only covers the last.
 - The people import doesn't find a location in the trash, and leaves its people
   without one. After a restore, the next import links them again.
 - A role in the trash gives no rights until it is restored. If an

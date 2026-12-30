@@ -14,14 +14,15 @@ export const TRASH_RETENTION_DAYS = 30
 
 const notInTrash: Where = { deletedAt: { exists: false } }
 
-// Limits an access function to documents outside the trash, except for those
-// who may delete.
+// Limits an access function to documents outside the trash and the ones in it
+// that the user may delete.
 const outsideTrash =
   (access: Access, mayDelete: Access): Access =>
   async (args) => {
-    const result = await access(args)
-    if (!result || (await mayDelete(args)) === true) return result
-    return result === true ? notInTrash : { and: [result, notInTrash] }
+    const [result, deletable] = await Promise.all([access(args), mayDelete(args)])
+    if (!result || deletable === true) return result
+    const visible: Where = deletable ? { or: [notInTrash, deletable] } : notInTrash
+    return result === true ? visible : { and: [result, visible] }
   }
 
 // Documents in the trash keep their unique values, so a new one with the same
@@ -91,8 +92,8 @@ const withTrashRules = (collection: CollectionConfig): CollectionConfig => {
 // trash and restore it, on top of the collection's own access functions.
 //
 // Moving to the trash is an update to Payload, so `beforeDelete` hooks run
-// only when the document is deleted for good. A rule for who may delete which
-// document needs a `beforeChange` hook too, as in Roles.ts.
+// only when the document is deleted for good. Put a rule for who may delete
+// which document in `access.delete`, which covers both, as in Roles.ts.
 export const trashRules: Plugin = (config) => ({
   ...config,
   collections: config.collections?.map((collection) => (collection.trash ? withTrashRules(collection) : collection)),

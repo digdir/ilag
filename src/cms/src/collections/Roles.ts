@@ -1,19 +1,10 @@
-import {
-  APIError,
-  type CollectionBeforeChangeHook,
-  type CollectionBeforeDeleteHook,
-  type CollectionConfig,
-  type FieldHook,
-  type PayloadRequest,
-  type Validate,
-} from 'payload'
+import type { Access, CollectionConfig, FieldHook, Validate } from 'payload'
 
 import { adminOnly } from '../access/fields'
-import { sharedContentAccess } from '../access/isEditor'
+import { canEditSharedContent, sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { TEAM_EDITOR_ROLES } from '../access/teamEditor'
-import type { Role } from '../payload-types'
 import { codeFromName, isCode } from '../utils/codes'
 import { collectionGroups } from './groups'
 
@@ -32,25 +23,13 @@ const validCode: Validate = (value) =>
 
 // Who may edit a team follows the roles with these codes (TEAM_EDITOR_ROLES),
 // so deleting one would leave every team without editors. Only administrators
-// may delete them (RO-07), as before redaktører could change roles; a
-// redaktør can still change their name and description, and the code never
-// changes. Scripts on the server, which run without a user, still can.
-const keepTeamEditorRole = (role: Pick<Role, 'code' | 'name'>, req: PayloadRequest) => {
-  if (!req.user || isAdmin(req.user)) return
-  if (role.code && TEAM_EDITOR_ROLES.includes(role.code)) {
-    throw new APIError(
-      `Rollen «${role.name}» styrer hvem som kan redigere team, og kan bare slettes av en administrator.`,
-      403,
-    )
-  }
-}
-
-const keepWhenDeleted: CollectionBeforeDeleteHook = async ({ id, req }) =>
-  keepTeamEditorRole(await req.payload.findByID({ collection: 'roller', id, depth: 0, trash: true, req }), req)
-
-const keepWhenTrashed: CollectionBeforeChangeHook<Role> = ({ data, originalDoc, req }) => {
-  if (data.deletedAt && originalDoc) keepTeamEditorRole(originalDoc, req)
-  return data
+// may delete them (RO-07); a redaktør can still change their name and
+// description, and the code never changes.
+const mayDelete: Access = ({ req }) => {
+  if (isAdmin(req.user)) return true
+  if (!canEditSharedContent(req.user)) return false
+  // `not_in` alone would leave out roles without a code.
+  return { or: [{ code: { not_in: [...TEAM_EDITOR_ROLES] } }, { code: { exists: false } }] }
 }
 
 // Roles a person can have in a team (RO-01), such as teamleder or produkteier,
@@ -76,11 +55,7 @@ export const Roles: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'code'],
   },
-  hooks: {
-    beforeChange: [keepWhenTrashed],
-    beforeDelete: [keepWhenDeleted],
-  },
-  access: sharedContentAccess,
+  access: { ...sharedContentAccess, delete: mayDelete },
   defaultSort: 'name',
   fields: [
     {

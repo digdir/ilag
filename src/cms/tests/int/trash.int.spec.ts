@@ -115,6 +115,7 @@ describe('Trash', () => {
     await payload.delete({ collection: 'verktoy', where: mine('name'), trash: true })
     await payload.delete({ collection: 'prinsipper', where: mine('title'), trash: true })
     await payload.delete({ collection: 'medier', where: mine('alt'), trash: true })
+    await payload.delete({ collection: 'roller', where: mine('name'), trash: true })
     await payload.delete({ collection: 'teamtyper', where: mine('name') })
     if (createdLeadRole) await payload.delete({ collection: 'roller', id: leadRole.id })
     await payload.delete({ collection: 'brukere', where: mine('email') })
@@ -180,7 +181,39 @@ describe('Trash', () => {
   })
 
   it('keeps the roles that decide who edits a team from redaktører (RO-07)', async () => {
-    await expect(trash('roller', leadRole.id, editor)).rejects.toThrow('administrator')
+    await expect(trash('roller', leadRole.id, editor)).rejects.toMatchObject({ status: 403 })
+    await expect(
+      payload.delete({ collection: 'roller', id: leadRole.id, ...as(editor) }),
+    ).rejects.toMatchObject({ status: 403 })
+    expect((await payload.findByID({ collection: 'roller', id: leadRole.id })).deletedAt ?? null).toBeNull()
+  })
+
+  it('lets redaktører trash, see, restore and delete the other roles, also without a code', async () => {
+    const seenInTrash = async (id: number, user: User) =>
+      (await payload.find({ collection: 'roller', where: { id: { equals: id } }, trash: true, ...as(user) })).totalDocs
+    for (const code of ['med-kode', null]) {
+      const { id } = await payload.create({ collection: 'roller', data: { name: `${prefix} ${code}` } })
+      // Every role gets a code when it is saved, so take it away in the database.
+      if (!code) await payload.db.updateOne({ collection: 'roller', id, data: { code: null } })
+
+      await trash('roller', id, editor)
+      expect(await seenInTrash(id, editor)).toBe(1)
+      expect(await seenInTrash(id, reader)).toBe(0)
+      await restore('roller', id, editor)
+      await payload.delete({ collection: 'roller', id, ...as(editor) })
+      expect(await exists('roller', id)).toBe(false)
+    }
+  })
+
+  it('hides a role from redaktører in the trash when only administrators may delete it', async () => {
+    await trash('roller', leadRole.id)
+    try {
+      const where = { id: { equals: leadRole.id } }
+      expect((await payload.find({ collection: 'roller', where, trash: true, ...as(editor) })).totalDocs).toBe(0)
+      await expect(restore('roller', leadRole.id, editor)).rejects.toMatchObject({ status: 403 })
+    } finally {
+      await restore('roller', leadRole.id)
+    }
   })
 
   it('leaves out links to what is in the trash', async () => {
