@@ -52,9 +52,8 @@ For which collections:
      it is published. A mandate would lose its approval, or get a new one with
      today's date, outside the rules in ADR-0007. Only administrators delete
      mandates. The plugin refuses a trash for a collection with versions.
-   - *Teamtyper.* Every team must have one. A team type in use can't be
-     deleted, and the message says how many teams use it, including those in
-     the trash.
+   - *Teamtyper.* Every team must have one, so the database refuses to delete a
+     team type in use, also by a team in the trash.
    - *Teammedlemskap.* People join and leave teams often. A membership in the
      trash would stop the same person from being added to the team again.
    - *Brukere and tilbakemeldinger.* They hold personal data, which should be

@@ -1,23 +1,8 @@
-import { APIError, type CollectionBeforeDeleteHook, type CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
 import { sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
 import { collectionGroups } from './groups'
-
-// Every team has a team type, so one in use can't be deleted. Teams in the
-// trash count too, since they can be restored. The database refuses it as
-// well, but doesn't say why.
-const keepWhenInUse: CollectionBeforeDeleteHook = async ({ id, req }) => {
-  const { totalDocs } = await req.payload.count({
-    collection: 'team',
-    where: { teamType: { equals: id } },
-    trash: true,
-    req,
-  })
-  if (totalDocs) {
-    throw new APIError(`Teamtypen er i bruk av ${totalDocs} team, medregnet team i papirkurven, og kan ikke slettes.`, 409)
-  }
-}
 
 // The team types in Digdir (TK-01), such as produktteam or fagnettverk, with
 // what characterises each. Every team has one (TO-02). Administrators
@@ -40,9 +25,6 @@ export const TeamTypes: CollectionConfig = {
     defaultColumns: ['name'],
   },
   access: sharedContentAccess,
-  hooks: {
-    beforeDelete: [keepWhenInUse],
-  },
   defaultSort: 'name',
   fields: [
     {

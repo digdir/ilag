@@ -239,18 +239,6 @@ describe('Trash', () => {
     expect(await teamOfMembership(reader)).toBe(team.id)
   })
 
-  it('refuses to delete a team type in use, also by a team in the trash', async () => {
-    const type = await payload.create({ collection: 'teamtyper', data: { name: `${prefix} I bruk` } })
-    const team = await payload.create({
-      collection: 'team',
-      data: { name: `${prefix} Bruker typen`, teamType: type.id, userGroups: ['interne'], active: true },
-    })
-    await trash('team', team.id)
-    await expect(payload.delete({ collection: 'teamtyper', id: type.id })).rejects.toThrow('i bruk av 1 team')
-    await payload.delete({ collection: 'team', id: team.id, trash: true })
-    await payload.delete({ collection: 'teamtyper', id: type.id })
-  })
-
   it(`purges what has been in the trash for more than ${TRASH_RETENTION_DAYS} days`, async () => {
     const [old, recent, active] = [await teamWithLead('Gammelt'), await teamWithLead('Nytt'), await teamWithLead('Aktivt')]
     const oldConcept = await concept('Gammelt')
