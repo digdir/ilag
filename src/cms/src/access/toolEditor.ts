@@ -12,12 +12,12 @@ const responsibleFor = (user: PayloadRequest['user']): Where | false => {
   return personId ? { responsible: { equals: personId } } : false
 }
 
-// The tools the user is responsible for, by name. The dashboard has a user
-// but no request.
-export const toolsResponsibleFor = async (payload: Payload, user: PayloadRequest['user']) => {
+// The tools the user is responsible for, by name. `req` only to run in its
+// transaction; the dashboard has a user but no request.
+export const toolsResponsibleFor = async (payload: Payload, user: PayloadRequest['user'], req?: PayloadRequest) => {
   const where = responsibleFor(user)
   if (!where) return []
-  const { docs } = await payload.find({ collection: 'verktoy', where, sort: 'name', pagination: false, depth: 0 })
+  const { docs } = await payload.find({ collection: 'verktoy', where, sort: 'name', pagination: false, depth: 0, req })
   return docs
 }
 

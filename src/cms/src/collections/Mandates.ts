@@ -11,6 +11,7 @@ import {
   type Where,
 } from 'payload'
 
+import { hiddenUnlessTeamEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { mandateOwners, mayApprove, mayEdit, ownedBy } from '../access/mandateOwners'
@@ -228,7 +229,8 @@ export const Mandates: CollectionConfig = {
     interface: 'Mandate',
   },
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.teamAndOrganisation,
+    hidden: hiddenUnlessTeamEditor,
     // The first column links to the mandate, so it names the owner.
     defaultColumns: ['title', '_status', 'approvedAt', 'updatedAt'],
     // Team editors see the mandates of their own teams, as they do with teams

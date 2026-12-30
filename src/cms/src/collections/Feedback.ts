@@ -12,7 +12,6 @@ import { validHttpUrl } from '../utils/links'
 import { USER_GROUPS } from './Teams'
 import { TOOL_TYPES } from './Tools'
 import type { Feedback as FeedbackDoc } from '../payload-types'
-import { collectionGroups } from './groups'
 
 export const FEEDBACK_CATEGORIES = [
   // Everything from the ordinary form (TB-01), with what it is about in `subject`.
@@ -99,7 +98,9 @@ export const Feedback: CollectionConfig = {
     interface: 'Feedback',
   },
   admin: {
-    group: collectionGroups.system,
+    // Has its own links in the navigation and cards on the dashboard, one per
+    // category (components/feedback/FeedbackNav.tsx, FeedbackWidget.tsx).
+    group: false,
     useAsTitle: 'text',
     defaultColumns: ['text', 'subject', 'category', 'status', 'team', 'unit', 'createdAt'],
     // Opens on a card per category, which leads to that category's list.

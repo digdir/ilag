@@ -49,7 +49,7 @@ export const Roles: CollectionConfig = {
     interface: 'Role',
   },
   admin: {
-    group: collectionGroups.organisation,
+    group: collectionGroups.subjectContent,
     // In the admin panel's menu for administrators and redaktører.
     hidden: hiddenUnlessSharedContentEditor,
     useAsTitle: 'name',

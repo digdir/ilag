@@ -1,5 +1,6 @@
 import type { CollectionBeforeDeleteHook, CollectionConfig } from 'payload'
 
+import { hiddenUnlessTeamEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownTeams } from '../access/teamEditor'
@@ -73,7 +74,8 @@ export const Teams: CollectionConfig = {
     interface: 'Team',
   },
   admin: {
-    group: collectionGroups.team,
+    group: collectionGroups.teamAndOrganisation,
+    hidden: hiddenUnlessTeamEditor,
     useAsTitle: 'name',
     defaultColumns: ['name', 'teamType', 'userGroups', 'active'],
     // Only the list in the admin panel. Not access control: read is open to

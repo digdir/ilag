@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { PAGES, type PageKey } from '@/collections/Pages'
 import type { Page, Person, User } from '@/payload-types'
+import { hiddenFrom } from '../helpers/menu'
 
 // The pages' entries (NF-15): everyone signed in reads them, administrators
 // and redaktører choose the content owner, and the owner may change the
@@ -96,6 +97,18 @@ describe('Sider', () => {
     await expect(
       payload.update({ collection: 'sider', id: team.id, data: { intro: 'Ikke lov' }, ...as(me) }),
     ).rejects.toThrow()
+  })
+
+  it('NF-15: shows pages in the menu to their owners, and page texts only to those who may change them', async () => {
+    const me = await fresh(owner)
+    expect(hiddenFrom(payload, 'sider', me)).toBe(false)
+    expect(hiddenFrom(payload, 'sider', await fresh(user))).toBe(true)
+    for (const slug of ['forside', 'styringsfundament'] as const) {
+      expect(hiddenFrom(payload, slug, admin)).toBe(false)
+      expect(hiddenFrom(payload, slug, editor)).toBe(true)
+      expect(hiddenFrom(payload, slug, me)).toBe(true)
+      expect(hiddenFrom(payload, slug, { ...me, pageKeys: [slug] })).toBe(false)
+    }
   })
 
   it('NF-15: the content owner can pass the page on to no one, nor change its key', async () => {

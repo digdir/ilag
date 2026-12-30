@@ -36,7 +36,8 @@ export const FrontPage: GlobalConfig = {
     interface: 'FrontPage',
   },
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.pageTexts,
+    hidden: ({ user }) => !isAdminOrOwner(user),
   },
   access: {
     // Administrators may read drafts; everyone else only what is published, also with `?draft=true`.

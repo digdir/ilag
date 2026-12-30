@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { CollectionConfig, Payload, TypedUser } from 'payload'
 import React from 'react'
 
+import { FeedbackCards } from './FeedbackCards'
 import { countFeedback, feedbackListURL } from './feedbackQuery'
 
 interface Props {
@@ -12,20 +13,11 @@ interface Props {
   user: TypedUser
 }
 
-// A card per category the user has feedback in, with how much is open, each a
-// link to that category's open feedback.
+// A card per category the user has feedback in.
 export async function FeedbackOverview({ i18n, payload, title, user }: Props) {
   const en = i18n.language === 'en'
   const admin = payload.config.routes.admin
   const counts = await countFeedback(payload, user)
-
-  const open = (n: number, inProgress: number) => {
-    if (!n && !inProgress) return en ? 'nothing open' : 'ingen åpne'
-    const parts = []
-    if (n) parts.push(en ? `${n} new` : `${n} ${n === 1 ? 'ny' : 'nye'}`)
-    if (inProgress) parts.push(en ? `${inProgress} in progress` : `${inProgress} under arbeid`)
-    return parts.join(' · ')
-  }
 
   return (
     <div className="feedback-overview">
@@ -36,25 +28,7 @@ export async function FeedbackOverview({ i18n, payload, title, user }: Props) {
           : 'Velg en kategori for å se de åpne tilbakemeldingene i den.'}
       </p>
       {counts.length ? (
-        <ul className="feedback-overview__cards">
-          {counts.map((count) => (
-            <li key={count.category}>
-              <Link
-                className="feedback-overview__card"
-                href={feedbackListURL(admin, { category: count.category })}
-                prefetch={false}
-              >
-                <h2 className="feedback-overview__card-title">{count.label}</h2>
-                <p className={count.new || count.inProgress ? undefined : 'feedback-overview__muted'}>
-                  {open(count.new, count.inProgress)}
-                </p>
-                <p className="feedback-overview__muted">
-                  {en ? `${count.total} in all` : `${count.total} totalt`}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <FeedbackCards adminRoute={admin} counts={counts} i18n={i18n} />
       ) : (
         <p>{en ? 'You have no feedback to follow up.' : 'Du har ingen tilbakemeldinger å følge opp.'}</p>
       )}

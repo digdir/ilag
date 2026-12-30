@@ -30,7 +30,7 @@ export const Principles: CollectionConfig = {
     interface: 'Principle',
   },
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.subjectContent,
     hidden: hiddenUnlessSharedContentEditor,
     useAsTitle: 'title',
     defaultColumns: ['number', 'title', 'area'],

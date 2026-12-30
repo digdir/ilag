@@ -16,7 +16,8 @@ export type MandateOwners = {
 // teamleder edit their team's mandate, the same people who edit the team
 // (ADR-0005); only the teameier approves it (TO-09, TO-16). Unit leaders
 // (LO-03) follow when ADR-0005 lets them into the admin panel; until then
-// only administrators work on a unit's mandate.
+// only administrators work on a unit's mandate. Then Mandater must show in
+// the menu for them too (`hidden` on Mandater).
 export const findMandateOwners = async (req: PayloadRequest): Promise<MandateOwners> => {
   const [edit, approve] = await Promise.all([
     teamIdsWithRoles(req, TEAM_EDITOR_ROLES),

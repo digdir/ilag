@@ -4,6 +4,7 @@ import config from '@/payload.config'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { Person, TeamType, Tool, User } from '@/payload-types'
+import { hiddenFrom } from '../helpers/menu'
 import { isHttpUrl } from '@/utils/links'
 
 // The toolbox (VK-01–VK-10): everyone signed in reads it, administrators
@@ -204,8 +205,15 @@ describe('Tools', () => {
       expect(await filter(responsible)).toEqual({ responsible: { equals: person.id } })
       expect(await filter(user)).toEqual({ id: { in: [] } })
       expect(await filter(editor)).toBeNull()
+      const hidden = async (u: User) =>
+        hiddenFrom(payload, 'verktoy', await payload.findByID({ collection: 'brukere', id: u.id, depth: 0 }))
+      expect(await hidden(responsible)).toBe(false)
+      expect(await hidden(editor)).toBe(false)
+      expect(await hidden(bystander)).toBe(true)
 
       await change(editor, own.id, { responsible: other.id })
+      expect(await hidden(responsible)).toBe(true)
+      expect(await hidden(bystander)).toBe(false)
       expect(await mayUseAdminPanel(responsible)).toBe(false)
       expect(await mayUseAdminPanel(bystander)).toBe(true)
       await expect(change(responsible, own.id, { description: 'Nei' })).rejects.toThrow()

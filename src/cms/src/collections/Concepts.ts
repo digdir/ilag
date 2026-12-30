@@ -33,7 +33,7 @@ export const Concepts: CollectionConfig = {
     interface: 'Concept',
   },
   admin: {
-    group: collectionGroups.tools,
+    group: collectionGroups.subjectContent,
     hidden: hiddenUnlessSharedContentEditor,
     useAsTitle: 'name',
     defaultColumns: ['name', 'variants', 'autoLink'],

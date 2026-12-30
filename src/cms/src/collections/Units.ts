@@ -41,7 +41,7 @@ export const Units: CollectionConfig = {
     interface: 'Unit',
   },
   admin: {
-    group: collectionGroups.organisation,
+    group: collectionGroups.teamAndOrganisation,
     // Only administrators and HR see it in the admin panel's menu.
     hidden: hiddenUnlessOrganisationEditor,
     useAsTitle: 'name',

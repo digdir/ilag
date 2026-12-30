@@ -31,7 +31,7 @@ export const Locations: CollectionConfig = {
     interface: 'Location',
   },
   admin: {
-    group: collectionGroups.organisation,
+    group: collectionGroups.teamAndOrganisation,
     // Only administrators see it in the admin panel's menu.
     hidden: hiddenUnlessAdmin,
     useAsTitle: 'name',

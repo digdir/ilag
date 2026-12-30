@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { teamIdsWithRoles } from '@/access/teamEditor'
 import type { Person, Role, Team, User } from '@/payload-types'
+import { hiddenFrom } from '../helpers/menu'
 
 // Teameiere and teamledere change their own teams and members in the admin
 // panel, and nothing else (TO-08, RO-06).
@@ -318,6 +319,25 @@ describe('Team editors', () => {
 
     expect((await self(leadUser)).canAccessAdmin).toBe(true)
     expect((await self(memberUser)).canAccessAdmin).toBe(false)
+  })
+
+  it('TO-08, RO-06: shows teams, members and mandates in the menu only to those who edit a team', async () => {
+    const fresh = (u: User) => payload.findByID({ collection: 'brukere', id: u.id, depth: 0 })
+    for (const u of [ownerUser, leadUser, productOwnerUser, memberUser, unlinkedUser, admin]) {
+      const edits = u === ownerUser || u === leadUser
+      const found = await fresh(u)
+      expect(found.editsContent, u.email).toEqual(edits ? ['team'] : [])
+      for (const slug of ['team', 'teammedlemskap', 'mandater'] as const)
+        expect(hiddenFrom(payload, slug, found), `${slug} for ${u.email}`).toBe(!edits && u !== admin)
+    }
+    // A redaktør who also leads a team keeps both.
+    const both: User = { ...(await fresh(leadUser)), roles: ['editor'] }
+    for (const slug of ['team', 'verktoy', 'sider'] as const) expect(hiddenFrom(payload, slug, both)).toBe(false)
+    // Also when they read themselves, as the admin panel does, but not on others.
+    const self = await payload.findByID({ collection: 'brukere', id: leadUser.id, ...as(leadUser) })
+    expect(self.editsContent).toEqual(['team'])
+    const other = await payload.findByID({ collection: 'brukere', id: leadUser.id, ...as(admin) })
+    expect(other.editsContent ?? []).toEqual([])
   })
 
   it('TO-08: checks roles by their code, so renaming a role changes no rights', async () => {

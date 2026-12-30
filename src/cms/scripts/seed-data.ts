@@ -565,6 +565,7 @@ export const tools = [
   {
     name: 'Team Restart',
     toolType: 'metode',
+    responsible: '1006',
     teamTypes: allTeamTypes,
     description:
       'Opplegg for å starte et etablert team på nytt, for eksempel etter endringer i mandat, sammensetning eller retning.',
@@ -944,6 +945,7 @@ export const users = [
   { person: '1012', email: 'ihaugen@example.com', description: 'teammedlem and fagkoordinator, edits no team' },
   { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
   { person: '1014', email: 'verktoyansvarlig@example.com', description: 'responsible for Teammandat and three more tools, edits no team' },
+  { person: '1006', email: 'teameier-verktoyansvarlig@example.com', description: 'teameier for Fagnettverk for universell utforming, and responsible for OKR and Team Restart' },
   { person: '1009', email: 'innholdsansvarlig@example.com', description: 'content owner of Prinsipper and Porteføljestyring, edits no team' },
   { person: '1015', email: 'redaktor@example.com', description: 'redaktør for shared content, edits no team', roles: ['editor'] },
   { person: '1020', email: 'hr@example.com', description: 'HR, sets unit leaders and people\'s photos, edits no team', roles: ['hr'] },

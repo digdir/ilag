@@ -34,7 +34,7 @@ export const People: CollectionConfig = {
     interface: 'Person',
   },
   admin: {
-    group: collectionGroups.organisation,
+    group: collectionGroups.teamAndOrganisation,
     // Only administrators and HR see it in the admin panel's menu.
     hidden: hiddenUnlessOrganisationEditor,
     useAsTitle: 'fullName',
