@@ -9,6 +9,7 @@ import { collectionGroups } from './groups'
 export const Media: CollectionConfig = {
   slug: 'medier',
   dbName: 'media',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Media',
     plural: 'Medier',

@@ -39,6 +39,7 @@ const storedResponsible = async (id: number | string | undefined, req: PayloadRe
 export const Tools: CollectionConfig = {
   slug: 'verktoy',
   dbName: 'tools',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Verktøy',
     plural: 'Verktøy',

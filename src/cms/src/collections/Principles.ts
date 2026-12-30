@@ -21,6 +21,7 @@ export const PRINCIPLE_AREAS = [
 export const Principles: CollectionConfig = {
   slug: 'prinsipper',
   dbName: 'principles',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Prinsipp',
     plural: 'Prinsipper',

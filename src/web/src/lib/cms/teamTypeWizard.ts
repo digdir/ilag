@@ -38,7 +38,9 @@ export function follow(
       return index === path.length - 1 ? { ending: answer } : null
     }
 
-    const nextQuestion = questionsById.get(typeof leadsTo.value === 'object' ? leadsTo.value.id : leadsTo.value)
+    // Null when the question is in the trash (ADR-0018).
+    const next = leadsTo.value as TeamTypeWizardQuestion | number | null
+    const nextQuestion = next === null ? undefined : questionsById.get(typeof next === 'object' ? next.id : next)
     if (!nextQuestion) return null
     question = nextQuestion
   }

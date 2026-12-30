@@ -594,6 +594,7 @@ erDiagram
 | NF-13 | Brukere skal kunne logge inn med Ansattporten som alternativ til Entra ID.                                                      | Bør       |
 | NF-14 | Løsningen skal ha en personvernerklæring og en tilgjengelighetserklæring på hver sin side, som administrator og redaktør kan redigere og publisere. | Må        |
 | NF-15 | Systemet skal for hver side som ikke handler om ett bestemt team, én enhet, én rolle, én teamtype, ett verktøy eller én person, vise hvem som er innholdsansvarlig, med lenke til personens side. Administrator og redaktør velger innholdsansvarlig, og den innholdsansvarlige kan redigere sidens tekst. | Bør       |
+| NF-17 | Innhold som slettes i adminpanelet, skal kunne gjenopprettes i 30 dager, og deretter slettes permanent og automatisk. Det gjelder team, prinsipper, begreper, verktøy, spørsmål i veiviseren, roller, lokasjoner og medier. Bare de som kan slette innholdet, skal kunne se det i papirkurven og gjenopprette det. | Bør       |
 
 ## 6. Prioritering (MoScoW)
 Kravene i kapittel 3 prioriteres etter MoSCoW-metoden: **M**ust have, **S**hould have, **C**ould have, **W**on't have (this time) — på norsk henholdsvis **Må** ha, **Bør** ha, **Kan** ha, og **Ikke nå**. De tre første brukes som prioritet i kravtabellene; "Won't"/"Ikke nå" brukes ved behov for å synliggjøre krav som er vurdert, men bevisst utsatt.

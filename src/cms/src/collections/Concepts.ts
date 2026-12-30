@@ -24,6 +24,7 @@ export const CONCEPT_SOURCES = [
 export const Concepts: CollectionConfig = {
   slug: 'begreper',
   dbName: 'concepts',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Begrep',
     plural: 'Begreper',

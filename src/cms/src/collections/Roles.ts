@@ -1,13 +1,7 @@
-import {
-  APIError,
-  type CollectionBeforeDeleteHook,
-  type CollectionConfig,
-  type FieldHook,
-  type Validate,
-} from 'payload'
+import type { Access, CollectionConfig, FieldHook, Validate } from 'payload'
 
 import { adminOnly } from '../access/fields'
-import { sharedContentAccess } from '../access/isEditor'
+import { canEditSharedContent, sharedContentAccess } from '../access/isEditor'
 import { hiddenUnlessSharedContentEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { TEAM_EDITOR_ROLES } from '../access/teamEditor'
@@ -29,18 +23,13 @@ const validCode: Validate = (value) =>
 
 // Who may edit a team follows the roles with these codes (TEAM_EDITOR_ROLES),
 // so deleting one would leave every team without editors. Only administrators
-// may delete them (RO-07), as before redaktører could change roles; a
-// redaktør can still change their name and description, and the code never
-// changes. Scripts on the server, which run without a user, still can.
-const keepTeamEditorRoles: CollectionBeforeDeleteHook = async ({ id, req }) => {
-  if (!req.user || isAdmin(req.user)) return
-  const role = await req.payload.findByID({ collection: 'roller', id, depth: 0, req })
-  if (role.code && TEAM_EDITOR_ROLES.includes(role.code)) {
-    throw new APIError(
-      `Rollen «${role.name}» styrer hvem som kan redigere team, og kan bare slettes av en administrator.`,
-      403,
-    )
-  }
+// may delete them (RO-07); a redaktør can still change their name and
+// description, and the code never changes.
+const mayDelete: Access = ({ req }) => {
+  if (isAdmin(req.user)) return true
+  if (!canEditSharedContent(req.user)) return false
+  // `not_in` alone would leave out roles without a code.
+  return { or: [{ code: { not_in: [...TEAM_EDITOR_ROLES] } }, { code: { exists: false } }] }
 }
 
 // Roles a person can have in a team (RO-01), such as teamleder or produkteier,
@@ -51,6 +40,7 @@ const keepTeamEditorRoles: CollectionBeforeDeleteHook = async ({ id, req }) => {
 export const Roles: CollectionConfig = {
   slug: 'roller',
   dbName: 'roles',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Rolle',
     plural: 'Roller',
@@ -65,10 +55,7 @@ export const Roles: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'code'],
   },
-  hooks: {
-    beforeDelete: [keepTeamEditorRoles],
-  },
-  access: sharedContentAccess,
+  access: { ...sharedContentAccess, delete: mayDelete },
   defaultSort: 'name',
   fields: [
     {

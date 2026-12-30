@@ -8,7 +8,8 @@ import type { SearchSubtitle } from '../search/subtitle'
 import { collectionGroups } from './groups'
 
 // A team's memberships and mandate mean nothing without the team, and point
-// at it, so they go first. Deleting the mandate deletes its history too;
+// at it, so they go first. They stay while the team is in the trash, so a
+// restored team still has them. Deleting the mandate deletes its history too;
 // teams are normally closed (`active`) rather than deleted.
 const deleteMembershipsAndMandate: CollectionBeforeDeleteHook = async ({ id, req }) => {
   await req.payload.delete({
@@ -63,6 +64,7 @@ const teamTypeName: SearchSubtitle = async ({ teamType }, req) => {
 export const Teams: CollectionConfig = {
   slug: 'team',
   dbName: 'teams',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Team',
     plural: 'Team',

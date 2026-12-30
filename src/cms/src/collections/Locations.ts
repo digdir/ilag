@@ -22,6 +22,7 @@ const bothOrNeither =
 export const Locations: CollectionConfig = {
   slug: 'lokasjoner',
   dbName: 'locations',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Lokasjon',
     plural: 'Lokasjoner',

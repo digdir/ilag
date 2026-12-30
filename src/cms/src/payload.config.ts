@@ -33,6 +33,8 @@ import { isAdmin } from './access/isAdmin'
 import { isEditor } from './access/isEditor'
 import { isHr } from './access/isHr'
 import { importTasks } from './imports/tasks'
+import { trashRules } from './trash/plugin'
+import { purgeTrash } from './trash/purge'
 import { health } from './endpoints/health'
 import { testDataEnabled, testDataEndpoints } from './seed/endpoints'
 import { search } from './search'
@@ -148,11 +150,12 @@ export default buildConfig({
     PrivacyStatement,
     AccessibilityStatement,
   ],
-  // The imports from the authoritative source (ADR-0003). Only administrators
+  // The imports from the authoritative source (ADR-0003) and the purge of the
+  // trash (ADR-0018). Only administrators
   // may queue, run or cancel jobs through the API; the import endpoints queue
   // them through the Local API.
   jobs: {
-    tasks: importTasks,
+    tasks: [...importTasks, purgeTrash],
     enableConcurrencyControl: true,
     access: {
       queue: ({ req }) => isAdmin(req.user),
@@ -175,5 +178,5 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
-  plugins: [search],
+  plugins: [search, trashRules],
 })

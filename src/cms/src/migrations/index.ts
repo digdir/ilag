@@ -27,6 +27,7 @@ import * as migration_20261228_061006_feedback_subject from './20261228_061006_f
 import * as migration_20261228_072525_new_tool_link_label from './20261228_072525_new_tool_link_label';
 import * as migration_20261228_103505_add_person_inactive_since from './20261228_103505_add_person_inactive_since';
 import * as migration_20261228_113056_concept_sources from './20261228_113056_concept_sources';
+import * as migration_20261230_073319_add_trash from './20261230_073319_add_trash';
 
 export const migrations = [
   {
@@ -172,6 +173,11 @@ export const migrations = [
   {
     up: migration_20261228_113056_concept_sources.up,
     down: migration_20261228_113056_concept_sources.down,
-    name: '20261228_113056_concept_sources'
+    name: '20261228_113056_concept_sources',
+  },
+  {
+    up: migration_20261230_073319_add_trash.up,
+    down: migration_20261230_073319_add_trash.down,
+    name: '20261230_073319_add_trash'
   },
 ];

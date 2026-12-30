@@ -8,6 +8,7 @@ import {
 
 import type { Member, TeamSummary, TeamWithMembers } from '../../types/team'
 import { getMandateDraft, mandateFrom } from './mandates'
+import { isPopulated } from '../populated'
 
 // The team queries the pages use. Reads as the visitor, so Payload's access
 // control decides what comes back. The members join on Team brings each
@@ -112,7 +113,7 @@ export async function getMyTeams(personId: number | null, cookie: string | null)
     { headers: authHeaders(cookie) },
   )
   return docs
-    .flatMap((m) => (typeof m.team === 'object' && m.team.active ? [m.team] : []))
+    .flatMap((m) => (isPopulated(m.team) && m.team.active ? [m.team] : []))
     .map(toSummary)
     .sort((a, b) => a.name.localeCompare(b.name, 'nb'))
 }
@@ -150,7 +151,7 @@ const withMembers = ({ members, teamType, tools, mandate, ...team }: Team): Team
   mandate: mandateFrom(mandate),
   teamType: typeof teamType === 'object' ? teamType : null,
   tools: (tools ?? [])
-    .flatMap((t) => (typeof t === 'object' ? [{ id: t.id, name: t.name, toolType: t.toolType }] : []))
+    .flatMap((t) => (isPopulated(t) ? [{ id: t.id, name: t.name, toolType: t.toolType }] : []))
     .sort((a, b) => a.name.localeCompare(b.name, 'nb')),
   members: (members?.docs ?? [])
     .filter((m) => typeof m === 'object')
@@ -163,8 +164,8 @@ const toMember = ({ id, person, roles, contributesToTeamWith }: TeamMembership):
   // Only a person who still works in Digdir has a page to link to.
   personId: typeof person === 'object' && person.active ? person.id : null,
   name: typeof person === 'object' ? (person.fullName ?? '') : '',
-  roles: roles.flatMap((r) => (typeof r === 'object' ? [r.name] : [])),
-  roleCodes: roles.flatMap((r) => (typeof r === 'object' && r.code ? [r.code] : [])),
+  roles: roles.flatMap((r) => (isPopulated(r) ? [r.name] : [])),
+  roleCodes: roles.flatMap((r) => (isPopulated(r) && r.code ? [r.code] : [])),
   contributesWith: contributesToTeamWith || null,
   location:
     typeof person === 'object' && typeof person.location === 'object'

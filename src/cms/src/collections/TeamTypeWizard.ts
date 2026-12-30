@@ -11,6 +11,7 @@ import { collectionGroups } from './groups'
 export const TeamTypeWizard: CollectionConfig = {
   slug: 'teamtype-veiviser',
   dbName: 'team_type_wizard_questions',
+  trash: true, // With the rules in trash/plugin.ts (ADR-0018).
   labels: {
     singular: 'Spørsmål i veiviser for arbeidsform',
     plural: 'Veiviser for arbeidsform',

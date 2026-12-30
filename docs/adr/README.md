@@ -53,6 +53,7 @@ exploit a weakness that hasn't been fixed yet.
 | [0014](0014-usage-analytics-with-posthog.md) | Usage analytics with PostHog, cookieless until the visitor accepts | Accepted |
 | [0015](0015-pages-collection-for-page-owners-and-texts.md) | A collection of pages holds each page's content owner and text | Accepted |
 | [0017](0017-break-glass-login-on-its-own-page.md) | The break-glass login gets its own page | Accepted |
+| [0018](0018-trash-with-purge-after-30-days.md) | Deleted content goes to a trash and is purged after 30 days | Accepted |
 
 ## Template
 

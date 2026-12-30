@@ -175,6 +175,7 @@ export interface Config {
       importUnits: TaskImportUnits;
       importPeople: TaskImportPeople;
       removeOldPeopleFiles: TaskRemoveOldPeopleFiles;
+      purgeTrash: TaskPurgeTrash;
       inline: {
         input: unknown;
         output: unknown;
@@ -300,6 +301,7 @@ export interface Location {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -430,6 +432,7 @@ export interface Team {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -469,6 +472,7 @@ export interface Role {
   teamTypes?: (number | TeamType)[] | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -507,6 +511,7 @@ export interface Tool {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -534,6 +539,7 @@ export interface Media {
   alt: string;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   url?: string | null;
   thumbnailURL?: string | null;
   filename?: string | null;
@@ -562,6 +568,7 @@ export interface Principle {
   description: string;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -589,6 +596,7 @@ export interface Concept {
   autoLink: boolean;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -625,6 +633,7 @@ export interface TeamTypeWizardQuestion {
   }[];
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -867,7 +876,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'importUnits' | 'importPeople' | 'removeOldPeopleFiles';
+        taskSlug: 'inline' | 'importUnits' | 'importPeople' | 'removeOldPeopleFiles' | 'purgeTrash';
         taskID: string;
         input?:
           | {
@@ -900,7 +909,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'importUnits' | 'importPeople' | 'removeOldPeopleFiles') | null;
+  taskSlug?: ('inline' | 'importUnits' | 'importPeople' | 'removeOldPeopleFiles' | 'purgeTrash') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1064,6 +1073,7 @@ export interface PrinsipperSelect<T extends boolean = true> {
   description?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1110,6 +1120,7 @@ export interface TeamSelect<T extends boolean = true> {
   mandate?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1156,6 +1167,7 @@ export interface VerktoySelect<T extends boolean = true> {
   teams?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1169,6 +1181,7 @@ export interface BegreperSelect<T extends boolean = true> {
   autoLink?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1189,6 +1202,7 @@ export interface TeamtypeVeiviserSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1250,6 +1264,7 @@ export interface LokasjonerSelect<T extends boolean = true> {
   people?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1265,6 +1280,7 @@ export interface RollerSelect<T extends boolean = true> {
   teamTypes?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1373,6 +1389,7 @@ export interface MedierSelect<T extends boolean = true> {
   alt?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   url?: T;
   thumbnailURL?: T;
   filename?: T;
@@ -1985,6 +2002,14 @@ export interface TaskImportPeople {
  * via the `definition` "TaskRemoveOldPeopleFiles".
  */
 export interface TaskRemoveOldPeopleFiles {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPurgeTrash".
+ */
+export interface TaskPurgeTrash {
   input?: unknown;
   output?: unknown;
 }

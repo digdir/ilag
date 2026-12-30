@@ -84,6 +84,16 @@ describe('team type wizard', () => {
     expect(html).toMatch(/<button(?![^>]*name=)[^>]*>(?:(?!<\/button>)[\s\S])*Forrige spørsmål/)
   })
 
+  it('NF-17: starts over when an answer leads to a question in the trash', async () => {
+    for (const value of [null, slutt.id]) {
+      const [toTrash, ...rest] = team.answers
+      const answers = [{ ...toTrash, leadsTo: { relationTo: 'teamtype-veiviser', value } }, ...rest]
+      vi.stubGlobal('fetch', cms([{ ...team, answers }]))
+
+      expect(await render('?svar=1')).toContain('Spørsmål 1')
+    }
+  })
+
   it('TK-04: ends at a team type with what must be in place', async () => {
     vi.stubGlobal('fetch', cms())
 

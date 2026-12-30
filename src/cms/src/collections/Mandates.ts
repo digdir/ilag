@@ -204,6 +204,8 @@ const ownerName = async (doc: Partial<Mandate>, req: PayloadRequest): Promise<st
     id,
     depth: 0,
     select: { name: true },
+    // A team in the trash keeps its mandate (ADR-0018).
+    trash: true,
     disableErrors: true,
     req,
   })

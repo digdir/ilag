@@ -320,7 +320,7 @@ describe('Redaktører', () => {
       await expect(
         payload.delete({ collection: 'roller', id: role.id, ...as(editor) }),
         code,
-      ).rejects.toThrow(/kan bare slettes av en administrator/)
+      ).rejects.toMatchObject({ status: 403 })
 
       // The administrator's delete runs in a transaction that is rolled back,
       // so the role is still there for the other tests.
