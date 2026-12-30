@@ -145,6 +145,22 @@ export const Teams: CollectionConfig = {
       hasMany: true,
     },
     {
+      // The members and their roles (TO-03).
+      name: 'members',
+      type: 'join',
+      collection: 'teammedlemskap',
+      on: 'team',
+      defaultLimit: 0,
+      // On the team's own page the team column would repeat its name.
+      admin: {
+        defaultColumns: ['person', 'roles'],
+      },
+      // Lets the join fill in each membership's person and roles, and the
+      // person's location and units, when the request's depth asks for it; a
+      // join stops at the membership by default.
+      maxDepth: 3,
+    },
+    {
       // TO-18. The teameier and teamleder may change them, like the rest of
       // the team.
       name: 'links',
@@ -178,22 +194,6 @@ export const Teams: CollectionConfig = {
           },
         },
       ],
-    },
-    {
-      // The members and their roles (TO-03).
-      name: 'members',
-      type: 'join',
-      collection: 'teammedlemskap',
-      on: 'team',
-      defaultLimit: 0,
-      // On the team's own page the team column would repeat its name.
-      admin: {
-        defaultColumns: ['person', 'roles'],
-      },
-      // Lets the join fill in each membership's person and roles, and the
-      // person's location and units, when the request's depth asks for it; a
-      // join stops at the membership by default.
-      maxDepth: 3,
     },
     {
       // The team's mandate (TO-04), at most one. Read access on mandates
