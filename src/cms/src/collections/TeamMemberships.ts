@@ -6,6 +6,7 @@ import {
   type FieldHook,
 } from 'payload'
 
+import { hiddenUnlessTeamEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { editableTeamIds, isTeamEditor, ownTeams } from '../access/teamEditor'
@@ -68,7 +69,8 @@ export const TeamMemberships: CollectionConfig = {
     interface: 'TeamMembership',
   },
   admin: {
-    group: collectionGroups.team,
+    group: collectionGroups.teamAndOrganisation,
+    hidden: hiddenUnlessTeamEditor,
     useAsTitle: 'personName',
     defaultColumns: ['team', 'person', 'roles', 'contributesToTeamWith'],
     // Only the list in the admin panel; read is open to everyone signed in.

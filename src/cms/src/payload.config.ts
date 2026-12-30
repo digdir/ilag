@@ -56,7 +56,8 @@ export default buildConfig({
     },
     components: {
       afterLogin: ['/components/ProviderLoginButtons#ProviderLoginButtons'],
-      actions: ['/components/GoToWebsite#GoToWebsite'],
+      actions: ['/components/MenuSearch#MenuSearch', '/components/GoToWebsite#GoToWebsite'],
+      beforeNavLinks: ['/components/feedback/FeedbackNav#FeedbackNav'],
       // The Testdata page, only in a test environment and for administrators.
       afterNavLinks: ['/components/TestData#TestDataNav'],
       views: {
@@ -66,10 +67,16 @@ export default buildConfig({
     // Teameiere and teamledere see only their own teams on the dashboard
     // (TO-08, RO-06), and those responsible for tools their own tools (VK-10);
     // administrators, redaktører and HR see Payload's cards for the
-    // collections they may use.
+    // collections they may use. Feedback comes first, for those who have any.
     // Each user can change their own layout, which Payload then keeps.
     dashboard: {
       widgets: [
+        {
+          slug: 'feedback',
+          Component: '/components/feedback/FeedbackWidget#FeedbackWidget',
+          label: 'Tilbakemeldinger',
+          minWidth: 'full',
+        },
         {
           slug: 'my-teams',
           Component: '/components/MyTeams#MyTeams',
@@ -97,15 +104,18 @@ export default buildConfig({
       defaultLayout: ({ req }) => {
         if (isAdmin(req.user))
           return [
+            { widgetSlug: 'feedback', width: 'full' },
             { widgetSlug: 'collections', width: 'full' },
             ...(testDataEnabled() ? [{ widgetSlug: 'test-data', width: 'full' } as const] : []),
           ]
         if (isEditor(req.user) || isHr(req.user))
           return [
+            { widgetSlug: 'feedback', width: 'full' },
             { widgetSlug: 'my-teams', width: 'full' },
             { widgetSlug: 'collections', width: 'full' },
           ]
         return [
+          { widgetSlug: 'feedback', width: 'full' },
           { widgetSlug: 'my-teams', width: 'full' },
           { widgetSlug: 'my-tools', width: 'full' },
         ]
@@ -126,27 +136,27 @@ export default buildConfig({
   collections: [
     Pages,
     Principles,
-    Mandates,
-    Teams,
-    TeamMemberships,
     TeamTypes,
+    Roles,
     Tools,
     Concepts,
     TeamTypeWizard,
-    People,
+    Teams,
+    TeamMemberships,
+    Mandates,
     Units,
+    People,
     Locations,
-    Roles,
     Users,
-    Feedback,
-    ImportRuns,
     Media,
+    ImportRuns,
+    Feedback,
   ],
   globals: [
+    FrontPage,
     GovernanceFoundation,
     PortfolioManagement,
     FocusAreas,
-    FrontPage,
     PrivacyStatement,
     AccessibilityStatement,
   ],

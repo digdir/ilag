@@ -123,9 +123,6 @@ describe('HR', () => {
       expect(hiddenFor(slug, hr)).toBe(false)
       expect(hiddenFor(slug, editor)).toBe(true)
     }
-    // Tools and feedback are in every admin panel user's menu, for those
-    // responsible for a tool and the owners feedback goes to; access decides
-    // what HR may do there.
     for (const slug of [
       'brukere',
       'medier',
@@ -133,6 +130,11 @@ describe('HR', () => {
       'prinsipper',
       'begreper',
       'roller',
+      'sider',
+      'team',
+      'teammedlemskap',
+      'mandater',
+      'verktoy',
     ] as const)
       expect(hiddenFor(slug, hr)).toBe(true)
   })

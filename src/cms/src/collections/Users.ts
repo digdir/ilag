@@ -7,6 +7,7 @@ import {
 } from 'payload'
 
 import { mayUseAdminPanel } from '../access/adminPanel'
+import { EDITED_CONTENT, editsContentOfUser } from '../access/editsContent'
 import { isAdmin } from '../access/isAdmin'
 import { hiddenUnlessAdmin } from '../access/adminMenu'
 import { isIntegration } from '../access/isIntegration'
@@ -165,6 +166,24 @@ export const Users: CollectionConfig = {
       },
       hooks: {
         afterRead: [pageKeysOfUser],
+      },
+    },
+    {
+      // Set by editsContentOfUser; see there (TO-08, VK-10).
+      name: 'editsContent',
+      type: 'select',
+      hasMany: true,
+      options: [...EDITED_CONTENT],
+      virtual: true,
+      access: {
+        create: () => false,
+        update: () => false,
+      },
+      admin: {
+        hidden: true,
+      },
+      hooks: {
+        afterRead: [editsContentOfUser],
       },
     },
     {

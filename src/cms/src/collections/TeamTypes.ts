@@ -18,7 +18,7 @@ export const TeamTypes: CollectionConfig = {
     interface: 'TeamType',
   },
   admin: {
-    group: collectionGroups.team,
+    group: collectionGroups.subjectContent,
     // In the admin panel's menu for administrators and redaktører.
     hidden: hiddenUnlessSharedContentEditor,
     useAsTitle: 'name',

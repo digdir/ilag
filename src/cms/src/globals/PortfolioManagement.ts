@@ -49,7 +49,7 @@ export const PortfolioManagement: GlobalConfig = {
     interface: 'PortfolioManagement',
   },
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.pageTexts,
     hidden: ({ user }) => !canEditPage(user, 'portefolje'),
   },
   access: {

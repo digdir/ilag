@@ -20,7 +20,7 @@ export const TeamTypeWizard: CollectionConfig = {
     interface: 'TeamTypeWizardQuestion',
   },
   admin: {
-    group: collectionGroups.tools,
+    group: collectionGroups.subjectContent,
     hidden: hiddenUnlessSharedContentEditor,
     useAsTitle: 'title',
     defaultColumns: ['title', 'isStart'],

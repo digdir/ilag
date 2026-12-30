@@ -27,7 +27,7 @@ export const FocusAreas: GlobalConfig = {
     interface: 'FocusAreas',
   },
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.pageTexts,
     hidden: ({ user }) => !canEditPage(user, 'innsatsomrader'),
   },
   access: {

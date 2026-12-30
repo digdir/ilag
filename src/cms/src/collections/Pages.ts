@@ -1,5 +1,6 @@
 import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
+import { hiddenUnlessPageEditor } from '../access/adminMenu'
 import { canEditSharedContent } from '../access/isEditor'
 import { isSignedIn } from '../access/isSignedIn'
 import { ownPages } from '../access/pageOwner'
@@ -61,11 +62,12 @@ export const Pages: CollectionConfig = {
     interface: 'Page',
   },
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.pageTexts,
+    hidden: hiddenUnlessPageEditor,
     useAsTitle: 'title',
     defaultColumns: ['title', 'contentOwner'],
     description: 'Hvem som er innholdsansvarlig for hver side, og innledningen under overskriften.',
-    // As in Tools: owners see only their own pages.
+    // Owners see only their own pages.
     baseFilter: ({ req }) => {
       const own = ownPages(req.user)
       return own === true ? null : own || { id: { in: [] } }

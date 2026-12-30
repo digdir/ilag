@@ -1,5 +1,6 @@
 import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
+import { hiddenUnlessToolEditor } from '../access/adminMenu'
 import { canEditSharedContent, sharedContentAccess } from '../access/isEditor'
 import { ownTools } from '../access/toolEditor'
 import type { SearchSubtitle } from '../search/subtitle'
@@ -48,13 +49,12 @@ export const Tools: CollectionConfig = {
     interface: 'Tool',
   },
   admin: {
-    group: collectionGroups.tools,
+    group: collectionGroups.subjectContent,
     useAsTitle: 'name',
     defaultColumns: ['name', 'toolType', 'teamTypes', 'responsible'],
+    hidden: hiddenUnlessToolEditor,
     // Only the list in the admin panel, which shows those responsible for a
-    // tool their own. In the menu for everyone who uses the panel: Payload
-    // refuses the edit page of a hidden collection, and `hidden` can't look up
-    // who is responsible for a tool.
+    // tool their own.
     baseFilter: ({ req }) => {
       const own = ownTools(req)
       return own === true ? null : own || { id: { in: [] } }

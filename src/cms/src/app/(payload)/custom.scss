@@ -6,6 +6,11 @@
     margin-bottom: calc(var(--base) / 2);
   }
 
+  // On the dashboard.
+  &__heading {
+    margin-bottom: var(--base);
+  }
+
   &__intro {
     margin-bottom: calc(var(--base) * 1.5);
   }
@@ -79,5 +84,115 @@
       border-color: var(--theme-elevation-800);
       color: var(--theme-elevation-0);
     }
+  }
+}
+
+// How much feedback is open, beside each category in the navigation.
+.feedback-nav-count {
+  background: var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  margin-left: auto;
+  min-width: 1.25rem;
+  padding-inline: 0.35rem;
+  text-align: center;
+
+  // For screen readers, which would otherwise read only a number.
+  &__text {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}
+
+// The search field (components/MenuSearch.tsx), in the middle of the header, or
+// in a row of its own in it on small screens.
+.menu-search {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 26rem;
+
+  .react-select .rs__control {
+    min-height: 0;
+    padding-block: calc(var(--base) / 5);
+  }
+
+  &__icon {
+    display: flex;
+    height: var(--base);
+    width: var(--base);
+  }
+
+  // The label and the link, which is only clicked by the field.
+  &__hidden {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  @media (max-width: 768px) {
+    left: var(--gutter-h);
+    right: var(--gutter-h);
+    top: 100%;
+    transform: none;
+    width: auto;
+  }
+}
+
+// The header follows the page. What Payload keeps at the top of an edit page
+// moves down below it.
+.template-default {
+  --search-row: 0px;
+  --header-height: calc(var(--app-header-height) + var(--search-row));
+
+  .app-header {
+    background: var(--theme-bg);
+    height: var(--header-height);
+    padding-bottom: var(--search-row);
+    position: sticky;
+    top: 0;
+
+    // So the search is placed in the header, not among the buttons.
+    &__actions-wrapper {
+      position: static;
+    }
+
+    // Leaves room for the search; a longer path scrolls, as Payload has it.
+    @media (min-width: 769px) {
+      &__step-nav-wrapper {
+        margin-right: auto;
+        max-width: calc(50% - 14rem);
+        overflow-x: auto;
+      }
+    }
+  }
+
+  .doc-controls {
+    top: var(--header-height);
+  }
+
+  @media (min-width: 1025px) {
+    --sidebar-wrap-height: calc(100vh - var(--header-height) - var(--doc-controls-height));
+    --sidebar-wrap-top: calc(var(--header-height) + var(--doc-controls-height));
+  }
+
+  // Here Payload lets the status line above the buttons scroll past.
+  @media (max-width: 1024px) {
+    .doc-controls.gutter {
+      top: calc(var(--header-height) - var(--base) * 2.8);
+    }
+  }
+
+  @media (max-width: 768px) {
+    --search-row: 44px;
   }
 }

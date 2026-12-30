@@ -11,7 +11,7 @@ import { MARKDOWN_HELP } from '../utils/helptexts'
 const statement = (config: Pick<GlobalConfig, 'slug' | 'dbName' | 'label' | 'typescript'>): GlobalConfig => ({
   ...config,
   admin: {
-    group: collectionGroups.governance,
+    group: collectionGroups.pageTexts,
     hidden: ({ user }) => !canEditPage(user, config.slug),
   },
   access: {

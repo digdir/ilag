@@ -178,6 +178,7 @@ describe('Redaktører', () => {
       'teamtyper',
       'teamtype-veiviser',
       'roller',
+      'sider',
     ] as const) {
       expect(hidden(slug), slug).toBe(false)
     }
@@ -188,15 +189,15 @@ describe('Redaktører', () => {
       'brukere',
       'medier',
       'importkjoringer',
+      // Until they edit a team themselves (teamEditors.int.spec.ts).
+      'team',
+      'teammedlemskap',
+      'mandater',
     ] as const) {
       expect(hidden(slug), slug).toBe(true)
     }
-    // In the menu for everyone who uses the admin panel; their lists show only
-    // what the user owns (`baseFilter` and read access), so they are empty
-    // for a redaktør who edits no team and leads no unit.
-    for (const slug of ['team', 'teammedlemskap', 'mandater', 'tilbakemeldinger'] as const) {
-      expect(hidden(slug), slug).toBe(false)
-    }
+    // Never hidden: its links in the menu show who has feedback (FeedbackNav).
+    expect(hidden('tilbakemeldinger')).toBe(false)
   })
 
   it('lets a redaktør create, change and delete shared content', async () => {
