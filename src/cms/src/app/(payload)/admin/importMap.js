@@ -15,6 +15,7 @@ import { TestDataView as TestDataView_c3a45e4110ec775fe27a5a4235946544 } from '.
 import { FeedbackWidget as FeedbackWidget_fb741d33d588628e76bf1527c188a98f } from '../../../components/feedback/FeedbackWidget'
 import { MyTeams as MyTeams_d3f4d8132fa6b9e0fd6b9703df109fae } from '../../../components/MyTeams'
 import { MyTools as MyTools_f4163900376887393cf5430b08ed67ab } from '../../../components/MyTools'
+import { MyUnits as MyUnits_e4364b96a14f2e14ec1beb5ba9bf5c8d } from '../../../components/MyUnits'
 import { TestData as TestData_c3a45e4110ec775fe27a5a4235946544 } from '../../../components/TestData'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -37,6 +38,7 @@ export const importMap = {
   "/components/feedback/FeedbackWidget#FeedbackWidget": FeedbackWidget_fb741d33d588628e76bf1527c188a98f,
   "/components/MyTeams#MyTeams": MyTeams_d3f4d8132fa6b9e0fd6b9703df109fae,
   "/components/MyTools#MyTools": MyTools_f4163900376887393cf5430b08ed67ab,
+  "/components/MyUnits#MyUnits": MyUnits_e4364b96a14f2e14ec1beb5ba9bf5c8d,
   "/components/TestData#TestData": TestData_c3a45e4110ec775fe27a5a4235946544,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

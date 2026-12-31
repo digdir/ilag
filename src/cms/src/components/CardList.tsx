@@ -8,7 +8,7 @@ interface Props {
 }
 
 // A dashboard section with one card per thing the user may change, like
-// Payload's collection cards. Used by the widgets MyTeams and MyTools.
+// Payload's collection cards. Used by the widgets MyTeams, MyTools and MyUnits.
 export function CardList({ heading, text, cards }: Props) {
   return (
     <section style={{ marginBottom: 'calc(var(--base) * 2)' }}>

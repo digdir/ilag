@@ -28,10 +28,17 @@ export const hiddenUnlessOrganisationEditor: Hidden = ({ user }) =>
 export const hiddenUnlessPageEditor: Hidden = ({ user }) =>
   !canEditSharedContent({ roles: user?.roles }) && !isPageOwner({ pageKeys: user?.pageKeys })
 
-// Teams, their members and their mandates, which teameiere and teamledere
-// change for their own teams.
+// Teams and their members, which teameiere and teamledere change for their own
+// teams.
 export const hiddenUnlessTeamEditor: Hidden = ({ user }) =>
   !isAdmin({ roles: user?.roles }) && !user?.editsContent?.includes('team')
+
+// Mandates, which team editors change for their teams and unit leaders for
+// their units (LO-03).
+export const hiddenUnlessMandateEditor: Hidden = ({ user }) =>
+  !isAdmin({ roles: user?.roles }) &&
+  !user?.editsContent?.includes('team') &&
+  !user?.editsContent?.includes('enheter')
 
 // Tools, which those responsible for one change too.
 export const hiddenUnlessToolEditor: Hidden = ({ user }) =>

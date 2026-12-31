@@ -167,6 +167,7 @@ export interface Config {
     feedback: FeedbackWidget;
     'my-teams': MyTeamsWidget;
     'my-tools': MyToolsWidget;
+    'my-units': MyUnitsWidget;
     'test-data': TestDataWidget;
     collections: CollectionsWidget;
   };
@@ -669,7 +670,7 @@ export interface User {
         | 'tilgjengelighetserklaering'
       )[]
     | null;
-  editsContent?: ('team' | 'verktoy')[] | null;
+  editsContent?: ('team' | 'verktoy' | 'enheter')[] | null;
   identities?:
     | {
         provider: 'entra';
@@ -1965,6 +1966,16 @@ export interface MyTeamsWidget {
  * via the `definition` "my-tools_widget".
  */
 export interface MyToolsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "my-units_widget".
+ */
+export interface MyUnitsWidget {
   data?: {
     [k: string]: unknown;
   };
