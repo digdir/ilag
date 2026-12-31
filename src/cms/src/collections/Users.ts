@@ -169,7 +169,7 @@ export const Users: CollectionConfig = {
       },
     },
     {
-      // Set by editsContentOfUser; see there (TO-08, VK-10).
+      // Set by editsContentOfUser; see there (TO-08, VK-10, LO-03).
       name: 'editsContent',
       type: 'select',
       hasMany: true,

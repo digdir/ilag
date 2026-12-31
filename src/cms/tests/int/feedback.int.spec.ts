@@ -580,8 +580,8 @@ describe('Feedback', () => {
     expect((await createFrom(admin, created.id)).status).toBe(400)
   })
 
-  it('TB-02: gives unit leaders no way into the admin panel, where they have nothing to read', async () => {
-    expect(await mayUseAdminPanel(unitLeader)).toBe(false)
+  it('LO-03: lets unit leaders into the admin panel, for their mandate, and not everyone', async () => {
+    expect(await mayUseAdminPanel(unitLeader)).toBe(true)
     expect(await mayUseAdminPanel(reporter)).toBe(false)
   })
 

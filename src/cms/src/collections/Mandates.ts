@@ -11,7 +11,7 @@ import {
   type Where,
 } from 'payload'
 
-import { hiddenUnlessTeamEditor } from '../access/adminMenu'
+import { hiddenUnlessMandateEditor } from '../access/adminMenu'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { mandateOwners, mayApprove, mayEdit, ownedBy } from '../access/mandateOwners'
@@ -21,8 +21,8 @@ import { MARKDOWN_HELP } from '../utils/helptexts'
 import { collectionGroups } from './groups'
 
 // A team's or a unit's mandate: the four core fields of Digdir's mandate
-// template (TO-09, Vedlegg 3), approved by the teameier (TO-16), with every
-// version kept (TO-17). The design is in ADR-0007.
+// template (TO-09, Vedlegg 3), approved by the teameier (TO-16) or the unit's
+// leader (LO-03), with every version kept (TO-17). The design is in ADR-0007.
 //
 // Payload's drafts carry the approval. The published version is the approved
 // mandate, the one everyone reads. A draft is saved as a version beside it
@@ -117,7 +117,7 @@ const oneOwner: CollectionBeforeValidateHook<Mandate> = ({ data, operation }) =>
   return data
 }
 
-// The picker offers team editors only the teams whose mandate they may edit.
+// The picker offers only the teams and units whose mandate the user may edit.
 // Validation runs this too, so without a user (the Local API, the seed) all
 // go.
 const ownersToPick = async (req: PayloadRequest, kind: 'teams' | 'units'): Promise<boolean | Where> => {
@@ -230,11 +230,11 @@ export const Mandates: CollectionConfig = {
   },
   admin: {
     group: collectionGroups.teamAndOrganisation,
-    hidden: hiddenUnlessTeamEditor,
+    hidden: hiddenUnlessMandateEditor,
     // The first column links to the mandate, so it names the owner.
     defaultColumns: ['title', '_status', 'approvedAt', 'updatedAt'],
     // Team editors see the mandates of their own teams, as they do with teams
-    // and memberships (ADR-0005). Only the list; read access is unchanged.
+    // and memberships (ADR-0005), and unit leaders that of their unit. Only the list; read access is unchanged.
     baseFilter: async ({ req }) => {
       if (isAdmin(req.user)) return null
       return ownedBy((await mandateOwners(req)).edit) || { id: { in: [] } }
@@ -299,10 +299,17 @@ export const Mandates: CollectionConfig = {
       const own = ownedBy((await mandateOwners(req)).edit, 'version.')
       return { or: [published, shownDraft, ...(own ? [own] : [])] }
     },
+    // The admin panel asks before an owner is chosen: then whoever edits or
+    // approves any mandate may go on. oneOwner refuses to save without one.
     create: async ({ req, data }) => {
       if (!isSignedIn(req.user)) return false
+      const publishing = data?._status === 'published'
       const owner = ownerOf(data)
-      return data?._status === 'published' ? mayApprove(req, owner) : mayEdit(req, owner)
+      if (owner.team == null && owner.unit == null && !isAdmin(req.user)) {
+        const { approve, edit } = await mandateOwners(req)
+        return ownedBy(publishing ? approve : edit) !== false
+      }
+      return publishing ? mayApprove(req, owner) : mayEdit(req, owner)
     },
     // Saving a draft for editors, publishing for approvers. The admin panel
     // asks this with `_status: 'published'` to decide whether to show the

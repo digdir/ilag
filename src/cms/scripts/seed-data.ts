@@ -943,7 +943,7 @@ export const users = [
   { person: '1008', email: 'teamleder@example.com', description: 'teamleder for Team Skjemabygger' },
   { person: '1004', email: 'teameier@example.com', description: 'teameier for Team Innlogging' },
   { person: '1012', email: 'ihaugen@example.com', description: 'teammedlem and fagkoordinator, edits no team' },
-  { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits no team' },
+  { person: '1003', email: 'enhetsleder@example.com', description: 'enhetsleder for Digital strategi og samordning, edits its mandate and no team' },
   { person: '1014', email: 'verktoyansvarlig@example.com', description: 'responsible for Teammandat and three more tools, edits no team' },
   { person: '1006', email: 'teameier-verktoyansvarlig@example.com', description: 'teameier for Fagnettverk for universell utforming, and responsible for OKR and Team Restart' },
   { person: '1009', email: 'innholdsansvarlig@example.com', description: 'content owner of Prinsipper and Porteføljestyring, edits no team' },

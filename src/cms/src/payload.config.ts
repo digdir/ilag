@@ -66,9 +66,10 @@ export default buildConfig({
       },
     },
     // Teameiere and teamledere see only their own teams on the dashboard
-    // (TO-08, RO-06), and those responsible for tools their own tools (VK-10);
-    // administrators, redaktører and HR see Payload's cards for the
-    // collections they may use. Feedback comes first, for those who have any.
+    // (TO-08, RO-06), those responsible for tools their own tools (VK-10), and
+    // unit leaders their units' mandates (LO-03); administrators, redaktører and
+    // HR see Payload's cards for the collections they may use. Feedback comes
+    // first, for those who have any.
     // Each user can change their own layout, which Payload then keeps.
     dashboard: {
       widgets: [
@@ -90,6 +91,12 @@ export default buildConfig({
           label: { nb: 'Dine verktøy', en: 'Your tools' },
           minWidth: 'full',
         },
+        {
+          slug: 'my-units',
+          Component: '/components/MyUnits#MyUnits',
+          label: { nb: 'Dine enheter', en: 'Your units' },
+          minWidth: 'full',
+        },
         // A card for the Testdata page, only in a test environment and for
         // administrators.
         {
@@ -100,7 +107,7 @@ export default buildConfig({
         },
       ],
       // Redaktører and HR get the cards for the collections they maintain, and
-      // their teams if they also edit teams; MyTeams shows nothing when they
+      // their teams and units if they also edit some; the widgets show nothing when they
       // don't.
       defaultLayout: ({ req }) => {
         if (isAdmin(req.user))
@@ -113,11 +120,13 @@ export default buildConfig({
           return [
             { widgetSlug: 'feedback', width: 'full' },
             { widgetSlug: 'my-teams', width: 'full' },
+            { widgetSlug: 'my-units', width: 'full' },
             { widgetSlug: 'collections', width: 'full' },
           ]
         return [
           { widgetSlug: 'feedback', width: 'full' },
           { widgetSlug: 'my-teams', width: 'full' },
+          { widgetSlug: 'my-units', width: 'full' },
           { widgetSlug: 'my-tools', width: 'full' },
         ]
       },

@@ -146,6 +146,13 @@ who uses the admin panel, with an empty list for those responsible for none:
 Payload refuses the edit page of a hidden collection, and the rule for hiding
 one can't look up who is responsible for a tool.
 
+**Unit leaders** (LO-03) get in because a unit names them as its leader. They
+edit and approve the mandate of that unit, which ADR-0007 left to
+administrators until this was settled, but not those of the units below it,
+which have their own leaders. They see only Mandater, with their own unit's
+mandate, and «Dine enheter» on the dashboard. The unit itself stays with
+administrators and HR.
+
 ## Consequences
 
 - When accepted, ADR-0001's status gets "Decision 7 superseded by ADR-0005".

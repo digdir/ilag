@@ -510,6 +510,109 @@ describe('Mandates', () => {
     })
   })
 
+  describe('the mandate of a unit, by its leader', () => {
+    let unitLeader: User
+    let leaderPerson: Person
+    let own: Unit
+    let subunit: Unit
+    let mandate: Mandate
+
+    const newUnit = (name: string, data: Partial<Unit> = {}) =>
+      payload.create({
+        collection: 'enheter',
+        data: {
+          externalUnitId: `${prefix}-${name}`,
+          name: `${prefix} ${name}`,
+          level: 'section',
+          active: true,
+          ...data,
+        } as RequiredDataFromCollectionSlug<'enheter'>,
+      })
+    const draftForUnit = (unitId: number, who: User, data: Partial<Mandate> = {}) =>
+      payload.create({
+        collection: 'mandater',
+        data: { unit: unitId, ...content, ...data } as Mandate,
+        draft: data._status !== 'published',
+        ...as(who),
+      })
+
+    beforeAll(async () => {
+      leaderPerson = await person('enhetsleder')
+      unitLeader = await user('enhetsleder', [], leaderPerson)
+      own = await newUnit('ledet', { leader: leaderPerson.id })
+      subunit = await newUnit('underenhet', { parent: own.id })
+    })
+
+    it('LO-03: lets the unit leader save a draft and approve it, signed by them', async () => {
+      mandate = await draftForUnit(own.id, unitLeader)
+      expect(mandate.status).toBe('draft')
+      await expect(read(mandate.id, reader)).rejects.toThrow()
+
+      const approved = await approve(mandate.id, unitLeader)
+      expect(approved).toMatchObject({ status: 'current', approvedAt: today() })
+      expect(idOf(approved.approvedBy)).toBe(leaderPerson.id)
+    })
+
+    it('LO-03: gives no access to the mandate of a unit below theirs, or of a team', async () => {
+      for (const _status of ['draft', 'published'] as const)
+        await expect(draftForUnit(subunit.id, unitLeader, { _status })).rejects.toThrow()
+
+      const below = await draftForUnit(subunit.id, admin)
+      const ofTeam = await draftFor((await newTeam('Uten enhetsleder')).id, admin)
+      for (const { id } of [below, ofTeam]) {
+        await expect(read(id, unitLeader, true)).rejects.toThrow()
+        await expect(saveDraft(id, unitLeader, { problem: 'Endret' })).rejects.toThrow()
+        await expect(approve(id, unitLeader)).rejects.toThrow()
+      }
+    })
+
+    it('LO-03: refuses others, and the leader to delete it', async () => {
+      for (const u of [reader, teamOwner]) {
+        await expect(saveDraft(mandate.id, u, { problem: 'Endret' })).rejects.toThrow()
+        await expect(approve(mandate.id, u)).rejects.toThrow()
+      }
+      await expect(payload.delete({ collection: 'mandater', id: mandate.id, ...as(unitLeader) })).rejects.toThrow()
+    })
+
+    it('LO-03: shows mandates in the menu, only their own in the list and only their unit in the picker', async () => {
+      const found = await payload.findByID({ collection: 'brukere', id: unitLeader.id, depth: 0 })
+      expect(found.editsContent).toEqual(['enheter'])
+      const hidden = (slug: 'mandater' | 'team' | 'enheter') =>
+        (payload.collections[slug].config.admin.hidden as (args: { user: unknown }) => boolean)({ user: found })
+      expect(hidden('mandater')).toBe(false)
+      expect(hidden('team')).toBe(true)
+      expect(hidden('enheter')).toBe(true)
+
+      const { baseFilter } = payload.collections.mandater.config.admin
+      const where = await baseFilter!({ req: await reqAs(unitLeader), limit: 10, page: 1, sort: '' })
+      const { docs } = await payload.find({ collection: 'mandater', where: where ?? {}, draft: true, depth: 0 })
+      expect(docs.map(({ id }) => id)).toEqual([mandate.id])
+
+      const field = payload.collections.mandater.config.fields.find((f) => 'name' in f && f.name === 'unit')
+      const { filterOptions } = field as unknown as { filterOptions: (args: { req: unknown }) => Promise<unknown> }
+      expect(await filterOptions({ req: await reqAs(unitLeader) })).toEqual({ id: { in: [own.id] } })
+    })
+
+    it('LO-03, TO-09: opens the page for a new mandate before an owner is chosen, and saves none without one', async () => {
+      const mayCreate = async (who: User, data?: Partial<Mandate>) =>
+        payload.collections.mandater.config.access.create({ req: await reqAs(who), data })
+      for (const u of [unitLeader, teamLead, teamOwner]) expect(await mayCreate(u)).toBe(true)
+      expect(await mayCreate(reader)).toBe(false)
+      expect(await mayCreate(unitLeader, { _status: 'published' })).toBe(true)
+      expect(await mayCreate(teamLead, { _status: 'published' })).toBe(false)
+
+      for (const u of [unitLeader, teamLead])
+        await expect(
+          payload.create({ collection: 'mandater', data: { ...content } as Mandate, draft: true, ...as(u) }),
+        ).rejects.toThrow('invalid: team')
+    })
+
+    it('LO-03: takes the access away when the unit gets another leader', async () => {
+      await payload.update({ collection: 'enheter', id: own.id, data: { leader: null } })
+      await expect(saveDraft(mandate.id, unitLeader, { problem: 'Endret' })).rejects.toThrow()
+    })
+  })
+
   describe('a unit mandate', () => {
     it('requires exactly one owner, a team or a unit', async () => {
       await expect(
