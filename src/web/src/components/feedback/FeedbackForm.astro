@@ -1,5 +1,5 @@
 ---
-import { FEEDBACK_ERRORS, feedbackOwner, MEMBERSHIP_CATEGORY } from '../../lib/feedback'
+import { FEEDBACK_ERRORS, FEEDBACK_RECIPIENT, MEMBERSHIP_CATEGORY, MEMBERSHIP_RECIPIENT } from '../../lib/feedback'
 import FieldError from '../FieldError.astro'
 
 interface Props {
@@ -40,7 +40,7 @@ const textError = general ? FEEDBACK_ERRORS.generalText : FEEDBACK_ERRORS.text
 <p class="ds-paragraph">
   Gjelder: <strong>{pageTitle}</strong>
   <br />
-  Går til: {feedbackOwner(page).label}
+  Går til: {membership ? MEMBERSHIP_RECIPIENT : FEEDBACK_RECIPIENT}
 </p>
 <form method="post" action={action}>
   {

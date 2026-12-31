@@ -13,8 +13,8 @@ import {
 import { createFromRequestEndpoint, rolesByPerson } from '@/feedback/createFromRequest'
 import type { Feedback, Person, Team, Unit, User } from '@/payload-types'
 
-// Feedback goes to whoever owns the content and the reporter, never to
-// everyone (TB-01–TB-05).
+// Feedback goes to the administrators and the reporter, and to the team only
+// when it is about membership (TB-01–TB-06).
 
 let payload: Payload
 let admin: User
@@ -196,23 +196,16 @@ describe('Feedback', () => {
     expect(anonymous.reporter).toBeFalsy()
   })
 
-  it('TB-02: shows feedback only to the owner of the content, administrators and the reporter', async () => {
+  it('TB-02: shows feedback only to administrators and the reporter, not to the team or unit it is about', async () => {
     const onTeam = await report(reporter, { team: team.id })
     const onOtherTeam = await report(otherUser, { team: otherTeam.id })
     const onUnit = await report(reporter, { unit: unit.id })
     const shared = await report(otherUser, { contactMe: false })
 
-    const teamOwnerSees = await readable(teamOwner)
-    expect(teamOwnerSees).toContain(onTeam.id)
-    expect(teamOwnerSees).not.toContain(onOtherTeam.id)
-    expect(teamOwnerSees).not.toContain(onUnit.id)
-    expect(teamOwnerSees).not.toContain(shared.id)
-    expect(await readable(teamLead)).toEqual(teamOwnerSees)
-
-    const unitLeaderSees = await readable(unitLeader)
-    expect(unitLeaderSees).toContain(onUnit.id)
-    expect(unitLeaderSees).not.toContain(onTeam.id)
-    expect(unitLeaderSees).not.toContain(shared.id)
+    for (const u of [teamOwner, teamLead, unitLeader]) {
+      const visible = await readable(u)
+      for (const { id } of [onTeam, onOtherTeam, onUnit, shared]) expect(visible).not.toContain(id)
+    }
 
     const reporterSees = await readable(reporter)
     expect(reporterSees).toContain(onTeam.id)
@@ -227,20 +220,32 @@ describe('Feedback', () => {
     )
   })
 
-  it('TB-03: lets the owner and administrators set the status, and nothing else', async () => {
-    const onTeam = await report(reporter, { team: team.id })
+  it('TB-06: gives a report on membership to the teameier and teamleder of the team, who set its status', async () => {
+    const own = await report(reporter, { category: 'medlemskap', team: team.id })
+    const other = await report(reporter, { category: 'medlemskap', team: otherTeam.id })
+    for (const u of [teamOwner, teamLead]) {
+      const visible = await readable(u)
+      expect(visible).toContain(own.id)
+      expect(visible).not.toContain(other.id)
+    }
+    for (const u of [unitLeader, otherUser, editor]) expect(await readable(u)).not.toContain(own.id)
+
     const updated = await payload.update({
       collection: 'tilbakemeldinger',
-      id: onTeam.id,
-      data: { status: 'under-arbeid', text: 'Endret', team: otherTeam.id },
+      id: own.id,
+      data: { status: 'under-arbeid', text: 'Endret', team: otherTeam.id, category: 'annet' },
       depth: 0,
       ...as(teamLead),
     })
-    expect(updated.status).toBe('under-arbeid')
-    expect(updated.text).toBe(onTeam.text)
-    expect(updated.team).toBe(team.id)
+    expect(updated).toMatchObject({ status: 'under-arbeid', text: own.text, team: team.id, category: 'medlemskap' })
+    await expect(
+      payload.update({ collection: 'tilbakemeldinger', id: other.id, data: { status: 'avvist' }, ...as(teamLead) }),
+    ).rejects.toThrow()
+  })
 
-    for (const u of [reporter, unitLeader, otherUser]) {
+  it('TB-03: lets only administrators set the status of general feedback, and no one the reporter', async () => {
+    const onTeam = await report(reporter, { team: team.id })
+    for (const u of [teamOwner, teamLead, reporter, unitLeader, otherUser]) {
       await expect(
         payload.update({
           collection: 'tilbakemeldinger',
@@ -575,8 +580,8 @@ describe('Feedback', () => {
     expect((await createFrom(admin, created.id)).status).toBe(400)
   })
 
-  it('TB-02: lets unit leaders into the admin panel, and not everyone', async () => {
-    expect(await mayUseAdminPanel(unitLeader)).toBe(true)
+  it('TB-02: gives unit leaders no way into the admin panel, where they have nothing to read', async () => {
+    expect(await mayUseAdminPanel(unitLeader)).toBe(false)
     expect(await mayUseAdminPanel(reporter)).toBe(false)
   })
 
@@ -586,14 +591,14 @@ describe('Feedback', () => {
     await expect(report(reporter, { category: 'medlemskap', subject: undefined })).resolves.toBeTruthy()
   })
 
-  it('TB-01: lets the owner set the status on feedback from before it had a subject', async () => {
+  it('TB-01: lets administrators set the status on feedback from before it had a subject', async () => {
     const old = await report(reporter, { team: team.id })
     await payload.db.updateOne({ collection: 'tilbakemeldinger', id: old.id, data: { subject: null } })
     const updated = await payload.update({
       collection: 'tilbakemeldinger',
       id: old.id,
       data: { status: 'rettet' },
-      ...as(teamOwner),
+      ...as(admin),
     })
     expect(updated.status).toBe('rettet')
   })
@@ -616,7 +621,7 @@ describe('Feedback', () => {
       { category: 'medlemskap', label: 'Medlemskap', new: 0, inProgress: 0, total: 1 },
       { category: 'nytt-verktoy', label: 'Nytt verktøy', new: 1, inProgress: 0, total: 1 },
     ])
-    expect((await counts(teamOwner)).map((c) => c.category)).toEqual(['annet', 'medlemskap'])
+    expect((await counts(teamOwner)).map((c) => c.category)).toEqual(['medlemskap'])
     expect((await counts(editor)).map((c) => c.category)).toEqual(['nytt-verktoy'])
     expect((await counts(otherUser)).map((c) => c.category)).toEqual(['nytt-verktoy'])
     expect(await counts(unitLeader)).toEqual([])

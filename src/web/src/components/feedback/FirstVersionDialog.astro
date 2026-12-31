@@ -1,10 +1,10 @@
 ---
-import { feedbackOwner, FIRST_VERSION_DIALOG as dialogId } from '../../lib/feedback'
+import { FEEDBACK_RECIPIENT, FIRST_VERSION_DIALOG as dialogId } from '../../lib/feedback'
 import FeedbackFailed from './FeedbackFailed.astro'
 import FeedbackForm from './FeedbackForm.astro'
 import FeedbackThanks from './FeedbackThanks.astro'
 
-// About ilag as a whole, so it goes to the administrators from every page (TB-09).
+// About ilag as a whole, whatever page it is sent from (TB-09).
 const page = '/'
 ---
 
@@ -24,7 +24,7 @@ const page = '/'
     <FeedbackForm page={page} pageTitle="ilag" dialogId={dialogId} general />
     <FeedbackFailed />
   </div>
-  <FeedbackThanks dialogId={dialogId} recipient={feedbackOwner(page).label} />
+  <FeedbackThanks dialogId={dialogId} recipient={FEEDBACK_RECIPIENT} />
 </dialog>
 
 <script>

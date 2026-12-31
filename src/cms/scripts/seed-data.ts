@@ -951,9 +951,9 @@ export const users = [
   { person: '1020', email: 'hr@example.com', description: 'HR, sets unit leaders and people\'s photos, edits no team', roles: ['hr'] },
 ] as const
 
-// Reported errors (TB-01) on a team, a unit and a page for all of Digdir, so
-// each owner has something to read (TB-02). `reporter` is a user above, or
-// none for anonymous feedback (TB-05).
+// Reported errors (TB-01) on a team, a unit and a page for all of Digdir, for
+// the administrators, and on membership, for the team too (TB-02). `reporter` is a user above, or none for
+// anonymous feedback (TB-05).
 export const feedback = [
   {
     team: 'Team Skjemabygger',

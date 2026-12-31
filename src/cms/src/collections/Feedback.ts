@@ -6,7 +6,6 @@ import { canEditSharedContent, isEditor } from '../access/isEditor'
 import { isAdmin } from '../access/isAdmin'
 import { isSignedIn } from '../access/isSignedIn'
 import { editableTeamIds } from '../access/teamEditor'
-import { unitIdsLedBy } from '../access/unitLeader'
 import { createFromRequestEndpoint } from '../feedback/createFromRequest'
 import { validHttpUrl } from '../utils/links'
 import { USER_GROUPS } from './Teams'
@@ -35,6 +34,7 @@ export const FEEDBACK_STATUSES = [
 ] as const
 
 const GENERAL = 'annet'
+const MEMBERSHIP = 'medlemskap'
 const NEW_TEAM = 'nytt-team'
 const NEW_TOOL = 'nytt-verktoy'
 
@@ -42,33 +42,31 @@ const NEW_TOOL = 'nytt-verktoy'
 // describes it.
 const NEW_CONTENT = { [NEW_TEAM]: 'newTeam', [NEW_TOOL]: 'newTool' } as const
 
-// The owner of the content (TB-02): teameier and teamleder for a team,
-// enhetsleder for a unit, administrators for everything else, and redaktører
-// too for a new tool (TB-08), since they maintain the toolbox.
-const ownedByUser: Access = async ({ req }) => {
+// Administrators get all feedback (TB-02). Teameier and teamleder get reports
+// on membership in their team too (TB-06), and redaktører a new tool (TB-08),
+// since they maintain the toolbox.
+const recipients: Access = async ({ req }) => {
   if (isAdmin(req.user)) return true
   if (!isSignedIn(req.user)) return false
-  const [teams, units] = await Promise.all([editableTeamIds(req), unitIdsLedBy(req)])
+  const teams = await editableTeamIds(req)
   const or: Where[] = []
   if (isEditor(req.user)) or.push({ category: { equals: NEW_TOOL } })
-  if (teams.length) or.push({ team: { in: teams } })
-  if (units.length) or.push({ unit: { in: units } })
+  if (teams.length) or.push({ and: [{ category: { equals: MEMBERSHIP } }, { team: { in: teams } }] })
   return or.length ? { or } : false
 }
 
-// Owners, and the reporter of feedback that isn't anonymous.
-const ownedOrReported: Access = async (args) => {
-  const owned = await ownedByUser(args)
-  if (owned === true || !isSignedIn(args.req.user)) return owned
+// Recipients, and the reporter of feedback that isn't anonymous.
+const recipientsOrReporter: Access = async (args) => {
+  const received = await recipients(args)
+  if (received === true || !isSignedIn(args.req.user)) return received
   const mine: Where = { reporter: { equals: args.req.user!.id } }
-  return owned ? { or: [owned as Where, mine] } : mine
+  return received ? { or: [received as Where, mine] } : mine
 }
 
 // Whoever sends it can't choose the reporter or the status. The reporter is
 // stored only when they may be contacted (TB-05), which whoever reports a new
 // team or tool always may (TB-07, TB-08). Something new is never about a team
-// or unit in ilag, so it goes to the administrators (TB-02), and keeps only the
-// group for its own category.
+// or unit in ilag, and keeps only the group for its own category.
 const setReporterAndStatus: CollectionBeforeChangeHook = ({ data, operation, req }) => {
   if (operation !== 'create') return data
   const group = NEW_CONTENT[data.category as keyof typeof NEW_CONTENT]
@@ -84,9 +82,9 @@ const setReporterAndStatus: CollectionBeforeChangeHook = ({ data, operation, req
   }
 }
 
-// Errors and gaps reported from a page in the frontend (TB-01). Read by the
-// owner of the content, administrators and a reporter who left their name
-// (TB-02), never in an overview for everyone (TB-04 is removed).
+// Errors and gaps reported from a page in the frontend (TB-01). Read by those
+// who get it and a reporter who left their name (TB-02), never in an overview for
+// everyone (TB-04 is removed).
 export const Feedback: CollectionConfig = {
   slug: 'tilbakemeldinger',
   dbName: 'feedback',
@@ -110,9 +108,9 @@ export const Feedback: CollectionConfig = {
     },
   },
   access: {
-    read: ownedOrReported,
+    read: recipientsOrReporter,
     create: ({ req }) => isSignedIn(req.user),
-    update: ownedByUser,
+    update: recipients,
     delete: ({ req }) => isAdmin(req.user),
   },
   hooks: {
@@ -277,7 +275,7 @@ export const Feedback: CollectionConfig = {
       },
     },
     {
-      // TB-03: the owner of the content and administrators set it.
+      // TB-03: those who get the feedback set it.
       name: 'status',
       type: 'select',
       required: true,
@@ -296,8 +294,8 @@ export const Feedback: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
-      // The team or unit the page is about decides who gets it. Neither means
-      // content for all of Digdir, which administrators own.
+      // The team or unit the page is about, if any. The team gets only reports
+      // on membership (TB-06).
       name: 'team',
       type: 'relationship',
       relationTo: 'team',
