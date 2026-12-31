@@ -144,7 +144,7 @@ ilag inngår i og må sees i sammenheng med følgende:
 ### 2.3 Brukerroller
 - **Ansatt** — har som utgangspunkt lesetilgang til alt innhold vedkommende har tilgang til (internt eller eksternt), uten å kunne redigere.
 
-- **Enhetsleder** — kan redigere innhold knyttet til sin egen enhet.
+- **Enhetsleder** — kan redigere innhold knyttet til sin egen enhet, og godkjenne enhetens mandat (jf. LO-03). Det gjelder ikke underenhetene, som har egne ledere.
 
 - **Prosjektleder** — kan redigere innhold knyttet til sitt eget prosjekt.
 
@@ -417,7 +417,7 @@ Linjeorganisasjon skal gi alle ansatte en oppdatert oversikt over Digdirs enhete
 |-------|------------------------------------------------------------------------------------------------------------------------------|-----------|
 | LO-01 | Systemet skal vise et organisasjonskart over Digdirs linjeorganisasjon med divisjoner, avdelinger og seksjoner.              | Må        |
 | LO-02 | Systemet skal ha en side per enhet som viser mandat, leder med kontaktinformasjon, ansatte og underenheter. Mandatet vises som for team, med hele mandatet på en egen side (jf. TO-04). | Må        |
-| LO-03 | Systemet skal la enhetsleder redigere mandat og øvrig innhold for egen enhet.                                                | Må        |
+| LO-03 | Systemet skal la enhetsleder redigere mandat og øvrig innhold for egen enhet, og godkjenne mandatet og gjøre det gjeldende. Det gjelder ikke underenhetene, som har egne ledere. | Må        |
 | LO-04 | Systemet skal vise status for enhetens mandat (utkast, gjeldende eller utgått), og om det er komplett (jf. TO-10). Et utkast vises for alle når det er valgt, som for team (jf. TO-19). | Bør       |
 | LO-05 | Systemet skal la brukeren navigere fra organisasjonskartet til enhetssider og videre til teamene som er knyttet til enheten. | Bør       |
 | LO-06 | Systemet skal markere enheter som bistår og rådgir hele Digdir, ikke bare egen divisjon.                                     | Kan       |
