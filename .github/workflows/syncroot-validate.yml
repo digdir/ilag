@@ -25,12 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+      - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@42329fad78bf5ab49289b300bdff9761598e6a8b # main
         with:
           workdir: ./syncroot
           environments: tt02 prod
 
-      - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+      - uses: Altinn/altinn-platform/actions/flux/verify-syncroot@42329fad78bf5ab49289b300bdff9761598e6a8b # main
         with:
           workdir: ./edge-syncroot
           environments: tt02 prod

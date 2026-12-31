@@ -81,7 +81,7 @@ jobs:
           test "$(yq '[.images[] | select(.newTag == strenv(IMAGE_TAG))] | length' "$OVERLAY")" = 2
           echo "Deploying \`$IMAGE_TAG\` to \`$ENVIRONMENT\`." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: Altinn/altinn-platform/actions/flux/build-push-image@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+      - uses: Altinn/altinn-platform/actions/flux/build-push-image@42329fad78bf5ab49289b300bdff9761598e6a8b # main
         with:
           image_name: ilag/syncroot
           tag: ${{ inputs.environment }}
@@ -91,7 +91,7 @@ jobs:
           azure_tenant_id: ${{ secrets.DIS_SYNCROOT_AZURE_TENANT_ID }}
 
       - if: github.event_name == 'workflow_dispatch' && inputs.publish-edge
-        uses: Altinn/altinn-platform/actions/flux/build-push-image@6198107e50c6cdb9807a5f5ec1cd3d5c71d93910 # main
+        uses: Altinn/altinn-platform/actions/flux/build-push-image@42329fad78bf5ab49289b300bdff9761598e6a8b # main
         with:
           image_name: ilag/edge-syncroot
           tag: ${{ inputs.environment }}
