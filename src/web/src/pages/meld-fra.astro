@@ -4,7 +4,7 @@ import { PayloadSDKError } from '@ilag/shared'
 import FeedbackForm from '../components/feedback/FeedbackForm.astro'
 import Layout from '../layouts/Layout.astro'
 import { sendFeedback } from '../lib/cms/feedback'
-import { FEEDBACK_SENT, feedbackOwner, GENERAL_CATEGORY, MEMBERSHIP_CATEGORY } from '../lib/feedback'
+import { FEEDBACK_SENT, feedbackSubject, GENERAL_CATEGORY, MEMBERSHIP_CATEGORY, MEMBERSHIP_SENT } from '../lib/feedback'
 import { sameSiteURL } from '../lib/paths'
 
 // Receives the form in the footer's dialog (TB-01). The CMS decides who may
@@ -22,7 +22,7 @@ let contactMe = false
 let errors: { subject?: boolean; text?: boolean } = {}
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData()
-  const { team, unit } = feedbackOwner(page)
+  const { team, unit } = feedbackSubject(page)
   // Only the icon by the visitor's own name on a team's page sends a category
   // (TB-06). Everything else is general.
   membership = team !== undefined && form.get('category') === MEMBERSHIP_CATEGORY
@@ -38,7 +38,7 @@ if (Astro.request.method === 'POST') {
       const about = membership ? { category: MEMBERSHIP_CATEGORY } : { category: GENERAL_CATEGORY, subject }
       await sendFeedback({ ...about, text, page, contactMe, team, unit }, Astro.request.headers.get('cookie'))
       // Back to the page, where the footer thanks for it.
-      return Astro.redirect(`${page}?${FEEDBACK_SENT}`, 303)
+      return Astro.redirect(`${page}?${membership ? MEMBERSHIP_SENT : FEEDBACK_SENT}`, 303)
     } catch (e) {
       if (!(e instanceof PayloadSDKError)) throw e
       Astro.response.status = e.status >= 500 ? 502 : 400

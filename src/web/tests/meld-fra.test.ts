@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { feedbackOwner } from '../src/lib/feedback'
+import { feedbackSubject } from '../src/lib/feedback'
 import MeldFra from '../src/pages/meld-fra.astro'
 import SiteFooter from '../src/components/SiteFooter.astro'
 import { parse } from './dom'
@@ -37,7 +37,7 @@ describe('report an error page', () => {
     expect(html).toMatch(/<button[^>]*command="show-modal"[^>]*commandfor="meld-fra"/)
     expect(html).toMatch(/<dialog[^>]*id="meld-fra"/)
     expect(html).toContain('action="/meld-fra?side=%2Forganisering%2Fteam%2F7&amp;tittel=Team+Skjemabygger"')
-    expect(html).toContain('teameier og teamleder for teamet')
+    expect(html).toContain('administratorene i ilag')
     // The footer's own thanks is for coming back after a post without JavaScript.
     expect(html.slice(0, html.indexOf('<dialog'))).not.toContain('Takk!')
   })
@@ -46,31 +46,34 @@ describe('report an error page', () => {
     const html = await footer('/organisering/team/7')
     const thanks = html.slice(html.indexOf('data-step="thanks"'), html.indexOf('</dialog>'))
     expect(html).toMatch(/data-step="thanks"[^>]*hidden/)
-    expect(thanks).toContain('Takk! Tilbakemeldingen er sendt til teameier og teamleder for teamet.')
+    expect(thanks).toContain('Takk! Tilbakemeldingen er sendt til administratorene i ilag.')
     expect(thanks).toMatch(/<button[^>]*command="close"[^>]*commandfor="meld-fra"[^>]*>\s*Lukk/)
   })
 
   it('TB-01: thanks the visitor when they come back, and offers nothing before login', async () => {
     expect(await footer('/organisering/team/7?tilbakemelding=sendt')).toContain(
+      'Takk! Tilbakemeldingen er sendt til administratorene i ilag.',
+    )
+    expect(await footer('/organisering/team/7?tilbakemelding=medlemskap-sendt')).toContain(
       'Takk! Tilbakemeldingen er sendt til teameier og teamleder for teamet.',
     )
     expect(await footer('/logg-inn', false)).not.toContain('meld-fra')
   })
 
-  it('TB-02: says who gets feedback on a team, and asks what it is about in a text box', async () => {
+  it('TB-02: says that feedback on a team goes to the administrators, and asks what it is about in a text box', async () => {
     const html = await (await render(`/meld-fra?${new URLSearchParams({ side: '/organisering/team/7', tittel: 'Team Skjemabygger — ilag' })}`)).text()
     expect(html).toContain('Team Skjemabygger')
-    expect(html).toContain('teameier og teamleder for teamet')
+    expect(html).toContain('administratorene i ilag')
     const { getByRole, queryByRole } = parse(html)
     expect(getByRole('textbox', { name: 'Hva vil du gi tilbakemelding om?' }).hasAttribute('required')).toBe(true)
     expect(queryByRole('radio')).toBeNull()
   })
 
-  it('TB-02: sends feedback on a mandate page to those who own the team or the unit', () => {
-    expect(feedbackOwner('/organisering/team/7/mandat')).toEqual(feedbackOwner('/organisering/team/7'))
-    expect(feedbackOwner('/organisering/linjeorganisasjon/2/mandat')).toEqual(feedbackOwner('/organisering/linjeorganisasjon/2'))
-    expect(feedbackOwner('/organisering/team/7/mandat').team).toBe(7)
-    expect(feedbackOwner('/organisering/linjeorganisasjon/2/mandat').unit).toBe(2)
+  it('TB-01: stores the team or unit with feedback on its mandate page', () => {
+    expect(feedbackSubject('/organisering/team/7/mandat')).toEqual(feedbackSubject('/organisering/team/7'))
+    expect(feedbackSubject('/organisering/linjeorganisasjon/2/mandat')).toEqual(feedbackSubject('/organisering/linjeorganisasjon/2'))
+    expect(feedbackSubject('/organisering/team/7/mandat').team).toBe(7)
+    expect(feedbackSubject('/organisering/linjeorganisasjon/2/mandat').unit).toBe(2)
   })
 
   it('TB-06: sends a report on membership without a subject, in its own category', async () => {
@@ -80,6 +83,7 @@ describe('report an error page', () => {
     const res = await post('/organisering/team/7', { category: 'medlemskap', text: 'Kari er ikke med', contactMe: 'on' })
 
     expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe('/organisering/team/7?tilbakemelding=medlemskap-sendt')
     expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toMatchObject({
       category: 'medlemskap',
       team: 7,
@@ -105,6 +109,7 @@ describe('report an error page', () => {
     expect(res.status).toBe(400)
     const html = await res.text()
     expect(html).toMatch(/<input[^>]*type="hidden"[^>]*value="medlemskap"/)
+    expect(html).toContain('Går til: teameier og teamleder for teamet')
     expect(parse(html).queryByRole('textbox', { name: 'Hva vil du gi tilbakemelding om?' })).toBeNull()
   })
 
@@ -138,7 +143,7 @@ describe('report an error page', () => {
     })
   })
 
-  it('TB-02: sends feedback on other pages to the administrators, and never to another site', async () => {
+  it('TB-01: stores no team with feedback on other pages, and never sends it to another site', async () => {
     const fetchMock = vi.fn<typeof fetch>(async () => json({ doc: { id: 1 } }, 201))
     vi.stubGlobal('fetch', fetchMock)
 
