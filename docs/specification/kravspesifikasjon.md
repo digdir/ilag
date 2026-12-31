@@ -476,18 +476,18 @@ Forsiden skal gi en enkel inngang til ilag, med samlet søk og snarveier til det
 | FS-09 | Systemet skal ha en hurtignavigering som åpnes med tastaturet fra alle sider (Ctrl+K, eller Cmd+K på Mac). Den viser sidene i menyen, og når man skriver, også personer, team, enheter, roller og verktøy fra det samlede søket (FS-01), slik at man kan gå dit uten mus. | Kan       |
 
 ### 3.16 Tilbakemeldinger
-Rammeverket skal utvikles sammen med dem som bruker det. Når noe er feil, utdatert eller uklart, eller når rammeverket ikke fungerer etter hensikten, må læringen gå tilbake til dem som eier innholdet (jf. Omfang og avgrensning).
+Rammeverket skal utvikles sammen med dem som bruker det. Når noe er feil, utdatert eller uklart, eller når rammeverket ikke fungerer etter hensikten, må læringen gå tilbake til dem som eier innholdet (jf. Omfang og avgrensning). Foreløpig går generelle tilbakemeldinger til administratorene, som tar dem videre.
 
-Tilbakemeldinger gjør det enkelt å melde fra der man står, og gir eierne av innholdet et samlet bilde av hva som må rettes.
+Tilbakemeldinger gjør det enkelt å melde fra der man står, og gir administratorene et samlet bilde av hva som må rettes.
 
 #### Krav
-Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikre at innmeldingen når den som eier innholdet.
+Tilbakemeldinger skal gjøre det enkelt å melde fra om feil og mangler, og sikre at innmeldingen når administratorene.
 
 | ID    | Beskrivelse                                                                                                                                                                       | Prioritet |
 |-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
 | TB-01 | Systemet skal la brukeren melde inn feil og mangler fra hver side. Brukeren skriver selv hva tilbakemeldingen gjelder, og velger ingen kategori. Tilbakemeldingen får automatisk kategorien generelt.                                                    | Bør       |
-| TB-02 | Systemet skal gi tilbakemeldingen til den som eier innholdet: teameier og teamleder for teamets innhold, enhetsleder for enhetens innhold og administratorene for felles innhold. En melding om et nytt verktøy går også til redaktørene (jf. TB-08). Bare eieren, administratorene og innmelderen kan lese tilbakemeldingen. | Bør |
-| TB-03 | Systemet skal la eieren av innholdet og administratorene sette status på tilbakemeldingen (ny, under arbeid, rettet, avvist). | Kan |
+| TB-02 | Systemet skal gi tilbakemeldingen til administratorene, uansett hvilken side den gjelder. En tilbakemelding om medlemskap går også til teameier og teamleder (jf. TB-06). En melding om et nytt verktøy går også til redaktørene (jf. TB-08). Bare de som får tilbakemeldingen, og innmelderen kan lese den. | Bør |
+| TB-03 | Systemet skal la de som får tilbakemeldingen (TB-02), sette status på den (ny, under arbeid, rettet, avvist). | Kan |
 | TB-04 | *Fjernet.* Tilbakemeldingene vises ikke i en oversikt for alle ansatte; se TB-02. | – |
 | TB-05 | Systemet skal lagre hvem som meldte inn tilbakemeldingen bare når innmelderen sier ja til å bli kontaktet. Ellers er tilbakemeldingen anonym. | Bør |
 | TB-06 | Systemet skal la en som står oppført som medlem av et team, melde fra på teamets side om at de ikke er med i teamet. Tilbakemeldingen får en egen kategori (medlemskap) og går til teameier og teamleder (TB-02), og innmelderen lagres, så de kan kontaktes (TB-05). | Kan |
@@ -533,7 +533,7 @@ Aktuelle entiteter systemet skal håndtere. Listen er ikke nødvendigvis komplet
 
 - **Innholdstype** – definert type innhold f eks strategi
 
-- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Kategorien settes automatisk: generelt, medlemskap, nytt team eller nytt verktøy. En generell tilbakemelding har også hva den gjelder, skrevet av innmelderen. Gjelder et team, en enhet eller felles innhold, og det avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05). En melding om et nytt team har i tillegg teamets navn, teameier og eventuelt teamleder, teammedlemmer, teamtype og beskrivelse (jf. TB-07). En melding om et nytt verktøy har i tillegg verktøyets navn og eventuelt verktøytype, beskrivelse, foreslått ansvarlig og lenke (jf. TB-08).
+- **Tilbakemelding** – en feil eller mangel som en bruker har meldt inn fra en side (jf. TB-01), med kategori, beskrivelse og status. Kategorien settes automatisk: generelt, medlemskap, nytt team eller nytt verktøy. En generell tilbakemelding har også hva den gjelder, skrevet av innmelderen. Gjelder et team, en enhet eller felles innhold. Kategorien avgjør hvem som får den (jf. TB-02). Innmelderen lagres bare når innmelderen vil bli kontaktet (jf. TB-05). En melding om et nytt team har i tillegg teamets navn, teameier og eventuelt teamleder, teammedlemmer, teamtype og beskrivelse (jf. TB-07). En melding om et nytt verktøy har i tillegg verktøyets navn og eventuelt verktøytype, beskrivelse, foreslått ansvarlig og lenke (jf. TB-08).
 
 ### 4.2 Logisk datamodell
 Den logiske datamodell viser entitetene og relasjonene imellom dem, samt hva relasjonen er.

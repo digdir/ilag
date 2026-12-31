@@ -81,7 +81,7 @@ Follow the specification here, not the prototype, unless the specification is ch
 | Tools | «Ansvarlig» shows a unit and a contact person | One responsible person, who may edit the tool (`VK-09`, `VK-10`) |
 | Team data | Imported from Baksia | Baksia is not a data source; the data in the prototype is test data |
 | Employees and units | Built from team members; units mostly missing | Fetched automatically from the HR system or Entra ID (`NF-07`, open question 6) |
-| Tilbakemeldinger | Sent to an overview visible to everyone, with the sender's name | Visible only to the content owner, administrators and the reporter (`TB-02`); no overview (`TB-04` removed); anonymous unless the reporter may be contacted (`TB-05`) |
+| Tilbakemeldinger | Sent to an overview visible to everyone, with the sender's name | Visible only to administrators and the reporter, to teameier and teamleder for membership, and to redaktører for a new tool (`TB-02`); no overview (`TB-04` removed); anonymous unless the reporter may be contacted (`TB-05`) |
 | Porteføljestyring | Explanatory page with a fixed model | A text, a model of the three levels and links, all edited in the admin panel (`PS-01`, `PS-02`); do not build more until open question 5 is settled |
 | Name | Saman | ilag, always lowercase, also at the start of a sentence |
 
